@@ -4,6 +4,14 @@ from collections.abc import Iterable
 from typing import Any
 
 from ._common import persist_result
+from .rules import (
+    CONSISTENT_HELP,
+    CONSISTENT_IDENTIFICATION,
+    CONSISTENT_NAVIGATION,
+    PAGE_TITLE,
+    SKIP_LINK,
+    UNIQUE_PAGE_TITLE,
+)
 
 
 def check_cross_page(
@@ -20,23 +28,23 @@ def check_cross_page(
     titles = [str(page.get("title", "")).strip() for page in items]
     results = []
     for rule_id, criterion, failed, title in (
-        ("consistent-navigation", "3.2.3", len(nav_signatures) > 1, "Navigation is inconsistent"),
+        (CONSISTENT_NAVIGATION, "3.2.3", len(nav_signatures) > 1, "Navigation is inconsistent"),
         (
-            "consistent-identification",
+            CONSISTENT_IDENTIFICATION,
             "3.2.4",
             len(nav_signatures) > 1,
             "Repeated controls are inconsistent",
         ),
-        ("consistent-help", "3.2.6", len(help_signatures) > 1, "Help placement is inconsistent"),
-        ("page-title", "2.4.2", any(not title for title in titles), "A page has no title"),
+        (CONSISTENT_HELP, "3.2.6", len(help_signatures) > 1, "Help placement is inconsistent"),
+        (PAGE_TITLE, "2.4.2", any(not title for title in titles), "A page has no title"),
         (
-            "unique-page-title",
+            UNIQUE_PAGE_TITLE,
             "2.4.2",
             len(set(titles)) != len(titles),
             "Page titles are not unique",
         ),
         (
-            "skip-link",
+            SKIP_LINK,
             "2.4.1",
             any(not page.get("skip_link") for page in items),
             "A page has no skip link",

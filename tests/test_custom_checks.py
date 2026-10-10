@@ -7,6 +7,7 @@ import pytest
 
 from a11y_audit.checks.contrast import check_contextual_contrast
 from a11y_audit.checks.keyboard import check_keyboard
+from a11y_audit.checks.rules import EMITTED_RULE_IDS
 from a11y_audit.checks.target_size import check_target_size
 from a11y_audit.db.models import init_db
 from a11y_audit.db.repo import create_page, create_scan
@@ -41,6 +42,15 @@ def _run_checks(chromium_page, fixture: Path, tmp_path: Path):
     )
     conn.close()
     return [item for group in results for item in group]
+
+
+def test_custom_check_outputs_use_the_shared_rule_registry(
+    chromium_page, tmp_path: Path
+):
+    """Every exercised custom check result must use a registered rule ID."""
+    fixture = Path(__file__).parent / "fixtures" / "custom_good_page.html"
+    results = _run_checks(chromium_page, fixture, tmp_path)
+    assert {item["rule_id"] for item in results} <= EMITTED_RULE_IDS
 
 
 def test_bad_fixture_reports_custom_defects(chromium_page, tmp_path: Path):

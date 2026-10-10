@@ -3,6 +3,7 @@
 from typing import Any
 
 from ._common import persist_result
+from .rules import CONTEXTUAL_CONTRAST
 
 CONTEXT_SCRIPT = """() => [...document.querySelectorAll('body *')].filter((element) => {
   const style = getComputedStyle(element);
@@ -26,12 +27,12 @@ def check_contextual_contrast(
     candidates = page.evaluate(CONTEXT_SCRIPT)
     if not candidates:
         return [persist_result(
-            conn, page_id, rule_id="contextual-contrast", result="PASS",
+            conn, page_id, rule_id=CONTEXTUAL_CONTRAST, result="PASS",
             criterion="1.4.3", detail={"title": "No contextual contrast candidates"},
         )]
     return [
         persist_result(
-            conn, page_id, rule_id="contextual-contrast", result="INCONCLUSIVE",
+            conn, page_id, rule_id=CONTEXTUAL_CONTRAST, result="INCONCLUSIVE",
             selector=candidate["selector"], criterion="1.4.3",
             detail={
                 "title": "Contrast requires contextual review",

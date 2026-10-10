@@ -3,6 +3,7 @@
 from typing import Any
 
 from ._common import persist_result
+from .rules import FOCUS_NOT_OBSCURED, FOCUS_VISIBLE, KEYBOARD_REACHABLE, KEYBOARD_TRAP
 
 FOCUSABLE_SCRIPT = """() => [...document.querySelectorAll(
   'a[href],button,input,select,textarea,[contenteditable="true"],[tabindex]:not([tabindex="-1"])'
@@ -65,19 +66,19 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
     missing = [item["selector"] for item in expected if item["selector"] not in seen]
     if missing:
         results.append(persist_result(
-            conn, page_id, rule_id="keyboard-reachable", result="FAIL",
+            conn, page_id, rule_id=KEYBOARD_REACHABLE, result="FAIL",
             criterion="2.1.1",
             detail={"title": "Keyboard unreachable controls", "elements": missing},
         ))
     else:
         results.append(persist_result(
-            conn, page_id, rule_id="keyboard-reachable", result="PASS",
+            conn, page_id, rule_id=KEYBOARD_REACHABLE, result="PASS",
             criterion="2.1.1", detail={"title": "Keyboard reachability passed"},
         ))
 
     trap = len(seen) >= 2 and seen[-1] == seen[-2]
     results.append(persist_result(
-        conn, page_id, rule_id="keyboard-trap", result="FAIL" if trap else "PASS",
+        conn, page_id, rule_id=KEYBOARD_TRAP, result="FAIL" if trap else "PASS",
         criterion="2.1.2",
         detail={
             "title": "Keyboard trap detected" if trap else "No keyboard trap detected",
@@ -87,14 +88,14 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
 
     invisible = [state["selector"] for state in focus_states if not state["visible"]]
     results.append(persist_result(
-        conn, page_id, rule_id="focus-visible", result="FAIL" if invisible else "PASS",
+        conn, page_id, rule_id=FOCUS_VISIBLE, result="FAIL" if invisible else "PASS",
         criterion="2.4.7",
         detail={"title": "Missing visible focus indicator", "elements": invisible},
     ))
 
     obscured = [state["selector"] for state in focus_states if state["obscured"]]
     results.append(persist_result(
-        conn, page_id, rule_id="focus-not-obscured", result="FAIL" if obscured else "PASS",
+        conn, page_id, rule_id=FOCUS_NOT_OBSCURED, result="FAIL" if obscured else "PASS",
         criterion="2.4.11",
         detail={
             "title": "Focus is obscured" if obscured else "Focus is not obscured",

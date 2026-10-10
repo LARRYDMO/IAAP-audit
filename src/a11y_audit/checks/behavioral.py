@@ -3,6 +3,7 @@
 from typing import Any
 
 from ._common import persist_result
+from .rules import REFLOW, RESIZE_TEXT, TEXT_SPACING
 
 
 def _overflow(page: Any) -> bool:
@@ -22,7 +23,7 @@ def check_reflow(page: Any, conn: Any = None, page_id: int | None = None) -> lis
         persist_result(
             conn,
             page_id,
-            rule_id="reflow",
+            rule_id=REFLOW,
             criterion="1.4.10",
             result="FAIL" if failed else "PASS",
             detail={
@@ -45,7 +46,7 @@ def check_resize_text(
         persist_result(
             conn,
             page_id,
-            rule_id="resize-text",
+            rule_id=RESIZE_TEXT,
             criterion="1.4.4",
             result="FAIL" if failed else "PASS",
             detail={
@@ -72,7 +73,7 @@ def check_text_spacing(
         persist_result(
             conn,
             page_id,
-            rule_id="text-spacing",
+            rule_id=TEXT_SPACING,
             criterion="1.4.12",
             result="FAIL" if failed else "PASS",
             detail={

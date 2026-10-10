@@ -6,14 +6,15 @@ from pathlib import Path
 from typing import Any
 
 from ..db import repo
+from .rules import COLOR_CONTRAST, FORM_FIELD_MULTIPLE_LABELS, IMAGE_ALT, LABEL
 
 AXE_SCRIPT = Path(__file__).with_name("axe.min.js")
 WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 CRITERIA_BY_RULE = {
-    "color-contrast": "1.4.3",
-    "image-alt": "1.1.1",
-    "label": "1.3.1",
-    "form-field-multiple-labels": "3.3.2",
+    COLOR_CONTRAST: "1.4.3",
+    IMAGE_ALT: "1.1.1",
+    LABEL: "1.3.1",
+    FORM_FIELD_MULTIPLE_LABELS: "3.3.2",
 }
 
 

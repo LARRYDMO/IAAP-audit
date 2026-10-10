@@ -9,42 +9,12 @@ from typing import Any
 
 import yaml
 
+from ..checks.rules import EMITTED_RULE_IDS
 from ..db import repo
 
 _STATES = {"PASS", "FAIL", "INCONCLUSIVE"}
 # Empty until measured precision is established on reviewed labels.
 AUTOMATED_ALLOWLIST: set[str] = set()
-EMITTED_RULE_IDS = {
-    "color-contrast",
-    "image-alt",
-    "label",
-    "form-field-multiple-labels",
-    "contextual-contrast",
-    "keyboard-reachable",
-    "keyboard-trap",
-    "focus-visible",
-    "focus-not-obscured",
-    "target-size",
-    "reflow",
-    "resize-text",
-    "text-spacing",
-    "consistent-navigation",
-    "consistent-identification",
-    "consistent-help",
-    "page-title",
-    "unique-page-title",
-    "skip-link",
-    "alt-text-quality",
-    "link-button-clarity",
-    "form-error-helpfulness",
-    "images-of-text",
-    "heading-label-quality",
-    "label-in-name",
-    "page-language",
-    "color-alone",
-}
-
-
 def load_criteria(path: str | Path = "config/wcag22_criteria.yaml") -> list[dict[str, Any]]:
     """Load and validate the WCAG A/AA inventory."""
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}

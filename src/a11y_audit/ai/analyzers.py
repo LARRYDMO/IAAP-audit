@@ -9,6 +9,16 @@ from dataclasses import dataclass, field
 from time import perf_counter
 from typing import Any
 
+from ..checks.rules import (
+    ALT_TEXT_QUALITY,
+    COLOR_ALONE,
+    FORM_ERROR_HELPFULNESS,
+    HEADING_LABEL_QUALITY,
+    IMAGES_OF_TEXT,
+    LABEL_IN_NAME,
+    LINK_BUTTON_CLARITY,
+    PAGE_LANGUAGE,
+)
 from .ollama_client import DecisionResponse, OllamaClient
 from .prompts import contextual_decision_prompt
 from .schemas import AIDecision
@@ -355,7 +365,7 @@ class AIAnalyzers:
                 for element in elements
                 if element.get("tag", "").lower() == "img" and str(element.get("alt", "")).strip()
             ],
-            lambda element: _candidate("alt-text-quality", "1.1.1", element),
+            lambda element: _candidate(ALT_TEXT_QUALITY, "1.1.1", element),
             "alt_text",
         )
 
@@ -373,7 +383,7 @@ class AIAnalyzers:
                 if element.get("tag", "").lower() in {"a", "button"}
                 and str(element.get("text", "")).strip()
             ],
-            lambda element: _candidate("link-button-clarity", "2.4.4", element),
+            lambda element: _candidate(LINK_BUTTON_CLARITY, "2.4.4", element),
             "link_button_text",
         )
 
@@ -386,7 +396,7 @@ class AIAnalyzers:
         return self._analyze_page(
             page_id,
             [element for element in elements if element.get("is_error_message")],
-            lambda element: _candidate("form-error-helpfulness", "3.3.3", element),
+            lambda element: _candidate(FORM_ERROR_HELPFULNESS, "3.3.3", element),
             "form_errors",
         )
 
@@ -437,7 +447,7 @@ class AIAnalyzers:
             "images_of_text": self._analyze_generic(
                 page_id,
                 image_text_elements or [],
-                "images-of-text",
+                IMAGES_OF_TEXT,
                 "1.4.5",
                 "images_of_text",
                 vision=True,
@@ -445,28 +455,28 @@ class AIAnalyzers:
             "headings_labels": self._analyze_generic(
                 page_id,
                 heading_elements or [],
-                "heading-label-quality",
+                HEADING_LABEL_QUALITY,
                 "2.4.6",
                 "headings_labels",
             ),
             "label_in_name": self._analyze_generic(
                 page_id,
                 label_elements or [],
-                "label-in-name",
+                LABEL_IN_NAME,
                 "2.5.3",
                 "label_in_name",
             ),
             "language": self._analyze_generic(
                 page_id,
                 language_elements or [],
-                "page-language",
+                PAGE_LANGUAGE,
                 "3.1.1",
                 "language",
             ),
             "color_alone": self._analyze_generic(
                 page_id,
                 color_elements or [],
-                "color-alone",
+                COLOR_ALONE,
                 "1.4.1",
                 "color_alone",
                 vision=True,

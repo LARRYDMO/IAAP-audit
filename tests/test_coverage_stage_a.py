@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 from a11y_audit.ai.analyzers import AIAnalyzers
 from a11y_audit.checks.axe_runner import run_axe
 from a11y_audit.checks.behavioral import check_presentation
-from a11y_audit.coverage.matrix import build_matrix, load_criteria
+from a11y_audit.coverage.matrix import EMITTED_RULE_IDS, build_matrix, load_criteria
 from a11y_audit.db.models import init_db
 from a11y_audit.db.repo import add_check_result, add_finding, create_page, create_scan
 
@@ -80,6 +80,26 @@ def test_loader_default_status_and_vision_counts_are_reportable() -> None:
     assert sum(vision.values()) == len(criteria)
 
 
+def test_non_axe_check_ids_match_emitted_rule_registry() -> None:
+    """Configured non-axe checks exactly match the implementation registry."""
+    configured = {
+        check_id
+        for item in load_criteria()
+        for check_id in item.get("checks", [])
+        if not check_id.startswith("axe-tag:")
+    }
+    assert configured == EMITTED_RULE_IDS
+
+
+def test_axe_metadata_gaps_are_classified_honestly() -> None:
+    """Only the criterion with a matching vendored axe tag gets partial automation."""
+    by_id = {item["id"]: item for item in load_criteria()}
+    assert by_id["1.3.4"]["checks"] == ["axe-tag:wcag134"]
+    for criterion in ("2.4.5", "3.1.2", "3.3.1"):
+        assert by_id[criterion]["checks"] == []
+        assert by_id[criterion]["automation"] == "MANUAL_REVIEW"
+
+
 def test_axe_pass_and_inapplicable_are_execution_records(tmp_path: Path) -> None:
     """Clean axe outcomes are persisted and contribute to configured coverage."""
     conn, scan_id, page_id = _scan_db(tmp_path)
@@ -150,6 +170,39 @@ def test_axe_tag_mapping_counts_as_partial_execution(tmp_path: Path) -> None:
     matrix = {item["criterion"]: item for item in build_matrix(conn, scan_id)}
     assert matrix["4.1.2"]["status"] == "TESTED_PARTIAL"
     assert matrix["4.1.2"]["check_ids"] == ["some-axe-rule"]
+
+
+def test_axe_tag_matching_is_exact_not_a_detail_substring(tmp_path: Path) -> None:
+    """wcag14 must not match the distinct wcag1410 tag."""
+    conn, scan_id, page_id = _scan_db(tmp_path)
+    criteria_path = tmp_path / "criteria.yaml"
+    criteria_path.write_text(
+        """
+meta:
+  human_verified: false
+criteria:
+  - id: "1.4.1"
+    title: "Use of Color"
+    level: "A"
+    principle: "Perceivable"
+    source_url: "https://www.w3.org/TR/WCAG22/#use-of-color"
+    vision_required: false
+    automation: "PARTIAL"
+    checks: ["axe-tag:wcag14"]
+    steps: []
+""",
+        encoding="utf-8",
+    )
+    add_check_result(
+        conn,
+        page_id,
+        "some-axe-rule",
+        "PASS",
+        detail='{"tags": ["wcag1410"]}',
+        criterion="1.4.1",
+    )
+    matrix = build_matrix(conn, scan_id, criteria_path)
+    assert matrix[0]["status"] == "NEEDS_MANUAL_REVIEW"
 
 
 def test_clean_and_finding_pages_have_identical_coverage(tmp_path: Path) -> None:

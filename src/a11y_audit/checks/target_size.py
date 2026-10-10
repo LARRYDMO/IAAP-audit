@@ -3,6 +3,7 @@
 from typing import Any
 
 from ._common import persist_result
+from .rules import TARGET_SIZE
 
 TARGET_SCRIPT = """() => {
   const selector = 'a[href],button,input,select,textarea,[role="button"],' +
@@ -52,7 +53,7 @@ def check_target_size(
     targets = page.evaluate(TARGET_SCRIPT)
     if not targets:
         return [persist_result(
-            conn, page_id, rule_id="target-size", result="NOT_APPLICABLE",
+            conn, page_id, rule_id=TARGET_SIZE, result="NOT_APPLICABLE",
             detail={"title": "Target Size", "description": "No pointer targets found."},
             criterion="2.5.8",
         )]
@@ -62,7 +63,7 @@ def check_target_size(
         state = "PASS" if not too_small or target["spacingException"] else "FAIL"
         results.append(
             persist_result(
-                conn, page_id, rule_id="target-size", result=state, selector=target["selector"],
+                conn, page_id, rule_id=TARGET_SIZE, result=state, selector=target["selector"],
                 criterion="2.5.8",
                 detail={
                     "title": "Target Size",
