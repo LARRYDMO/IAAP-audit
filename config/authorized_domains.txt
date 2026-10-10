@@ -1,0 +1,9 @@
+# One domain per line. The tool will refuse to scan any domain not listed here.
+# Example:
+# example.com
+www.neogroup.com
+discoverneptune.site
+www.atomica11y.com
+alphagov.github.io
+www.w3.org
+practice.accessible.org

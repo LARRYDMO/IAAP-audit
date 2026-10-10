@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "a11y-audit"
+version = "0.1.0"
+description = "Automated accessibility pre-audit tool (WCAG 2.2)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "typer>=0.9",
+    "pyyaml>=6.0",
+    "pydantic>=2.0",
+    "playwright>=1.40",
+    "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+a11y-audit = "a11y_audit.cli:app"
+a11y-audit-ui = "a11y_audit.ui:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/a11y_audit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+src = ["src", "tests"]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

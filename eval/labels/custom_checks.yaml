@@ -1,0 +1,57 @@
+human_reviewed: false
+cases:
+  - fixture_file: custom_bad.html
+    selector: "#small-target"
+    criterion: "2.5.8"
+    expected_state: FAIL
+    reason: "The pointer target is below 24 by 24 CSS pixels without the spacing exception."
+  - fixture_file: custom_good.html
+    selector: "#spaced-target"
+    criterion: "2.5.8"
+    expected_state: PASS
+    reason: "The small target has sufficient separation from other targets."
+  - fixture_file: custom_bad.html
+    selector: "#no-focus"
+    criterion: "2.4.7"
+    expected_state: FAIL
+    reason: "The focused control has no visible focus indicator."
+  - fixture_file: custom_good.html
+    selector: "#visible-focus"
+    criterion: "2.4.7"
+    expected_state: PASS
+    reason: "The focused control has a visible outline."
+  - fixture_file: custom_bad.html
+    selector: "#sticky-obscured"
+    criterion: "2.4.11"
+    expected_state: FAIL
+    reason: "A sticky header obscures the focused control."
+  - fixture_file: custom_good.html
+    selector: "#not-obscured"
+    criterion: "2.4.11"
+    expected_state: PASS
+    reason: "The focused control remains visible."
+  - fixture_file: custom_bad.html
+    selector: "#unreachable"
+    criterion: "2.1.1"
+    expected_state: FAIL
+    reason: "The control is not reachable through keyboard navigation."
+  - fixture_file: custom_good.html
+    selector: "#reachable"
+    criterion: "2.1.1"
+    expected_state: PASS
+    reason: "The control is reachable through keyboard navigation."
+  - fixture_file: custom_bad.html
+    selector: "body"
+    criterion: "2.1.2"
+    expected_state: FAIL
+    reason: "Keyboard focus is trapped."
+  - fixture_file: custom_good.html
+    selector: "body"
+    criterion: "2.1.2"
+    expected_state: PASS
+    reason: "Keyboard focus is not trapped."
+  - fixture_file: custom_good.html
+    selector: "body"
+    criterion: "1.4.3"
+    expected_state: NOT_APPLICABLE
+    reason: "No text-over-image or gradient candidate is present."

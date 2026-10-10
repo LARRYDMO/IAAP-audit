@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Automated accessibility pre-audit findings</title>
+  <style>
+    :root { color-scheme: light; --ink: #1e293b; --muted: #475569; --accent: #075985; --border: #cbd5e1; }
+    * { box-sizing: border-box; }
+    body { color: var(--ink); background: #fff; font: 11pt/1.45 Arial, sans-serif; margin: 0; }
+    h1, h2, h3 { color: #0f172a; page-break-after: avoid; }
+    h1 { font-size: 27pt; margin-top: 25mm; }
+    h2 { border-bottom: 2px solid var(--accent); padding-bottom: 4px; margin-top: 18mm; }
+    h3 { margin-bottom: 4px; }
+    p, li { max-width: 90ch; }
+    .cover { min-height: 220mm; page-break-after: always; }
+    .eyebrow { color: var(--accent); font-weight: bold; letter-spacing: .08em; text-transform: uppercase; }
+    .muted { color: var(--muted); }
+    .notice { background: #eff6ff; border-left: 5px solid var(--accent); padding: 10px 14px; }
+    .metrics, .chart-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .metric, .chart { border: 1px solid var(--border); border-radius: 5px; padding: 10px; }
+    .metric strong { display: block; font-size: 19pt; color: var(--accent); }
+    .bar { background: #e2e8f0; height: 12px; margin: 4px 0 10px; }
+    .bar span { background: var(--accent); display: block; height: 100%; }
+    .finding { border: 1px solid var(--border); border-left: 6px solid #b45309; padding: 12px; margin: 12px 0; page-break-inside: avoid; }
+    .finding.critical { border-left-color: #991b1b; }
+    .finding.high { border-left-color: #c2410c; }
+    .finding.low { border-left-color: #2563eb; }
+    .meta { color: var(--muted); font-size: 9pt; }
+    .evidence { display: flex; flex-wrap: wrap; gap: 10px; }
+    .evidence img { border: 1px solid var(--border); max-width: 280px; max-height: 180px; object-fit: contain; }
+    pre { background: #f8fafc; border: 1px solid var(--border); padding: 8px; overflow-wrap: anywhere; white-space: pre-wrap; }
+    code { font-family: Consolas, monospace; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid var(--border); padding: 6px; text-align: left; vertical-align: top; }
+    th { background: #e0f2fe; }
+    .page-break { page-break-before: always; }
+    @media print { a { color: inherit; text-decoration: none; } }
+  </style>
+</head>
+<body>
+  <section class="cover" aria-labelledby="report-title">
+    <p class="eyebrow">Automated pre-audit findings</p>
+    <h1 id="report-title">Accessibility Pre-Audit Report</h1>
+    <p class="muted">Scan {{ scan.id }} · Generated {{ scan.created_at or "on demand" }}</p>
+    <p class="notice">This report describes automated checks and evidence. It is not a legal determination and does not replace expert accessibility review.</p>
+  </section>
+
+  <main>
+    <h2>Executive summary</h2>
+    <div class="metrics">
+      <div class="metric"><strong>{{ "%.1f"|format(metrics.automated_pass_rate * 100) }}%</strong>Automated pass rate</div>
+      <div class="metric"><strong>{{ "%.1f"|format(metrics.automated_coverage * 100) }}%</strong>Automated coverage</div>
+      <div class="metric"><strong>{{ summary.finding_count }}</strong>Findings</div>
+      <div class="metric"><strong>{{ summary.inconclusive_count }}</strong>Inconclusive checks</div>
+    </div>
+    <p>{{ pages|length }} page(s) were included. Findings are grouped by stable finding identity where available.</p>
+
+    <h2>Scope and methodology</h2>
+    <ul>
+      <li>URLs in scope: {{ pages|length }} crawled page(s).</li>
+      <li>Deterministic checks and bounded contextual analysis were used where configured.</li>
+      <li>Evidence is retained with the scan output and linked to findings where available.</li>
+      <li>INCONCLUSIVE results are reported separately and excluded from the automated pass rate.</li>
+    </ul>
+
+    <h2>Automated coverage disclosure</h2>
+    <div class="notice">
+      Automated coverage is limited to the rules and criteria executed during this scan.
+      A passing automated check is not evidence that every accessibility requirement was assessed.
+      Review the limitations and validate important user journeys manually.
+    </div>
+
+    <h2>Summary charts</h2>
+    <div class="chart-grid">
+      <section class="chart" aria-labelledby="severity-title">
+        <h3 id="severity-title">Findings by severity</h3>
+        {% for label, count in summary.severity %}
+        <div>{{ label }} ({{ count }})</div><div class="bar" role="img" aria-label="{{ label }}: {{ count }}"><span style="width: {{ (count / summary.finding_count * 100) if summary.finding_count else 0 }}%"></span></div>
+        {% else %}<p>No failed findings recorded.</p>{% endfor %}
+      </section>
+      <section class="chart" aria-labelledby="principle-title">
+        <h3 id="principle-title">Findings by WCAG principle</h3>
+        {% for label, count in summary.principles %}
+        <div>{{ label }} ({{ count }})</div><div class="bar" role="img" aria-label="{{ label }}: {{ count }}"><span style="width: {{ (count / summary.finding_count * 100) if summary.finding_count else 0 }}%"></span></div>
+        {% else %}<p>No failed findings recorded.</p>{% endfor %}
+      </section>
+    </div>
+
+    <h2 class="page-break">Findings by severity</h2>
+    {% for finding in findings %}
+    <article class="finding {{ (finding.severity or 'medium')|lower }}" aria-labelledby="finding-{{ finding.id }}">
+      <h3 id="finding-{{ finding.id }}">{{ finding.public_id or finding.id }} — {{ finding.title }}</h3>
+      <p class="meta">WCAG {{ finding.wcag_criterion or "criterion not recorded" }} · Severity {{ finding.severity or "unspecified" }} · Occurrences {{ finding.occurrence_count or 1 }} · URL {{ finding.url }}</p>
+      <p><strong>Problem:</strong> {{ finding.description or finding.title }}</p>
+      <p><strong>Recommended change:</strong> {{ finding.recommendation or "Review the linked evidence and apply an accessible change in the owning component or template." }}</p>
+      {% if finding.before_code or finding.after_code %}
+      <h4>Before / after code</h4>
+      {% if finding.before_code %}<pre><code>{{ finding.before_code }}</code></pre>{% endif %}
+      {% if finding.after_code %}<pre><code>{{ finding.after_code }}</code></pre>{% endif %}
+      {% endif %}
+      {% if finding.evidence %}
+      <h4>Evidence</h4>
+      <div class="evidence">
+        {% for item in finding.evidence %}
+          {% if item.file_path and ("screenshot" in (item.evidence_type|lower) or item.file_path.endswith(".png")) %}
+          <img src="{{ item.file_path }}" alt="Evidence screenshot for {{ finding.public_id or finding.id }}">
+          {% else %}<p class="meta">{{ item.evidence_type }}{% if item.content %}: {{ item.content }}{% endif %}</p>{% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </article>
+    {% else %}<p>No failed findings recorded for this scan.</p>{% endfor %}
+
+    <h2>INCONCLUSIVE items</h2>
+    {% if inconclusive %}
+    <ul>{% for item in inconclusive %}<li><strong>{{ item.rule_id }}</strong> on {{ item.url }}{% if item.confidence is not none %} (confidence {{ item.confidence }}){% endif %}</li>{% endfor %}</ul>
+    {% else %}<p>No inconclusive checks recorded.</p>{% endif %}
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>Automated checks cannot assess every context, assistive technology combination, or user journey.</li>
+      <li>Visual, keyboard, content-quality, and third-party widget behavior may need expert review.</li>
+      <li>Evidence reflects the captured page state at scan time.</li>
+    </ul>
+
+    <h2>Next steps</h2>
+    <ol>
+      <li>Prioritize Critical and High findings affecting important user journeys.</li>
+      <li>Apply and review recommendations in the owning source components or templates.</li>
+      <li>Re-run deterministic checks and perform manual keyboard and screen-reader validation.</li>
+    </ol>
+  </main>
+</body>
+</html>

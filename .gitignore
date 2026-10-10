@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.db
+eval/generated/
+eval/results/*/*/
+eval/site_tests/
+.env
+*.env
+*.pem
+*.key
+*.secret
+credentials.txt
