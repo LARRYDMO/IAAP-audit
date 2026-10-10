@@ -2,6 +2,7 @@
 
 import csv
 import json
+import re
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -13,6 +14,35 @@ from ..db import repo
 _STATES = {"PASS", "FAIL", "INCONCLUSIVE"}
 # Empty until measured precision is established on reviewed labels.
 AUTOMATED_ALLOWLIST: set[str] = set()
+EMITTED_RULE_IDS = {
+    "color-contrast",
+    "image-alt",
+    "label",
+    "form-field-multiple-labels",
+    "contextual-contrast",
+    "keyboard-reachable",
+    "keyboard-trap",
+    "focus-visible",
+    "focus-not-obscured",
+    "target-size",
+    "reflow",
+    "resize-text",
+    "text-spacing",
+    "consistent-navigation",
+    "consistent-identification",
+    "consistent-help",
+    "page-title",
+    "unique-page-title",
+    "skip-link",
+    "alt-text-quality",
+    "link-button-clarity",
+    "form-error-helpfulness",
+    "images-of-text",
+    "heading-label-quality",
+    "label-in-name",
+    "page-language",
+    "color-alone",
+}
 
 
 def load_criteria(path: str | Path = "config/wcag22_criteria.yaml") -> list[dict[str, Any]]:
@@ -31,6 +61,9 @@ def load_criteria(path: str | Path = "config/wcag22_criteria.yaml") -> list[dict
             raise ValueError(f"Criterion {item.get('id')} must have an official W3C source_url.")
         if "vision_required" not in item:
             item["vision_required"] = False
+        for check_id in item.get("checks", []):
+            if check_id not in EMITTED_RULE_IDS and not re.fullmatch(r"axe-tag:wcag\d+", check_id):
+                raise ValueError(f"Criterion {item.get('id')} has unknown check ID {check_id}.")
     return criteria
 
 
@@ -44,7 +77,7 @@ def build_matrix(
     executed: dict[str, list[sqlite3.Row]] = {}
     for row in conn.execute(
         """
-        SELECT cr.criterion, cr.rule_id, cr.result
+        SELECT cr.criterion, cr.rule_id, cr.result, cr.detail
         FROM check_results cr JOIN pages p ON p.id = cr.page_id
         WHERE p.scan_id = ? AND cr.criterion IS NOT NULL
         """,
@@ -57,7 +90,15 @@ def build_matrix(
         criterion_id = criterion["id"]
         rows = executed.get(criterion_id, [])
         configured = set(criterion.get("checks", []))
-        rows = [row for row in rows if row["rule_id"] in configured]
+        rows = [
+            row for row in rows
+            if row["rule_id"] in configured
+            or any(
+                check_id.startswith("axe-tag:")
+                and check_id[8:] in (json.loads(row["detail"] or "{}").get("tags", []))
+                for check_id in configured
+            )
+        ]
         results = {row["result"] for row in rows}
         check_ids = sorted({row["rule_id"] for row in rows})
         evidence_ids = [
