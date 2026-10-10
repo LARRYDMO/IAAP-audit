@@ -1,5 +1,6 @@
 """Resumable end-to-end scan orchestration."""
 
+import hashlib
 import json
 import sqlite3
 from collections.abc import Callable
@@ -64,7 +65,16 @@ def _page_candidates(
         ).fetchall()
     )
     if not refs:
-        return {"alt": [], "links": [], "errors": []}
+        return {
+            "alt": [],
+            "links": [],
+            "errors": [],
+            "images_text": [],
+            "headings": [],
+            "labels": [],
+            "language": [],
+            "color": [],
+        }
     return page.evaluate(
         """(refs) => {
           const compact = (element) => ({
@@ -83,6 +93,26 @@ def _page_candidates(
           return {
             alt: [...document.querySelectorAll("img")].map((element) => ({
               ...compact(element), alt: element.getAttribute("alt") || ""
+            })),
+            images_text: [...document.querySelectorAll("img")].filter((element) =>
+              element.alt || element.getAttribute("aria-label")).map((element) => ({
+                ...compact(element), alt: element.getAttribute("alt") || "", vision: true
+            })),
+            headings: [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].map((element) => ({
+              ...compact(element), text: (element.innerText || "").trim()
+            })),
+            labels: [...document.querySelectorAll("label")].map((element) => ({
+              ...compact(element), text: (element.innerText || "").trim()
+            })),
+            language: [{
+              ...compact(document.documentElement),
+              lang: document.documentElement.getAttribute("lang") || ""
+            }],
+            color: [...document.querySelectorAll("body *")].filter((element) =>
+              getComputedStyle(element).color !==
+              getComputedStyle(element.parentElement || element).color
+            ).slice(0, 30).map((element) => ({
+              ...compact(element), text: (element.innerText || "").trim()
             })),
             links: [...document.querySelectorAll("a[href],button")].map((element) => ({
               ...compact(element),
@@ -109,6 +139,7 @@ def _run_deterministic(
 ) -> dict[str, list[dict[str, Any]]]:
     """Capture evidence and run all deterministic page checks."""
     from .checks.axe_runner import run_axe
+    from .checks.behavioral import check_presentation
     from .checks.contrast import check_contextual_contrast
     from .checks.keyboard import check_keyboard
     from .checks.target_size import check_target_size
@@ -121,6 +152,7 @@ def _run_deterministic(
     check_target_size(page, conn, page_id)
     check_keyboard(page, conn, page_id)
     check_contextual_contrast(page, conn, page_id)
+    check_presentation(page, conn, page_id)
     capture_page(page, output_dir, scan_id, page_id, conn, flagged, False)
     return _page_candidates(page, conn, page_id)
 
@@ -153,9 +185,7 @@ def _recommend(
         ).fetchone()
         if evidence and evidence["file_path"] and Path(evidence["file_path"]).exists():
             markup = Path(evidence["file_path"]).read_text(encoding="utf-8")
-        recommendation = suggest_finding(
-            dict(row), detect_framework(markup), client
-        )
+        recommendation = suggest_finding(dict(row), detect_framework(markup), client)
         if stats is not None and hasattr(client, "suggestion_calls"):
             page_id = row["page_id"]
             stats.calls_per_page[page_id] = stats.calls_per_page.get(page_id, 0) + 1
@@ -193,15 +223,9 @@ def run_scan(
     output.mkdir(parents=True, exist_ok=True)
     conn = init_db(config.database_path)
     requested_urls = json.dumps(urls)
-    previous = conn.execute(
-        "SELECT id, urls FROM scans ORDER BY id DESC LIMIT 20"
-    ).fetchall()
+    previous = conn.execute("SELECT id, urls FROM scans ORDER BY id DESC LIMIT 20").fetchall()
     scan_id = next(
-        (
-            row["id"]
-            for row in previous
-            if row["urls"] == requested_urls
-        ),
+        (row["id"] for row in previous if row["urls"] == requested_urls),
         None,
     )
     if scan_id is None:
@@ -215,6 +239,7 @@ def run_scan(
             for row in conn.execute("SELECT * FROM pages WHERE scan_id = ?", (scan_id,)).fetchall()
         }
         candidates: dict[int, dict[str, list[dict[str, Any]]]] = {}
+        page_shapes: list[dict[str, Any]] = []
         with chromium_context(config) as context:
             for index, url in enumerate(page_urls, 1):
                 row = existing.get(url)
@@ -225,17 +250,55 @@ def run_scan(
                 _emit(progress, f"page {index}/{len(page_urls)}: evidence and checks")
                 page = load_page(context, url, config, authorized)
                 try:
+                    body_shape = page.evaluate(
+                        "() => document.body ? document.body.innerText"
+                        ".replace(/\\s+/g, ' ').slice(0, 2000) : ''"
+                    )
+                    template_id = hashlib.sha256(str(body_shape).encode()).hexdigest()[:16]
                     candidates[page_id] = _run_deterministic(
                         page, conn, page_id, str(output), scan_id, selected_mode
                     )
                     conn.execute(
                         "UPDATE pages SET status = 'completed', crawled_at = datetime('now'), "
-                        "title = ? WHERE id = ?",
-                        (page.title(), page_id),
+                        "title = ?, template_id = ? WHERE id = ?",
+                        (page.title(), template_id, page_id),
                     )
                     conn.commit()
+                    page_shapes.append(
+                        {
+                            "url": page.url,
+                            "title": page.title(),
+                            "nav": page.evaluate(
+                                "() => [...document.querySelectorAll('nav a, header a')]"
+                                ".map(a => a.innerText.trim())"
+                            ),
+                            "help": page.evaluate(
+                                "() => [...document.querySelectorAll('a,button')]"
+                                ".filter(e => /help|contact|support/i.test(e.innerText || ''))"
+                                ".map(e => e.innerText.trim())"
+                            ),
+                            "skip_link": page.evaluate(
+                                "() => Boolean(document.querySelector('a[href^=\"#\"]'))"
+                            ),
+                        }
+                    )
                 finally:
                     page.close()
+        if page_shapes:
+            from .checks._common import persist_result
+            from .checks.cross_page import check_cross_page
+
+            cross_page_results = check_cross_page(page_shapes)
+            first_page_id = next(iter(candidates), None)
+            for result in cross_page_results:
+                persist_result(
+                    conn,
+                    first_page_id,
+                    rule_id=result["rule_id"],
+                    result=result["result"],
+                    criterion=result["criterion"],
+                    detail=result["detail"],
+                )
         _emit(progress, "browser: released before AI pass")
         ai_stats = None
         client: SuggestionClient = _NoAIClient()
@@ -255,6 +318,11 @@ def run_scan(
                     alt_elements=groups["alt"],
                     link_button_elements=groups["links"],
                     form_error_elements=groups["errors"],
+                    image_text_elements=groups["images_text"],
+                    heading_elements=groups["headings"],
+                    label_elements=groups["labels"],
+                    language_elements=groups["language"],
+                    color_elements=groups["color"],
                 )
                 for decisions_for_rule in decisions.values():
                     for decision in decisions_for_rule:
@@ -274,6 +342,23 @@ def run_scan(
             ai_stats = analyzer.stats
         else:
             _emit(progress, "ai: skipped")
+        from .coverage.checklist import build_checklist, export_checklist_csv
+        from .coverage.matrix import build_matrix, export_matrix_csv
+
+        matrix = build_matrix(conn, scan_id)
+        checklist = build_checklist(
+            matrix,
+            [
+                dict(row)
+                for row in conn.execute(
+                    "SELECT url FROM pages WHERE scan_id = ?", (scan_id,)
+                ).fetchall()
+            ],
+        )
+        scan_output = output / str(scan_id)
+        scan_output.mkdir(parents=True, exist_ok=True)
+        export_matrix_csv(matrix, scan_output / "coverage_matrix.csv")
+        export_checklist_csv(checklist, scan_output / "manual_review_checklist.csv")
         if selected_mode != "axe-only":
             _emit(progress, "recommend: generating finding recommendations")
             _recommend(conn, scan_id, client, progress, ai_stats)

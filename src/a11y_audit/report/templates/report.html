@@ -69,6 +69,32 @@
       A passing automated check is not evidence that every accessibility requirement was assessed.
       Review the limitations and validate important user journeys manually.
     </div>
+    <p>Coverage is reported as raw criterion counts, not as a compliance score:
+      {{ coverage_counts.TESTED_AUTOMATED }} automated,
+      {{ coverage_counts.TESTED_PARTIAL }} partial,
+      {{ coverage_counts.NEEDS_MANUAL_REVIEW }} needing manual review.</p>
+
+    <h2>Coverage matrix</h2>
+    <table>
+      <thead><tr><th>Criterion</th><th>Title</th><th>Level</th><th>Status</th><th>Checks executed</th><th>Notes</th></tr></thead>
+      <tbody>
+      {% for item in coverage_matrix %}
+      <tr><td>{{ item.criterion }}</td><td>{{ item.title }}</td><td>{{ item.level }}</td>
+        <td>{{ item.status }}</td><td>{{ item.check_ids|join(", ") or "none" }}</td><td>{{ item.notes }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Manual review checklist</h2>
+    {% if manual_checklist %}
+    <table>
+      <thead><tr><th>Priority</th><th>Criterion</th><th>Page</th><th>Steps</th><th>Evidence IDs</th></tr></thead>
+      <tbody>{% for item in manual_checklist %}
+        <tr><td>{{ item.priority }}</td><td>{{ item.criterion }} — {{ item.title }}</td>
+          <td>{{ item.url }}</td><td>{{ item.manual_steps }}</td><td>{{ item.evidence_ids or "none" }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    {% else %}<p>No manual review items were generated.</p>{% endif %}
 
     <h2>Summary charts</h2>
     <div class="chart-grid">

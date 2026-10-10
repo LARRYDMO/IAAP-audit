@@ -129,3 +129,29 @@ def get_findings_for_scan(conn: sqlite3.Connection, scan_id: int) -> list[sqlite
         """,
         (scan_id,),
     ).fetchall()
+
+
+def replace_criterion_coverage(
+    conn: sqlite3.Connection,
+    scan_id: int,
+    rows: list[dict[str, Any]],
+) -> None:
+    """Persist the complete per-scan criterion coverage matrix."""
+    conn.execute("DELETE FROM criterion_coverage WHERE scan_id = ?", (scan_id,))
+    for row in rows:
+        conn.execute(
+            """
+            INSERT INTO criterion_coverage
+              (scan_id, criterion, status, check_ids, evidence_ids, notes)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                scan_id,
+                row["criterion"],
+                row["status"],
+                json.dumps(row.get("check_ids", [])),
+                json.dumps(row.get("evidence_ids", [])),
+                row.get("notes", ""),
+            ),
+        )
+    conn.commit()

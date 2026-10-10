@@ -10,6 +10,13 @@ START = "<!-- BENCHMARKS:START -->"
 END = "<!-- BENCHMARKS:END -->"
 
 
+def format_metric(value: float | int | None, labeled: int) -> str:
+    """Render a metric without turning an undefined denominator into 1.000."""
+    if labeled == 0 or value is None:
+        return "n/a (no reviewed labels)"
+    return f"{value:.3f}"
+
+
 def render(results: dict) -> str:
     """Render benchmark tables without inventing values for missing runs."""
     lines = [
@@ -27,8 +34,9 @@ def render(results: dict) -> str:
         stats = latest.get("ai_stats") or {}
         lines.append(
             f"| {mode['mode']} | {metrics['labeled']} | "
-            f"{metrics['precision']:.3f} | {metrics['recall']:.3f} | "
-            f"{metrics['inconclusive_rate']:.3f} | "
+            f"{format_metric(metrics['precision'], metrics['labeled'])} | "
+            f"{format_metric(metrics['recall'], metrics['labeled'])} | "
+            f"{format_metric(metrics['inconclusive_rate'], metrics['labeled'])} | "
             f"{latest['time_per_page']:.3f}s | "
             f"{stats.get('llm_calls', 0) / max(1, latest['pages']):.3f} |"
         )

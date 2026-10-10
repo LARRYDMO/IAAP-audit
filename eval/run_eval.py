@@ -54,6 +54,21 @@ class VRAMSampler:
         except (OSError, subprocess.CalledProcessError, ValueError, IndexError):
             return None
 
+    @staticmethod
+    def gpu_name() -> str | None:
+        """Return the first GPU name when nvidia-smi is available."""
+        try:
+            output = subprocess.check_output(
+                [
+                    "nvidia-smi", "--query-gpu=name", "--format=csv,noheader",
+                ],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            )
+            return output.strip().splitlines()[0]
+        except (OSError, subprocess.CalledProcessError, IndexError):
+            return None
+
     def start(self) -> None:
         """Capture baseline and start 0.5-second sampling."""
         baseline = self.sample()
@@ -79,7 +94,12 @@ class VRAMSampler:
             self._thread.join()
         values = [sample["used_mib"] for sample in self.samples]
         if not values:
-            return {"available": False, "samples": []}
+            return {
+                "available": False,
+                "samples": [],
+                "reason": "nvidia-smi sampling was unavailable.",
+                "gpu_name": self.gpu_name(),
+            }
         baseline = values[0]
         peak = max(values)
         return {
@@ -89,7 +109,111 @@ class VRAMSampler:
             "delta_mib": peak - baseline,
             "samples": self.samples,
             "note": "nvidia-smi includes other GPU processes.",
+            "gpu_name": self.gpu_name(),
         }
+
+
+class OllamaProcessSampler:
+    """Sample Ollama process placement while models remain loaded."""
+
+    def __init__(self, endpoint: str) -> None:
+        self.endpoint = endpoint
+        self.samples: list[dict[str, Any]] = []
+        self.reason: str | None = None
+        self._stop = threading.Event()
+        self._thread: Thread | None = None
+
+    def sample(self) -> None:
+        """Capture one `/api/ps` response and record unsupported payloads."""
+        payload = _ollama_json(self.endpoint)
+        if not payload:
+            self.reason = "Ollama /api/ps was unavailable."
+            return
+        models = payload.get("models")
+        if not isinstance(models, list):
+            self.reason = "Ollama /api/ps did not expose a models list."
+            return
+        self.samples.append({"time_seconds": time.perf_counter(), "models": models})
+        if not models and self.reason is None:
+            self.reason = "Ollama /api/ps exposed no loaded models during sampling."
+
+    def start(self) -> None:
+        """Start polling `/api/ps` every 0.5 seconds."""
+        started = time.perf_counter()
+
+        def collect() -> None:
+            while not self._stop.is_set():
+                payload = _ollama_json(self.endpoint)
+                if payload:
+                    models = payload.get("models")
+                    if isinstance(models, list):
+                        self.samples.append({
+                            "time_seconds": time.perf_counter() - started,
+                            "models": models,
+                        })
+                    else:
+                        self.reason = "Ollama /api/ps did not expose a models list."
+                else:
+                    self.reason = "Ollama /api/ps was unavailable."
+                self._stop.wait(0.5)
+
+        self._thread = Thread(target=collect, daemon=True)
+        self._thread.start()
+
+    def stop(self) -> dict[str, Any]:
+        """Stop polling and summarize maximum exposed memory placement."""
+        self._stop.set()
+        if self._thread:
+            self._thread.join()
+        maxima: dict[str, dict[str, int]] = {}
+        for sample in self.samples:
+            for model in sample["models"]:
+                name = model.get("name") or model.get("model")
+                if not name:
+                    continue
+                vram = model.get("size_vram")
+                system = model.get("size") - vram if isinstance(
+                    model.get("size"), (int, float)
+                ) and isinstance(vram, (int, float)) else None
+                if not isinstance(vram, (int, float)) and system is None:
+                    self.reason = (
+                        "Ollama /api/ps did not expose model VRAM/system-RAM sizes."
+                    )
+                    continue
+                maxima.setdefault(name, {})
+                if isinstance(vram, (int, float)):
+                    maxima[name]["vram_bytes"] = max(
+                        maxima[name].get("vram_bytes", 0), int(vram)
+                    )
+                if isinstance(system, (int, float)):
+                    maxima[name]["system_ram_bytes"] = max(
+                        maxima[name].get("system_ram_bytes", 0), int(system)
+                    )
+        return {
+            "available": bool(self.samples),
+            "samples": self.samples,
+            "per_model_max": maxima,
+            "reason": self.reason,
+        }
+
+
+def _format_metric(value: float | int | None, labeled: int) -> str:
+    """Render an undefined metric as an explicit no-label value."""
+    if labeled == 0 or value is None:
+        return "n/a (no reviewed labels)"
+    return f"{value:.3f}"
+
+
+def _null_undefined_metrics(metrics: dict[str, Any]) -> dict[str, Any]:
+    """Serialize denominator-zero metrics as null instead of a fake perfect score."""
+    if metrics.get("labeled") == 0:
+        return {
+            **metrics,
+            "precision": None,
+            "recall": None,
+            "inconclusive_rate": None,
+        }
+    return metrics
 
 
 def _ollama_json(endpoint: str) -> dict[str, Any]:
@@ -245,10 +369,10 @@ def _match(labels: list[dict[str, Any]], records: list[dict[str, Any]]) -> dict[
     by_category: dict[str, dict[str, Any]] = {}
     for category in ("axe", "custom", "AI"):
         category_items = [item for item in matched if item["category"] == category]
-        by_category[category] = summarize_outcomes([
+        by_category[category] = _null_undefined_metrics(summarize_outcomes([
             LabeledOutcome(item["expected_state"], item["actual"])
             for item in category_items
-        ])
+        ]))
         by_category[category]["warning"] = (
             f"Fewer than 20 reviewed labels in {category} category."
             if len(category_items) < 20 else None
@@ -263,7 +387,8 @@ def _match(labels: list[dict[str, Any]], records: list[dict[str, Any]]) -> dict[
     )["before_gating"]
     injection = [item for item in matched if "injection" in item["fixture_file"]]
     return {
-        "metrics": summary, "model_metrics_before_gating": original_summary,
+        "metrics": _null_undefined_metrics(summary),
+        "model_metrics_before_gating": _null_undefined_metrics(original_summary),
         "by_category": by_category, "cases": matched,
         "wrong": [item for item in matched if item["wrong"]],
         "unreviewed": unreviewed,
@@ -311,18 +436,29 @@ def run_mode(mode: str, pages: int, repeat: int, result_root: Path) -> dict[str,
             evaluation_mode=True,
         )
         sampler = VRAMSampler()
+        ollama_sampler = OllamaProcessSampler(
+            f"{config.ollama_url.rstrip('/')}/api/ps"
+        )
         sampling = False
         vram_result: dict[str, Any] | None = None
+        ollama_result: dict[str, Any] | None = None
 
-        def progress(message: str, *, scan_config: AppConfig = config,
-                     vram_sampler: VRAMSampler = sampler) -> None:
-            nonlocal sampling, vram_result
+        def progress(
+            message: str,
+            *,
+            scan_config: AppConfig = config,
+            vram_sampler: VRAMSampler = sampler,
+            process_sampler: OllamaProcessSampler = ollama_sampler,
+        ) -> None:
+            nonlocal sampling, vram_result, ollama_result
             if message == "ai: contextual analysis" and not sampling:
                 _unload_models(scan_config)
                 vram_sampler.start()
+                process_sampler.start()
                 sampling = True
             if message.startswith("recommend") and sampling:
                 vram_result = vram_sampler.stop()
+                ollama_result = process_sampler.stop()
                 sampling = False
 
         started = time.perf_counter()
@@ -338,7 +474,8 @@ def run_mode(mode: str, pages: int, repeat: int, result_root: Path) -> dict[str,
             "available": False,
             "samples": [],
             "note": "No AI phase ran.",
-        })
+            "reason": "No AI phase ran.",
+            })
         elapsed = time.perf_counter() - started
         server.shutdown()
         thread.join()
@@ -347,6 +484,9 @@ def run_mode(mode: str, pages: int, repeat: int, result_root: Path) -> dict[str,
         repetitions.append({
             "repeat": repeat_number, "pages": len(names), "elapsed_seconds": elapsed,
             "time_per_page": elapsed / max(1, len(names)), "vram": vram,
+            "ollama_processes_during_ai": (
+                ollama_result or ollama_sampler.stop()
+            ),
             "evaluation": _match(load_labels(), records),
             "ai_stats": asdict(scan_result.ai_stats) if scan_result.ai_stats else None,
             "records": records,
@@ -396,38 +536,73 @@ def write_results(payload: dict[str, Any], result_dir: Path) -> None:
         "before the AI baseline. Each mode/repeat uses a fresh database and output "
         "root, so benchmark cache hits should be zero unless a fixture repeats a "
         "candidate within that run.", "",
+        "Metrics with zero reviewed labels are reported as `n/a (no reviewed labels)` "
+        "and are stored as `null` in results.json. AI time includes contextual analysis "
+        "only; recommendation time is separate. Model-startup time is the first call "
+        "after a model switch, when reported by the scan statistics; remaining time is "
+        "other work.", "",
     ]
     for mode in payload["modes"]:
         latest = mode["repetitions"][-1]
         metrics = latest["evaluation"]["metrics"]
+        ai_stats = latest.get("ai_stats") or {}
+        ai_elapsed = ai_stats.get("ai_elapsed_seconds", 0)
+        recommendation_elapsed = ai_stats.get("recommendation_elapsed_seconds", 0)
+        elapsed = latest["elapsed_seconds"]
+        before_gating = latest["evaluation"]["model_metrics_before_gating"]
+        before_precision = _format_metric(before_gating["precision"], metrics["labeled"])
+        before_recall = _format_metric(before_gating["recall"], metrics["labeled"])
+        other_share = (
+            (elapsed - ai_elapsed - recommendation_elapsed)
+            / max(1e-9, elapsed)
+            * 100
+        )
         lines.extend([
             f"## {mode['mode']}",
             f"- reviewed labels: {metrics['labeled']}",
             f"- raw counts: {metrics['true_positive']} TP / "
             f"{metrics['false_positive']} FP / {metrics['false_negative']} FN",
-            f"- precision: {metrics['precision']:.3f}",
-            f"- recall: {metrics['recall']:.3f}",
+            f"- precision: {_format_metric(metrics['precision'], metrics['labeled'])}",
+            f"- recall: {_format_metric(metrics['recall'], metrics['labeled'])}",
             f"- model accuracy before gating: "
-            f"{latest['evaluation']['model_metrics_before_gating']['precision']:.3f} precision, "
-            f"{latest['evaluation']['model_metrics_before_gating']['recall']:.3f} recall",
-            f"- INCONCLUSIVE rate: {metrics['inconclusive_rate']:.3f}",
+            f"{before_precision} precision, {before_recall} recall",
+            f"- INCONCLUSIVE rate: "
+            f"{_format_metric(metrics['inconclusive_rate'], metrics['labeled'])}",
             f"- time per page: {latest['time_per_page']:.3f}s",
             f"- AI analysis time: "
-            f"{(latest.get('ai_stats') or {}).get('ai_elapsed_seconds', 0):.3f}s",
+            f"{ai_elapsed:.3f}s",
             f"- recommendation time: "
-            f"{(latest.get('ai_stats') or {}).get('recommendation_elapsed_seconds', 0):.3f}s",
+            f"{recommendation_elapsed:.3f}s",
             f"- LLM calls per page: "
-            f"{(latest.get('ai_stats') or {}).get('llm_calls', 0) / max(1, latest['pages']):.3f}",
-            f"- cache hits: {(latest.get('ai_stats') or {}).get('cache_hits', 0)}",
+            f"{ai_stats.get('llm_calls', 0) / max(1, latest['pages']):.3f}",
+            f"- cache hits: {ai_stats.get('cache_hits', 0)}",
+            f"- time share per page: AI analysis "
+            f"{ai_elapsed / max(1e-9, elapsed) * 100:.1f}%, "
+            f"recommendations {recommendation_elapsed / max(1e-9, elapsed) * 100:.1f}%, "
+            f"other work {other_share:.1f}%",
             f"- malformed/retried/evidence-rejected/low-confidence: "
-            f"{(latest.get('ai_stats') or {}).get('malformed_output_count', 0)}/"
-            f"{(latest.get('ai_stats') or {}).get('retry_count', 0)}/"
-            f"{(latest.get('ai_stats') or {}).get('invalid_evidence_ref_count', 0)}/"
-            f"{(latest.get('ai_stats') or {}).get('low_confidence_count', 0)}",
+            f"{ai_stats.get('malformed_output_count', 0)}/"
+            f"{ai_stats.get('retry_count', 0)}/"
+            f"{ai_stats.get('invalid_evidence_ref_count', 0)}/"
+            f"{ai_stats.get('low_confidence_count', 0)}",
             f"- decision changes across repeats: {len(mode['decision_changes'])}",
             f"- unreviewed labels: {len(latest['evaluation']['unreviewed'])}",
             "",
         ])
+        if mode["mode"] == "full":
+            vram = latest.get("vram", {})
+            ai_stats = latest.get("ai_stats") or {}
+            lines.extend([
+                f"- VRAM: baseline={vram.get('baseline_mib', 'unavailable')}, "
+                f"peak={vram.get('peak_mib', 'unavailable')}, "
+                f"delta={vram.get('delta_mib', 'unavailable')} MiB"
+                f" ({vram.get('reason', 'available')})",
+                f"- GPU: {vram.get('gpu_name', 'unavailable')}",
+                f"- model-startup time: "
+                f"{json.dumps(ai_stats.get('model_load_time_seconds', {}), default=str)}",
+                f"- Ollama /api/ps during AI: "
+                f"{json.dumps(latest.get('ollama_processes_during_ai', {}), default=str)}",
+            ])
         for category, category_metrics in latest["evaluation"]["by_category"].items():
             warning = (
                 f" Warning: {category_metrics['warning']}"
@@ -480,6 +655,7 @@ def main() -> None:
             "processes": _ollama_json(f"{config.ollama_url}/api/ps"),
             "model": config.model, "vision_model": config.vision_model,
             "seed": config.ollama_seed, "temperature": 0,
+            "processes_during_ai": [],
         },
         "sample_size": args.pages, "synthetic_fixture_warning": (
             "Synthetic fixtures likely overstate real-world accuracy."

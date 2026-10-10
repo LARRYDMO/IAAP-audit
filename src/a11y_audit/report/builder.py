@@ -11,6 +11,8 @@ from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+from ..coverage.checklist import build_checklist
+from ..coverage.matrix import build_matrix, matrix_counts
 from ..decision.engine import DecisionEngine
 
 _BANNED_WORDS = re.compile(r"\b(?:compliant|certified)\b", re.IGNORECASE)
@@ -26,8 +28,11 @@ def _safe_text(value: Any) -> str:
     """Convert report data to wording that does not make prohibited claims."""
     text = "" if value is None else str(value)
     return _BANNED_WORDS.sub(
-        lambda match: "meeting requirements" if match.group(0).lower() == "compliant"
-        else "officially reviewed",
+        lambda match: (
+            "meeting requirements"
+            if match.group(0).lower() == "compliant"
+            else "officially reviewed"
+        ),
         text,
     )
 
@@ -123,10 +128,15 @@ def _report_context(
     scan = conn.execute("SELECT * FROM scans WHERE id = ?", (scan_id,)).fetchone()
     if scan is None:
         raise ValueError(f"Scan {scan_id} was not found.")
-    pages = [_row_dict(row) for row in conn.execute(
-        "SELECT * FROM pages WHERE scan_id = ? ORDER BY id", (scan_id,)
-    ).fetchall()]
+    pages = [
+        _row_dict(row)
+        for row in conn.execute(
+            "SELECT * FROM pages WHERE scan_id = ? ORDER BY id", (scan_id,)
+        ).fetchall()
+    ]
     metrics = DecisionEngine(conn).metrics(scan_id)
+    matrix = build_matrix(conn, scan_id)
+    checklist = build_checklist(matrix, pages)
     return {
         "scan": _row_dict(scan),
         "pages": pages,
@@ -134,6 +144,9 @@ def _report_context(
         "inconclusive": inconclusive,
         "summary": _summary(findings, inconclusive),
         "metrics": metrics,
+        "coverage_matrix": matrix,
+        "coverage_counts": matrix_counts(matrix),
+        "manual_checklist": checklist,
         "generated_by": "a11y-audit automated pre-audit findings",
     }
 

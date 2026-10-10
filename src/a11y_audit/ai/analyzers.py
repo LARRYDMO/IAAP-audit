@@ -188,9 +188,7 @@ class AIAnalyzers:
         cached = self._cached(candidate)
         if cached:
             self.stats.cache_hits += 1
-            self._record_run(
-                candidate, page_id, analyzer, cached, cache_hit=True, response=None
-            )
+            self._record_run(candidate, page_id, analyzer, cached, cache_hit=True, response=None)
             return cached
         if not self._evidence_resolves(candidate):
             self.stats.invalid_evidence_ref_count += 1
@@ -198,7 +196,12 @@ class AIAnalyzers:
                 candidate, "One or more evidence references do not resolve."
             )
             self._record_run(
-                candidate, page_id, analyzer, decision, cache_hit=False, response=None,
+                candidate,
+                page_id,
+                analyzer,
+                decision,
+                cache_hit=False,
+                response=None,
                 evidence_rejected=True,
             )
             return decision
@@ -211,9 +214,7 @@ class AIAnalyzers:
                 _SYSTEM_PROMPT, candidate.prompt(), vision=candidate.vision
             )
             response = DecisionResponse(
-                decision=original_decision.with_confidence_threshold(
-                    self.confidence_threshold
-                ),
+                decision=original_decision.with_confidence_threshold(self.confidence_threshold),
                 original_decision=original_decision,
                 model_name=getattr(getattr(self.client, "config", None), "model", "unknown"),
                 raw_output=None,
@@ -224,21 +225,16 @@ class AIAnalyzers:
         decision = response.decision
         self.stats.llm_calls += 1
         if hasattr(self.client, "first_request_latency"):
-            self.stats.model_load_time_seconds.update(
-                self.client.first_request_latency or {}
-            )
+            self.stats.model_load_time_seconds.update(self.client.first_request_latency or {})
         self.stats.calls_per_page[page_id or 0] = self.stats.calls_per_page.get(page_id or 0, 0) + 1
         self.stats.malformed_output_count += int(response.malformed)
         self.stats.retry_count += int(response.retried)
         low_confidence = (
-            decision.decision == "INCONCLUSIVE"
-            and decision.confidence < self.confidence_threshold
+            decision.decision == "INCONCLUSIVE" and decision.confidence < self.confidence_threshold
         )
         self.stats.low_confidence_count += int(low_confidence)
         if decision.criterion != candidate.criterion:
-            decision = self._inconclusive(
-                candidate, "Model returned an unexpected WCAG criterion."
-            )
+            decision = self._inconclusive(candidate, "Model returned an unexpected WCAG criterion.")
             self._record_run(
                 candidate, page_id, analyzer, decision, cache_hit=False, response=response
             )
@@ -250,12 +246,22 @@ class AIAnalyzers:
                 "Model cited evidence outside the supplied package.",
             )
             self._record_run(
-                candidate, page_id, analyzer, decision, cache_hit=False, response=response,
+                candidate,
+                page_id,
+                analyzer,
+                decision,
+                cache_hit=False,
+                response=response,
                 evidence_rejected=True,
             )
             return decision
         self._record_run(
-            candidate, page_id, analyzer, decision, cache_hit=False, response=response,
+            candidate,
+            page_id,
+            analyzer,
+            decision,
+            cache_hit=False,
+            response=response,
             low_confidence=low_confidence,
         )
         self._store_cache(candidate, decision)
@@ -297,12 +303,12 @@ class AIAnalyzers:
                 ),
                 "parsed_decision": decision.model_dump_json(),
                 "original_decision": (
-                    response.original_decision.model_dump_json() if response else
-                    decision.model_dump_json()
+                    response.original_decision.model_dump_json()
+                    if response
+                    else decision.model_dump_json()
                 ),
                 "original_confidence": (
-                    response.original_decision.confidence if response
-                    else decision.confidence
+                    response.original_decision.confidence if response else decision.confidence
                 ),
                 "confidence": decision.confidence,
                 "final_state": decision.decision,
@@ -326,6 +332,9 @@ class AIAnalyzers:
         started = perf_counter()
         candidates = [make_candidate(element) for element in elements if _is_undecided(element)]
         candidates = [candidate for candidate in candidates if candidate is not None]
+        # Candidate construction currently carries DOM evidence only; no image bytes
+        # are attached to Ollama requests, so vision candidates must not execute.
+        candidates = [candidate for candidate in candidates if not candidate.vision]
         self.stats.candidates += len(candidates)
         decisions = [self._run(candidate, page_id, analyzer) for candidate in candidates]
         elapsed = perf_counter() - started
@@ -341,8 +350,11 @@ class AIAnalyzers:
         """Judge meaningful alt text only for images not decided by deterministic checks."""
         return self._analyze_page(
             page_id,
-            [element for element in elements if element.get("tag", "").lower() == "img"
-             and str(element.get("alt", "")).strip()],
+            [
+                element
+                for element in elements
+                if element.get("tag", "").lower() == "img" and str(element.get("alt", "")).strip()
+            ],
             lambda element: _candidate("alt-text-quality", "1.1.1", element),
             "alt_text",
         )
@@ -355,8 +367,12 @@ class AIAnalyzers:
         """Judge contextual clarity for non-empty link and button labels."""
         return self._analyze_page(
             page_id,
-            [element for element in elements if element.get("tag", "").lower() in {"a", "button"}
-             and str(element.get("text", "")).strip()],
+            [
+                element
+                for element in elements
+                if element.get("tag", "").lower() in {"a", "button"}
+                and str(element.get("text", "")).strip()
+            ],
             lambda element: _candidate("link-button-clarity", "2.4.4", element),
             "link_button_text",
         )
@@ -374,6 +390,28 @@ class AIAnalyzers:
             "form_errors",
         )
 
+    def _analyze_generic(
+        self,
+        page_id: int | None,
+        elements: list[dict[str, Any]],
+        rule_id: str,
+        criterion: str,
+        analyzer: str,
+        *,
+        vision: bool = False,
+    ) -> list[AIDecision]:
+        """Run a compact analyzer for a candidate family not decided deterministically."""
+        return self._analyze_page(
+            page_id,
+            elements,
+            lambda element: _candidate(
+                rule_id,
+                criterion,
+                {**element, "vision": element.get("vision", vision)},
+            ),
+            analyzer,
+        )
+
     def analyze_page(
         self,
         page_id: int | None,
@@ -381,6 +419,11 @@ class AIAnalyzers:
         alt_elements: list[dict[str, Any]] | None = None,
         link_button_elements: list[dict[str, Any]] | None = None,
         form_error_elements: list[dict[str, Any]] | None = None,
+        image_text_elements: list[dict[str, Any]] | None = None,
+        heading_elements: list[dict[str, Any]] | None = None,
+        label_elements: list[dict[str, Any]] | None = None,
+        language_elements: list[dict[str, Any]] | None = None,
+        color_elements: list[dict[str, Any]] | None = None,
     ) -> dict[str, list[AIDecision]]:
         """Run all contextual analyzers for one page and return grouped decisions."""
         started = perf_counter()
@@ -391,6 +434,43 @@ class AIAnalyzers:
             "alt_text": self.analyze_alt_text(page_id, alt_elements or []),
             "link_button_text": self.analyze_link_button_text(page_id, link_button_elements or []),
             "form_errors": self.analyze_form_errors(page_id, form_error_elements or []),
+            "images_of_text": self._analyze_generic(
+                page_id,
+                image_text_elements or [],
+                "images-of-text",
+                "1.4.5",
+                "images_of_text",
+                vision=True,
+            ),
+            "headings_labels": self._analyze_generic(
+                page_id,
+                heading_elements or [],
+                "heading-label-quality",
+                "2.4.6",
+                "headings_labels",
+            ),
+            "label_in_name": self._analyze_generic(
+                page_id,
+                label_elements or [],
+                "label-in-name",
+                "2.5.3",
+                "label_in_name",
+            ),
+            "language": self._analyze_generic(
+                page_id,
+                language_elements or [],
+                "page-language",
+                "3.1.1",
+                "language",
+            ),
+            "color_alone": self._analyze_generic(
+                page_id,
+                color_elements or [],
+                "color-alone",
+                "1.4.1",
+                "color_alone",
+                vision=True,
+            ),
         }
         elapsed = perf_counter() - started
         self.stats.pages += 1

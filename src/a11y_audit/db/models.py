@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS pages (
     scan_id INTEGER NOT NULL REFERENCES scans(id) ON DELETE CASCADE,
     url TEXT NOT NULL,
     title TEXT,
+    template_id TEXT,
     crawled_at TEXT,
     status TEXT NOT NULL DEFAULT 'pending'
 );
@@ -92,6 +93,19 @@ CREATE TABLE IF NOT EXISTS ai_runs (
     latency_seconds REAL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS criterion_coverage (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    scan_id INTEGER NOT NULL REFERENCES scans(id) ON DELETE CASCADE,
+    criterion TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (
+        status IN ('TESTED_AUTOMATED', 'TESTED_PARTIAL', 'NEEDS_MANUAL_REVIEW')
+    ),
+    check_ids TEXT NOT NULL,
+    evidence_ids TEXT NOT NULL,
+    notes TEXT,
+    UNIQUE(scan_id, criterion)
+);
 """
 
 
@@ -129,6 +143,9 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
     check_columns = {row[1] for row in conn.execute("PRAGMA table_info(check_results)")}
     if "criterion" not in check_columns:
         conn.execute("ALTER TABLE check_results ADD COLUMN criterion TEXT")
+    page_columns = {row[1] for row in conn.execute("PRAGMA table_info(pages)")}
+    if "template_id" not in page_columns:
+        conn.execute("ALTER TABLE pages ADD COLUMN template_id TEXT")
     ai_run_columns = {row[1] for row in conn.execute("PRAGMA table_info(ai_runs)")}
     for column, definition in (
         ("original_decision", "TEXT"),
