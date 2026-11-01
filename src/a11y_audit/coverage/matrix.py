@@ -1,5 +1,6 @@
 """Authoritative WCAG criterion coverage calculation."""
 
+import contextlib
 import csv
 import json
 import re
@@ -12,9 +13,11 @@ import yaml
 from ..checks.rules import EMITTED_RULE_IDS
 from ..db import repo
 
-_STATES = {"PASS", "FAIL", "INCONCLUSIVE"}
+_STATES = {"PASS", "FAIL", "INCONCLUSIVE", "NEEDS_REVIEW"}
 # Empty until measured precision is established on reviewed labels.
 AUTOMATED_ALLOWLIST: set[str] = set()
+
+
 def load_criteria(path: str | Path = "config/wcag22_criteria.yaml") -> list[dict[str, Any]]:
     """Load and validate the WCAG A/AA inventory."""
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
@@ -41,27 +44,149 @@ def build_matrix(
     conn: sqlite3.Connection,
     scan_id: int,
     criteria_path: str | Path = "config/wcag22_criteria.yaml",
+    page_set: Any | None = None,
 ) -> list[dict[str, Any]]:
     """Compute one honest status for every criterion in the inventory."""
+    from ..pageset import PageSet
+
     criteria = load_criteria(criteria_path)
+
+    if page_set is None:
+        try:
+            page_set = PageSet.from_db(conn, scan_id)
+        except Exception:
+            page_set = None
+
+    # Load page render qualities to ensure only inspectable pages support PASS outcomes
+    try:
+        page_rows = conn.execute(
+            "SELECT id, url, render_quality, status FROM pages WHERE scan_id = ?",
+            (scan_id,),
+        ).fetchall()
+        p_rq_col = "p.render_quality"
+    except sqlite3.OperationalError:
+        page_rows = conn.execute(
+            "SELECT id, url, 'OK' AS render_quality, 'completed' AS status "
+            "FROM pages WHERE scan_id = ?",
+            (scan_id,),
+        ).fetchall()
+        p_rq_col = "'OK' AS render_quality"
+
+    if page_set is not None and page_set.sampled_count > 0:
+        total_sampled_pages = page_set.sampled_count
+        x_embedded = page_set.opaque_count
+        n_comparable = page_set.inspectable_count
+        ok_page_ids = {p["id"] for p in page_set.inspectable if isinstance(p, dict) and "id" in p}
+    else:
+        # Fallback if page_set was not provided
+        inspected_rows = [
+            r for r in page_rows if str(r["status"] or "").lower() != "skipped_template_cluster"
+        ]
+        total_sampled_pages = len(inspected_rows) or len(page_rows)
+        ok_page_ids = {
+            row["id"] for row in inspected_rows if (row["render_quality"] or "OK") == "OK"
+        }
+        x_embedded = sum(
+            1 for row in inspected_rows if row["render_quality"] == "EMBEDDED_DOCUMENT_OPAQUE"
+        )
+        n_comparable = len(ok_page_ids)
+
     executed: dict[str, list[sqlite3.Row]] = {}
-    for row in conn.execute(
-        """
-        SELECT cr.criterion, cr.rule_id, cr.result, cr.detail
+    query = f"""
+        SELECT cr.criterion, cr.rule_id, cr.result, cr.detail, cr.page_id, {p_rq_col}
         FROM check_results cr JOIN pages p ON p.id = cr.page_id
         WHERE p.scan_id = ? AND cr.criterion IS NOT NULL
-        """,
-        (scan_id,),
-    ).fetchall():
-        if row["result"] in _STATES | {"NOT_APPLICABLE"}:
+        UNION ALL
+        SELECT scr.criterion, scr.rule_id, scr.result, scr.detail,
+               NULL AS page_id, 'OK' AS render_quality
+        FROM scan_check_results scr
+        WHERE scr.scan_id = ? AND scr.criterion IS NOT NULL
+    """
+    for row in conn.execute(query, (scan_id, scan_id)).fetchall():
+        if row["result"] in _STATES | {"NOT_APPLICABLE", "NOT_TESTED"}:
             executed.setdefault(row["criterion"], []).append(row)
+    all_fps_by_criterion: set[str] = set()
+    dismissed_findings_by_criterion: set[str] = set()
+    findings_by_criterion: dict[str, list[dict[str, Any]]] = {}
+
+    doc_rows = []
+    with contextlib.suppress(Exception):
+        doc_rows = conn.execute(
+            "SELECT * FROM document_audits WHERE scan_id = ?",
+            (scan_id,),
+        ).fetchall()
+    total_docs = len(doc_rows)
+    fetched_docs = [
+        d
+        for d in doc_rows
+        if (d["file_size_bytes"] or 0) > 0
+        and "could not fetch" not in str(d["raw_details"] or "").lower()
+    ]
+    failed_fetch_docs = [d for d in doc_rows if d not in fetched_docs]
+    n_fetched = len(fetched_docs)
+    m_failed_fetch = len(failed_fetch_docs)
+
+    doc_has_title_fail = any(
+        not d["has_title"] or not d["display_doc_title"] for d in fetched_docs
+    )
+    doc_has_lang_fail = any(
+        not d["catalog_lang"] or not d["lang_match"] for d in fetched_docs
+    )
+    doc_has_lang_review = any(
+        "pdf-embedded-lang-parts" in (d["raw_details"] or "")
+        or (d["detected_lang"] in ("hi", "mr") and d["catalog_lang"] == "en")
+        or not d["detected_lang"]
+        for d in fetched_docs
+    )
+    doc_has_tag_fail = any(not d["is_tagged"] for d in fetched_docs)
+    doc_has_form_fail = any(d["forms_have_tooltips"] == 0 for d in fetched_docs)
+
+    for row in conn.execute(
+        """
+        SELECT f.wcag_criterion, f.status, f.severity, f.triage_verdict,
+               COALESCE(cr.result, scr.result, 'FAIL') AS check_result_state
+        FROM findings f
+        LEFT JOIN check_results cr ON f.check_result_id = cr.id
+        LEFT JOIN pages p ON cr.page_id = p.id
+        LEFT JOIN scan_check_results scr ON f.scan_check_result_id = scr.id
+        WHERE f.wcag_criterion IS NOT NULL
+          AND (p.scan_id = ? OR scr.scan_id = ?)
+        """,
+        (scan_id, scan_id),
+    ).fetchall():
+        crit = str(row["wcag_criterion"] or "").strip()
+        if crit:
+            findings_by_criterion.setdefault(crit, []).append(dict(row))
+            status_val = str(row["status"] or "").upper()
+            verdict_val = str(row["triage_verdict"] or "").lower()
+            if status_val == "LIKELY_FALSE_POSITIVE" or verdict_val == "likely_false_positive":
+                dismissed_findings_by_criterion.add(crit)
+
+    for crit, f_list in findings_by_criterion.items():
+        open_cnt = sum(
+            1
+            for f in f_list
+            if str(f.get("status") or "").upper()
+            not in ("LIKELY_FALSE_POSITIVE", "AI_ERROR", "RESOLVED")
+            and str(f.get("triage_verdict") or "").lower() != "likely_false_positive"
+        )
+        fp_cnt = sum(
+            1
+            for f in f_list
+            if str(f.get("status") or "").upper() == "LIKELY_FALSE_POSITIVE"
+            or str(f.get("triage_verdict") or "").lower() == "likely_false_positive"
+        )
+        if fp_cnt > 0 and open_cnt == 0:
+            all_fps_by_criterion.add(crit)
+
     matrix: list[dict[str, Any]] = []
     for criterion in criteria:
         criterion_id = criterion["id"]
         rows = executed.get(criterion_id, [])
         configured = set(criterion.get("checks", []))
         rows = [
-            row for row in rows
+            row
+            for row in rows
             if row["rule_id"] in configured
             or any(
                 check_id.startswith("axe-tag:")
@@ -76,44 +201,434 @@ def build_matrix(
             for evidence in conn.execute(
                 """
                 SELECT DISTINCT e.id FROM evidence e
-                JOIN check_results cr ON e.page_id = cr.page_id
-                JOIN pages p ON p.id = cr.page_id
-                WHERE p.scan_id = ? AND cr.criterion = ?
+                JOIN findings f ON e.finding_id = f.id
+                WHERE f.wcag_criterion = ?
+                LIMIT 20
                 """,
-                (scan_id, criterion_id),
+                (criterion_id,),
             ).fetchall()
         ]
-        if not rows:
-            status = "NEEDS_MANUAL_REVIEW"
-            notes = "No check for this criterion executed on this scan."
-        elif "INCONCLUSIVE" in results:
-            status = "TESTED_PARTIAL"
-            notes = "A check executed but could not fully decide the criterion."
-        elif (
-            criterion_id in AUTOMATED_ALLOWLIST
-            and criterion.get("automation") == "AUTOMATED"
-            and not criterion.get("vision_required")
-        ):
-            status = "TESTED_AUTOMATED"
-            notes = "An allowlisted configured check executed and decided."
-        elif criterion.get("automation") == "MANUAL_REVIEW":
-            status = "TESTED_PARTIAL"
-            notes = "Automated signals exist, but human review is still required."
+        evidence_paths = [
+            evidence["file_path"]
+            for evidence in conn.execute(
+                """
+                SELECT DISTINCT e.file_path FROM evidence e
+                JOIN findings f ON e.finding_id = f.id
+                WHERE f.wcag_criterion = ? AND e.file_path IS NOT NULL
+                LIMIT 5
+                """,
+                (criterion_id,),
+            ).fetchall()
+        ]
+        # Separate capability, execution status, audit outcome, and manual review need
+        default_auto = criterion.get("automation", "MANUAL_REVIEW")
+        if default_auto == "AUTOMATED" and not criterion.get("vision_required"):
+            capability = "AUTOMATED"
+        elif default_auto == "MANUAL_REVIEW" and not configured:
+            capability = "MANUAL"
         else:
+            capability = "PARTIAL"
+
+        # Evaluate inspectable page execution coverage per aggregation rule
+        has_scan_level_check = any(row["page_id"] is None for row in rows)
+        ok_pages_executed = {
+            row["page_id"]
+            for row in rows
+            if row["page_id"] in ok_page_ids
+            and row["result"] not in ("NOT_TESTED", "NOT_APPLICABLE")
+        }
+        if has_scan_level_check and any(
+            row["page_id"] is None and row["result"] not in ("NOT_TESTED", "NOT_APPLICABLE")
+            for row in rows
+        ):
+            n_ok = n_comparable if n_comparable >= 1 else 1
+        else:
+            n_ok = len(ok_pages_executed)
+
+        # Pages executed count (for criteria with PDF document evaluation, count documents if 0)
+        doc_eval_criteria = {"2.4.2", "3.1.1", "3.1.2", "1.3.1", "4.1.2"}
+        if n_ok == 0 and n_fetched > 0 and criterion_id in doc_eval_criteria:
+            pages_executed = n_fetched
+        else:
+            pages_executed = n_ok
+
+        # Inspect active findings mapped to this criterion
+        active_f = [
+            f
+            for f in findings_by_criterion.get(criterion_id, [])
+            if str(f.get("status") or "").upper()
+            not in ("LIKELY_FALSE_POSITIVE", "AI_ERROR", "RESOLVED")
+            and str(f.get("triage_verdict") or "").lower() != "likely_false_positive"
+        ]
+        has_review_finding = any(
+            str(f.get("status") or "").upper() in ("REVIEW", "NEEDS_REVIEW", "INCONCLUSIVE")
+            or str(f.get("check_result_state") or "").upper() in ("NEEDS_REVIEW", "INCONCLUSIVE")
+            for f in active_f
+        )
+        has_fail_finding = any(
+            (
+                str(f.get("status") or "").upper() in ("OPEN", "FAIL")
+                or str(f.get("check_result_state") or "").upper() == "FAIL"
+            )
+            and str(f.get("status") or "").upper() not in ("REVIEW", "NEEDS_REVIEW", "INCONCLUSIVE")
+            for f in active_f
+        )
+        has_fail_check_result = "FAIL" in results and (criterion_id not in all_fps_by_criterion)
+        has_review_check_result = "NEEDS_REVIEW" in results or "INCONCLUSIVE" in results
+
+        # Document evaluation roll-up for 2.4.2, 3.1.1, 3.1.2, 1.3.1, 4.1.2
+        if n_fetched > 0:
+            if (
+                (criterion_id == "2.4.2" and doc_has_title_fail)
+                or (criterion_id == "3.1.1" and doc_has_lang_fail)
+                or (criterion_id == "1.3.1" and doc_has_tag_fail)
+                or (criterion_id == "4.1.2" and doc_has_form_fail)
+            ):
+                has_fail_finding = True
+            elif criterion_id == "3.1.2" and doc_has_lang_review:
+                has_review_finding = True
+
+        # Enforce Worst-Of Aggregation
+        # 1. Any FAIL finding or FAIL check_result -> FAIL
+        if has_fail_finding or has_fail_check_result:
+            audit_outcome = "FAIL"
+            execution_status = "EXECUTED"
+            manual_review_needed = "YES"
             status = "TESTED_PARTIAL"
-            notes = "The configured automation is partial or requires additional review."
+
+        # 2. Any REVIEW finding, review check_result, or AI-dismissed finding -> NEEDS_REVIEW
+        elif (
+            (
+                has_review_finding
+                or has_review_check_result
+                or criterion_id in all_fps_by_criterion
+                or criterion_id in dismissed_findings_by_criterion
+            )
+            or criterion_id == "1.4.1"
+            and rows
+        ):
+            audit_outcome = "NEEDS_REVIEW"
+            execution_status = "EXECUTED"
+            manual_review_needed = "YES"
+            status = "TESTED_PARTIAL"
+
+        # 3. Cross-page criteria require >= 2 inspected comparable pages
+        elif criterion_id in {"3.2.3", "3.2.4", "3.2.6", "2.4.5"} and n_comparable < 2:
+            audit_outcome = "NOT_TESTED"
+            execution_status = "NOT_EXECUTED"
+            manual_review_needed = "YES"
+            status = "NEEDS_MANUAL_REVIEW"
+
+        # 4. 3.3.1 & 3.3.3: PASS only if an error state was actually triggered and observed
+        elif criterion_id in {"3.3.1", "3.3.3"}:
+            error_triggered = any(
+                bool(json.loads(r["detail"] or "{}").get("error_state_triggered"))
+                or bool(json.loads(r["detail"] or "{}").get("error_observed"))
+                for r in rows
+            )
+            has_form_controls = any(
+                (json.loads(r["detail"] or "{}").get("controlCount", 0) > 0)
+                or (json.loads(r["detail"] or "{}").get("form_controls_count", 0) > 0)
+                or (json.loads(r["detail"] or "{}").get("inputCount", 0) > 0)
+                or (json.loads(r["detail"] or "{}").get("formCount", 0) > 0)
+                for r in rows
+            )
+            if error_triggered and "PASS" in results and pages_executed >= 1:
+                audit_outcome = "PASS"
+                execution_status = "EXECUTED"
+                manual_review_needed = "OPTIONAL" if capability == "AUTOMATED" else "YES"
+                status = "TESTED_PARTIAL"
+            elif not has_form_controls and all(
+                r["result"] == "NOT_APPLICABLE" for r in rows if r["result"] != "NOT_TESTED"
+            ):
+                audit_outcome = "NOT_APPLICABLE"
+                execution_status = "EXECUTED"
+                manual_review_needed = "NO"
+                status = "TESTED_PARTIAL"
+            else:
+                audit_outcome = "NOT_TESTED"
+                execution_status = "NOT_EXECUTED"
+                manual_review_needed = "YES"
+                status = "NEEDS_MANUAL_REVIEW"
+
+        # 5. 1.3.1 can NEVER be N/A on an inspected page with content
+        elif criterion_id == "1.3.1":
+            if "PASS" in results and pages_executed >= 1:
+                audit_outcome = "PASS"
+                execution_status = "EXECUTED"
+                manual_review_needed = "OPTIONAL" if capability == "AUTOMATED" else "YES"
+                status = "TESTED_PARTIAL"
+            else:
+                audit_outcome = "NOT_TESTED"
+                execution_status = "NOT_EXECUTED" if pages_executed == 0 else "EXECUTED"
+                manual_review_needed = "YES"
+                status = "NEEDS_MANUAL_REVIEW"
+
+        # 6. 3.3.2 is N/A ONLY IF no form controls were found
+        elif criterion_id == "3.3.2":
+            has_form_controls = any(
+                r["result"] in ("PASS", "FAIL", "NEEDS_REVIEW")
+                or (json.loads(r["detail"] or "{}").get("controlCount", 0) > 0)
+                or (json.loads(r["detail"] or "{}").get("form_controls_count", 0) > 0)
+                or (json.loads(r["detail"] or "{}").get("inputCount", 0) > 0)
+                for r in rows
+            )
+            if has_form_controls and pages_executed >= 1:
+                audit_outcome = "PASS"
+                execution_status = "EXECUTED"
+                manual_review_needed = "OPTIONAL" if capability == "AUTOMATED" else "YES"
+                status = "TESTED_PARTIAL"
+            elif not has_form_controls:
+                audit_outcome = "NOT_APPLICABLE"
+                execution_status = "EXECUTED"
+                manual_review_needed = "NO"
+                status = "TESTED_PARTIAL"
+            else:
+                audit_outcome = "NOT_TESTED"
+                execution_status = "NOT_EXECUTED"
+                manual_review_needed = "YES"
+                status = "NEEDS_MANUAL_REVIEW"
+
+        # 7. PASS if checks executed and passed on at least 1 ok page
+        elif "PASS" in results and pages_executed >= 1:
+            audit_outcome = "PASS"
+            execution_status = "EXECUTED"
+            manual_review_needed = "OPTIONAL" if capability == "AUTOMATED" else "YES"
+            status = (
+                "TESTED_AUTOMATED"
+                if (capability == "AUTOMATED" and criterion_id in AUTOMATED_ALLOWLIST)
+                else "TESTED_PARTIAL"
+            )
+
+        # 8. NOT_APPLICABLE if purely inapplicable checks
+        elif "NOT_APPLICABLE" in results and not (results - {"NOT_APPLICABLE"}):
+            has_proof = any(
+                bool(json.loads(r["detail"] or "{}").get("selectors_checked"))
+                or bool(json.loads(r["detail"] or "{}").get("proof"))
+                for r in rows
+            )
+            if pages_executed >= 1 or has_proof:
+                audit_outcome = "NOT_APPLICABLE"
+                execution_status = "EXECUTED"
+                manual_review_needed = "NO"
+                status = "TESTED_PARTIAL"
+            else:
+                audit_outcome = "NOT_TESTED"
+                execution_status = "NOT_EXECUTED"
+                manual_review_needed = "YES"
+                status = "NEEDS_MANUAL_REVIEW"
+
+        # 9. Otherwise NOT_TESTED
+        else:
+            execution_status = "NOT_EXECUTED" if not rows else "EXECUTED"
+            audit_outcome = "NOT_TESTED"
+            manual_review_needed = "YES"
+            status = "NEEDS_MANUAL_REVIEW"
+
+        # Invariant Guard 1: Outcome can NEVER be PASS or N/A if findings/review items exist
+        if audit_outcome in ("PASS", "NOT_APPLICABLE", "N/A"):
+            if has_fail_finding or has_fail_check_result:
+                audit_outcome = "FAIL"
+                execution_status = "EXECUTED"
+                manual_review_needed = "YES"
+                status = "TESTED_PARTIAL"
+            elif (
+                has_review_finding
+                or has_review_check_result
+                or criterion_id in all_fps_by_criterion
+                or criterion_id in dismissed_findings_by_criterion
+            ):
+                audit_outcome = "NEEDS_REVIEW"
+                execution_status = "EXECUTED"
+                manual_review_needed = "YES"
+                status = "TESTED_PARTIAL"
+
+        # Invariant Guard 2: outcome PASS requires pages_executed >= 1 and evidence for the check.
+        # pages_executed == 0 yields NOT_TESTED.
+        if audit_outcome == "PASS":
+            if pages_executed < 1 or ("PASS" not in results and total_docs == 0):
+                audit_outcome = "NOT_TESTED"
+                execution_status = "NOT_EXECUTED"
+                manual_review_needed = "YES"
+                status = "NEEDS_MANUAL_REVIEW"
+                notes = "No automated checks executed with passing evidence on inspected pages."
+
+        # Invariant Guard 3: N/A requires recorded selectors proving absence or pages >= 1
+        elif audit_outcome in ("NOT_APPLICABLE", "N/A"):
+            has_proof = any(
+                bool(json.loads(r["detail"] or "{}").get("selectors_checked"))
+                or bool(json.loads(r["detail"] or "{}").get("proof"))
+                for r in rows
+            )
+            if pages_executed == 0 and not has_proof:
+                audit_outcome = "NOT_TESTED"
+                execution_status = "NOT_EXECUTED"
+                manual_review_needed = "YES"
+                status = "NEEDS_MANUAL_REVIEW"
+                notes = (
+                    "Feature absence could not be proved with recorded selectors; "
+                    "manual verification required."
+                )
+
+        # State sample coverage and embedded uninspectable document notices
+        doc_eval_criteria = {"1.3.1", "2.4.2", "3.1.1", "3.1.2"}
+        if total_docs > 0:
+            if criterion_id in doc_eval_criteria:
+                doc_note_part = f"documents: {n_fetched} fetched, {m_failed_fetch} failed"
+                if total_sampled_pages > 0:
+                    sample_note = (
+                        f"evaluated on {n_ok} of {total_sampled_pages} pages ({doc_note_part})."
+                    )
+                else:
+                    sample_note = f"{doc_note_part}."
+            else:
+                sample_note = (
+                    f"evaluated on {n_ok} of {total_sampled_pages} pages and "
+                    f"{n_fetched} PDF document(s)."
+                    if total_sampled_pages > 0
+                    else f"evaluated on {n_fetched} PDF document(s)."
+                )
+        else:
+            sample_note = (
+                f"evaluated on {n_ok} of {total_sampled_pages} pages."
+                if total_sampled_pages > 0
+                else ""
+            )
+        if x_embedded > 0 and total_sampled_pages > 0:
+            sample_note += (
+                f" {x_embedded} of {total_sampled_pages} sampled pages were embedded documents "
+                "that could not be inspected."
+            )
+
+        # Construct short, complete notes without repeated boilerplate
+        if criterion_id in {"3.2.3", "3.2.4", "3.2.6", "2.4.5"} and n_comparable < 2:
+            notes = (
+                f"Cross-page evaluation requires at least 2 inspected comparable pages; "
+                f"{n_comparable} page(s) inspected."
+            )
+        elif audit_outcome == "FAIL":
+            notes = "Automated checks detected accessibility violations."
+        elif audit_outcome == "NEEDS_REVIEW":
+            if criterion_id == "3.1.2" and total_docs > 0 and doc_has_lang_review:
+                notes = (
+                    "Embedded Hindi/Marathi documents identified on English host pages; "
+                    "requires human review of language switching (SC 3.1.2)."
+                )
+            elif criterion_id in all_fps_by_criterion:
+                notes = (
+                    "Dismissed findings do not settle the criterion; "
+                    "other findings or required manual checks remain unresolved, "
+                    "so expert verification is still required."
+                )
+            elif criterion_id in dismissed_findings_by_criterion:
+                notes = "Finding dismissed by AI triage; expert auditor verification required."
+            elif criterion_id == "1.4.4" and (has_review_check_result or has_review_finding):
+                notes = "Embedded viewer controls require review for zoom and resize conformance."
+            else:
+                notes = "Automated signals captured; expert auditor verification required."
+        elif audit_outcome == "PASS":
+            if capability == "AUTOMATED" and criterion_id in AUTOMATED_ALLOWLIST:
+                notes = "Automated checks executed and satisfied all configured rules."
+            elif criterion_id == "1.3.1":
+                notes = "Content structure and semantic relationships programmatically exposed."
+            elif criterion_id == "3.3.2":
+                notes = "Form controls and labels are programmatically associated."
+            else:
+                notes = "Automated checks passed all configured rules."
+        elif audit_outcome == "NOT_APPLICABLE":
+            if criterion_id in {"3.3.1", "3.3.2", "3.3.3"}:
+                notes = (
+                    "No form controls found on inspected pages "
+                    "(checked input, select, textarea, [role=textbox], [role=combobox])."
+                )
+            elif criterion_id == "2.5.7":
+                notes = (
+                    "No draggable elements found on inspected pages "
+                    "(checked [draggable=true], [role=slider], input[type=range], .draggable)."
+                )
+            elif criterion_id == "3.3.8":
+                notes = (
+                    "No login or authentication inputs found on inspected pages "
+                    "(checked input[type=password], [autocomplete*=password], "
+                    "[autocomplete=username])."
+                )
+            elif criterion_id == "4.1.3":
+                notes = (
+                    "No status messages or live regions found on inspected pages "
+                    "(checked [role=status], [role=alert], [aria-live], output)."
+                )
+            elif criterion_id == "3.3.7":
+                notes = (
+                    "No multi-step forms found on inspected pages "
+                    "(checked form, [role=form], .step, .wizard)."
+                )
+            elif criterion_id == "2.1.4":
+                notes = (
+                    "No single-character key handlers detected on inspected pages "
+                    "(checked [accesskey], [data-key-shortcut], [data-hotkey])."
+                )
+            elif criterion_id == "2.5.4":
+                notes = (
+                    "No devicemotion or orientation listeners detected on inspected pages "
+                    "(checked DeviceMotionEvent, DeviceOrientationEvent)."
+                )
+            elif criterion_id == "1.3.5":
+                notes = (
+                    "No personal-data inputs found on inspected pages "
+                    "(checked input[autocomplete*=name/email/tel/address], input[type=email/tel])."
+                )
+            else:
+                row_proof = next(
+                    (
+                        json.loads(r["detail"] or "{}").get("proof")
+                        for r in rows
+                        if r["detail"] and json.loads(r["detail"] or "{}").get("proof")
+                    ),
+                    None,
+                )
+                row_selectors = next(
+                    (
+                        json.loads(r["detail"] or "{}").get("selectors_checked")
+                        for r in rows
+                        if r["detail"] and json.loads(r["detail"] or "{}").get("selectors_checked")
+                    ),
+                    None,
+                )
+                if row_proof and row_selectors:
+                    sel_display = ", ".join(row_selectors[:4])
+                    notes = f"{row_proof.capitalize()} (checked {sel_display})."
+                elif row_proof:
+                    notes = f"{row_proof.capitalize()} on inspected pages."
+                else:
+                    notes = "Feature or content type not present on inspected pages."
+        else:
+            notes = "No automated check executed for this criterion on sampled pages."
+
+        doc_eval_criteria = {"1.3.1", "2.4.2", "3.1.1", "3.1.2"}
+        if criterion_id in doc_eval_criteria and total_docs > 0:
+            doc_str = f"documents: {n_fetched} fetched, {m_failed_fetch} failed"
+            if doc_str not in notes:
+                notes = f"{notes} ({doc_str})" if notes else f"{doc_str}."
+
         matrix.append(
             {
                 "criterion": criterion_id,
                 "title": criterion["title"],
                 "level": criterion["level"],
                 "principle": criterion["principle"],
-                "default_automation": criterion.get("automation", "MANUAL_REVIEW"),
+                "capability": capability,
+                "execution_status": execution_status,
+                "audit_outcome": audit_outcome,
+                "pages_executed": pages_executed,
+                "manual_review_needed": manual_review_needed,
+                "default_automation": default_auto,
                 "status": status,
                 "check_ids": check_ids,
                 "evidence_ids": evidence_ids,
+                "evidence_paths": evidence_paths,
                 "manual_steps": criterion.get("steps", []),
                 "notes": notes,
+                "sample_note": sample_note,
             }
         )
     repo.replace_criterion_coverage(conn, scan_id, matrix)
@@ -132,7 +647,17 @@ def export_matrix_csv(matrix: list[dict[str, Any]], output_path: str | Path) -> 
     """Export the matrix as a portable CSV file."""
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fields = ["criterion", "title", "level", "principle", "status", "check_ids", "notes"]
+    fields = [
+        "criterion",
+        "title",
+        "level",
+        "principle",
+        "pages_executed",
+        "status",
+        "audit_outcome",
+        "check_ids",
+        "notes",
+    ]
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()

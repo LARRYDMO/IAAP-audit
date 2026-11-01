@@ -1,6 +1,8 @@
 """Configuration loading from YAML files."""
 
+import os
 from pathlib import Path
+from typing import Any
 
 import yaml
 from pydantic import BaseModel
@@ -24,16 +26,67 @@ class AppConfig(BaseModel):
     database_path: str = "data/a11y_audit.db"
     output_dir: str = "output"
     evaluation_mode: bool = False
+    skip_link_max_focusables: int = 5
+    axe_incomplete_cap_per_rule: int = 20
+    ai_analysis_enabled: bool = False
+    hosted_vision_model: str | None = None
+    hosted_vision_api_url: str | None = None
+    hosted_vision_api_key: str | None = None
+    use_hosted_vision: bool = False
+    redact_evidence: bool = True
+
+
+_AI_TRUE = frozenset({"1", "true", "yes", "on"})
+_AI_FALSE = frozenset({"0", "false", "no", "off", ""})
+
+
+def parse_ai_env_value(value: str | None) -> bool | None:
+    """Parse AI_ANALYSIS_ENABLED.
+    True for 1/true; False for 0/false; None if unset or unrecognized.
+    """
+    if value is None:
+        return None
+    cleaned = value.strip().lower()
+    if cleaned in _AI_TRUE:
+        return True
+    if cleaned in _AI_FALSE:
+        return False
+    # Unrecognized values should be treated as not set
+    return None
+
+
+def resolve_ai_enabled(
+    *,
+    cli_ai: bool = False,
+    cli_no_ai: bool = False,
+    config: AppConfig | None = None,
+) -> bool:
+    """Resolve whether AI analysis should run.
+
+    Precedence: ``--no-ai`` > ``--ai`` > environment/YAML on ``config`` > disabled.
+    """
+    if cli_no_ai:
+        return False
+    if cli_ai:
+        return True
+    if config is not None:
+        return bool(config.ai_analysis_enabled)
+    return False
 
 
 def load_config(config_path: str | Path = "config/default.yaml") -> AppConfig:
     """Load configuration from a YAML file.
 
     Falls back to defaults if the file does not exist.
+    Environment ``AI_ANALYSIS_ENABLED`` overrides the YAML value.
     """
     path = Path(config_path)
     if not path.exists():
-        return AppConfig()
-    with open(path, encoding="utf-8") as f:
-        data = yaml.safe_load(f) or {}
+        data: dict[str, Any] = {}
+    else:
+        with open(path, encoding="utf-8") as f:
+            data = yaml.safe_load(f) or {}
+    env_ai = parse_ai_env_value(os.getenv("AI_ANALYSIS_ENABLED"))
+    if env_ai is not None:
+        data["ai_analysis_enabled"] = env_ai
     return AppConfig(**data)

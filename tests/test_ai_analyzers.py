@@ -112,6 +112,7 @@ def test_low_confidence_telemetry_keeps_original_decision_and_final_state(tmp_pa
     conn, page_id = _evidence_db(tmp_path)
     client = FakeClient()
     original = client.decide
+
     def low_confidence(system, user, vision=False):
         return original(system, user, vision=vision).model_copy(
             update={"decision": "FAIL", "confidence": 0.2}

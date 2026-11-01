@@ -1,0 +1,8 @@
+[
+  {
+    "rule_id": "button-name",
+    "criterion": "4.1.2",
+    "outcome": "FAIL",
+    "severity": "HIGH"
+  }
+]

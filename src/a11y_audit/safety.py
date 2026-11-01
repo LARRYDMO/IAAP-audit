@@ -5,6 +5,20 @@ import socket
 from pathlib import Path
 from urllib.parse import urlparse
 
+from .url_utils import sanitize_html_snippet, sanitize_text, sanitize_url
+
+__all__ = [
+    "SafetyError",
+    "load_authorized_domains",
+    "is_domain_authorized",
+    "is_safe_ip",
+    "resolve_and_check_host",
+    "is_test_staging_url",
+    "sanitize_url",
+    "sanitize_html_snippet",
+    "sanitize_text",
+]
+
 
 class SafetyError(ValueError):
     """Raised when a URL fails authorization or SSRF safety checks."""
@@ -39,11 +53,7 @@ def is_safe_ip(ip_str: str) -> bool:
     """Return True if the IP is not private, loopback, link-local, or cloud metadata."""
     ip = ipaddress.ip_address(ip_str)
     return not (
-        ip.is_private
-        or ip.is_loopback
-        or ip.is_link_local
-        or ip.is_reserved
-        or ip.is_multicast
+        ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast
     )
 
 
@@ -54,6 +64,18 @@ def resolve_and_check_host(hostname: str) -> bool:
     except socket.gaierror:
         return False
     return bool(infos) and all(is_safe_ip(info[4][0]) for info in infos)
+
+
+TEST_STAGING_PATTERNS = frozenset(
+    {"xss-test", "mass-assign", "security-audit", "verify-test", "security-tester"}
+)
+
+
+def is_test_staging_url(url: str) -> bool:
+    """Return True if the URL path, query, or hostname matches test/staging fixture patterns."""
+    parsed = urlparse(url)
+    target = f"{parsed.hostname or ''}/{parsed.path or ''}?{parsed.query or ''}".lower()
+    return any(pattern in target for pattern in TEST_STAGING_PATTERNS)
 
 
 def validate_url(url: str, authorized: set[str]) -> None:

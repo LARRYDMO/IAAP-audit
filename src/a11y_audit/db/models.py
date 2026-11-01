@@ -2,6 +2,27 @@
 
 import sqlite3
 from pathlib import Path
+from time import perf_counter
+
+
+class InstrumentedConnection(sqlite3.Connection):
+    """SQLite connection that records time spent committing writes."""
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)
+        self.commit_seconds = 0.0
+        self.defer_commits = False
+
+    def commit(self) -> None:
+        """Commit the active transaction and accumulate its elapsed time."""
+        if self.defer_commits:
+            return
+        started = perf_counter()
+        try:
+            super().commit()
+        finally:
+            self.commit_seconds += perf_counter() - started
+
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS scans (
@@ -10,7 +31,8 @@ CREATE TABLE IF NOT EXISTS scans (
     status TEXT NOT NULL DEFAULT 'pending',
     urls TEXT NOT NULL,
     config_json TEXT,
-    output_dir TEXT
+    output_dir TEXT,
+    runtime_seconds REAL
 );
 
 CREATE TABLE IF NOT EXISTS pages (
@@ -20,6 +42,8 @@ CREATE TABLE IF NOT EXISTS pages (
     title TEXT,
     template_id TEXT,
     crawled_at TEXT,
+    render_quality TEXT,
+    render_reasons TEXT,
     status TEXT NOT NULL DEFAULT 'pending'
 );
 
@@ -28,7 +52,28 @@ CREATE TABLE IF NOT EXISTS check_results (
     page_id INTEGER NOT NULL REFERENCES pages(id) ON DELETE CASCADE,
     rule_id TEXT NOT NULL,
     criterion TEXT,
-    result TEXT NOT NULL CHECK (result IN ('PASS', 'FAIL', 'NOT_APPLICABLE', 'INCONCLUSIVE')),
+    result TEXT NOT NULL CHECK (
+        result IN (
+            'PASS', 'FAIL', 'NOT_APPLICABLE', 'INCONCLUSIVE',
+            'NEEDS_REVIEW', 'NOT_TESTED', 'ERROR', 'SKIPPED', 'AI_ERROR'
+        )
+    ),
+    confidence REAL,
+    detail TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS scan_check_results (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    scan_id INTEGER NOT NULL REFERENCES scans(id) ON DELETE CASCADE,
+    rule_id TEXT NOT NULL,
+    criterion TEXT,
+    result TEXT NOT NULL CHECK (
+        result IN (
+            'PASS', 'FAIL', 'NOT_APPLICABLE', 'INCONCLUSIVE',
+            'NEEDS_REVIEW', 'NOT_TESTED', 'ERROR', 'SKIPPED', 'AI_ERROR'
+        )
+    ),
     confidence REAL,
     detail TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -37,16 +82,41 @@ CREATE TABLE IF NOT EXISTS check_results (
 CREATE TABLE IF NOT EXISTS findings (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     public_id TEXT,
+    occurrence_id TEXT,
     check_result_id INTEGER REFERENCES check_results(id) ON DELETE SET NULL,
+    scan_check_result_id INTEGER REFERENCES scan_check_results(id) ON DELETE SET NULL,
     fingerprint TEXT NOT NULL,
     component_id TEXT,
     template_id TEXT,
     occurrence_count INTEGER NOT NULL DEFAULT 1,
     severity TEXT,
+    priority TEXT,
+    impact TEXT,
+    status TEXT NOT NULL DEFAULT 'OPEN',
+    rule_engine TEXT,
+    rule_id TEXT,
     title TEXT NOT NULL,
     description TEXT,
     recommendation TEXT,
     wcag_criterion TEXT,
+    selector TEXT,
+    dom_snippet TEXT,
+    expected_condition TEXT,
+    observed_condition TEXT,
+    reproduction_steps TEXT,
+    remediation_verification TEXT,
+    before_code TEXT,
+    after_code TEXT,
+    affected_urls TEXT,
+    source TEXT DEFAULT 'heuristic',
+    model_name TEXT,
+    prompt_version TEXT,
+    confidence REAL,
+    cluster_key TEXT,
+    quality_gate_passed INTEGER DEFAULT 1,
+    triage_verdict TEXT,
+    triage_confidence REAL,
+    triage_reason TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -65,6 +135,53 @@ CREATE TABLE IF NOT EXISTS ai_decision_cache (
     cache_key TEXT PRIMARY KEY,
     rule_id TEXT NOT NULL,
     decision_json TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS template_clusters (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    scan_id INTEGER NOT NULL REFERENCES scans(id) ON DELETE CASCADE,
+    template_id TEXT NOT NULL,
+    path_pattern TEXT,
+    cluster_size INTEGER NOT NULL DEFAULT 1,
+    sampled_count INTEGER NOT NULL DEFAULT 1,
+    urls TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS crawl_coverage (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    scan_id INTEGER NOT NULL REFERENCES scans(id) ON DELETE CASCADE,
+    discovered_count INTEGER NOT NULL DEFAULT 0,
+    sampled_count INTEGER NOT NULL DEFAULT 0,
+    skipped_template_count INTEGER NOT NULL DEFAULT 0,
+    blocked_count INTEGER NOT NULL DEFAULT 0,
+    blocked_urls TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS document_audits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    scan_id INTEGER NOT NULL REFERENCES scans(id) ON DELETE CASCADE,
+    page_id INTEGER REFERENCES pages(id) ON DELETE SET NULL,
+    url TEXT NOT NULL,
+    file_name TEXT,
+    title TEXT,
+    page_count INTEGER,
+    file_size_bytes INTEGER,
+    is_tagged INTEGER DEFAULT 0,
+    has_struct_tree INTEGER DEFAULT 0,
+    has_title INTEGER DEFAULT 0,
+    display_doc_title INTEGER DEFAULT 0,
+    catalog_lang TEXT,
+    detected_lang TEXT,
+    lang_match INTEGER DEFAULT 0,
+    is_image_only INTEGER DEFAULT 0,
+    has_alt_tags INTEGER DEFAULT 0,
+    forms_have_tooltips INTEGER DEFAULT 1,
+    has_bookmarks INTEGER DEFAULT 1,
+    accessibility_permission INTEGER DEFAULT 1,
+    raw_details TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -114,7 +231,9 @@ def get_connection(db_path: str | Path) -> sqlite3.Connection:
 
     Does not initialize the schema; call init_db for that.
     """
-    conn = sqlite3.connect(str(db_path))
+    conn = sqlite3.connect(
+        str(db_path), factory=InstrumentedConnection, check_same_thread=False
+    )
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
@@ -126,9 +245,13 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = get_connection(path)
     conn.executescript(SCHEMA)
-    evidence_columns = {
-        row[1] for row in conn.execute("PRAGMA table_info(evidence)")
-    }
+    conn.execute("PRAGMA foreign_keys = ON")
+    page_columns = {row[1] for row in conn.execute("PRAGMA table_info(pages)")}
+    if "render_quality" not in page_columns:
+        conn.execute("ALTER TABLE pages ADD COLUMN render_quality TEXT")
+    if "render_reasons" not in page_columns:
+        conn.execute("ALTER TABLE pages ADD COLUMN render_reasons TEXT")
+    evidence_columns = {row[1] for row in conn.execute("PRAGMA table_info(evidence)")}
     if "sha256" not in evidence_columns:
         conn.execute("ALTER TABLE evidence ADD COLUMN sha256 TEXT")
     finding_columns = {row[1] for row in conn.execute("PRAGMA table_info(findings)")}
@@ -137,9 +260,39 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
         ("component_id", "TEXT"),
         ("template_id", "TEXT"),
         ("occurrence_count", "INTEGER NOT NULL DEFAULT 1"),
+        ("severity", "TEXT"),
+        ("priority", "TEXT"),
+        ("impact", "TEXT"),
+        ("status", "TEXT NOT NULL DEFAULT 'OPEN'"),
+        ("rule_engine", "TEXT"),
+        ("rule_id", "TEXT"),
+        ("selector", "TEXT"),
+        ("dom_snippet", "TEXT"),
+        ("expected_condition", "TEXT"),
+        ("observed_condition", "TEXT"),
+        ("reproduction_steps", "TEXT"),
+        ("remediation_verification", "TEXT"),
+        ("before_code", "TEXT"),
+        ("after_code", "TEXT"),
+        ("affected_urls", "TEXT"),
+        ("source", "TEXT DEFAULT 'heuristic'"),
+        ("model_name", "TEXT"),
+        ("prompt_version", "TEXT"),
+        ("confidence", "REAL"),
+        ("cluster_key", "TEXT"),
+        ("quality_gate_passed", "INTEGER DEFAULT 1"),
+        ("triage_verdict", "TEXT"),
+        ("triage_confidence", "REAL"),
+        ("triage_reason", "TEXT"),
+        ("occurrence_id", "TEXT"),
     ):
         if column not in finding_columns:
             conn.execute(f"ALTER TABLE findings ADD COLUMN {column} {definition}")
+    if "scan_check_result_id" not in finding_columns:
+        conn.execute(
+            "ALTER TABLE findings ADD COLUMN scan_check_result_id INTEGER "
+            "REFERENCES scan_check_results(id) ON DELETE SET NULL"
+        )
     check_columns = {row[1] for row in conn.execute("PRAGMA table_info(check_results)")}
     if "criterion" not in check_columns:
         conn.execute("ALTER TABLE check_results ADD COLUMN criterion TEXT")
@@ -153,5 +306,78 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
     ):
         if column not in ai_run_columns:
             conn.execute(f"ALTER TABLE ai_runs ADD COLUMN {column} {definition}")
+    scan_columns = {row[1] for row in conn.execute("PRAGMA table_info(scans)")}
+    if "runtime_seconds" not in scan_columns:
+        conn.execute("ALTER TABLE scans ADD COLUMN runtime_seconds REAL")
+
+    # Migrate older check_results / scan_check_results CHECK constraints
+    cr_sql = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='check_results'"
+    ).fetchone()
+    if cr_sql and "NEEDS_REVIEW" not in cr_sql[0]:
+        conn.execute("PRAGMA foreign_keys = OFF")
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS check_results_migrated (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                page_id INTEGER NOT NULL REFERENCES pages(id) ON DELETE CASCADE,
+                rule_id TEXT NOT NULL,
+                criterion TEXT,
+                result TEXT NOT NULL CHECK (
+                    result IN (
+                        'PASS', 'FAIL', 'NOT_APPLICABLE', 'INCONCLUSIVE',
+                        'NEEDS_REVIEW', 'NOT_TESTED', 'ERROR', 'SKIPPED', 'AI_ERROR'
+                    )
+                ),
+                confidence REAL,
+                detail TEXT,
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+            """
+        )
+        cr_cols = [r[1] for r in conn.execute("PRAGMA table_info(check_results)").fetchall()]
+        cr_col_str = ", ".join(cr_cols)
+        conn.execute(
+            f"INSERT INTO check_results_migrated ({cr_col_str}) "
+            f"SELECT {cr_col_str} FROM check_results"
+        )
+        conn.execute("DROP TABLE check_results")
+        conn.execute("ALTER TABLE check_results_migrated RENAME TO check_results")
+        conn.execute("PRAGMA foreign_keys = ON")
+
+    scr_sql = conn.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='scan_check_results'"
+    ).fetchone()
+    if scr_sql and "NEEDS_REVIEW" not in scr_sql[0]:
+        conn.execute("PRAGMA foreign_keys = OFF")
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS scan_check_results_migrated (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                scan_id INTEGER NOT NULL REFERENCES scans(id) ON DELETE CASCADE,
+                rule_id TEXT NOT NULL,
+                criterion TEXT,
+                result TEXT NOT NULL CHECK (
+                    result IN (
+                        'PASS', 'FAIL', 'NOT_APPLICABLE', 'INCONCLUSIVE',
+                        'NEEDS_REVIEW', 'NOT_TESTED', 'ERROR', 'SKIPPED', 'AI_ERROR'
+                    )
+                ),
+                confidence REAL,
+                detail TEXT,
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+            """
+        )
+        scr_cols = [r[1] for r in conn.execute("PRAGMA table_info(scan_check_results)").fetchall()]
+        scr_col_str = ", ".join(scr_cols)
+        conn.execute(
+            f"INSERT INTO scan_check_results_migrated ({scr_col_str}) "
+            f"SELECT {scr_col_str} FROM scan_check_results"
+        )
+        conn.execute("DROP TABLE scan_check_results")
+        conn.execute("ALTER TABLE scan_check_results_migrated RENAME TO scan_check_results")
+
     conn.commit()
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn

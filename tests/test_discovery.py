@@ -2,6 +2,7 @@
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -13,7 +14,10 @@ class FixtureHandler(BaseHTTPRequestHandler):
     """Serve a small linked fixture site."""
 
     pages = {
-        "/": '<a href="/one">one</a><a href="/two#section">two</a>',
+        "/": (
+            '<a href="/one">one</a><a href="/two#section">two</a>'
+            '<a href="/items?page=2">items</a><a href="/items?page=2">items again</a>'
+        ),
         "/one": '<a href="/">home</a>',
         "/two": '<a href="/three">three</a>',
         "/three": "<p>done</p>",
@@ -25,10 +29,16 @@ class FixtureHandler(BaseHTTPRequestHandler):
     port = 0
 
     def do_GET(self) -> None:  # noqa: N802
-        body = self.pages.get(self.path, "<p>missing</p>").format(port=self.port)
-        status = 200 if self.path in self.pages else 404
+        path = urlsplit(self.path).path
+        if path == "/redirect":
+            self.send_response(302)
+            self.send_header("Location", "/one?from=redirect")
+            self.end_headers()
+            return
+        body = self.pages.get(path, "<p>missing</p>").format(port=self.port)
+        status = 200 if path in self.pages else 404
         self.send_response(status)
-        content_type = "application/xml" if self.path.endswith(".xml") else "text/html"
+        content_type = "application/xml" if path.endswith(".xml") else "text/html"
         self.send_header("Content-Type", content_type)
         self.end_headers()
         self.wfile.write(body.encode())
@@ -58,3 +68,24 @@ def test_discover_finds_linked_and_sitemap_pages(fixture_server):
     config = AppConfig(max_pages_per_site=10, max_depth=3, page_delay_seconds=0)
     urls = discover([fixture_server], config, {"localhost"})
     assert {url.rsplit("/", 1)[-1] for url in urls} >= {"", "one", "two", "three"}
+
+
+def test_same_domain_handles_www_and_subdomains():
+    """_same_domain matches across www/non-www and subdomains."""
+    from a11y_audit.crawler.discovery import _same_domain
+
+    assert _same_domain("https://example.com/page", "www.example.com")
+    assert _same_domain("https://www.example.com/page", "example.com")
+    assert _same_domain("https://blog.example.com/page", "example.com")
+    assert not _same_domain("https://other.com/page", "example.com")
+
+
+def test_discovery_keeps_redirect_query_and_deduplicates_repeated_links(fixture_server):
+    """Redirect targets and query variants remain in the crawl inventory once each."""
+    config = AppConfig(max_pages_per_site=5, max_depth=0, page_delay_seconds=0)
+    urls = discover([fixture_server.rstrip("/") + "/redirect"], config, {"localhost"})
+    assert urls == [fixture_server.rstrip("/") + "/one?from=redirect"]
+
+    config.max_depth = 1
+    urls = discover([fixture_server], config, {"localhost"})
+    assert urls.count(fixture_server.rstrip("/") + "/items?page=2") == 1

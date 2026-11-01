@@ -34,8 +34,8 @@ def _finding(result: str = "FAIL") -> dict[str, str]:
 def test_framework_detection_uses_markup_and_headers():
     """Recognized signatures map to idiomatic framework names."""
     assert detect_framework('<script id="__NEXT_DATA__">{}</script>').name == "Next.js"
-    assert detect_framework('<div data-v-abc123></div>').name == "Vue"
-    assert detect_framework('<app-root _nghost-a1></app-root>').name == "Angular"
+    assert detect_framework("<div data-v-abc123></div>").name == "Vue"
+    assert detect_framework("<app-root _nghost-a1></app-root>").name == "Angular"
     assert detect_framework('<div class="wp-content"></div>').name == "WordPress"
     assert detect_framework("<div data-reactroot></div>").name == "React"
     assert detect_framework("<main>Hello</main>", {"X-Powered-By": "Angular"}).name == "Angular"

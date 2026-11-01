@@ -15,10 +15,7 @@ class FrameworkDetection:
 
 def _headers(headers: Mapping[str, str] | None) -> dict[str, str]:
     """Normalize response header names and values for matching."""
-    return {
-        str(key).lower(): str(value).lower()
-        for key, value in (headers or {}).items()
-    }
+    return {str(key).lower(): str(value).lower() for key, value in (headers or {}).items()}
 
 
 def detect_framework(
@@ -36,15 +33,14 @@ def detect_framework(
     server = response_headers.get("server", "")
     candidates: list[FrameworkDetection] = []
 
-    if "__next_data__" in html or "id=\"__next\"" in html or "id='__next'" in html:
-        candidates.append(
-            FrameworkDetection("Next.js", 0.99, ("__NEXT_DATA__ or __next root",))
-        )
+    if "__next_data__" in html or 'id="__next"' in html or "id='__next'" in html:
+        candidates.append(FrameworkDetection("Next.js", 0.99, ("__NEXT_DATA__ or __next root",)))
     if (
         "data-reactroot" in html
         or "data-react-helmet" in html
         or "react" in powered_by
-        or "react" in html and "webpack" in html
+        or "react" in html
+        and "webpack" in html
     ):
         candidates.append(FrameworkDetection("React", 0.90, ("React markup/header signature",)))
     if (
@@ -52,21 +48,24 @@ def detect_framework(
         or "_ngcontent-" in html
         or "_nghost-" in html
         or "angular" in powered_by
-        or "angular" in html and "ng-" in html
+        or "angular" in html
+        and "ng-" in html
     ):
         candidates.append(
             FrameworkDetection("Angular", 0.98, ("Angular attribute/header signature",))
         )
     if (
         "data-v-" in html
-        or "id=\"app\"" in html and "vue" in html
+        or 'id="app"' in html
+        and "vue" in html
         or "vue" in powered_by
-        or "vue" in html and "__vue" in html
+        or "vue" in html
+        and "__vue" in html
     ):
         candidates.append(FrameworkDetection("Vue", 0.92, ("Vue markup/header signature",)))
     if (
         "wordpress" in html
-        or         "wp-content" in html
+        or "wp-content" in html
         or "wp-includes/" in html
         or "wordpress" in powered_by
         or "wordpress" in server

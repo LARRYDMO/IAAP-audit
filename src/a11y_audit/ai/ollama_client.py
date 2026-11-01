@@ -96,13 +96,19 @@ class OllamaClient:
             ],
             "format": _schema(),
             "stream": False,
-            "keep_alive": 0,
+            "keep_alive": "5m",
             "options": {"temperature": 0, "seed": self.config.ollama_seed},
         }
         last_error: Exception | None = None
         raw_output: str | None = None
         for attempt in range(2):
-            response = self._post("/api/chat", payload)
+            try:
+                response = self._post("/api/chat", payload)
+            except OllamaError as exc:
+                last_error = exc
+                if attempt == 0:
+                    continue
+                break
             content = response.get("message", {}).get("content", "")
             raw_output = content
             try:
@@ -136,7 +142,7 @@ class OllamaClient:
                 confidence=0.0,
                 criterion="unknown",
                 severity="INFO",
-                reason=f"Malformed Ollama output after one retry: {last_error}",
+                reason=f"Model call failed or malformed output after retry: {last_error}",
                 evidence_refs=[],
                 evidence=[],
                 remediation={"description": "Manual review required.", "code": None},
@@ -173,9 +179,7 @@ class OllamaClient:
         if not model:
             raise OllamaError("No vision model is configured.")
         response = self._request_decision(model, system_prompt, user_prompt)
-        thresholded = response.decision.with_confidence_threshold(
-            self.config.confidence_threshold
-        )
+        thresholded = response.decision.with_confidence_threshold(self.config.confidence_threshold)
         return DecisionResponse(
             decision=thresholded,
             original_decision=response.original_decision,
@@ -214,7 +218,7 @@ class OllamaClient:
             ],
             "format": RemediationSuggestion.model_json_schema(),
             "stream": False,
-            "keep_alive": 0,
+            "keep_alive": "5m",
             "options": {"temperature": 0, "seed": self.config.ollama_seed},
         }
         try:

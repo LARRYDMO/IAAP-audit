@@ -103,10 +103,7 @@ def configured_anchors(criteria_path: Path) -> list[tuple[str, str]]:
 def configured_criteria(criteria_path: Path) -> dict[str, tuple[str, str]]:
     """Return configured criterion titles and levels."""
     data = yaml.safe_load(criteria_path.read_text(encoding="utf-8")) or {}
-    return {
-        item["id"]: (item["title"], item["level"])
-        for item in data.get("criteria", [])
-    }
+    return {item["id"]: (item["title"], item["level"]) for item in data.get("criteria", [])}
 
 
 def main() -> int:

@@ -83,6 +83,10 @@ class AnalysisStats:
     candidates: int = 0
     llm_calls: int = 0
     cache_hits: int = 0
+    cache_misses: int = 0
+    cache_hit_ratio: float = 0.0
+    calls_made: int = 0
+    cache_lookups: int = 0
     elapsed_seconds: float = 0.0
     ai_elapsed_seconds: float = 0.0
     recommendation_elapsed_seconds: float = 0.0
@@ -163,10 +167,46 @@ class AIAnalyzers:
             "SELECT decision_json FROM ai_decision_cache WHERE cache_key = ?",
             (candidate.cache_key(),),
         ).fetchone()
-        return AIDecision.model_validate_json(row[0]) if row else None
+        if not row:
+            return None
+        try:
+            decision = AIDecision.model_validate_json(row[0])
+            if decision.decision in ("INCONCLUSIVE", "ERROR") or any(
+                bp in (decision.reason or "").lower()
+                for bp in (
+                    "no pixels",
+                    "no context",
+                    "error",
+                    "capture failed",
+                    "not captured",
+                    "unavailable",
+                )
+            ):
+                self.conn.execute(
+                    "DELETE FROM ai_decision_cache WHERE cache_key = ?", (candidate.cache_key(),)
+                )
+                self.conn.commit()
+                return None
+            return decision
+        except Exception:
+            return None
 
     def _store_cache(self, candidate: Candidate, decision: AIDecision) -> None:
-        """Store a validated decision for reuse."""
+        """Store a validated decision for reuse only if successful and definitive."""
+        if decision.decision in ("INCONCLUSIVE", "ERROR"):
+            return
+        if any(
+            bp in (decision.reason or "").lower()
+            for bp in (
+                "no pixels",
+                "no context",
+                "error",
+                "capture failed",
+                "not captured",
+                "unavailable",
+            )
+        ):
+            return
         if self.conn is not None:
             self.conn.execute(
                 "INSERT OR REPLACE INTO ai_decision_cache "

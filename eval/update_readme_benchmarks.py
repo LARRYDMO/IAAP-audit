@@ -40,13 +40,15 @@ def render(results: dict) -> str:
             f"{latest['time_per_page']:.3f}s | "
             f"{stats.get('llm_calls', 0) / max(1, latest['pages']):.3f} |"
         )
-    lines.extend([
-        "",
-        "FAIL is the positive class. INCONCLUSIVE is treated as not-detected for recall "
-        "and is shown separately. Labels with `human_reviewed: false` are excluded from "
-        "headline metrics. Synthetic fixtures likely overstate real-world accuracy.",
-        END,
-    ])
+    lines.extend(
+        [
+            "",
+            "FAIL is the positive class. INCONCLUSIVE is treated as not-detected for recall "
+            "and is shown separately. Labels with `human_reviewed: false` are excluded from "
+            "headline metrics. Synthetic fixtures likely overstate real-world accuracy.",
+            END,
+        ]
+    )
     return "\n".join(lines)
 
 

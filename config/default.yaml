@@ -17,8 +17,16 @@ user_agent: "a11y-audit/0.1.0"
 
 # Decision engine
 confidence_threshold: 0.85
+ai_analysis_enabled: false
+
+# Hosted vision model for image-dependent checks (optional)
+hosted_vision_model: null
+hosted_vision_api_url: null
+hosted_vision_api_key: null
+use_hosted_vision: false
 
 # Storage
 database_path: "data/a11y_audit.db"
 output_dir: "output"
 evaluation_mode: false
+redact_evidence: true

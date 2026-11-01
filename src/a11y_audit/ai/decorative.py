@@ -1,0 +1,818 @@
+"""Decorative vs Content classifier for low-contrast text elements.
+
+Under WCAG 2.2 SC 1.4.3, text that is purely decorative or part of an inactive
+user interface component has no minimum contrast requirement. Purely decorative
+text must be hidden from assistive technology and should not be a semantic heading.
+"""
+
+from __future__ import annotations
+
+import html as html_lib
+import json
+import logging
+import re
+import sqlite3
+from typing import Any
+
+from ..evidence.image import compute_phash, is_sufficient_image_crop
+from ..evidence.packet import compute_image_cache_key, compute_image_context_hash
+from .call_wrapper import AICallWrapper
+from .schemas import (
+    DecorativeVsContentDecision,
+    ImageAnalysisVerdict,
+    ImagePurposeDecision,
+)
+
+LOGGER = logging.getLogger(__name__)
+
+IMAGE_TRIAGE_PROMPT_VERSION = "image-triage-v3.0"
+
+DECORATIVE_PROMPT_TEMPLATE = """Failing contrast element:
+- HTML: {html}
+- Computed Foreground: {fg_color}
+- Computed Background: {bg_color}
+- Context/Role: {context}
+
+Decide: is this text (a) real content users must read, (b) purely decorative
+(e.g. watermark/background lettering, aria-hidden, no information), or
+(c) unclear. Purely decorative text is exempt from 1.4.3 but should be
+hidden from assistive tech (aria-hidden) and not be a heading.
+
+Return ONLY JSON matching the schema."""
+
+IMAGE_PURPOSE_PROMPT_TEMPLATE = """Rule: {rule_id}
+Evidence metadata:
+{evidence_metadata}
+
+Element Markup:
+{html}
+
+Layout Context:
+{context}
+
+Analyze the supplied image pixels together with its markup and surrounding context. Classify:
+- "decorative": adds no information or function in this context.
+- "informative": conveys information or includes text that needs an equivalent.
+- "functional": the image is the sole/meaningful label for an interactive control.
+- "text": visible text is embedded in the image pixels.
+- "needs_human": purpose is unclear from the supplied evidence.
+Do not infer purpose from dimensions, filenames, CSS classes, or generic visual description alone.
+
+Return ONLY JSON matching the schema."""
+
+
+def is_unnamed_image_control(
+    html: str,
+    *,
+    role: str = "",
+    parent_accessible_name: str = "",
+    ancestor_chain: list[str] | tuple[str, ...] = (),
+) -> bool:
+    """Return whether an empty-alt image is inside an unnamed link or button.
+
+    The parent name and ancestor chain come from the captured DOM evidence. If the
+    parent markup is present, its labels and visible text are checked directly too.
+    """
+    image_match = re.search(r"<img\b([^>]*)>", html, re.IGNORECASE | re.DOTALL)
+    if image_match is None:
+        return False
+    image_attrs = _parse_html_attributes(image_match.group(1))
+    if image_attrs.get("alt", "").strip():
+        return False
+
+    controls = re.findall(r"<(a|button)\b([^>]*)>(.*?)</\1\s*>", html, re.IGNORECASE | re.DOTALL)
+    control_from_chain = any(
+        re.match(r"^\s*(?:a|button)(?:\b|[#.\[:])", str(item), re.IGNORECASE)
+        for item in ancestor_chain
+    )
+    if role.lower() not in {"link", "button"} and not controls and not control_from_chain:
+        return False
+
+    if parent_accessible_name.strip():
+        return False
+
+    for _tag, raw_attrs, inner_html in controls:
+        attrs = _parse_html_attributes(raw_attrs)
+        if any(attrs.get(name, "").strip() for name in ("aria-label", "aria-labelledby", "title")):
+            return False
+        visible_text = re.sub(r"<[^>]+>", " ", inner_html)
+        visible_text = html_lib.unescape(visible_text).strip()
+        if visible_text:
+            return False
+
+    # The computed parent name includes text and native title/ARIA labels. The
+    # chain identifies its interactive ancestor when only img.outerHTML was saved.
+    return bool(controls or control_from_chain or role.lower() in {"link", "button"})
+
+
+def _parse_html_attributes(raw_attrs: str) -> dict[str, str]:
+    """Parse simple quoted or unquoted attributes from a captured element snippet."""
+    return {
+        match.group(1).lower(): html_lib.unescape(
+            match.group(2) or match.group(3) or match.group(4) or ""
+        )
+        for match in re.finditer(r"([\w:-]+)\s*=\s*(?:\"([^\"]*)\"|'([^']*)'|([^\s>]+))", raw_attrs)
+    }
+
+
+def is_auto_decorative_image(
+    html: str = "",
+    width: float | int | None = None,
+    height: float | int | None = None,
+    is_hidden: bool = False,
+    computed_styles: dict[str, Any] | None = None,
+    packet: Any | None = None,
+) -> tuple[bool, str]:
+    """Deterministically check if an image is explicitly marked decorative or hidden.
+
+    Under WCAG 2.2 SC 1.1.1, do NOT infer decorative status from dimensions,
+    CSS classes, filename alone, or abstract appearance. Only elements with
+    explicit presentation semantics (role='presentation'/'none', aria-hidden='true')
+    or objectively hidden elements are auto-classified.
+    """
+    if packet is not None:
+        html = html or getattr(packet, "target_html", "")
+        comp = getattr(packet, "computed", None)
+        if comp is not None and isinstance(comp, dict):
+            computed_styles = computed_styles or comp
+        elif comp is not None:
+            computed_styles = computed_styles or getattr(comp, "__dict__", {})
+
+        parent_name = str(
+            getattr(comp, "parent_link_button_name", "")
+            or getattr(comp, "accessible_name", "")
+            or ""
+        )
+        if is_unnamed_image_control(
+            html,
+            role=str(getattr(comp, "role", "")),
+            parent_accessible_name=parent_name,
+            ancestor_chain=getattr(packet, "ancestor_chain", ()),
+        ):
+            return False, (
+                "Image is the only content of an unnamed link or button; keep the finding open "
+                "for an accessible functional name."
+            )
+
+    # Dimensions alone do not establish an image's purpose.
+
+    if is_hidden:
+        return True, "Auto-marked decorative: element is hidden from display."
+
+    # Check HTML attributes and inline styles for explicit presentational/hidden semantics
+    if html:
+        lower_html = html.lower()
+        if re.search(r"aria-hidden=['\"]true['\"]", lower_html):
+            return True, "Auto-marked decorative: element has aria-hidden='true'."
+        if re.search(r"role=['\"](?:presentation|none)['\"]", lower_html):
+            return True, "Auto-marked decorative: element has role='presentation' or 'none'."
+        if " hidden" in lower_html or "hidden=" in lower_html:
+            return True, "Auto-marked decorative: element has hidden attribute."
+
+        # Check inline display: none / visibility: hidden / opacity: 0
+        if re.search(r"display\s*:\s*none", lower_html):
+            return True, "Auto-marked decorative: display is none."
+        if re.search(r"visibility\s*:\s*hidden", lower_html):
+            return True, "Auto-marked decorative: visibility is hidden."
+        if re.search(r"opacity\s*:\s*0(?:\.0+)?(?:;|\"|')", lower_html):
+            return True, "Auto-marked decorative: opacity is 0."
+
+    # Check computed styles dictionary if available
+    if computed_styles:
+        disp = str(computed_styles.get("display", "")).lower()
+        vis = str(computed_styles.get("visibility", "")).lower()
+        op = str(computed_styles.get("opacity", "")).strip()
+        if disp == "none" or vis == "hidden" or op == "0":
+            return True, "Auto-marked decorative: computed styles hide element."
+
+    return False, ""
+
+
+def configured_vision_model(caller: AICallWrapper | None) -> str | None:
+    """Return a configured image-capable model, if the caller can route image input."""
+    config = getattr(caller, "config", None) if caller is not None else None
+    if not config:
+        return None
+    if getattr(config, "use_hosted_vision", False) and getattr(config, "hosted_vision_model", None):
+        return str(config.hosted_vision_model)
+    model = getattr(config, "vision_model", None)
+    return str(model) if model else None
+
+
+def classify_image_purpose(
+    caller: AICallWrapper,
+    html: str,
+    crop_b64: str | None = None,
+    rule_id: str = "alt-text-quality",
+    context: str = "",
+    evidence_metadata: dict[str, Any] | None = None,
+) -> ImagePurposeDecision:
+    """Classify an image crop and element HTML as decorative, informative, or needs_human."""
+    if not is_sufficient_image_crop(crop_b64):
+        return ImagePurposeDecision(
+            classification="needs_human",
+            confidence=0.0,
+            support_level="NONE",
+            reason=(
+                "Visual assessment was unavailable: no pixels captured. "
+                "No sufficient image crop (visual classification requires captured image "
+                "pixels at or above 16x16 pixels)."
+            ),
+            suggested_alt=None,
+        )
+
+    metadata = evidence_metadata or {}
+    computed = metadata.get("computed") or {}
+    parent_name = str(
+        computed.get("parent_link_button_name") or computed.get("accessible_name") or ""
+    )
+    functional_control = is_unnamed_image_control(
+        html,
+        role=str(computed.get("role") or ""),
+        parent_accessible_name=parent_name,
+        ancestor_chain=metadata.get("ancestor_chain") or (),
+    )
+    if functional_control:
+        return ImagePurposeDecision(
+            classification="functional",
+            confidence=0.95,
+            support_level="MEDIUM",
+            reason=(
+                "DOM evidence shows an empty-alt image is the only content of an unnamed "
+                "link or button; its functional accessible name is unresolved."
+            ),
+            suggested_alt=None,
+        )
+
+    target_vision_model = configured_vision_model(caller)
+    if not target_vision_model:
+        return ImagePurposeDecision(
+            classification="needs_human",
+            confidence=0.0,
+            support_level="NONE",
+            reason=(
+                "Visual assessment unavailable: requires manual verification of image content "
+                "and surrounding context."
+            ),
+            suggested_alt=None,
+        )
+
+    context_values = (
+        metadata.get("surrounding_text"),
+        metadata.get("parent_text"),
+        metadata.get("parent_accessible_name"),
+        metadata.get("heading_text"),
+        metadata.get("alt"),
+        computed.get("aria_label"),
+        metadata.get("page_url"),
+        context,
+    )
+    if not any(str(v or "").strip() for v in context_values):
+        return ImagePurposeDecision(
+            classification="needs_human",
+            confidence=0.0,
+            support_level="NONE",
+            reason=(
+                "Visual assessment unavailable: surrounding text, link, heading, or component "
+                "context was not captured. Manually verify image purpose in context."
+            ),
+            suggested_alt=None,
+        )
+
+    # Compute pHash and context hash for cross-scan and cross-page SQLite cache
+    phash = compute_phash(crop_b64)
+    alt_text = str(metadata.get("alt") or "")
+    aria_label = str(computed.get("aria_label") or "")
+    nearest_heading = str(metadata.get("heading_text") or computed.get("nearest_heading") or "")
+    link_parent = str(parent_name or computed.get("link_parent") or "")
+    surrounding_text = str(metadata.get("surrounding_text") or context or "")[:200]
+    if not surrounding_text.strip():
+        parts = []
+        if alt_text:
+            parts.append(f"alt='{alt_text}'")
+        if nearest_heading:
+            parts.append(f"Heading: {nearest_heading}")
+        if link_parent:
+            parts.append(f"Link: {link_parent}")
+        if metadata.get("page_url"):
+            parts.append(f"Page: {metadata['page_url']}")
+        surrounding_text = " | ".join(parts)[:200]
+
+    ctx_hash = compute_image_context_hash(
+        alt_text=alt_text,
+        aria_label=aria_label,
+        nearest_heading=nearest_heading,
+        link_parent=link_parent,
+        surrounding_text=surrounding_text,
+    )
+    cache_key = compute_image_cache_key(
+        model=target_vision_model,
+        prompt_version=IMAGE_TRIAGE_PROMPT_VERSION,
+        phash=phash,
+        context_hash=ctx_hash,
+        rule_id=rule_id,
+    )
+
+    clean_html = re.sub(r"\s+data-a11y-[a-z0-9_-]+=['\"][^'\"]*['\"]", "", html)
+    user_text = IMAGE_PURPOSE_PROMPT_TEMPLATE.format(
+        rule_id=rule_id,
+        evidence_metadata=json.dumps(evidence_metadata or {}, sort_keys=True),
+        html=clean_html[:500],
+        context=surrounding_text if surrounding_text else "Context was not captured",
+    )
+
+    system_instruction = (
+        "You are an accessibility auditor evaluating web images under WCAG 2.2 SC 1.1.1 "
+        "(Non-text Content) and SC 1.4.5 (Images of Text). "
+        "Analyze the provided image crop and element markup. "
+        "Classify as decorative, informative, functional, contains_text, or unknown. "
+        "Use image pixels to identify embedded text, and markup/context for functional purpose. "
+        "Do not infer purpose from dimensions, filename, or generic visual description alone. "
+        "Use unknown when context is insufficient. State concrete visual and contextual evidence. "
+        "Never overstate confidence."
+    )
+
+    try:
+        call_res = caller.ask(
+            system=system_instruction,
+            user_text=user_text,
+            image_b64=crop_b64,
+            schema_cls=ImageAnalysisVerdict,
+            prompt_version=IMAGE_TRIAGE_PROMPT_VERSION,
+            task_name="classify_image_purpose",
+            cache_key_override=cache_key,
+        )
+        verdict_data: ImageAnalysisVerdict = call_res.data
+    except Exception as exc:
+        LOGGER.warning(
+            "Image classification failed after retry: %s; falling back to needs_human", exc
+        )
+        return ImagePurposeDecision(
+            classification="needs_human",
+            confidence=0.0,
+            support_level="NONE",
+            reason=f"Model output invalid JSON after retry: {exc}; fallback to review",
+            suggested_alt=None,
+            uses_visible_evidence=False,
+        )
+    v_raw = getattr(verdict_data, "verdict", None) or getattr(
+        verdict_data, "classification", "unknown"
+    )
+    if v_raw == "decorative":
+        classification = "decorative"
+    elif v_raw == "informative":
+        classification = "informative"
+    elif v_raw == "functional":
+        classification = "functional"
+    elif v_raw in ("contains_text", "text", "image_of_text"):
+        classification = "contains_text"
+    else:
+        classification = "needs_human"
+
+    # Calibration: agreement => MEDIUM; model alone => LOW. Never 1.00.
+    deterministic_decorative, _ = is_auto_decorative_image(html=html, packet=None)
+    agrees = (classification == "decorative" and deterministic_decorative) or (
+        classification == "functional" and (parent_name or metadata.get("isInsideControl"))
+    )
+
+    explicit_model_conf = getattr(call_res.data, "confidence", None)
+
+    if classification == "needs_human":
+        support_level = "NONE"
+        calibrated_conf = 0.0
+    elif explicit_model_conf is not None:
+        calibrated_conf = min(0.99, float(explicit_model_conf))
+        support_level = "MEDIUM" if (agrees or calibrated_conf >= 0.85) else "LOW"
+    elif agrees:
+        support_level = "MEDIUM"
+        calibrated_conf = 0.75
+    else:
+        support_level = "LOW"
+        calibrated_conf = 0.50
+
+    # Defense in depth: never let an image-purpose response erase a functional control.
+    functional_after_call = is_unnamed_image_control(
+        html,
+        role=str(computed.get("role") or ""),
+        parent_accessible_name=parent_name,
+        ancestor_chain=metadata.get("ancestor_chain") or (),
+    )
+    if functional_after_call and classification == "decorative":
+        return ImagePurposeDecision(
+            classification="functional",
+            confidence=1.0,
+            support_level="MEDIUM",
+            reason=(
+                "AI suggested decorative, but DOM evidence shows this empty-alt image is the "
+                "only content of an unnamed link or button. Keep the finding open."
+            ),
+            suggested_alt=None,
+        )
+
+    return ImagePurposeDecision(
+        classification=classification,
+        confidence=calibrated_conf,
+        support_level=support_level,
+        reason=verdict_data.reason or "Visual assessment completed",
+        suggested_alt=verdict_data.suggested_alt,
+        uses_visible_evidence=verdict_data.uses_visible_evidence,
+    )
+
+
+def classify_review_queue_images(
+    conn: sqlite3.Connection,
+    scan_id: int,
+    caller: AICallWrapper | None = None,
+) -> dict[str, int]:
+    """Scan the manual review queue in check_results for empty-alt and images-of-text items.
+
+    1. Auto-marks only explicitly hidden or presentational images without LLM calls.
+    2. Uses the vision model to classify remaining items from crops into
+       decorative / informative / needs_human.
+    3. Labels all classified items as 'AI-suggested' and maintains accept/reject capability.
+    """
+    rows = conn.execute(
+        """
+        SELECT cr.id, cr.rule_id, cr.criterion, cr.detail, cr.result, cr.confidence, p.url
+        FROM check_results cr
+        JOIN pages p ON p.id = cr.page_id
+        WHERE p.scan_id = ?
+          AND cr.result IN ('NEEDS_REVIEW', 'INCONCLUSIVE')
+          AND cr.rule_id IN ('alt-text-quality', 'images-of-text', 'image-alt')
+        """,
+        (scan_id,),
+    ).fetchall()
+
+    auto_decorative_count = 0
+    vision_classified_count = 0
+    needs_human_count = 0
+
+    # Group 1: Items to evaluate with vision model grouped by semantic signature
+    vision_groups: dict[str, list[tuple[int, str, dict[str, Any], str, str]]] = {}
+
+    for row in rows:
+        cr_id = row[0]
+        rule_id = row[1]
+        detail_raw = row[3]
+
+        detail: dict[str, Any] = {}
+        if detail_raw:
+            try:
+                detail = json.loads(detail_raw)
+            except Exception:
+                detail = {}
+
+        detail.setdefault("page_url", row[6] if len(row) > 6 else "")
+
+        html = str(detail.get("html") or detail.get("dom_snippet") or "")
+        crop_b64 = detail.get("screenshot_crop_b64")
+
+        # Preserve actual alt, src, parent name, and context
+        if "alt" not in detail:
+            alt_match = re.search(r'alt=["\']([^"\']*)["\']', html)
+            if alt_match:
+                detail["alt"] = alt_match.group(1)
+        if "src" not in detail:
+            src_match = re.search(r'src=["\']([^"\']*)["\']', html)
+            if src_match:
+                detail["src"] = src_match.group(1)
+        detail.setdefault("image_url", detail.get("src") or "")
+        detail.setdefault(
+            "dimensions",
+            {"width": detail.get("width"), "height": detail.get("height")},
+        )
+        if not detail.get("stable_locator"):
+            locator_match = re.search(r'data-a11y-findex=["\']([^"\']+)["\']', html)
+            id_match = re.search(r'id=["\']([^"\']+)["\']', html)
+            detail["stable_locator"] = (
+                str(detail.get("selector") or detail.get("locator") or "")
+                or (f"#{id_match.group(1)}" if id_match else "")
+                or (
+                    f'[data-a11y-findex="{locator_match.group(1)}"]'
+                    if locator_match
+                    else "unavailable"
+                )
+            )
+        if "parent_accessible_name" not in detail and detail.get("parent_text"):
+            detail["parent_accessible_name"] = detail["parent_text"]
+
+        # Ensure surrounding_text has fallback context if empty
+        if not str(detail.get("surrounding_text") or "").strip():
+            ctx_candidates = []
+            if detail.get("alt"):
+                ctx_candidates.append(f"alt='{detail['alt']}'")
+            if detail.get("heading_text"):
+                ctx_candidates.append(f"Heading: {detail['heading_text']}")
+            if detail.get("parent_accessible_name"):
+                ctx_candidates.append(f"Parent: {detail['parent_accessible_name']}")
+            if detail.get("component_purpose"):
+                ctx_candidates.append(f"Container: {detail['component_purpose']}")
+            if detail.get("page_url"):
+                ctx_candidates.append(f"Page: {detail['page_url']}")
+            if ctx_candidates:
+                detail["surrounding_text"] = " | ".join(ctx_candidates)[:200]
+
+        context_values = (
+            detail.get("surrounding_text"),
+            detail.get("parent_text"),
+            detail.get("parent_accessible_name"),
+            detail.get("heading_text"),
+            detail.get("alt"),
+            detail.get("aria_label"),
+            detail.get("page_url"),
+        )
+        context_available = any(str(value or "").strip() for value in context_values)
+
+        functional_control = is_unnamed_image_control(
+            html,
+            role=str(detail.get("role") or ""),
+            parent_accessible_name=str(detail.get("parent_accessible_name") or ""),
+            ancestor_chain=detail.get("ancestor_chain") or (),
+        )
+        if functional_control:
+            needs_human_count += 1
+            detail["is_ai_draft"] = False
+            detail["label"] = "code-rule"
+            detail["source"] = "code-rule"
+            detail["ai_classification"] = "functional"
+            detail["ai_reason"] = (
+                "Empty-alt image is the only content of an unnamed link or button; keep the "
+                "finding open and provide an accessible name for the control."
+            )
+            detail["human_check"] = (
+                "Give this exact link or button an accessible name that describes its action."
+            )
+            conn.execute(
+                "UPDATE check_results SET result = 'NEEDS_REVIEW', detail = ? WHERE id = ?",
+                (json.dumps(detail), cr_id),
+            )
+            continue
+
+        # 1. Deterministic check for explicitly hidden or presentational images
+        is_auto, reason = is_auto_decorative_image(
+            html=html,
+            width=detail.get("width"),
+            height=detail.get("height"),
+            is_hidden=detail.get("isHidden", False),
+        )
+
+        if is_auto:
+            auto_decorative_count += 1
+            detail["is_auto_decorative"] = True
+            detail["source"] = "code-rule"
+            detail["ai_classification"] = "decorative"
+            detail["ai_reason"] = reason
+            detail["is_ai_draft"] = False
+            detail["label"] = "code-rule"
+            detail["support_level"] = "MEDIUM"
+
+            conn.execute(
+                """
+                UPDATE check_results
+                SET result = 'NEEDS_REVIEW', confidence = 0.75, detail = ?
+                WHERE id = ?
+                """,
+                (json.dumps(detail), cr_id),
+            )
+            continue
+
+        if (
+            caller is not None
+            and is_sufficient_image_crop(crop_b64)
+            and configured_vision_model(caller)
+            and context_available
+        ):
+            phash = compute_phash(crop_b64)
+            ctx_hash = compute_image_context_hash(
+                alt_text=str(detail.get("alt") or ""),
+                aria_label=str(detail.get("aria_label") or ""),
+                nearest_heading=str(detail.get("heading_text") or ""),
+                link_parent=str(detail.get("parent_accessible_name") or ""),
+                surrounding_text=str(detail.get("surrounding_text") or "")[:200],
+            )
+            target_v_model = configured_vision_model(caller) or "vision-model"
+            cache_key = compute_image_cache_key(
+                model=target_v_model,
+                prompt_version=IMAGE_TRIAGE_PROMPT_VERSION,
+                phash=phash,
+                context_hash=ctx_hash,
+                rule_id=rule_id,
+            )
+            sig = cache_key
+            vision_groups.setdefault(sig, []).append((cr_id, rule_id, detail, html, crop_b64))
+        else:
+            # Explicit report when vision model or crop is unavailable
+            needs_human_count += 1
+            if "pixels_captured" in detail:
+                has_pixels = bool(detail.get("pixels_captured"))
+            else:
+                has_pixels = bool(is_sufficient_image_crop(crop_b64))
+            detail["pixels_captured"] = has_pixels
+            if not has_pixels:
+                unavailable_reason = (
+                    detail.get("capture_failure_reason")
+                    or "No valid image crop: no pixels captured."
+                )
+                detail["capture_failure_reason"] = unavailable_reason
+            else:
+                unavailable_reason = (
+                    "Visual assessment requires manual verification of image content "
+                    "and surrounding context."
+                )
+            if caller is not None:
+                detail["is_ai_draft"] = True
+                detail["label"] = "AI-suggested"
+                detail["ai_classification"] = "needs_human"
+                detail["support_level"] = "NONE"
+                detail["visual_assessment"] = (
+                    f"Visual assessment was unavailable: {unavailable_reason}"
+                )
+                detail["ai_reason"] = unavailable_reason
+            else:
+                detail.pop("is_ai_draft", None)
+                detail.pop("label", None)
+                detail.pop("ai_classification", None)
+                detail.pop("ai_reason", None)
+            if not has_pixels:
+                detail["reason_undecided"] = (
+                    f"Visual assessment unavailable: {unavailable_reason}. "
+                    "Verify image purpose manually."
+                )
+            else:
+                detail["reason_undecided"] = (
+                    "Image lacks an accessible name or decorative role; "
+                    "verify whether it conveys information or is purely decorative."
+                )
+            detail["human_check"] = (
+                "Inspect image in browser context to determine if decorative or informative."
+            )
+            conn.execute(
+                """
+                UPDATE check_results
+                SET result = 'NEEDS_REVIEW', confidence = 0.0, detail = ?
+                WHERE id = ?
+                """,
+                (json.dumps(detail), cr_id),
+            )
+            continue
+
+    # 2. Vision model classification for grouped components (sample + reuse across identical items)
+    for _sig, items in vision_groups.items():
+        sample_cr_id, sample_rule_id, _sample_detail, sample_html, sample_crop_b64 = items[0]
+        try:
+            sample_detail = items[0][2]
+            context = " ".join(
+                str(sample_detail.get(key) or "")
+                for key in (
+                    "surrounding_text",
+                    "parent_text",
+                    "parent_accessible_name",
+                    "heading_text",
+                )
+            )
+            decision = classify_image_purpose(
+                caller=caller,
+                html=sample_html,
+                crop_b64=sample_crop_b64,
+                rule_id=sample_rule_id,
+                context=context,
+                evidence_metadata={
+                    key: sample_detail.get(key)
+                    for key in (
+                        "page_url",
+                        "image_url",
+                        "alt",
+                        "dimensions",
+                        "stable_locator",
+                        "component_purpose",
+                        "heading_text",
+                        "surrounding_text",
+                    )
+                },
+            )
+            if len(items) > 1 and caller is not None:
+                caller.cache_lookups += len(items) - 1
+                caller.cache_hits += len(items) - 1
+            conf_val = decision.confidence
+            for cr_id, _r_id, det, _h, _crop in items:
+                vision_classified_count += 1
+                supported = decision.confidence > 0.0 and decision.classification != "needs_human"
+                functional_control = is_unnamed_image_control(
+                    _h,
+                    role=str(det.get("role") or ""),
+                    parent_accessible_name=str(det.get("parent_accessible_name") or ""),
+                    ancestor_chain=det.get("ancestor_chain") or (),
+                )
+                raw_cls = decision.classification
+                if raw_cls in ("text", "image_of_text"):
+                    raw_cls = "contains_text"
+                classification = (
+                    "functional" if functional_control else raw_cls if supported else "needs_human"
+                )
+                det["is_ai_draft"] = True
+                det["label"] = "AI-suggested"
+                det["ai_classification"] = classification
+                det["support_level"] = decision.support_level
+                det["pixels_captured"] = True
+                det["capture_method"] = det.get("capture_method") or "element_capture"
+                det["capture_failure_reason"] = ""
+                det["requires_human_accept"] = True
+                det["visual_assessment"] = (
+                    f"Visual assessment conducted by "
+                    f"{configured_vision_model(caller) or 'vision model'}: {classification} "
+                    f"(support: {decision.support_level})."
+                    if supported
+                    else "Visual assessment inconclusive: needs human review."
+                )
+                det["ai_reason"] = (
+                    (
+                        "AI suggested decorative, but this empty-alt image is the only content "
+                        "of an unnamed link or button. Keep the finding open."
+                    )
+                    if functional_control and decision.classification == "decorative"
+                    else decision.reason
+                    if supported
+                    else "Visual assessment inconclusive: needs human review."
+                )
+                det["confidence"] = conf_val if supported else 0.0
+                det["model_name"] = configured_vision_model(caller)
+                det["prompt_version"] = IMAGE_TRIAGE_PROMPT_VERSION
+                det["suggested_alt"] = decision.suggested_alt
+                det["requires_human_accept"] = True
+                det["human_check"] = (
+                    "Manually inspect the image and surrounding context to determine whether it "
+                    "is decorative, informative, functional, or contains text."
+                )
+                det["observations"] = [
+                    f"AI classification: {classification} (support: {decision.support_level})"
+                ]
+                conn.execute(
+                    """
+                    UPDATE check_results
+                    SET result = 'NEEDS_REVIEW', confidence = ?, detail = ?
+                    WHERE id = ?
+                    """,
+                    (conf_val if supported else 0.0, json.dumps(det), cr_id),
+                )
+        except Exception as exc:
+            LOGGER.warning("Vision classification failed for component %s: %s", sample_cr_id, exc)
+            for cr_id, _r_id, det, _h, _crop in items:
+                needs_human_count += 1
+                det["is_ai_draft"] = True
+                det["label"] = "AI-suggested"
+                det["ai_classification"] = "needs_human"
+                det["ai_reason"] = f"Vision classification error: {exc}"
+                det["human_check"] = (
+                    "Inspect image in browser to determine if decorative or informative."
+                )
+                conn.execute(
+                    """
+                    UPDATE check_results
+                    SET result = 'NEEDS_REVIEW', detail = ?
+                    WHERE id = ?
+                    """,
+                    (json.dumps(det), cr_id),
+                )
+
+    if caller is not None:
+        caller.persist_recorded_calls(conn, scan_id)
+
+    conn.commit()
+    return {
+        "auto_decorative": auto_decorative_count,
+        "vision_classified": vision_classified_count,
+        "needs_human": needs_human_count,
+    }
+
+
+def classify_decorative_vs_content(
+    caller: AICallWrapper,
+    html: str,
+    fg_color: str,
+    bg_color: str,
+    context: str = "",
+    crop_b64: str | None = None,
+) -> DecorativeVsContentDecision:
+    """Classify whether low-contrast text is informational content or purely decorative."""
+    user_text = DECORATIVE_PROMPT_TEMPLATE.format(
+        html=html[:400],
+        fg_color=fg_color,
+        bg_color=bg_color,
+        context=context[:200],
+    )
+
+    system_instruction = (
+        "You analyze visual and semantic accessibility context. Distinguish essential readable "
+        "content from decorative text (watermarks, background text motifs, ambient patterns). "
+        "Purely decorative text is exempt from 1.4.3 contrast requirements."
+    )
+
+    call_res = caller.ask(
+        system=system_instruction,
+        user_text=user_text,
+        image_b64=crop_b64,
+        schema_cls=DecorativeVsContentDecision,
+        prompt_version="decorative-v1",
+        task_name="classify_decorative",
+    )
+    return call_res.data

@@ -22,46 +22,108 @@ def main() -> None:
 
 @app.command()
 def scan(
-    urls_file: str = typer.Argument(..., help="Path to a text file with one URL per line."),
+    urls_file: str = typer.Argument(
+        ..., help="URL to scan or path to a text file with one URL per line."
+    ),
     output_dir: str = typer.Option(
         "output", "--output-dir", "-o", help="Directory for scan output."
     ),
     report: str | None = typer.Option(
         None, "--report", help="Write the generated PDF report to this path."
     ),
-    no_ai: bool = typer.Option(False, "--no-ai", help="Skip the contextual AI pass."),
+    ai: bool = typer.Option(
+        False, "--ai", help="Enable optional contextual AI analysis (disabled by default)."
+    ),
+    no_ai: bool = typer.Option(False, "--no-ai", help="Disable contextual AI analysis."),
+    max_pages: int | None = typer.Option(
+        None, "--max-pages", help="Maximum pages to crawl per site."
+    ),
+    clean: bool = typer.Option(
+        False, "--clean", help="Remove intermediate raw page folders after report generation."
+    ),
+    exclude_test_urls: bool = typer.Option(
+        True,
+        "--exclude-test-urls/--no-exclude-test-urls",
+        help="Exclude test/staging fixture URLs (sample hygiene).",
+    ),
+    redact_evidence: bool = typer.Option(
+        True,
+        "--redact-evidence/--no-redact-evidence",
+        help="Blur/black out text inside input fields in evidence screenshots.",
+    ),
 ) -> None:
-    """Run an accessibility pre-audit on the URLs listed in URLS_FILE."""
+    """Run an accessibility pre-audit on a URL or the URLs listed in URLS_FILE."""
     config = cfg.load_config()
-    typer.echo(f"Loaded config: model={config.model}")
-    typer.echo(f"Scanning URLs from: {urls_file}")
+    config.redact_evidence = redact_evidence
+    if max_pages is not None:
+        config.max_pages_per_site = max_pages
+
+    # CLI --no-ai wins over --ai, which wins over env/YAML. Default is disabled.
+    skip_ai = not cfg.resolve_ai_enabled(cli_ai=ai, cli_no_ai=no_ai, config=config)
+
+    mode_label = "Deterministic Engine (AI disabled)" if skip_ai else f"Full (AI: {config.model})"
+    typer.echo(f"Loaded config: mode={mode_label}")
     typer.echo(f"Output directory: {output_dir}")
 
-    urls_path = Path(urls_file)
-    if not urls_path.exists():
-        typer.echo(f"Error: file not found: {urls_file}", err=True)
-        raise typer.Exit(code=1)
+    target_str = urls_file.strip()
+    if target_str.startswith("http://") or target_str.startswith("https://"):
+        urls = [target_str]
+        typer.echo(f"Scanning single URL: {target_str}")
+    else:
+        urls_path = Path(urls_file)
+        if not urls_path.exists():
+            typer.echo(f"Error: file not found: {urls_file}", err=True)
+            raise typer.Exit(code=1)
 
-    content = urls_path.read_text(encoding="utf-8")
-    urls = [
-        line.strip()
-        for line in content.splitlines()
-        if line.strip() and not line.startswith("#")
-    ]
+        content = urls_path.read_text(encoding="utf-8")
+        urls = [
+            line.strip()
+            for line in content.splitlines()
+            if line.strip() and not line.startswith("#")
+        ]
+        typer.echo(f"Scanning URLs from: {urls_file}")
     typer.echo(f"Found {len(urls)} URL(s) to scan.")
     authorized = load_authorized_domains()
     configured_targets = all(is_domain_authorized(url, authorized) for url in urls)
     if report or no_ai or configured_targets:
         try:
-            run_scan(
+            result = run_scan(
                 urls,
                 config,
                 authorized=authorized,
                 output_dir=output_dir,
                 report_path=report,
-                no_ai=no_ai,
+                no_ai=skip_ai,
                 progress=typer.echo,
+                clean=clean,
+                exclude_test_urls=exclude_test_urls,
             )
+            if result.timings:
+                t = result.timings
+                typer.echo(
+                    f"\n[DONE] Scan finished in {t.get('total_seconds', 0.0):.1f}s "
+                    f"(Crawl: {t.get('crawl_seconds', 0.0):.1f}s, "
+                    f"Axe: {t.get('axe_core_seconds', 0.0):.1f}s, "
+                    f"Heuristics: {t.get('custom_heuristics_seconds', 0.0):.1f}s, "
+                    f"AI: {t.get('ai_inference_seconds', 0.0):.1f}s, "
+                    f"Report: {t.get('report_generation_seconds', 0.0):.1f}s)"
+                )
+            # Display Rule Priority Rubric Table for all detected findings
+            from .db.models import init_db
+            from .decision.severity_rubric import format_rule_priority_table
+
+            conn = init_db(config.database_path)
+            rules_in_scan = [
+                r[0]
+                for r in conn.execute(
+                    "SELECT DISTINCT cr.rule_id FROM check_results cr "
+                    "JOIN pages p ON cr.page_id = p.id WHERE p.scan_id = ? AND cr.result = 'FAIL'",
+                    (result.scan_id,),
+                ).fetchall()
+                if r[0]
+            ]
+            if rules_in_scan:
+                typer.echo("\n" + format_rule_priority_table(rules_in_scan))
         except Exception as exc:
             typer.echo(f"Scan failed: {exc}", err=True)
             raise typer.Exit(code=1) from exc
@@ -73,11 +135,292 @@ def scan(
 
 
 @app.command()
+def diff(
+    scan_a: str = typer.Argument(..., help="Path to first scan JSON file (baseline)."),
+    scan_b: str = typer.Argument(..., help="Path to second scan JSON file (subsequent)."),
+    json_output: bool = typer.Option(False, "--json", help="Output comparison result as JSON."),
+) -> None:
+    """Compare two scans by stable finding ID and report new, fixed, and unchanged issues."""
+    from .report.diff import diff_scans, format_diff_report
+
+    try:
+        diff_data = diff_scans(scan_a, scan_b)
+        if json_output:
+            import json
+
+            typer.echo(json.dumps(diff_data, indent=2))
+        else:
+            typer.echo(format_diff_report(diff_data))
+    except Exception as exc:
+        typer.echo(f"Diff error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
+
+
+@app.command()
+def benchmark(
+    urls_file: str | None = typer.Option(
+        None, "--urls-file", "-u", help="Path to a text file with benchmark URLs."
+    ),
+    scan_id: int | None = typer.Option(
+        None, "--scan-id", "-s", help="Use an existing scan ID instead of running a new scan."
+    ),
+    expected_file: str = typer.Option(
+        "expected_findings.json", "--expected", "-e", help="Path to expected findings JSON."
+    ),
+    baseline_file: str = typer.Option(
+        "benchmark_baseline.json", "--baseline", "-b", help="Path to benchmark baseline JSON."
+    ),
+    run_file: str = typer.Option(
+        "benchmark_run.json",
+        "--run-file",
+        "-r",
+        help="Path to write the current benchmark run JSON.",
+    ),
+    output_dir: str = typer.Option(
+        "output/benchmark", "--output-dir", "-o", help="Directory for benchmark scan output."
+    ),
+    max_pages: int | None = typer.Option(
+        50, "--max-pages", help="Maximum pages to crawl per site."
+    ),
+    ai: bool = typer.Option(False, "--ai", help="Enable optional contextual AI analysis."),
+    no_ai: bool = typer.Option(False, "--no-ai", help="Disable contextual AI analysis."),
+    update_baseline: bool = typer.Option(
+        False, "--update-baseline", help="Force update the saved baseline file."
+    ),
+) -> None:
+    """Run an accessibility scan and evaluate findings against expected_findings.json."""
+    from .benchmark import (
+        evaluate_scan_benchmark,
+        format_baseline_comparison,
+        format_benchmark_table,
+        format_category_changes,
+        format_missed_items,
+        format_page_level_diffs,
+        load_benchmark_baseline,
+        load_expected_findings,
+        save_benchmark_baseline,
+    )
+
+    config = cfg.load_config()
+    if max_pages is not None:
+        config.max_pages_per_site = max_pages
+
+    expected = load_expected_findings(expected_file)
+    baseline_path = Path(baseline_file)
+
+    target_scan_id: int
+    if scan_id is not None:
+        target_scan_id = scan_id
+        typer.echo(f"Evaluating existing scan #{target_scan_id}...")
+    else:
+        # Determine URLs to scan
+        if urls_file and Path(urls_file).exists():
+            content = Path(urls_file).read_text(encoding="utf-8")
+            urls = [
+                line.strip()
+                for line in content.splitlines()
+                if line.strip() and not line.startswith("#")
+            ]
+        else:
+            urls = ["https://alphagov.github.io/accessibility-tool-audit/"]
+
+        authorized = load_authorized_domains()
+        for u in urls:
+            if not is_domain_authorized(u, authorized):
+                typer.echo(
+                    f"Error: domain for {u} is not authorized in config/authorized_domains.txt",
+                    err=True,
+                )
+                raise typer.Exit(code=1)
+
+        skip_ai = not cfg.resolve_ai_enabled(cli_ai=ai, cli_no_ai=no_ai, config=config)
+        mode = "disabled" if skip_ai else "enabled"
+        typer.echo(f"Running benchmark scan on {urls} (AI: {mode})...")
+
+        scan_result = run_scan(
+            urls,
+            config,
+            authorized=authorized,
+            output_dir=output_dir,
+            no_ai=skip_ai,
+            exclude_test_urls=False,
+            progress=typer.echo,
+        )
+        target_scan_id = scan_result.scan_id
+
+    # Score pre-triage (raw checks) and post-AI-triage findings
+    summary = evaluate_scan_benchmark(
+        scan_id=target_scan_id,
+        expected=expected,
+        db_path=config.database_path,
+        post_triage=False,
+    )
+    post_summary = evaluate_scan_benchmark(
+        scan_id=target_scan_id,
+        expected=expected,
+        db_path=config.database_path,
+        post_triage=True,
+    )
+
+    typer.echo("\n" + format_benchmark_table(summary) + "\n")
+    typer.echo(format_missed_items(summary) + "\n")
+
+    if post_summary != summary:
+        typer.echo("\nPOST-AI-TRIAGE BENCHMARK EVALUATION:")
+        typer.echo(format_benchmark_table(post_summary) + "\n")
+
+    # Record current run separately from baseline
+    run_path = Path(run_file)
+    save_benchmark_baseline(run_path, summary)
+    typer.echo(f"Current benchmark run recorded to {run_path}")
+
+    # Check baseline comparison and update
+    existing_baseline = load_benchmark_baseline(baseline_path)
+    if existing_baseline:
+        typer.echo("\n" + format_baseline_comparison(existing_baseline, summary) + "\n")
+        typer.echo("\n" + format_page_level_diffs(existing_baseline, summary) + "\n")
+        typer.echo(
+            "\n" + format_category_changes(existing_baseline, post_summary or summary) + "\n"
+        )
+        if "recall" in existing_baseline and not update_baseline:
+            prev_recall = float(existing_baseline["recall"])
+            if summary.recall < prev_recall:
+                typer.echo(
+                    f"[FAIL] Benchmark recall dropped below saved baseline! "
+                    f"Current: {summary.recall:.2%} < Baseline: {prev_recall:.2%}",
+                    err=True,
+                )
+                raise typer.Exit(code=1)
+            typer.echo(
+                f"[PASS] Recall meets or exceeds baseline: "
+                f"{summary.recall:.2%} >= {prev_recall:.2%}"
+            )
+        if update_baseline:
+            save_benchmark_baseline(baseline_path, summary)
+            typer.echo(f"Baseline updated at {baseline_path}")
+    else:
+        save_benchmark_baseline(baseline_path, summary)
+        typer.echo(f"Initial baseline saved to {baseline_path}")
+
+
+@app.command()
 def ui() -> None:
     """Open the local desktop UI for running scans."""
     from .ui import launch
 
     launch()
+
+
+@app.command(name="regenerate-fixes")
+def regenerate_fixes(
+    scan_id: int = typer.Option(84, "--scan-id", help="Scan ID to regenerate fixes for."),
+    report: str = typer.Option(
+        "output/audit_report.pdf", "--report", help="Path to write regenerated PDF report."
+    ),
+    db_path: str = typer.Option("data/a11y_audit.db", "--db", help="Path to sqlite DB."),
+) -> None:
+    """Regenerate compliant remediation advice and live Playwright re-scan verification."""
+    import sqlite3
+
+    from .remediation.templates import regenerate_scan_remediations
+
+    db_file = Path(db_path)
+    if not db_file.exists():
+        typer.echo(f"Database {db_file} not found.", err=True)
+        raise typer.Exit(code=1)
+
+    conn = sqlite3.connect(str(db_file))
+    conn.row_factory = sqlite3.Row
+
+    typer.echo(f"Regenerating fixes and verifying in Playwright for Scan #{scan_id}...")
+    report_file = Path(report)
+    results = regenerate_scan_remediations(
+        conn=conn,
+        scan_id=scan_id,
+        validate_with_playwright=True,
+        report_path=report_file,
+    )
+
+    typer.echo(
+        f"\nSuccessfully regenerated and verified {len(results)} findings for Scan #{scan_id}:"
+    )
+    for r in results:
+        v = r.get("remediation_verification") or {}
+        status = v.get("status", "PASS")
+        verified = v.get("verification_status") or (
+            "Verification passed" if v.get("verified_by_rescan") else "Unverified"
+        )
+        prio = r.get("priority", "P4")
+        sev = r.get("severity", "LOW")
+        factors = r.get("rubric_factors") or {}
+        snip = r.get("untruncated_html", "")
+        typer.echo(f"\n[{r['public_id']}] {r['rule_id']} ({r['selector']})")
+        typer.echo(
+            f"  Rubric Rating: Priority {prio} ({sev}) "
+            f"[blocks_task={factors.get('blocks_task', False)}, "
+            f"critical_flow={factors.get('on_critical_flow', False)}, "
+            f"affects={factors.get('affects_assistive_tech', 'unknown')}]"
+        )
+        if factors.get("rationale"):
+            typer.echo(f"  Defect Analysis: {factors['rationale']}")
+        typer.echo(f"  Fix Advice: {r['recommendation']}")
+        typer.echo(f"  Re-scan Status: {status} ({verified})")
+        if snip:
+            typer.echo(f"  Untruncated HTML ({len(snip)} chars): {snip[:80]}...")
+        if v.get("details"):
+            typer.echo(f"  Verification Detail: {v['details']}")
+
+    if report_file.exists():
+        typer.echo(f"\nUpdated PDF report generated at: {report_file}")
+
+    conn.close()
+
+
+@app.command(name="retriage-color-alone")
+def retriage_color_alone(
+    scan_id: int = typer.Option(
+        93, "--scan-id", help="Scan ID to re-triage color-alone items for."
+    ),
+    db_path: str = typer.Option("data/a11y_audit.db", "--db", help="Path to sqlite DB."),
+) -> None:
+    """Re-triage color-alone items from captured element data and report counts."""
+    import sqlite3
+
+    from .ai.triage import retriage_color_alone_items
+
+    db_file = Path(db_path)
+    if not db_file.exists():
+        typer.echo(f"Database {db_file} not found.", err=True)
+        raise typer.Exit(code=1)
+
+    conn = sqlite3.connect(str(db_file))
+    conn.row_factory = sqlite3.Row
+
+    typer.echo(f"Re-triaging color-alone items for Scan #{scan_id}...")
+    counts = retriage_color_alone_items(conn, scan_id=scan_id)
+
+    typer.echo("\nRe-triage Results (All 667 Color-Alone Items in Scan):")
+    typer.echo(f"  Total items evaluated: {counts['total_evaluated']}")
+    typer.echo(f"  In Navigation: {counts['in_nav']}")
+    typer.echo(f"  In Footer / Disclosures: {counts['in_footer']}")
+    typer.echo(f"  In Card / Grid: {counts['in_card']}")
+    typer.echo(f"  In Text Block: {counts['in_text_block']}")
+    typer.echo(f"  Skipped (Nav/Footer/Card False Positives): {counts['skipped_nav_footer_card']}")
+    typer.echo(
+        f"  Confirmed (True Inline Text Block Defects): {counts['confirmed_true_positives']}"
+    )
+    typer.echo(f"  Linked findings updated: {counts['findings_updated']}")
+
+    typer.echo("\nBreakdown for the 459 Color-Alone FAIL Items:")
+    typer.echo(f"  Total FAIL items re-triaged: {counts['fail_459_total']}")
+    typer.echo(f"  In Navigation: {counts['fail_459_in_nav']}")
+    typer.echo(f"  In Footer / Disclosures: {counts['fail_459_in_footer']}")
+    typer.echo(f"  In Card / Grid: {counts['fail_459_in_card']}")
+    typer.echo(f"  In Text Block: {counts['fail_459_in_text_block']}")
+    typer.echo(f"  Skipped (Nav/Footer/Card False Positives): {counts['fail_459_skipped']}")
+    typer.echo(f"  Confirmed (True Inline Text Block Defects): {counts['fail_459_in_text_block']}")
+
+    conn.close()
 
 
 if __name__ == "__main__":

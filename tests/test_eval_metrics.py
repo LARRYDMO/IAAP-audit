@@ -24,13 +24,15 @@ def test_fail_positive_metrics_hand_computed() -> None:
 
 def test_duplicate_results_use_worst_state_and_compare_gating() -> None:
     """Duplicate observations collapse deterministically to the worst state."""
-    labels = [{
-        "fixture_file": "page.html",
-        "selector": "#target",
-        "criterion": "1.1.1",
-        "expected_state": "FAIL",
-        "human_reviewed": True,
-    }]
+    labels = [
+        {
+            "fixture_file": "page.html",
+            "selector": "#target",
+            "criterion": "1.1.1",
+            "expected_state": "FAIL",
+            "human_reviewed": True,
+        }
+    ]
     records = [
         {
             "fixture_file": "page.html",

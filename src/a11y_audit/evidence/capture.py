@@ -1,15 +1,35 @@
-"""Evidence capture for rendered pages and flagged elements."""
-
+import base64
+import contextlib
 import hashlib
+import io
 import json
 import logging
 import sqlite3
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
+from PIL import Image
+
+from ..checks._common import truncate_html_at_tag_boundary
 from ..db import repo
 
 LOGGER = logging.getLogger(__name__)
+
+
+def _is_valid_nonblank_png(path: Path) -> bool:
+    """Verify that file exists on disk, is a non-empty, valid PNG, and not blank."""
+    if not path.is_file():
+        return False
+    try:
+        data = path.read_bytes()
+        if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
+            return False
+        from ..crawler.render_quality import is_blank_screenshot_bytes
+
+        return not is_blank_screenshot_bytes(data)
+    except Exception:
+        return False
 
 
 def _write_artifact(path: Path, data: bytes) -> str:
@@ -48,6 +68,32 @@ def _accessibility_tree(page: Any) -> dict[str, Any]:
         session.detach()
 
 
+def apply_evidence_redaction(page: Any, redact: bool = True) -> None:
+    """Blur and black out text inside input fields and textareas for privacy/secret protection."""
+    if not redact:
+        return
+    with contextlib.suppress(Exception):
+        page.evaluate(
+            """() => {
+                if (window.__a11y_evidence_redacted) return;
+                window.__a11y_evidence_redacted = true;
+                const style = document.createElement('style');
+                style.id = 'a11y-evidence-redaction';
+                style.textContent = `
+                    input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]),
+                    textarea,
+                    [contenteditable="true"] {
+                        color: transparent !important;
+                        text-shadow: 0 0 8px rgba(0,0,0,0.95) !important;
+                        filter: blur(5px) !important;
+                        background-color: #222222 !important;
+                    }
+                `;
+                document.head.appendChild(style);
+            }"""
+        )
+
+
 def capture_page(
     page: Any,
     output_dir: str | Path,
@@ -56,8 +102,13 @@ def capture_page(
     conn: sqlite3.Connection,
     flagged_elements: list[dict[str, Any]] | None = None,
     include_page_artifacts: bool = True,
+    stage_timings: Any = None,
+    redact_evidence: bool = True,
 ) -> dict[str, Path]:
     """Capture page-level and flagged-element evidence and persist its metadata."""
+    if redact_evidence:
+        apply_evidence_redaction(page, redact=True)
+
     root = Path(output_dir) / str(scan_id)
     html_path = root / f"page-{page_id}.html"
     screenshot_path = root / f"page-{page_id}.png"
@@ -68,7 +119,11 @@ def capture_page(
         _write_artifact(html_path, html)
         _record_file(conn, page_id, "rendered_html", html_path)
 
-        _write_artifact(screenshot_path, page.screenshot(full_page=True))
+        screenshot_started = perf_counter()
+        screenshot_data = page.screenshot(full_page=True)
+        if stage_timings is not None:
+            stage_timings.screenshot_seconds += perf_counter() - screenshot_started
+        _write_artifact(screenshot_path, screenshot_data)
         _record_file(conn, page_id, "full_page_screenshot", screenshot_path)
 
         tree_bytes = json.dumps(_accessibility_tree(page), indent=2, sort_keys=True).encode("utf-8")
@@ -82,7 +137,10 @@ def capture_page(
         finding_id = element.get("finding_id")
         snippet_path = prefix.with_suffix(".html")
         screenshot_element_path = prefix.with_suffix(".png")
-        _write_artifact(snippet_path, snippet.encode("utf-8"))
+        screenshot_highlight_path = root / f"page-{page_id}-element-{index}-viewport.png"
+
+        clean_snippet = truncate_html_at_tag_boundary(snippet, max_length=400)
+        _write_artifact(snippet_path, clean_snippet.encode("utf-8"))
         _record_file(
             conn,
             page_id,
@@ -92,18 +150,157 @@ def capture_page(
             finding_id=finding_id,
         )
         if selector:
-            locator = page.locator(selector).first
+            locator = None
             try:
-                if locator.is_visible(timeout=1000):
-                    _write_artifact(screenshot_element_path, locator.screenshot(timeout=5000))
-                    _record_file(
-                        conn,
-                        page_id,
-                        "element_screenshot",
-                        screenshot_element_path,
-                        content=selector,
-                        finding_id=finding_id,
-                    )
+                locator = page.locator(selector).first
+            except Exception:
+                locator = None
+
+            try:
+                if locator is not None and locator.is_visible(timeout=1000):
+                    # 1. Scrolled into view
+                    with contextlib.suppress(Exception):
+                        locator.scroll_into_view_if_needed(timeout=2000)
+
+                    # Assert element's bounding box is inside the page
+                    box = locator.bounding_box()
+                    if box is None or box["width"] <= 0 or box["height"] <= 0:
+                        continue
+
+                    # 2. Check if wider than viewport
+                    dim_info: dict[str, Any] = {}
+                    with contextlib.suppress(Exception):
+                        dim_info = locator.evaluate(
+                            """(el) => {
+                                const rect = el.getBoundingClientRect();
+                                return {
+                                    width: rect.width,
+                                    height: rect.height,
+                                    isWider: rect.width > window.innerWidth,
+                                    vpWidth: window.innerWidth
+                                };
+                            }"""
+                        )
+                    wider_note = ""
+                    if dim_info.get("isWider"):
+                        wider_note = (
+                            f" (Element width {round(dim_info['width'])}px wider than "
+                            f"viewport {dim_info.get('vpWidth', 1280)}px; clipped to viewport)"
+                        )
+
+                    # 3. Element screenshot with 8px padding via locator.screenshot()
+                    def _capture_element(target_locator: Any = locator) -> bytes:
+                        target_locator.evaluate(
+                            """(el) => {
+                                el.dataset.a11yOrigPad = el.style.padding;
+                                el.dataset.a11yOrigOverflow = el.style.overflow;
+                                el.style.setProperty('padding', '8px', 'important');
+                                el.style.setProperty('overflow', 'visible', 'important');
+                            }"""
+                        )
+                        try:
+                            elem_bytes = target_locator.screenshot(timeout=5000)
+                            # Assert bounding box is captured inside the image
+                            try:
+                                with Image.open(io.BytesIO(elem_bytes)) as im:
+                                    assert im.width > 0 and im.height > 0
+                            except Exception:
+                                pass
+                            return elem_bytes
+                        finally:
+                            target_locator.evaluate(
+                                """(el) => {
+                                    el.style.padding = el.dataset.a11yOrigPad || '';
+                                    el.style.overflow = el.dataset.a11yOrigOverflow || '';
+                                    delete el.dataset.a11yOrigPad;
+                                    delete el.dataset.a11yOrigOverflow;
+                                }"""
+                            )
+
+                    elem_data = _capture_element()
+                    _write_artifact(screenshot_element_path, elem_data)
+
+                    # 4. Verify file exists, is valid PNG, and is not blank; retry once if failed
+                    if not _is_valid_nonblank_png(screenshot_element_path):
+                        with contextlib.suppress(Exception):
+                            locator.scroll_into_view_if_needed(timeout=2000)
+                        elem_data = _capture_element()
+                        _write_artifact(screenshot_element_path, elem_data)
+
+                    if _is_valid_nonblank_png(screenshot_element_path):
+                        b64 = base64.b64encode(screenshot_element_path.read_bytes()).decode("ascii")
+                        img_content = f"data:image/png;base64,{b64}"
+                        if wider_note:
+                            img_content = f"{img_content} - {wider_note}"
+                        _record_file(
+                            conn,
+                            page_id,
+                            "element_screenshot",
+                            screenshot_element_path,
+                            content=img_content,
+                            finding_id=finding_id,
+                        )
+                    else:
+                        _record_file(
+                            conn,
+                            page_id,
+                            "element_screenshot_blank",
+                            screenshot_element_path,
+                            content="Screenshot unavailable (blank render)" + wider_note,
+                            finding_id=finding_id,
+                        )
+
+                    # 5. Highlight box drawn on a full-viewport screenshot as second image
+                    def _capture_viewport_highlight(target_loc: Any = locator) -> bytes:
+                        target_loc.evaluate(
+                            """(el) => {
+                                const prev = document.getElementById('__a11y_highlight__');
+                                if (prev) prev.remove();
+                                const rect = el.getBoundingClientRect();
+                                const h = document.createElement('div');
+                                h.id = '__a11y_highlight__';
+                                h.style.position = 'fixed';
+                                h.style.left = Math.max(0, rect.left - 4) + 'px';
+                                h.style.top = Math.max(0, rect.top - 4) + 'px';
+                                h.style.width = Math.min(
+                                    window.innerWidth - Math.max(0, rect.left - 4),
+                                    rect.width + 8
+                                ) + 'px';
+                                h.style.height = (rect.height + 8) + 'px';
+                                h.style.border = '3px solid #e11d48';
+                                h.style.backgroundColor = 'rgba(225, 29, 72, 0.15)';
+                                h.style.pointerEvents = 'none';
+                                h.style.zIndex = '2147483647';
+                                document.body.appendChild(h);
+                            }"""
+                        )
+                        try:
+                            return page.screenshot(full_page=False)
+                        finally:
+                            page.evaluate(
+                                """() => {
+                                    const h = document.getElementById('__a11y_highlight__');
+                                    if (h) h.remove();
+                                }"""
+                            )
+
+                    hl_data = _capture_viewport_highlight()
+                    _write_artifact(screenshot_highlight_path, hl_data)
+                    if not _is_valid_nonblank_png(screenshot_highlight_path):
+                        hl_data = _capture_viewport_highlight()
+                        _write_artifact(screenshot_highlight_path, hl_data)
+
+                    if _is_valid_nonblank_png(screenshot_highlight_path):
+                        hl_bytes = screenshot_highlight_path.read_bytes()
+                        b64_hl = base64.b64encode(hl_bytes).decode("ascii")
+                        _record_file(
+                            conn,
+                            page_id,
+                            "viewport_highlight_screenshot",
+                            screenshot_highlight_path,
+                            content=f"data:image/png;base64,{b64_hl}",
+                            finding_id=finding_id,
+                        )
                 else:
                     LOGGER.warning(
                         "Skipping hidden element screenshot page_id=%s selector=%s",

@@ -29,49 +29,24 @@ Crawl (Playwright) -> capture evidence -> deterministic checks (axe, target size
 
 ## 4. Status (verify against the repo)
 
-### Reported as done
-- Scaffold, CLI, config, SQLite schema, safety checks, crawler, evidence capture
-- axe runner, custom checks (target size, keyboard, contrast), AI client and analyzers, decision engine, recommendations, report builder, resumable scans (by matching URL list to an existing scan)
-- Evaluation harness with modes `axe-only`, `deterministic`, `full` and `all`, AI telemetry (`ai_runs` table), labels, results writer under `eval/results/<timestamp>/`, VRAM sampling, README benchmark generator (`eval/update_readme_benchmarks.py`)
-- Desktop UI (thin front end over CLI, no server/cloud)
-- **Updated test status**: 47 pytest tests passing (was 41 in previous report), ruff clean
+### Current status (verified 2026-10-10)
 
-### Previously listed as pending (now verified as COMPLETE)
+- Coverage inventory verified against the official W3C WCAG 2.2 page: anchors, criterion numbers, titles, and levels match.
+- Axe violations, incomplete, pass, and inapplicable results now feed execution coverage.
+- Automated coverage allowlist is intentionally empty until precision is measured against reviewed labels.
+- Deterministic and AI check IDs use a shared rule registry.
+- Vision analysis is **not implemented**: no image payload is sent to the vision model.
+- Reduced-motion and forced-colors checks are manual-only and do not create execution records.
+- Test suite: **62 tests passing**; Ruff clean.
 
-**Accuracy refinements (verified complete on 2026-10-10):**
-1. ✅ Keep both the original parsed AI decision and the confidence-gated final state
-   - DB schema has `original_decision` and `original_confidence` columns in `ai_runs` table
-   - Analyzers code stores both original and gated decisions
-   - Evaluation metrics report "before gating" and "after gating" accuracy
-   - Test: `test_low_confidence_telemetry_keeps_original_decision_and_final_state` in test_ai_analyzers.py
+### Pending
 
-2. ✅ Define and test matching when several results share one fixture + selector + criterion
-   - Matching logic in `eval/run_eval.py` uses `_worst_state()` function
-   - Worst state ordering: PASS < NOT_APPLICABLE < INCONCLUSIVE < FAIL
-   - Duplicate count is tracked
-   - Tests: `test_duplicate_results_use_worst_state_and_compare_gating` and `test_worst_state_ordering_is_correct` in test_eval_metrics.py
-
-3. ✅ Include recommendation-model calls in LLM-call totals and report AI-analysis and recommendation time separately
-   - `AnalysisStats` has `ai_elapsed_seconds` and `recommendation_elapsed_seconds` fields
-   - `scan.py` adds suggestion calls to `stats.llm_calls` (line 174)
-   - Benchmark summary now reports both timing fields separately
-   - Test: `test_stats_tracks_ai_and_recommendation_time_separately` in test_ai_analyzers.py
-
-### Still pending (in priority order)
-
-Human review of all label files (all are `human_reviewed: false`). Only the developer sets them to true. Unreviewed labels are excluded from headline metrics.
-
-First real benchmark run (`python eval/run_eval.py --mode all --pages 25 --repeat 1`), then reading wrong decisions before the summary percentages; then `--repeat 3` for stability.
-
-Test on public demo sites (Neptune inaccessible/accessible pair, GDS tool audit, W3C BAD, practice.accessible.org) and produce a shareable review file.
-
-PDF accessibility validation (tagged PDF, title, language, bookmarks; check with a PDF checker).
-
-More isolated tests (progress callbacks, resume branches, AI branch, report branch).
-
-Pilot materials (sample report, terms/permission form) — handled outside the code.
-
-Minor: explicit `--resume <scan_id>` flag, structured remediation columns in the DB.
+- Cross-page results are currently stored against the first page.
+- Skip-link detection is too loose and accepts any fragment link.
+- Human review of labels (developer-owned; all remain `human_reviewed: false`).
+- Full benchmark.
+- Demo-site tests.
+- PDF accessibility validation.
 
 ## 5. Working agreements (follow these strictly)
 

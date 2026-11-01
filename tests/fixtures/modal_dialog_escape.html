@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Modal Dialog with Escape Exit</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 24px;
+      background: #ffffff;
+      color: #222222;
+    }
+    dialog {
+      border: 2px solid #005a9c;
+      border-radius: 6px;
+      padding: 20px;
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.4);
+    }
+    .field {
+      margin: 12px 0;
+    }
+    button, input {
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    button:focus, input:focus, a:focus {
+      outline: 2px solid #005a9c;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Accessible Modal Test</h1>
+    <p><a href="#content" id="before-modal-link">Pre-dialog link</a></p>
+
+    <dialog id="test-dialog" open role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <h2 id="dialog-title">Settings Modal</h2>
+      <div class="field">
+        <label for="username">Username:</label>
+        <input type="text" id="username" value="user@example.com" />
+      </div>
+      <div class="field">
+        <button type="button" id="save-btn">Save Changes</button>
+        <button type="button" id="close-btn" aria-label="Close settings dialog">Close</button>
+      </div>
+    </dialog>
+
+    <p><a href="#footer" id="content">Post-dialog link</a></p>
+  </main>
+
+  <script>
+    const dialog = document.getElementById("test-dialog");
+    const closeBtn = document.getElementById("close-btn");
+    const beforeLink = document.getElementById("before-modal-link");
+
+    function dismissModal() {
+      dialog.removeAttribute("open");
+      dialog.style.display = "none";
+      beforeLink.focus();
+    }
+
+    closeBtn.addEventListener("click", dismissModal);
+
+    window.addEventListener("keydown", function(event) {
+      if (event.key === "Escape" && (dialog.hasAttribute("open") || dialog.open)) {
+        event.preventDefault();
+        dismissModal();
+      }
+    });
+  </script>
+</body>
+</html>

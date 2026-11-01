@@ -1,0 +1,496 @@
+"""Validation and pixel processing helpers for captured image evidence."""
+
+from __future__ import annotations
+
+import base64
+import contextlib
+import io
+import logging
+import math
+import re
+import struct
+from typing import TYPE_CHECKING, Any, NamedTuple
+from urllib.parse import urljoin
+
+from PIL import Image
+
+if TYPE_CHECKING:
+    from playwright.sync_api import Page
+
+LOGGER = logging.getLogger(__name__)
+
+
+class ImageCaptureResult(NamedTuple):
+    """Result of capturing pixels from an element."""
+
+    crop_b64: str | None
+    phash: str
+    pixels_captured: bool
+    capture_method: str
+    failure_reason: str
+    byte_size: int = 0
+    is_non_blank: bool = False
+    methods_tried: list[str] = []
+
+
+def is_crop_non_blank(image_input: bytes | str | Image.Image) -> bool:
+    """Validate that an image crop is non-blank (has dimensions and is not fully transparent)."""
+    try:
+        img, _ = decode_image_bytes(image_input)
+        if img.width <= 0 or img.height <= 0:
+            return False
+        if img.mode in ("RGBA", "LA"):
+            alpha = img.getchannel("A")
+            extrema = alpha.getextrema()
+            if extrema == (0, 0):
+                return False  # Fully transparent
+        return True
+    except Exception:
+        return False
+
+
+def is_sufficient_image_crop(crop_b64: str | None, minimum_dimension: int = 16) -> bool:
+    """Validate that an image crop contains decodable PNG pixels of useful size."""
+    if not crop_b64:
+        return False
+    encoded = crop_b64.strip()
+    if encoded.startswith("data:image/"):
+        encoded = encoded.split(",", 1)[1]
+    try:
+        image_bytes = base64.b64decode(encoded, validate=True)
+    except (ValueError, TypeError):
+        return False
+    if (
+        len(image_bytes) < 40
+        or image_bytes[:8] != b"\x89PNG\r\n\x1a\n"
+        or b"IDAT" not in image_bytes
+        or not image_bytes.endswith(b"IEND\xaeB`\x82")
+    ):
+        return False
+    width, height = struct.unpack(">II", image_bytes[16:24])
+    return width >= minimum_dimension and height >= minimum_dimension
+
+
+def decode_image_bytes(image_input: bytes | str | Image.Image) -> tuple[Image.Image, bytes]:
+    """Decode image input into a PIL Image and raw bytes."""
+    if isinstance(image_input, Image.Image):
+        buf = io.BytesIO()
+        image_input.save(buf, format="PNG")
+        return image_input, buf.getvalue()
+
+    if isinstance(image_input, str):
+        clean_str = image_input.strip()
+        if clean_str.startswith("data:image/"):
+            clean_str = clean_str.split(",", 1)[1]
+        raw_bytes = base64.b64decode(clean_str)
+    else:
+        raw_bytes = image_input
+
+    img = Image.open(io.BytesIO(raw_bytes))
+    return img, raw_bytes
+
+
+def resize_image_crop(
+    image_input: bytes | str | Image.Image,
+    max_longest_side: int = 1024,
+) -> tuple[str, int, int]:
+    """Resize image so its longest side is at most max_longest_side (default 1024).
+
+    Returns (base64_png, width, height).
+    """
+    img, _ = decode_image_bytes(image_input)
+    w, h = img.size
+    if max(w, h) > max_longest_side:
+        ratio = max_longest_side / float(max(w, h))
+        new_w = max(1, int(round(w * ratio)))
+        new_h = max(1, int(round(h * ratio)))
+        img = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
+        w, h = img.size
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    out_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    return out_b64, w, h
+
+
+def compute_phash(image_input: bytes | str | Image.Image) -> str:
+    """Compute a canonical 64-bit DCT perceptual hash (pHash) formatted as 16 hex chars.
+
+    Returns an empty string if the image cannot be decoded or is invalid.
+    """
+    try:
+        img, _ = decode_image_bytes(image_input)
+        # 1. Grayscale & resize to 32x32
+        gray_32 = img.convert("L").resize((32, 32), Image.Resampling.LANCZOS)
+        get_data_fn = getattr(gray_32, "get_flattened_data", gray_32.getdata)
+        pixels = list(get_data_fn())
+
+        # 2. 2D DCT for 8x8 low frequency coefficients
+        dct: list[float] = []
+        for u in range(8):
+            for v in range(8):
+                sum_val = 0.0
+                for x in range(32):
+                    for y in range(32):
+                        pixel_val = pixels[y * 32 + x]
+                        cos_x = math.cos((2 * x + 1) * u * math.pi / 64.0)
+                        cos_y = math.cos((2 * y + 1) * v * math.pi / 64.0)
+                        sum_val += pixel_val * cos_x * cos_y
+                dct.append(sum_val)
+
+        # 3. Median excluding DC (u=0, v=0)
+        vals = dct[1:]
+        vals_sorted = sorted(vals)
+        median = vals_sorted[len(vals_sorted) // 2]
+
+        # 4. 64-bit hash
+        bits = 0
+        for i, val in enumerate(dct):
+            if val > median:
+                bits |= 1 << (63 - i)
+        return f"{bits:016x}"
+    except Exception:
+        return ""
+
+
+def capture_element_pixels(
+    page: Page,
+    selector: str,
+    *,
+    src: str = "",
+    tag_name: str = "img",
+    is_svg: bool = False,
+    is_bg: bool = False,
+    padding: int = 8,
+    max_longest_side: int = 1024,
+) -> ImageCaptureResult:
+    """Capture real pixels for an <img>, <svg>, <canvas>, or CSS background element.
+
+    Strategies supported:
+    - <img>: data URL / direct request / canvas extraction / locator.screenshot / clip
+    - <svg>: element screenshot / canvas rasterization
+    - CSS background: url() request / element screenshot
+
+    Resizes longest side to at most max_longest_side (default 1024) and computes pHash.
+    Returns ImageCaptureResult with base64 crop, hash, success status, and metadata.
+    """
+    sel = (selector or "").strip()
+    if not sel or sel in {"element", "none", "None"}:
+        return ImageCaptureResult(
+            crop_b64=None,
+            phash="",
+            pixels_captured=False,
+            capture_method="none",
+            failure_reason="Invalid or missing selector",
+            byte_size=0,
+            is_non_blank=False,
+            methods_tried=[],
+        )
+
+    try:
+        from .capture import apply_evidence_redaction
+
+        apply_evidence_redaction(page)
+    except Exception:
+        pass
+
+    # Inspect element in DOM if selector is available
+    meta: dict[str, Any] = {}
+    locator = None
+    try:
+        locator = page.locator(sel).first
+        meta = locator.evaluate(
+            """(el) => {
+                const tag = el.tagName.toLowerCase();
+                const srcAttr = el.getAttribute('src') || el.src || '';
+                const style = window.getComputedStyle(el);
+                const bg = style.backgroundImage || '';
+                const alt = el.getAttribute('alt') || '';
+                const cls = typeof el.className === 'string' ? el.className : '';
+                return {
+                    tag: tag,
+                    src: srcAttr,
+                    bg: bg,
+                    alt: alt,
+                    cls: cls,
+                    isSvg: tag === 'svg' || srcAttr.endsWith('.svg'),
+                    isBg: bg && bg !== 'none' && bg.includes('url(')
+                };
+            }"""
+        )
+    except Exception as exc:
+        LOGGER.debug("DOM probe for selector '%s' failed: %s", sel, exc)
+
+    resolved_tag = str(meta.get("tag") or tag_name or "img").lower()
+    resolved_src = str(meta.get("src") or src or "").strip()
+    resolved_is_svg = bool(meta.get("isSvg") or is_svg or resolved_tag == "svg")
+    resolved_is_bg = bool(meta.get("isBg") or is_bg)
+    resolved_bg = str(meta.get("bg") or "")
+
+    raw_bytes: bytes | None = None
+    method_used = "none"
+    error_details: list[str] = []
+    methods_tried: list[str] = []
+
+    # 1. Pre-handling for <img> with lazy loading: scroll into view and trigger decode
+    if locator is not None:
+        with contextlib.suppress(Exception):
+            locator.scroll_into_view_if_needed(timeout=1500)
+        if resolved_tag == "img":
+            with contextlib.suppress(Exception):
+                locator.evaluate(
+                    """async (img) => {
+                        if (img.loading === 'lazy') {
+                            img.loading = 'eager';
+                        }
+                        if (!img.complete || img.naturalWidth === 0) {
+                            try {
+                                await img.decode();
+                            } catch (e) {}
+                        }
+                    }"""
+                )
+
+    # 2. Strategy for <svg>: prefer locator.screenshot
+    if resolved_is_svg and locator is not None:
+        methods_tried.append("canvas/SVG screenshot")
+        try:
+            with contextlib.suppress(Exception):
+                locator.scroll_into_view_if_needed(timeout=1000)
+            raw_bytes = locator.screenshot(timeout=3000)
+            if raw_bytes and len(raw_bytes) > 40:
+                method_used = "svg_screenshot"
+        except Exception as e:
+            error_details.append(f"svg_screenshot failed: {e}")
+
+    # 3. Strategy for <img>: direct HTTP request or data URL ("img request")
+    if not raw_bytes and not resolved_is_svg and resolved_src:
+        if "img request" not in methods_tried:
+            methods_tried.append("img request")
+        if resolved_src.startswith("data:image/"):
+            try:
+                comma = resolved_src.find(",")
+                if comma != -1:
+                    raw_bytes = base64.b64decode(resolved_src[comma + 1 :])
+                    method_used = "data_url"
+            except Exception as e:
+                error_details.append(f"data_url failed: {e}")
+        elif resolved_src.startswith(("http://", "https://", "/")):
+            try:
+                base_page_url = getattr(page, "url", "") or ""
+                target_url = urljoin(base_page_url, resolved_src)
+                resp = page.request.get(target_url, timeout=5000)
+                if resp.status == 200:
+                    raw_bytes = resp.body()
+                    method_used = "http_request"
+                else:
+                    error_details.append(f"img request status {resp.status} for {target_url}")
+            except Exception as e:
+                error_details.append(f"img request failed: {e}")
+
+    # 4. Strategy for CSS Background: attempt request if url(...) is present
+    if not raw_bytes and resolved_is_bg and resolved_bg:
+        if "CSS background" not in methods_tried:
+            methods_tried.append("CSS background")
+        url_match = re.search(r'url\s*\(\s*["\']?(.*?)["\']?\s*\)', resolved_bg)
+        if url_match:
+            bg_url = url_match.group(1).strip()
+            if bg_url.startswith("data:image/"):
+                try:
+                    comma = bg_url.find(",")
+                    if comma != -1:
+                        raw_bytes = base64.b64decode(bg_url[comma + 1 :])
+                        method_used = "CSS background"
+                except Exception as e:
+                    error_details.append(f"css_background data_url failed: {e}")
+            elif bg_url.startswith(("http://", "https://", "/")):
+                try:
+                    base_page_url = getattr(page, "url", "") or ""
+                    target_url = urljoin(base_page_url, bg_url)
+                    resp = page.request.get(target_url, timeout=5000)
+                    if resp.status == 200:
+                        raw_bytes = resp.body()
+                        method_used = "CSS background"
+                    else:
+                        error_details.append(f"CSS background request status {resp.status}")
+                except Exception as e:
+                    error_details.append(f"CSS background request failed: {e}")
+
+    # 5. Canvas extraction fallback for <img> ("canvas/SVG screenshot")
+    if not raw_bytes and resolved_tag == "img" and locator is not None:
+        if "canvas/SVG screenshot" not in methods_tried:
+            methods_tried.append("canvas/SVG screenshot")
+        try:
+            canvas_b64 = locator.evaluate(
+                """(img) => {
+                    try {
+                        const w = img.naturalWidth || img.width || 0;
+                        const h = img.naturalHeight || img.height || 0;
+                        if (w <= 0 || h <= 0) return null;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        return canvas.toDataURL('image/png');
+                    } catch (e) {
+                        return null;
+                    }
+                }"""
+            )
+            if canvas_b64 and "base64," in canvas_b64:
+                raw_bytes = base64.b64decode(canvas_b64.split("base64,", 1)[1])
+                method_used = "canvas/SVG screenshot"
+        except Exception as e:
+            error_details.append(f"canvas_extract failed: {e}")
+
+    # 6. Element screenshot fallback (locator.screenshot)
+    box = None
+    if not raw_bytes and locator is not None:
+        if "element screenshot" not in methods_tried:
+            methods_tried.append("element screenshot")
+        try:
+            with contextlib.suppress(Exception):
+                locator.scroll_into_view_if_needed(timeout=1000)
+            with contextlib.suppress(Exception):
+                box = locator.bounding_box(timeout=1000)
+
+            raw_bytes = locator.screenshot(timeout=2500)
+            if raw_bytes and len(raw_bytes) > 40:
+                method_used = "element screenshot"
+        except Exception as e:
+            error_details.append(f"element screenshot failed: {e}")
+
+        # Viewport clip fallback if locator.screenshot failed but bounding box exists
+        if not raw_bytes and box and box["width"] > 0 and box["height"] > 0:
+            try:
+                viewport = page.viewport_size or {"width": 1280, "height": 720}
+                clip_x = max(0.0, box["x"] - padding)
+                clip_y = max(0.0, box["y"] - padding)
+                clip_w = min(float(viewport["width"] - clip_x), box["width"] + (padding * 2))
+                clip_h = min(float(viewport["height"] - clip_y), box["height"] + (padding * 2))
+                if clip_w > 0 and clip_h > 0:
+                    raw_bytes = page.screenshot(
+                        clip={
+                            "x": clip_x,
+                            "y": clip_y,
+                            "width": clip_w,
+                            "height": clip_h,
+                        }
+                    )
+                    if raw_bytes and len(raw_bytes) > 40:
+                        method_used = "element screenshot"
+            except Exception as e:
+                error_details.append(f"viewport_clip failed: {e}")
+
+    # If no raw bytes captured, return failure result with explicit logged reasons
+    if not raw_bytes:
+        failure_msg = (
+            f"Capture failed for selector '{sel}'; tried: "
+            + (", ".join(error_details) if error_details else "no locator/src available")
+        )
+        LOGGER.info(
+            "Image capture '%s': methods tried=%s, result=FAILED, size=0 bytes, "
+            "non_blank=False. Reason: %s",
+            sel,
+            ", ".join(methods_tried),
+            failure_msg,
+        )
+        return ImageCaptureResult(
+            crop_b64=None,
+            phash="",
+            pixels_captured=False,
+            capture_method=method_used,
+            failure_reason=failure_msg,
+            byte_size=0,
+            is_non_blank=False,
+            methods_tried=methods_tried,
+        )
+
+    # Process and validate captured image bytes
+    try:
+        byte_size = len(raw_bytes)
+        non_blank = is_crop_non_blank(raw_bytes)
+        if not non_blank:
+            failure_msg = "Captured image crop is blank (uniform flat color or fully transparent)"
+            LOGGER.info(
+                "Image capture '%s': methods tried=%s, result=FAILED, size=%d bytes, "
+                "non_blank=False. Reason: %s",
+                sel,
+                ", ".join(methods_tried),
+                byte_size,
+                failure_msg,
+            )
+            return ImageCaptureResult(
+                crop_b64=None,
+                phash="",
+                pixels_captured=False,
+                capture_method=method_used,
+                failure_reason=failure_msg,
+                byte_size=byte_size,
+                is_non_blank=False,
+                methods_tried=methods_tried,
+            )
+
+        crop_b64, w, h = resize_image_crop(raw_bytes, max_longest_side=max_longest_side)
+        if not is_sufficient_image_crop(crop_b64, minimum_dimension=8):
+            failure_msg = f"Image dimensions ({w}x{h}) below minimum 8x8 threshold or invalid PNG."
+            LOGGER.info(
+                "Image capture '%s': methods tried=%s, result=FAILED, size=%d bytes, "
+                "non_blank=True. Reason: %s",
+                sel,
+                ", ".join(methods_tried),
+                byte_size,
+                failure_msg,
+            )
+            return ImageCaptureResult(
+                crop_b64=None,
+                phash="",
+                pixels_captured=False,
+                capture_method=method_used,
+                failure_reason=failure_msg,
+                byte_size=byte_size,
+                is_non_blank=True,
+                methods_tried=methods_tried,
+            )
+
+        phash = compute_phash(crop_b64)
+        LOGGER.info(
+            "Image capture '%s': methods tried=%s, result=SUCCESS, size=%d bytes, "
+            "non_blank=True, method=%s, dims=%dx%d",
+            sel,
+            ", ".join(methods_tried),
+            byte_size,
+            method_used,
+            w,
+            h,
+        )
+        return ImageCaptureResult(
+            crop_b64=crop_b64,
+            phash=phash,
+            pixels_captured=True,
+            capture_method=method_used,
+            failure_reason="",
+            byte_size=byte_size,
+            is_non_blank=True,
+            methods_tried=methods_tried,
+        )
+    except Exception as exc:
+        failure_msg = f"Failed processing captured image bytes: {exc}"
+        LOGGER.info(
+            "Image capture '%s': methods tried=%s, result=FAILED, size=%d bytes. Reason: %s",
+            sel,
+            ", ".join(methods_tried),
+            len(raw_bytes),
+            failure_msg,
+        )
+        return ImageCaptureResult(
+            crop_b64=None,
+            phash="",
+            pixels_captured=False,
+            capture_method=method_used,
+            failure_reason=failure_msg,
+            byte_size=len(raw_bytes),
+            is_non_blank=False,
+            methods_tried=methods_tried,
+        )

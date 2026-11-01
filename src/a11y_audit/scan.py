@@ -2,26 +2,100 @@
 
 import hashlib
 import json
+import logging
 import sqlite3
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
-from .ai.analyzers import AIAnalyzers, AnalysisStats
-from .ai.ollama_client import OllamaClient
 from .config import AppConfig
 from .crawler.browser import chromium_context, load_page
 from .crawler.discovery import discover
 from .db import repo
 from .db.models import init_db
-from .decision.engine import DecisionEngine, DecisionInput
 from .evidence.capture import capture_page
 from .remediation.framework_detect import detect_framework
 from .remediation.suggest import SuggestionClient, suggest_finding
+from .remediation.templates import resolve_scoped_selector
 from .report.builder import build_report
 
 Progress = Callable[[str], None]
+LOGGER = logging.getLogger(__name__)
+
+
+@dataclass
+class ScanTimings:
+    """Detailed pipeline execution timings in seconds."""
+
+    crawl_seconds: float = 0.0
+    browser_init_seconds: float = 0.0
+    axe_core_seconds: float = 0.0
+    custom_heuristics_seconds: float = 0.0
+    evidence_capture_seconds: float = 0.0
+    ai_init_seconds: float = 0.0
+    ai_inference_seconds: float = 0.0
+    aggregation_dedup_seconds: float = 0.0
+    recommendation_seconds: float = 0.0
+    report_generation_seconds: float = 0.0
+    report_html_seconds: float = 0.0
+    report_pdf_seconds: float = 0.0
+    report_json_seconds: float = 0.0
+    database_commit_seconds: float = 0.0
+    total_seconds: float = 0.0
+    page_navigation_seconds: float = 0.0
+    screenshot_seconds: float = 0.0
+    page_durations: list[dict[str, Any]] = field(default_factory=list)
+    operation_durations: list[dict[str, Any]] = field(default_factory=list)
+    ai_request_telemetry: list[dict[str, Any]] = field(default_factory=list)
+    ai_call_count: int = 0
+    ai_cache_lookups: int = 0
+    ai_cache_hits: int = 0
+    ai_cache_misses: int = 0
+    ai_requests_sent: int = 0
+    ai_successful_responses: int = 0
+    ai_total_prompts: int = 0
+    ai_timeouts: int = 0
+    ai_retries: int = 0
+    ai_failures: int = 0
+    ai_model_latency_seconds: float = 0.0
+
+    def to_dict(self) -> dict[str, Any]:
+        """Convert timings to rounded dictionary for serialization."""
+        return {
+            "crawl_seconds": round(self.crawl_seconds, 2),
+            "browser_init_seconds": round(self.browser_init_seconds, 2),
+            "axe_core_seconds": round(self.axe_core_seconds, 2),
+            "custom_heuristics_seconds": round(self.custom_heuristics_seconds, 2),
+            "evidence_capture_seconds": round(self.evidence_capture_seconds, 2),
+            "ai_init_seconds": round(self.ai_init_seconds, 2),
+            "ai_inference_seconds": round(self.ai_inference_seconds, 2),
+            "aggregation_dedup_seconds": round(self.aggregation_dedup_seconds, 2),
+            "recommendation_seconds": round(self.recommendation_seconds, 2),
+            "report_generation_seconds": round(self.report_generation_seconds, 2),
+            "report_html_seconds": round(self.report_html_seconds, 2),
+            "report_pdf_seconds": round(self.report_pdf_seconds, 2),
+            "report_json_seconds": round(self.report_json_seconds, 2),
+            "database_commit_seconds": round(self.database_commit_seconds, 2),
+            "page_navigation_seconds": round(self.page_navigation_seconds, 2),
+            "screenshot_seconds": round(self.screenshot_seconds, 2),
+            "total_seconds": round(self.total_seconds, 2),
+            "ai_call_count": self.ai_call_count,
+            "ai_cache_lookups": self.ai_cache_lookups,
+            "ai_cache_hits": self.ai_cache_hits,
+            "ai_cache_misses": self.ai_cache_misses,
+            "ai_requests_sent": self.ai_requests_sent,
+            "ai_successful_responses": self.ai_successful_responses,
+            "ai_total_prompts": self.ai_total_prompts,
+            "ai_timeouts": self.ai_timeouts,
+            "ai_retries": self.ai_retries,
+            "ai_failures": self.ai_failures,
+            "ai_model_latency_seconds": round(self.ai_model_latency_seconds, 2),
+            "page_durations": self.page_durations,
+            "operation_durations": self.operation_durations,
+            "ai_request_telemetry": self.ai_request_telemetry,
+        }
 
 
 @dataclass
@@ -31,6 +105,7 @@ class ScanResult:
     scan_id: int
     report_path: Path | None
     ai_stats: Any = None
+    timings: dict[str, float] = field(default_factory=dict)
 
     def __iter__(self):
         """Preserve compatibility with callers unpacking ``(scan_id, report)``."""
@@ -52,80 +127,45 @@ def _emit(progress: Progress | None, message: str) -> None:
         progress(message)
 
 
-def _page_candidates(
-    page: Any,
-    conn: sqlite3.Connection,
-    page_id: int,
-) -> dict[str, list[dict[str, Any]]]:
-    """Build compact contextual candidates linked to stored page evidence."""
-    refs = tuple(
-        f"evidence:{row['id']}"
-        for row in conn.execute(
-            "SELECT id FROM evidence WHERE page_id = ? ORDER BY id", (page_id,)
-        ).fetchall()
-    )
-    if not refs:
-        return {
-            "alt": [],
-            "links": [],
-            "errors": [],
-            "images_text": [],
-            "headings": [],
-            "labels": [],
-            "language": [],
-            "color": [],
-        }
-    return page.evaluate(
-        """(refs) => {
-          const compact = (element) => ({
-            tag: element.tagName.toLowerCase(),
-            selector: element.id ? `#${CSS.escape(element.id)}` : element.tagName.toLowerCase(),
-            element_html: element.outerHTML.slice(0, 1000),
-            parent_context: element.parentElement
-              ? element.parentElement.outerHTML.slice(0, 1600) : "",
-            a11y_tree_entry: JSON.stringify({
-              role: element.getAttribute("role") || element.tagName.toLowerCase(),
-              name: element.getAttribute("aria-label") || element.innerText || element.alt || ""
-            }),
-            deterministic_results: "Deterministic checks did not decide semantic quality.",
-            evidence_refs: refs
-          });
-          return {
-            alt: [...document.querySelectorAll("img")].map((element) => ({
-              ...compact(element), alt: element.getAttribute("alt") || ""
-            })),
-            images_text: [...document.querySelectorAll("img")].filter((element) =>
-              element.alt || element.getAttribute("aria-label")).map((element) => ({
-                ...compact(element), alt: element.getAttribute("alt") || "", vision: true
-            })),
-            headings: [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].map((element) => ({
-              ...compact(element), text: (element.innerText || "").trim()
-            })),
-            labels: [...document.querySelectorAll("label")].map((element) => ({
-              ...compact(element), text: (element.innerText || "").trim()
-            })),
-            language: [{
-              ...compact(document.documentElement),
-              lang: document.documentElement.getAttribute("lang") || ""
-            }],
-            color: [...document.querySelectorAll("body *")].filter((element) =>
-              getComputedStyle(element).color !==
-              getComputedStyle(element.parentElement || element).color
-            ).slice(0, 30).map((element) => ({
-              ...compact(element), text: (element.innerText || "").trim()
-            })),
-            links: [...document.querySelectorAll("a[href],button")].map((element) => ({
-              ...compact(element),
-              text: (element.innerText || element.getAttribute("aria-label") || "").trim()
-            })),
-            errors: [...document.querySelectorAll(
-              "[aria-invalid='true'], [role='alert']"
-            )].map((element) => ({
-              ...compact(element), is_error_message: true
-            }))
-          };
-        }""",
-        list(refs),
+def _timed_operation(
+    timings: ScanTimings | None,
+    stage: str,
+    name: str,
+    operation: Callable[..., Any],
+    *args: Any,
+    page_url: str = "",
+    **kwargs: Any,
+) -> Any:
+    """Run one stage operation and record its wall duration when profiling is enabled."""
+    started = perf_counter()
+    try:
+        return operation(*args, **kwargs)
+    finally:
+        if timings is not None:
+            timings.operation_durations.append(
+                {
+                    "stage": stage,
+                    "operation": name,
+                    "page_url": page_url,
+                    "seconds": round(perf_counter() - started, 4),
+                }
+            )
+
+
+def _page_requires_page_artifacts(conn: sqlite3.Connection, page_id: int) -> bool:
+    """Capture full page artifacts only when an outcome requires follow-up evidence."""
+    return (
+        conn.execute(
+            """
+        SELECT 1 FROM check_results
+        WHERE page_id = ? AND result IN (
+            'FAIL', 'NEEDS_REVIEW', 'INCONCLUSIVE', 'ERROR', 'AI_ERROR'
+        )
+        LIMIT 1
+        """,
+            (page_id,),
+        ).fetchone()
+        is not None
     )
 
 
@@ -136,25 +176,203 @@ def _run_deterministic(
     output_dir: str,
     scan_id: int,
     mode: str,
+    skip_link_max_focusables: int = 5,
+    axe_incomplete_cap: int = 20,
+    timings: ScanTimings | None = None,
+    redact_evidence: bool = True,
+    authorized: set[str] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Capture evidence and run all deterministic page checks."""
     from .checks.axe_runner import run_axe
     from .checks.behavioral import check_presentation
     from .checks.contrast import check_contextual_contrast
+    from .checks.cross_page import check_page_metadata
+    from .checks.extended import (
+        check_bypass_blocks,
+        check_forms_and_input_assistance,
+        check_input_and_context,
+        check_meaningful_sequence,
+        check_media_and_timing,
+        check_orientation,
+        check_sensory_characteristics,
+    )
     from .checks.keyboard import check_keyboard
+    from .checks.semantic import (
+        check_alt_text_quality,
+        check_color_alone,
+        check_form_error_helpfulness,
+        check_heading_label_quality,
+        check_images_of_text,
+        check_label_in_name,
+        check_line_height,
+        check_link_button_clarity,
+        check_page_language,
+        check_pseudo_headings,
+        check_pseudo_lists,
+    )
     from .checks.target_size import check_target_size
+    from .checks.wcag22 import (
+        check_accessible_authentication,
+        check_dragging_movements,
+        check_redundant_entry,
+    )
+    from .crawler.render_quality import (
+        apply_render_quality_policy,
+        assess_render_quality,
+        try_fetch_pdf_bytes,
+    )
 
-    capture_page(page, output_dir, scan_id, page_id, conn)
-    flagged = run_axe(page, conn, page_id)
+    assessment = assess_render_quality(page, timings=timings)
+    repo.update_page_render_quality(
+        conn, page_id, assessment.state.value, json.dumps(assessment.reasons)
+    )
+
+    if assessment.has_embedded_pdf and assessment.embedded_pdf_url:
+        try_fetch_pdf_bytes(page, assessment.embedded_pdf_url, output_dir, page_id=page_id)
+
+    t_axe = perf_counter()
+    flagged = _timed_operation(
+        timings,
+        "axe_core",
+        "run_axe",
+        run_axe,
+        page,
+        conn,
+        page_id,
+        incomplete_cap=axe_incomplete_cap,
+        page_url=str(getattr(page, "url", "")),
+    )
+    if timings is not None:
+        timings.axe_core_seconds += perf_counter() - t_axe
+
+    t_h = perf_counter()
+    page_url = str(getattr(page, "url", ""))
+    _timed_operation(
+        timings,
+        "custom_heuristic",
+        "check_page_metadata",
+        check_page_metadata,
+        page,
+        conn,
+        page_id,
+        skip_link_max_focusables,
+        page_url=page_url,
+    )
     if mode == "axe-only":
-        capture_page(page, output_dir, scan_id, page_id, conn, flagged, False)
-        return _page_candidates(page, conn, page_id)
-    check_target_size(page, conn, page_id)
-    check_keyboard(page, conn, page_id)
-    check_contextual_contrast(page, conn, page_id)
-    check_presentation(page, conn, page_id)
-    capture_page(page, output_dir, scan_id, page_id, conn, flagged, False)
-    return _page_candidates(page, conn, page_id)
+        capture_page_artifacts = _page_requires_page_artifacts(conn, page_id)
+        _timed_operation(
+            timings,
+            "evidence_capture",
+            "conditional_page_and_element_evidence",
+            capture_page,
+            page,
+            output_dir,
+            scan_id,
+            page_id,
+            conn,
+            flagged,
+            capture_page_artifacts,
+            timings,
+            redact_evidence,
+            page_url=page_url,
+        )
+        return {}
+    custom_checks = (
+        ("check_target_size", check_target_size),
+        ("check_keyboard", check_keyboard),
+        ("check_contextual_contrast", check_contextual_contrast),
+        ("check_presentation", check_presentation),
+        ("check_accessible_authentication", check_accessible_authentication),
+        ("check_dragging_movements", check_dragging_movements),
+        ("check_redundant_entry", check_redundant_entry),
+        ("check_media_and_timing", check_media_and_timing),
+        ("check_input_and_context", check_input_and_context),
+        ("check_orientation", check_orientation),
+        ("check_meaningful_sequence", check_meaningful_sequence),
+        ("check_sensory_characteristics", check_sensory_characteristics),
+        ("check_forms_and_input_assistance", check_forms_and_input_assistance),
+        ("check_bypass_blocks", check_bypass_blocks),
+    )
+    for check_name, check_fn in custom_checks:
+        _timed_operation(
+            timings,
+            "custom_heuristic",
+            check_name,
+            check_fn,
+            page,
+            conn,
+            page_id,
+            page_url=page_url,
+        )
+
+    # Deterministic semantic checks replacing unnecessary AI dependencies
+    semantic_checks = (
+        ("check_alt_text_quality", check_alt_text_quality),
+        ("check_link_button_clarity", check_link_button_clarity),
+        ("check_form_error_helpfulness", check_form_error_helpfulness),
+        ("check_images_of_text", check_images_of_text),
+        ("check_heading_label_quality", check_heading_label_quality),
+        ("check_label_in_name", check_label_in_name),
+        ("check_page_language", check_page_language),
+        ("check_color_alone", check_color_alone),
+        ("check_line_height", check_line_height),
+        ("check_pseudo_lists", check_pseudo_lists),
+        ("check_pseudo_headings", check_pseudo_headings),
+    )
+    for check_name, check_fn in semantic_checks:
+        _timed_operation(
+            timings,
+            "custom_heuristic",
+            check_name,
+            check_fn,
+            page,
+            conn,
+            page_id,
+            page_url=page_url,
+        )
+
+    if timings is not None:
+        timings.custom_heuristics_seconds += perf_counter() - t_h
+
+    # Enforce render dependency policy so unrendered embedded PDFs never yield false PASS
+    apply_render_quality_policy(conn, page_id, assessment)
+
+    # Audit linked and embedded PDF documents
+    from .checks.pdf_checker import audit_page_pdf_documents
+
+    audit_page_pdf_documents(
+        page,
+        conn,
+        page_id,
+        scan_id,
+        output_dir,
+        authorized or set(),
+        assessment=assessment,
+        timings=timings,
+    )
+
+    t_ev1 = perf_counter()
+    capture_page_artifacts = _page_requires_page_artifacts(conn, page_id)
+    _timed_operation(
+        timings,
+        "evidence_capture",
+        "conditional_page_and_element_evidence",
+        capture_page,
+        page,
+        output_dir,
+        scan_id,
+        page_id,
+        conn,
+        flagged,
+        capture_page_artifacts,
+        timings,
+        redact_evidence,
+        page_url=page_url,
+    )
+    if timings is not None:
+        timings.evidence_capture_seconds += perf_counter() - t_ev1
+
+    return {}
 
 
 def _recommend(
@@ -162,7 +380,7 @@ def _recommend(
     scan_id: int,
     client: SuggestionClient,
     progress: Progress | None,
-    stats: AnalysisStats | None = None,
+    stats: Any = None,
 ) -> None:
     """Generate and persist one recommendation for every failed finding."""
     calls_before = int(getattr(client, "suggestion_calls", 0))
@@ -173,33 +391,74 @@ def _recommend(
         JOIN check_results cr ON cr.id = f.check_result_id
         JOIN pages p ON p.id = cr.page_id
         WHERE p.scan_id = ? AND cr.result = 'FAIL'
+        UNION ALL
+        SELECT f.*, scr.result, scr.detail, 'Cross-page' AS url, NULL AS page_id
+        FROM findings f
+        JOIN scan_check_results scr ON scr.id = f.scan_check_result_id
+        WHERE scr.scan_id = ? AND scr.result = 'FAIL'
         """,
-        (scan_id,),
+        (scan_id, scan_id),
     ).fetchall()
     for index, row in enumerate(rows, 1):
         markup = ""
-        evidence = conn.execute(
-            "SELECT file_path FROM evidence WHERE page_id = ? AND evidence_type = 'rendered_html' "
-            "ORDER BY id LIMIT 1",
-            (row["page_id"],),
-        ).fetchone()
-        if evidence and evidence["file_path"] and Path(evidence["file_path"]).exists():
-            markup = Path(evidence["file_path"]).read_text(encoding="utf-8")
+        if row["page_id"] is not None:
+            evidence = conn.execute(
+                "SELECT file_path FROM evidence WHERE page_id = ? "
+                "AND evidence_type = 'rendered_html' "
+                "ORDER BY id LIMIT 1",
+                (row["page_id"],),
+            ).fetchone()
+
+            if evidence and evidence["file_path"] and Path(evidence["file_path"]).exists():
+                markup = Path(evidence["file_path"]).read_text(encoding="utf-8")
         recommendation = suggest_finding(dict(row), detect_framework(markup), client)
         if stats is not None and hasattr(client, "suggestion_calls"):
-            page_id = row["page_id"]
+            page_id = row["page_id"] or 0
             stats.calls_per_page[page_id] = stats.calls_per_page.get(page_id, 0) + 1
+
+        scoped_sel = resolve_scoped_selector(row["selector"], row["dom_snippet"] or "")
+        from .decision.status import RemediationState, VerificationState
+        from .remediation.templates import clean_fix_text
+
+        clean_rec = clean_fix_text(recommendation.recommendation.recommended_change)
+        clean_cause = clean_fix_text(recommendation.recommendation.root_cause)
+        verif_data = {
+            "remediation_status": (
+                RemediationState.SUGGESTED.value if clean_rec else RemediationState.DETECTED.value
+            ),
+            "verification_status": VerificationState.UNVERIFIED.value,
+            "rule_id": row["rule_id"],
+            "selector": scoped_sel,
+            "details": (
+                "Remediation generated (Suggested). Fix not applied to target website; "
+                "verification requires subsequent re-scan after application."
+                if clean_rec
+                else "Issue detected during scan. Remediation pending."
+            ),
+        }
         conn.execute(
-            "UPDATE findings SET description = COALESCE(description, ?), recommendation = ? "
+            "UPDATE findings "
+            "SET selector = ?, description = COALESCE(description, ?), recommendation = ?, "
+            "remediation_verification = ? "
             "WHERE id = ?",
             (
-                recommendation.recommendation.root_cause,
-                recommendation.recommendation.recommended_change,
+                scoped_sel,
+                clean_cause,
+                clean_rec,
+                json.dumps(verif_data),
                 row["id"],
             ),
         )
         conn.commit()
         _emit(progress, f"recommend {index}/{len(rows)}: {row['public_id'] or row['id']}")
+
+    from .remediation.templates import regenerate_scan_remediations
+
+    try:
+        regenerate_scan_remediations(conn=conn, scan_id=scan_id, validate_with_playwright=True)
+    except Exception as exc:
+        LOGGER.warning("Remediation Playwright validation encountered: %s", exc)
+
     if stats is not None:
         stats.llm_calls += int(getattr(client, "suggestion_calls", 0)) - calls_before
 
@@ -211,137 +470,588 @@ def run_scan(
     authorized: set[str],
     output_dir: str | Path,
     report_path: str | Path | None = None,
-    no_ai: bool = False,
+    no_ai: bool | None = None,
     progress: Progress | None = None,
     mode: str | None = None,
+    clean: bool = False,
+    exclude_test_urls: bool = True,
 ) -> ScanResult:
     """Run crawl, deterministic checks, AI, decisions, recommendations, and report."""
+    t_scan_start = perf_counter()
+    timings = ScanTimings()
     output = Path(output_dir)
-    selected_mode = mode or ("deterministic" if no_ai else "full")
+
+    # Determine execution mode: AI is disabled by default unless explicitly requested
+    if mode is not None:
+        selected_mode = mode
+    elif no_ai is not None:
+        selected_mode = "deterministic" if no_ai else "full"
+    elif config.ai_analysis_enabled:
+        selected_mode = "full"
+    else:
+        selected_mode = "deterministic"
+
     if selected_mode not in {"axe-only", "deterministic", "full"}:
         raise ValueError(f"Unknown scan mode: {selected_mode}")
     output.mkdir(parents=True, exist_ok=True)
     conn = init_db(config.database_path)
+    conn.commit_seconds = 0.0
     requested_urls = json.dumps(urls)
-    previous = conn.execute("SELECT id, urls FROM scans ORDER BY id DESC LIMIT 20").fetchall()
+    previous = conn.execute(
+        "SELECT id, urls, status FROM scans ORDER BY id DESC LIMIT 20"
+    ).fetchall()
     scan_id = next(
-        (row["id"] for row in previous if row["urls"] == requested_urls),
+        (
+            row["id"]
+            for row in previous
+            if row["urls"] == requested_urls and row["status"] != "completed"
+        ),
         None,
     )
     if scan_id is None:
         scan_id = repo.create_scan(conn, urls, config.model_dump(), str(output))
     try:
         _emit(progress, "crawl: discovering authorized same-domain pages")
-        page_urls = discover(urls, config, authorized)
-        _emit(progress, f"crawl: discovered {len(page_urls)} page(s)")
+        t_crawl = perf_counter()
+        page_urls = discover(urls, config, authorized, timings=timings)
+        from .safety import is_test_staging_url
+
+        staging_matches = [u for u in page_urls if is_test_staging_url(u)]
+        if staging_matches:
+            _emit(
+                progress,
+                f"[HYGIENE] Flagged {len(staging_matches)} test/staging URL(s): "
+                f"{', '.join(staging_matches[:3])}",
+            )
+            if exclude_test_urls:
+                page_urls = [u for u in page_urls if not is_test_staging_url(u)]
+                _emit(
+                    progress,
+                    f"[HYGIENE] Excluded test/staging URLs. Remaining: {len(page_urls)}",
+                )
+
+        page_urls = sorted(page_urls)
+        timings.crawl_seconds = perf_counter() - t_crawl
+        _emit(
+            progress, f"crawl: discovered {len(page_urls)} page(s) in {timings.crawl_seconds:.2f}s"
+        )
+        from .crawler.clustering import (
+            cluster_discovered_urls,
+            compute_template_id,
+            extract_dom_skeleton,
+            normalize_path_pattern,
+        )
+
+        max_k = getattr(config, "max_pages_per_cluster", 3)
+        sampled_urls, clusters_map = cluster_discovered_urls(page_urls, max_per_cluster=max_k)
+
+        # Pre-seed template_clusters and crawl_coverage in database
+        for _proto_id, cluster in clusters_map.items():
+            conn.execute(
+                """
+                INSERT OR REPLACE INTO template_clusters
+                (scan_id, template_id, path_pattern, cluster_size, sampled_count, urls)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    scan_id,
+                    cluster.template_id,
+                    cluster.path_pattern,
+                    cluster.cluster_size,
+                    len(cluster.sampled_urls),
+                    json.dumps(cluster.all_urls),
+                ),
+            )
+
+        blocked_map = getattr(timings, "blocked_urls", {})
+        discovered_cnt = len(page_urls)
+        conn.execute(
+            """
+            INSERT INTO crawl_coverage
+            (
+                scan_id, discovered_count, sampled_count,
+                skipped_template_count, blocked_count, blocked_urls
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                scan_id,
+                discovered_cnt,
+                len(sampled_urls),
+                len(page_urls) - len(sampled_urls),
+                len(blocked_map),
+                json.dumps(blocked_map),
+            ),
+        )
+        conn.commit()
+
         existing = {
             row["url"]: row
             for row in conn.execute("SELECT * FROM pages WHERE scan_id = ?", (scan_id,)).fetchall()
         }
-        candidates: dict[int, dict[str, list[dict[str, Any]]]] = {}
+
+        # Mark skipped pages in pages table with their template_id
+        sampled_set = set(sampled_urls)
+        for u in page_urls:
+            if u not in sampled_set and u not in existing:
+                pat = normalize_path_pattern(u)
+                c_id = f"tmpl_{hashlib.sha256(pat.encode('utf-8')).hexdigest()[:12]}"
+                pid = repo.create_page(conn, scan_id, u)
+                conn.execute(
+                    "UPDATE pages SET status = 'skipped_template_cluster', template_id = ? "
+                    "WHERE id = ?",
+                    (c_id, pid),
+                )
+
         page_shapes: list[dict[str, Any]] = []
+
+        t_b_init = perf_counter()
         with chromium_context(config) as context:
-            for index, url in enumerate(page_urls, 1):
+            timings.browser_init_seconds = perf_counter() - t_b_init
+            for index, url in enumerate(sampled_urls, 1):
                 row = existing.get(url)
                 if row and row["status"] == "completed":
-                    _emit(progress, f"page {index}/{len(page_urls)}: skipped completed {url}")
+                    _emit(progress, f"page {index}/{len(sampled_urls)}: skipped completed {url}")
                     continue
                 page_id = row["id"] if row else repo.create_page(conn, scan_id, url)
-                _emit(progress, f"page {index}/{len(page_urls)}: evidence and checks")
-                page = load_page(context, url, config, authorized)
+                _emit(progress, f"page {index}/{len(sampled_urls)}: evidence and checks")
+                page_started = perf_counter()
+                nav_started = perf_counter()
+                page = load_page(
+                    context,
+                    url,
+                    config,
+                    authorized,
+                    timings=timings,
+                    profile_stage="scan_navigation",
+                )
+                nav_elapsed = perf_counter() - nav_started
+                timings.page_navigation_seconds += nav_elapsed
+                resp_status = getattr(page, "last_response_status", 200)
+                if isinstance(resp_status, int) and resp_status >= 400:
+                    LOGGER.warning(
+                        "Page %s returned HTTP error %d, skipping audit", url, resp_status
+                    )
+                    conn.execute(
+                        "UPDATE pages SET status = 'error', render_quality = 'BLOCKED_ERROR' "
+                        "WHERE id = ?",
+                        (page_id,),
+                    )
+                    conn.commit()
+                    page.close()
+                    continue
                 try:
-                    body_shape = page.evaluate(
-                        "() => document.body ? document.body.innerText"
-                        ".replace(/\\s+/g, ' ').slice(0, 2000) : ''"
+                    pat = normalize_path_pattern(url)
+                    skeleton = extract_dom_skeleton(page)
+                    template_id = compute_template_id(pat, skeleton)
+
+                    # Update cluster with verified DOM skeleton template_id
+                    proto_id = f"tmpl_{hashlib.sha256(pat.encode('utf-8')).hexdigest()[:12]}"
+                    cluster = clusters_map.get(proto_id)
+                    if cluster:
+                        conn.execute(
+                            """
+                            UPDATE template_clusters
+                            SET template_id = ?, cluster_size = ?, sampled_count = ?, urls = ?
+                            WHERE scan_id = ? AND (template_id = ? OR path_pattern = ?)
+                            """,
+                            (
+                                template_id,
+                                cluster.cluster_size,
+                                len(cluster.sampled_urls),
+                                json.dumps(cluster.all_urls),
+                                scan_id,
+                                cluster.template_id,
+                                pat,
+                            ),
+                        )
+                        cluster.template_id = template_id
+
+                    conn.execute(
+                        "UPDATE pages SET template_id = ? WHERE id = ?",
+                        (template_id, page_id),
                     )
-                    template_id = hashlib.sha256(str(body_shape).encode()).hexdigest()[:16]
-                    candidates[page_id] = _run_deterministic(
-                        page, conn, page_id, str(output), scan_id, selected_mode
+
+                    # Page-level repository helpers commit after individual writes. Deferring
+                    # those commits keeps all check/evidence writes atomic at page completion.
+                    if hasattr(conn, "defer_commits"):
+                        conn.defer_commits = True
+                    _run_deterministic(
+                        page,
+                        conn,
+                        page_id,
+                        str(output),
+                        scan_id,
+                        selected_mode,
+                        config.skip_link_max_focusables,
+                        config.axe_incomplete_cap_per_rule,
+                        timings=timings,
+                        redact_evidence=getattr(config, "redact_evidence", True),
+                        authorized=authorized,
                     )
+                    from .evidence.packet import enrich_page_findings_evidence
+
+                    enrich_page_findings_evidence(page, conn, page_id, stage_timings=timings)
                     conn.execute(
                         "UPDATE pages SET status = 'completed', crawled_at = datetime('now'), "
                         "title = ?, template_id = ? WHERE id = ?",
                         (page.title(), template_id, page_id),
                     )
+                    if hasattr(conn, "defer_commits"):
+                        conn.defer_commits = False
                     conn.commit()
                     page_shapes.append(
                         {
                             "url": page.url,
                             "title": page.title(),
+                            "h1": page.evaluate(
+                                "() => { const el = document.querySelector('h1'); "
+                                "return el ? el.innerText.trim() : ''; }"
+                            ),
                             "nav": page.evaluate(
                                 "() => [...document.querySelectorAll('nav a, header a')]"
                                 ".map(a => a.innerText.trim())"
                             ),
                             "help": page.evaluate(
-                                "() => [...document.querySelectorAll('a,button')]"
-                                ".filter(e => /help|contact|support/i.test(e.innerText || ''))"
-                                ".map(e => e.innerText.trim())"
-                            ),
-                            "skip_link": page.evaluate(
-                                "() => Boolean(document.querySelector('a[href^=\"#\"]'))"
+                                """() => {
+                                  const helpRegex = new RegExp(
+                                    "(contact(\\\\s+for\\\\s+investors)?|help|support|grievance|faq)",
+                                    "i"
+                                  );
+                                  const results = [];
+                                  const sel = "a[href], button, [role='button'], [role='link']";
+                                  const elements = [...document.querySelectorAll(sel)];
+                                  for (const el of elements) {
+                                    const text = (
+                                      el.innerText ||
+                                      el.getAttribute("aria-label") ||
+                                      el.getAttribute("title") ||
+                                      ""
+                                    ).trim();
+                                    const href = (el.getAttribute("href") || "").trim();
+                                    const matches =
+                                      helpRegex.test(text) ||
+                                      href.startsWith("tel:") ||
+                                      href.startsWith("mailto:") ||
+                                      helpRegex.test(href);
+                                    if (!matches) continue;
+                                    let section = "main";
+                                    const headerSel = (
+                                      "header, [role='banner'], nav, [role='navigation']"
+                                    );
+                                    if (el.closest(headerSel)) {
+                                      section = "header";
+                                    } else if (el.closest("footer, [role='contentinfo']")) {
+                                      section = "footer";
+                                    }
+                                    results.push({
+                                      text: text.slice(0, 50),
+                                      href: href.slice(0, 100),
+                                      section,
+                                    });
+                                  }
+                                  return results;
+                                }"""
                             ),
                         }
                     )
                 finally:
+                    if getattr(conn, "defer_commits", False):
+                        conn.defer_commits = False
+                        conn.rollback()
                     page.close()
-        if page_shapes:
-            from .checks._common import persist_result
-            from .checks.cross_page import check_cross_page
+                    timings.page_durations.append(
+                        {
+                            "page_url": url,
+                            "page_id": page_id,
+                            "navigation_seconds": round(nav_elapsed, 3),
+                            "total_seconds": round(perf_counter() - page_started, 3),
+                        }
+                    )
 
-            cross_page_results = check_cross_page(page_shapes)
-            first_page_id = next(iter(candidates), None)
-            for result in cross_page_results:
-                persist_result(
-                    conn,
-                    first_page_id,
-                    rule_id=result["rule_id"],
-                    result=result["result"],
-                    criterion=result["criterion"],
-                    detail=result["detail"],
-                )
+            from .checks.pdf_checker import audit_discovered_pdf_documents, group_pdf_findings
+
+            _emit(
+                progress,
+                "documents: auditing linked and embedded PDF documents across all discovered pages",
+            )
+            audit_discovered_pdf_documents(
+                context,
+                page_urls,
+                scan_id,
+                conn,
+                output_dir,
+                authorized or set(),
+                timings=timings,
+            )
+        group_pdf_findings(conn, scan_id)
+        from .checks.cross_page import check_cross_page
+
+        repo.replace_scan_check_results(conn, scan_id)
+        check_cross_page(page_shapes, conn, scan_id)
         _emit(progress, "browser: released before AI pass")
         ai_stats = None
         client: SuggestionClient = _NoAIClient()
-        if selected_mode == "full" and candidates:
-            _emit(progress, "ai: contextual analysis")
-            client = OllamaClient(config)
-            analyzer = AIAnalyzers(
-                client,
-                conn,
-                evaluation_mode=config.evaluation_mode,
-                confidence_threshold=config.confidence_threshold,
+        if selected_mode == "full":
+            _emit(progress, "ai: contextual triage and validation")
+            t_ai_init = perf_counter()
+            from .ai.call_wrapper import AICallWrapper
+            from .ai.ollama_client import OllamaClient
+            from .ai.tool_bug import (
+                interpret_keyboard_trace,
+                looks_like_tool_bug,
+                retest_keyboard,
             )
-            engine = DecisionEngine(conn, confidence_threshold=config.confidence_threshold)
-            for page_id, groups in candidates.items():
-                decisions = analyzer.analyze_page(
-                    page_id,
-                    alt_elements=groups["alt"],
-                    link_button_elements=groups["links"],
-                    form_error_elements=groups["errors"],
-                    image_text_elements=groups["images_text"],
-                    heading_elements=groups["headings"],
-                    label_elements=groups["labels"],
-                    language_elements=groups["language"],
-                    color_elements=groups["color"],
+            from .ai.triage import batch_triage_packets, route_triaged_findings
+            from .evidence.packet import finding_to_evidence_packet
+
+            ollama_client = OllamaClient(config)
+            ai_caller = AICallWrapper(
+                config,
+                conn=conn,
+                scan_id=scan_id,
+                client=ollama_client,
+                timeout_seconds=config.ollama_timeout_seconds,
+            )
+            client = ollama_client
+            timings.ai_init_seconds = perf_counter() - t_ai_init
+
+            t_ai_inf = perf_counter()
+
+            # 1. Keyboard tool-bug check across pages
+            kb_rows = conn.execute(
+                """
+                SELECT f.id, f.public_id, f.rule_id, f.selector, f.title, p.url, p.id as page_id
+                FROM findings f
+                JOIN check_results cr ON cr.id = f.check_result_id
+                JOIN pages p ON p.id = cr.page_id
+                WHERE p.scan_id = ? AND f.rule_id IN ('keyboard-reachable', 'keyboard-trap')
+                """,
+                (scan_id,),
+            ).fetchall()
+            kb_findings = [dict(r) for r in kb_rows]
+            if looks_like_tool_bug(kb_findings, total_pages=len(page_urls)):
+                _emit(
+                    progress,
+                    "[KEYBOARD] Identical barrier across pages; verifying with Tab trace...",
                 )
-                for decisions_for_rule in decisions.values():
-                    for decision in decisions_for_rule:
-                        engine.evaluate(
-                            page_id,
-                            DecisionInput(
-                                rule_id=f"ai-{decision.criterion}",
-                                criterion=decision.criterion,
-                                applicable=True,
-                                ai_decision=decision,
-                                title="Contextual accessibility review",
-                                description=decision.reason,
-                                recommendation=decision.remediation.description,
-                            ),
+                first_kb = kb_findings[0]
+                trace: list[str] = []
+                try:
+                    with chromium_context(config) as retest_ctx:
+                        r_page = load_page(retest_ctx, first_kb["url"], config, authorized)
+                        try:
+                            trace = retest_keyboard(
+                                r_page, first_kb.get("selector", ""), max_tabs=60
+                            )
+                        finally:
+                            r_page.close()
+                except Exception as exc:
+                    trace = [f"Trace capture error: {exc}"]
+                kb_assessment = interpret_keyboard_trace(
+                    ai_caller, first_kb.get("title") or first_kb["rule_id"], trace
+                )
+                supported = kb_assessment.claim_supported in {"no", "inconclusive"}
+                if kb_assessment.likely_tool_artifact or supported:
+                    _emit(
+                        progress,
+                        f"[KEYBOARD] Re-test resolved as artifact: {kb_assessment.explanation}",
+                    )
+                    for k_item in kb_findings:
+                        conn.execute(
+                            """
+                            UPDATE findings
+                            SET status = 'LIKELY_FALSE_POSITIVE',
+                                triage_verdict = 'likely_false_positive',
+                                triage_confidence = 0.95,
+                                triage_reason = ?,
+                                priority = 'P4',
+                                severity = 'LOW'
+                            WHERE id = ?
+                            """,
+                            (f"Keyboard tool artifact: {kb_assessment.explanation}", k_item["id"]),
                         )
-            _emit(progress, f"ai: {analyzer.stats.llm_calls} model call(s)")
-            ai_stats = analyzer.stats
+                    conn.commit()
+
+            # 2. Contextual heuristic findings triage (deterministic checks like reflow,
+            # resize-text, target-size, page-language, keyboard-trap are excluded from AI triage)
+            heur_rows = conn.execute(
+                """
+                SELECT f.*, cr.detail, p.url as page_url, p.id as page_id
+                FROM findings f
+                JOIN check_results cr ON cr.id = f.check_result_id
+                JOIN pages p ON p.id = cr.page_id
+                WHERE p.scan_id = ? AND cr.result = 'FAIL' AND f.rule_id IN (
+                    'color-alone', 'alt-text-quality', 'link-button-clarity',
+                    'heading-label-quality', 'images-of-text', 'form-error-helpfulness',
+                    'keyboard-reachable', 'focus-visible'
+                )
+                """,
+                (scan_id,),
+            ).fetchall()
+            candidate_findings = [
+                dict(r) for r in heur_rows if r["status"] != "LIKELY_FALSE_POSITIVE"
+            ]
+
+            row_before = conn.execute(
+                """
+                SELECT COUNT(*) FROM findings f
+                JOIN check_results cr ON cr.id = f.check_result_id
+                JOIN pages p ON p.id = cr.page_id
+                WHERE p.scan_id = ? AND cr.result = 'FAIL'
+                AND f.status NOT IN ('LIKELY_FALSE_POSITIVE', 'AI_ERROR')
+                """,
+                (scan_id,),
+            ).fetchone()
+            open_before = int(row_before[0]) if row_before else len(candidate_findings)
+
+            if candidate_findings:
+                _emit(progress, f"ai: triaging {len(candidate_findings)} heuristic finding(s)")
+                packets = [finding_to_evidence_packet(f) for f in candidate_findings]
+                # Keep local model execution sequential to avoid concurrent VRAM pressure.
+                triage_results = batch_triage_packets(ai_caller, packets, max_concurrency=1)
+                active_findings, likely_fps, _ai_errors_count = route_triaged_findings(
+                    candidate_findings,
+                    triage_results,
+                    confidence_threshold=config.confidence_threshold or 0.85,
+                )
+
+                for fp in likely_fps:
+                    conn.execute(
+                        """
+                        UPDATE findings
+                        SET status = 'LIKELY_FALSE_POSITIVE', triage_verdict = ?,
+                            triage_confidence = ?, triage_reason = ?,
+                            priority = 'P4', severity = 'LOW'
+                        WHERE id = ?
+                        """,
+                        (
+                            fp.get("triage_verdict"),
+                            fp.get("triage_confidence"),
+                            fp.get("triage_reason"),
+                            fp["id"],
+                        ),
+                    )
+
+                for act in active_findings:
+                    conn.execute(
+                        """
+                        UPDATE findings
+                        SET triage_verdict = ?, triage_confidence = ?, triage_reason = ?
+                        WHERE id = ?
+                        """,
+                        (
+                            act.get("triage_verdict"),
+                            act.get("triage_confidence"),
+                            act.get("triage_reason"),
+                            act["id"],
+                        ),
+                    )
+
+                for item in candidate_findings:
+                    f_id = str(item.get("public_id") or item.get("id"))
+                    t = triage_results.get(f_id)
+                    if t and (
+                        "ai_error" in (t.reason or "")
+                        or "ai_error" in (t.missing_evidence or "")
+                        or (t.verdict != "needs_human" and t.confidence == 0.0)
+                    ):
+                        conn.execute(
+                            "UPDATE findings SET status = 'AI_ERROR', "
+                            "triage_verdict = 'needs_human', triage_reason = ? "
+                            "WHERE id = ?",
+                            (t.reason, item["id"]),
+                        )
+                        if item.get("check_result_id"):
+                            conn.execute(
+                                "UPDATE check_results SET result = 'AI_ERROR' WHERE id = ?",
+                                (item["check_result_id"],),
+                            )
+                ai_caller.persist_recorded_calls(conn, scan_id)
+                conn.commit()
+
+                row_after = conn.execute(
+                    """
+                    SELECT COUNT(*) FROM findings f
+                    JOIN check_results cr ON cr.id = f.check_result_id
+                    JOIN pages p ON p.id = cr.page_id
+                    WHERE p.scan_id = ? AND cr.result = 'FAIL'
+                    AND f.status NOT IN ('LIKELY_FALSE_POSITIVE', 'AI_ERROR')
+                    """,
+                    (scan_id,),
+                ).fetchone()
+                open_after = int(row_after[0]) if row_after else len(active_findings)
+
+                fp_count = len(likely_fps)
+                conf_count = sum(1 for t in triage_results.values() if t.verdict == "confirmed")
+                human_count = sum(1 for t in triage_results.values() if t.verdict == "needs_human")
+
+                _emit(
+                    progress,
+                    f"[AI TRIAGE] Heuristic findings: {len(candidate_findings)} | "
+                    f"Resolved as false positive: {fp_count} | Confirmed: {conf_count} | "
+                    f"Escalated: {human_count} | Open issues: {open_before} -> {open_after}",
+                )
+
+            from .ai.decorative import classify_review_queue_images
+
+            _emit(progress, "ai: classifying manual review images with vision model")
+            v_stats = classify_review_queue_images(conn, scan_id, ai_caller)
+            auto_cnt = v_stats.get("auto_decorative", 0)
+            vis_cnt = v_stats.get("vision_classified", 0)
+            hum_cnt = v_stats.get("needs_human", 0)
+            _emit(
+                progress,
+                f"[AI REVIEW] Images classified: {auto_cnt} auto-decorative (<=2px/hidden), "
+                f"{vis_cnt} vision-classified, {hum_cnt} needs human review",
+            )
+
+            ai_caller.persist_recorded_calls(conn, scan_id)
+            timings.ai_inference_seconds = perf_counter() - t_ai_inf
+            timings.ai_call_count = getattr(ai_caller, "calls_made", 0)
+            timings.ai_cache_hits = getattr(ai_caller, "cache_hits", 0)
+            timings.ai_cache_misses = getattr(ai_caller, "cache_misses", 0)
+            timings.ai_cache_lookups = getattr(ai_caller, "cache_lookups", 0) or (
+                timings.ai_cache_hits + timings.ai_cache_misses
+            )
+            timings.ai_total_prompts = timings.ai_cache_lookups
+            timings.ai_requests_sent = (
+                getattr(ai_caller, "requests_sent_to_provider", 0) or timings.ai_call_count
+            )
+            timings.ai_successful_responses = getattr(ai_caller, "successful_responses", 0)
+            timings.ai_timeouts = getattr(ai_caller, "timeout_count", 0)
+            timings.ai_retries = getattr(ai_caller, "total_retries", 0)
+            timings.ai_failures = getattr(ai_caller, "total_failures", 0)
+            timings.ai_model_latency_seconds = getattr(ai_caller, "total_inference_seconds", 0.0)
+            timings.ai_request_telemetry = [
+                {
+                    "task_name": call.get("task_name"),
+                    "model": call.get("model"),
+                    "prompt_version": call.get("prompt_version"),
+                    "latency_seconds": round(float(call.get("latency") or 0.0), 3),
+                    "cache_hit": bool(call.get("cache_hit")),
+                    "retried": bool(call.get("retried")),
+                }
+                for call in ai_caller.recorded_calls
+            ]
+            _emit(
+                progress,
+                f"ai: {timings.ai_cache_lookups} lookup(s) ({timings.ai_cache_hits} hit(s), "
+                f"{timings.ai_cache_misses} miss(es)), {timings.ai_call_count} attempt(s) "
+                f"in {timings.ai_inference_seconds:.2f}s "
+                f"(summed latency: {timings.ai_model_latency_seconds:.1f}s)",
+            )
+            ai_stats = getattr(ai_caller, "stats", None)
         else:
-            _emit(progress, "ai: skipped")
+            timings.ai_init_seconds = 0.0
+            timings.ai_inference_seconds = 0.0
+            timings.ai_call_count = 0
+            from .ai.decorative import classify_review_queue_images
+
+            classify_review_queue_images(conn, scan_id, None)
+            _emit(progress, "ai: skipped (deterministic mode active)")
+
+        t_agg = perf_counter()
         from .coverage.checklist import build_checklist, export_checklist_csv
         from .coverage.matrix import build_matrix, export_matrix_csv
 
@@ -359,20 +1069,91 @@ def run_scan(
         scan_output.mkdir(parents=True, exist_ok=True)
         export_matrix_csv(matrix, scan_output / "coverage_matrix.csv")
         export_checklist_csv(checklist, scan_output / "manual_review_checklist.csv")
+        rec_elapsed = 0.0
         if selected_mode != "axe-only":
             _emit(progress, "recommend: generating finding recommendations")
+            t_rec = perf_counter()
             _recommend(conn, scan_id, client, progress, ai_stats)
+            rec_elapsed = perf_counter() - t_rec
+            timings.recommendation_seconds = rec_elapsed
             if ai_stats is not None:
                 ai_stats.recommendation_elapsed_seconds = getattr(
                     client, "suggestion_elapsed_seconds", 0.0
                 )
+                timings.ai_call_count = int(ai_stats.llm_calls)
+                timings.ai_inference_seconds += rec_elapsed
+        if hasattr(client, "unload") and selected_mode == "full":
+            client.unload()
+        timings.aggregation_dedup_seconds = max(0.0, perf_counter() - t_agg - rec_elapsed)
+
+        timings.total_seconds = perf_counter() - t_scan_start
+        conn.execute(
+            "UPDATE scans SET runtime_seconds = ? WHERE id = ?",
+            (timings.total_seconds, scan_id),
+        )
+        conn.commit()
+
+        from .decision.verification import recheck_prior_scan_findings
+
+        v_summary = recheck_prior_scan_findings(conn, scan_id)
+        if v_summary["rechecked"] > 0:
+            _emit(
+                progress,
+                f"verification: rechecked {v_summary['rechecked']} prior finding(s) "
+                f"({v_summary['passed']} passed, {v_summary['failed']} failed, "
+                f"{v_summary['inconclusive']} inconclusive)",
+            )
+
         report_file = Path(report_path) if report_path else None
+
         if report_file:
             _emit(progress, "report: rendering PDF")
-            build_report(conn, scan_id, report_file)
-            _emit(progress, f"report: written {report_file}")
-        conn.execute("UPDATE scans SET status = 'completed' WHERE id = ?", (scan_id,))
+            timings.database_commit_seconds = conn.commit_seconds
+            t_rep = perf_counter()
+            build_report(
+                conn,
+                scan_id,
+                report_file,
+                timings=timings.to_dict(),
+                timing_sink=timings,
+            )
+            timings.report_generation_seconds = perf_counter() - t_rep
+            _emit(
+                progress,
+                f"report: written {report_file} in {timings.report_generation_seconds:.2f}s",
+            )
+        if clean and scan_output.exists():
+            import shutil
+
+            _emit(progress, "cleanup: removing intermediate page artifacts")
+            shutil.rmtree(scan_output, ignore_errors=True)
+        timings.total_seconds = perf_counter() - t_scan_start
+        timings.database_commit_seconds = conn.commit_seconds
+        conn.execute(
+            "UPDATE scans SET status = 'completed', runtime_seconds = ? WHERE id = ?",
+            (timings.total_seconds, scan_id),
+        )
         conn.commit()
-        return ScanResult(scan_id, report_file, ai_stats)
+        timings.total_seconds = perf_counter() - t_scan_start
+        timings.database_commit_seconds = conn.commit_seconds
+        profile_path = (
+            report_file.with_name("performance_profile.json")
+            if report_file
+            else scan_output / "performance_profile.json"
+        )
+        profile_path.parent.mkdir(parents=True, exist_ok=True)
+        from .url_utils import sanitize_text
+
+        profile_text = sanitize_text(json.dumps(timings.to_dict(), indent=2))
+        profile_path.write_text(profile_text, encoding="utf-8")
+        _emit(
+            progress,
+            f"timings: total={timings.total_seconds:.2f}s "
+            f"(crawl={timings.crawl_seconds:.2f}s, axe={timings.axe_core_seconds:.2f}s, "
+            f"heuristics={timings.custom_heuristics_seconds:.2f}s, "
+            f"ai={timings.ai_inference_seconds:.2f}s/{timings.ai_call_count} call(s), "
+            f"report={timings.report_generation_seconds:.2f}s)",
+        )
+        return ScanResult(scan_id, report_file, ai_stats, timings=timings.to_dict())
     finally:
         conn.close()
