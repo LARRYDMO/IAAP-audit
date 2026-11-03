@@ -44,7 +44,9 @@ CREATE TABLE IF NOT EXISTS pages (
     crawled_at TEXT,
     render_quality TEXT,
     render_reasons TEXT,
-    status TEXT NOT NULL DEFAULT 'pending'
+    status TEXT NOT NULL DEFAULT 'pending',
+    in_scope INTEGER DEFAULT 1,
+    journeys TEXT DEFAULT '[]'
 );
 
 CREATE TABLE IF NOT EXISTS check_results (
@@ -117,6 +119,8 @@ CREATE TABLE IF NOT EXISTS findings (
     triage_verdict TEXT,
     triage_confidence REAL,
     triage_reason TEXT,
+    in_scope INTEGER DEFAULT 1,
+    journeys TEXT DEFAULT '[]',
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -135,6 +139,7 @@ CREATE TABLE IF NOT EXISTS ai_decision_cache (
     cache_key TEXT PRIMARY KEY,
     rule_id TEXT NOT NULL,
     decision_json TEXT NOT NULL,
+    model_name TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -182,6 +187,8 @@ CREATE TABLE IF NOT EXISTS document_audits (
     has_bookmarks INTEGER DEFAULT 1,
     accessibility_permission INTEGER DEFAULT 1,
     raw_details TEXT,
+    in_scope INTEGER DEFAULT 1,
+    journeys TEXT DEFAULT '[]',
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -251,6 +258,10 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
         conn.execute("ALTER TABLE pages ADD COLUMN render_quality TEXT")
     if "render_reasons" not in page_columns:
         conn.execute("ALTER TABLE pages ADD COLUMN render_reasons TEXT")
+    if "in_scope" not in page_columns:
+        conn.execute("ALTER TABLE pages ADD COLUMN in_scope INTEGER DEFAULT 1")
+    if "journeys" not in page_columns:
+        conn.execute("ALTER TABLE pages ADD COLUMN journeys TEXT DEFAULT '[]'")
     evidence_columns = {row[1] for row in conn.execute("PRAGMA table_info(evidence)")}
     if "sha256" not in evidence_columns:
         conn.execute("ALTER TABLE evidence ADD COLUMN sha256 TEXT")
@@ -285,6 +296,8 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
         ("triage_confidence", "REAL"),
         ("triage_reason", "TEXT"),
         ("occurrence_id", "TEXT"),
+        ("in_scope", "INTEGER DEFAULT 1"),
+        ("journeys", "TEXT DEFAULT '[]'"),
     ):
         if column not in finding_columns:
             conn.execute(f"ALTER TABLE findings ADD COLUMN {column} {definition}")
@@ -293,6 +306,11 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
             "ALTER TABLE findings ADD COLUMN scan_check_result_id INTEGER "
             "REFERENCES scan_check_results(id) ON DELETE SET NULL"
         )
+    doc_columns = {row[1] for row in conn.execute("PRAGMA table_info(document_audits)")}
+    if "in_scope" not in doc_columns:
+        conn.execute("ALTER TABLE document_audits ADD COLUMN in_scope INTEGER DEFAULT 1")
+    if "journeys" not in doc_columns:
+        conn.execute("ALTER TABLE document_audits ADD COLUMN journeys TEXT DEFAULT '[]'")
     check_columns = {row[1] for row in conn.execute("PRAGMA table_info(check_results)")}
     if "criterion" not in check_columns:
         conn.execute("ALTER TABLE check_results ADD COLUMN criterion TEXT")
@@ -309,6 +327,9 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
     scan_columns = {row[1] for row in conn.execute("PRAGMA table_info(scans)")}
     if "runtime_seconds" not in scan_columns:
         conn.execute("ALTER TABLE scans ADD COLUMN runtime_seconds REAL")
+    cache_columns = {row[1] for row in conn.execute("PRAGMA table_info(ai_decision_cache)")}
+    if "model_name" not in cache_columns:
+        conn.execute("ALTER TABLE ai_decision_cache ADD COLUMN model_name TEXT")
 
     # Migrate older check_results / scan_check_results CHECK constraints
     cr_sql = conn.execute(

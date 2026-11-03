@@ -1,5 +1,6 @@
 """Bounded same-domain URL discovery."""
 
+import logging
 from collections import deque
 from collections.abc import Iterable
 from pathlib import Path
@@ -37,6 +38,8 @@ _NON_HTML_EXTENSIONS = {
     ".xml",
 }
 
+LOGGER = logging.getLogger(__name__)
+
 
 def normalize_url(url: str) -> str:
     """Normalize a crawl URL by removing fragments and default ports."""
@@ -72,7 +75,16 @@ def _sitemap_urls(page: object, base_url: str) -> list[str]:
     request = getattr(page, "request", None)
     if request is None:
         return []
-    response = request.get(urljoin(base_url, "/sitemap.xml"))
+    sitemap_url = urljoin(base_url, "/sitemap.xml")
+    try:
+        response = request.get(sitemap_url)
+    except Exception as exc:
+        LOGGER.warning(
+            "Sitemap fetch failed for %s; continuing with page-link discovery: %s",
+            sitemap_url,
+            exc,
+        )
+        return []
     if not response or not response.ok:
         return []
     try:

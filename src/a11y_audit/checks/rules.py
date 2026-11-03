@@ -70,6 +70,28 @@ ERROR_PREVENTION_TRANSACTIONAL = "error-prevention-transactional"
 SENSORY_CHARACTERISTICS = "sensory-characteristics"
 INPUT_PURPOSE = "input-purpose"
 
+RULE_PRESENTATION: dict[str, dict[str, str]] = {
+    "image-alt": {
+        "title": "Image alternative text is missing or needs review",
+        "description": (
+            "The image requires a descriptive text alternative or verified "
+            "decorative treatment."
+        ),
+    },
+    "alt-text-quality": {
+        "title": "Image alternative text quality requires review",
+        "description": "The image alternative text may not describe the image content or purpose.",
+    },
+    "select-name": {
+        "title": "Form control lacks an accessible name",
+        "description": "The select control has no programmatically determinable accessible name.",
+    },
+    "label": {
+        "title": "Form control label is missing or insufficient",
+        "description": "The form control is missing a programmatic label or instruction.",
+    },
+}
+
 EMITTED_RULE_IDS = frozenset(
     {
         COLOR_CONTRAST,

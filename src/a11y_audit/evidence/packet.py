@@ -291,11 +291,19 @@ def compute_image_context_hash(
     surrounding_text: str = "",
 ) -> str:
     """Generate deterministic SHA-256 hash for image contextual metadata."""
-    clean_ctx = (
-        f"{alt_text.strip()}:{aria_label.strip()}:"
-        f"{nearest_heading.strip()}:{link_parent.strip()}:"
-        f"{surrounding_text.strip()[:200]}"
-    )
+    def stable(value: str) -> str:
+        value = re.sub(r"https?://[^\s'\"<>]+", "", value, flags=re.IGNORECASE)
+        value = re.sub(
+            r"\b(?:scan[_ -]?id|element[_ -]?index|index|timestamp)[=: -]*"
+            r"[A-Za-z0-9_.:-]+",
+            "",
+            value,
+            flags=re.IGNORECASE,
+        )
+        return re.sub(r"\s+", " ", value).strip()
+
+    del nearest_heading, surrounding_text
+    clean_ctx = ":".join(stable(value) for value in (alt_text, aria_label, link_parent))
     return hashlib.sha256(clean_ctx.encode("utf-8")).hexdigest()[:16]
 
 
@@ -304,10 +312,13 @@ def compute_image_cache_key(
     prompt_version: str,
     phash: str,
     context_hash: str,
-    rule_id: str,
+    rule_id: str = "",
+    task_type: str | None = None,
 ) -> str:
-    """Generate cache key: sha256(model + prompt_version + pHash + context_hash + rule_id)."""
-    raw = f"{model}:{prompt_version}:{phash}:{context_hash}:{rule_id}"
+    """Generate sha256(prompt version + pHash + task type + stable context)."""
+    del model  # The entry stores the model; changing it invalidates a hit at lookup.
+    task = task_type or rule_id
+    raw = f"{prompt_version}:{phash}:{task}:{context_hash}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
@@ -316,19 +327,20 @@ def capture_padded_screenshot_b64(
     selector: str,
     padding: int = 40,
 ) -> str | None:
-    """Capture a screenshot crop of an element expanded by padding pixels.
+    """Capture a screenshot crop of a targeted element expanded by padding pixels.
 
-    Guarantees screenshot crops for all heuristic findings by:
+    For targeted findings, capture evidence by:
     1. Scrolling the element into view so it is positioned within the active viewport.
     2. Attempting a padded viewport clip around the element's bounding box.
     3. Falling back to locator.screenshot() directly.
     4. Falling back to focusing the locator (for hidden skip links/accessible controls).
     5. Falling back to parent locator screenshot.
-    6. Falling back to a clean page crop.
+    Page-level findings without a specific target do not receive a screenshot.
+    A page crop would misleadingly suggest that the entire page is the affected area.
     """
     sel = (selector or "").strip()
-    if not sel or sel in {"element", "none", "None"}:
-        sel = "body"
+    if not sel or sel in {"element", "none", "None", "body", "html", ":root", "*"}:
+        return None
 
     from .capture import apply_evidence_redaction
 
@@ -395,18 +407,11 @@ def capture_padded_screenshot_b64(
         except Exception:
             pass
 
-        png_bytes = page.screenshot(clip={"x": 0, "y": 0, "width": 400, "height": 300})
-        b64_crop, _, _ = resize_image_crop(png_bytes, max_longest_side=1024)
-        return b64_crop
+        return None
 
     except Exception as exc:
         LOGGER.debug("Padded screenshot capture failed for %s: %s", selector, exc)
-        try:
-            png_bytes = page.screenshot(clip={"x": 0, "y": 0, "width": 400, "height": 300})
-            b64_crop, _, _ = resize_image_crop(png_bytes, max_longest_side=1024)
-            return b64_crop
-        except Exception:
-            return None
+        return None
 
 
 def build_evidence_packet(
@@ -509,7 +514,9 @@ def enrich_page_findings_evidence(
         f_dom = row[5] if isinstance(row, tuple) else row["dom_snippet"]
         f_det_raw = row[6] if isinstance(row, tuple) else row["detail"]
 
-        selector = (f_sel or "").strip() or "body"
+        selector = (f_sel or "").strip()
+        if not selector:
+            continue
         try:
             from time import perf_counter
 

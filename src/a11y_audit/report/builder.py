@@ -903,6 +903,29 @@ def _finding_data(
 
     for f in findings:
         f["id"] = f.get("public_id") or str(f.get("id"))
+        in_scope_raw = f.get("in_scope")
+        if in_scope_raw is None:
+            f["in_scope"] = True
+        elif isinstance(in_scope_raw, str):
+            f["in_scope"] = in_scope_raw.lower() in ("1", "true", "yes")
+        else:
+            f["in_scope"] = bool(in_scope_raw)
+
+        j_raw = f.get("journeys")
+        j_list: list[str] = []
+        if j_raw:
+            try:
+                parsed_j = json.loads(j_raw) if isinstance(j_raw, str) else j_raw
+                if isinstance(parsed_j, list):
+                    j_list = [str(x) for x in parsed_j]
+                elif parsed_j:
+                    j_list = [str(parsed_j)]
+            except Exception:
+                j_list = [str(j_raw)]
+        if not j_list:
+            j_list = [] if f["in_scope"] else ["unscoped"]
+        f["journeys"] = j_list
+        f["journey"] = ", ".join(j_list) if j_list else ("unscoped" if not f["in_scope"] else "")
         # Calibrate confidence: no verdict must show 1.00
         conf_val = f.get("confidence") or f.get("triage_confidence")
         if conf_val is not None:
@@ -1837,11 +1860,13 @@ def build_manual_review_queue(
     inconclusive: list[dict[str, Any]],
     matrix: list[dict[str, Any]],
     pages: list[dict[str, Any]] | None = None,
+    scope_profile: Any = None,
 ) -> list[dict[str, Any]]:
     """Build a risk-sorted, deduplicated queue of items requiring human review.
 
     Each item explicitly states why the tool could not decide and how to verify,
     drawn from rule-specific and criterion-specific tables without shared boilerplate.
+    Ordered by journey priority (critical, high, normal, unscoped), then risk.
     """
     queue: list[dict[str, Any]] = []
     seen_keys: set[tuple[str, str]] = set()
@@ -1876,6 +1901,8 @@ def build_manual_review_queue(
             item_copy["page_count"] = len(urls)
             consolidated_items[key] = item_copy
 
+    from ..scope import PRIORITY_RANKS
+
     for item in consolidated_items.values():
         crit = str(item.get("criterion") or item.get("wcag_criterion") or "")
         rule = str(item.get("rule_id") or "")
@@ -1885,6 +1912,29 @@ def build_manual_review_queue(
         page_urls = item.get("page_urls") or ([item.get("url")] if item.get("url") else [])
         page_count = len(page_urls) or 1
         scope_str = f"{occ_count} occurrence(s) across {page_count} page(s)"
+
+        # Journey scoping
+        j_names: list[str] = []
+        j_prio = "unscoped"
+        if scope_profile:
+            for u in page_urls:
+                matched = scope_profile.match_page(u)
+                for m in matched:
+                    if m not in j_names:
+                        j_names.append(m)
+            selector_val = str(item.get("selector") or "")
+            if selector_val:
+                matched_sel = scope_profile.match_component(
+                    selector=selector_val,
+                    page_url=page_urls[0] if page_urls else "",
+                    page_journeys=j_names,
+                )
+                for m in matched_sel:
+                    if m not in j_names:
+                        j_names.append(m)
+            j_prio = scope_profile.highest_priority(j_names)
+
+        j_rank = PRIORITY_RANKS.get(j_prio, 3)
 
         detail_val = item.get("detail")
         detail_str = str(detail_val) if detail_val else ""
@@ -1961,11 +2011,15 @@ def build_manual_review_queue(
             {
                 "risk": risk,
                 "risk_rank": risk_rank,
+                "journey_priority": j_prio.upper(),
+                "journey_priority_rank": j_rank,
+                "journeys": j_names,
+                "journey": ", ".join(j_names) if j_names else "unscoped",
                 "priority": prio or risk,
                 "criterion": crit,
                 "rule_id": rule,
                 "title": title,
-                "scope": scope_str,
+                "scope": f"{scope_str}; {occ_count} instance(s) grouped",
                 "page_count": page_count,
                 "selector": selector,
                 "reason_undecided": reason,
@@ -1977,6 +2031,12 @@ def build_manual_review_queue(
                 "capture_failure_reason": item.get("capture_failure_reason"),
                 "ai_classification": item.get("ai_classification"),
                 "ai_reason": item.get("ai_reason"),
+                "confidence_display": item.get("confidence_display")
+                or (
+                    "n/a (deterministic)"
+                    if item.get("confidence") is None
+                    else str(item.get("confidence"))
+                ),
                 "human_decision": item.get("human_decision"),
                 "human_reviewer": item.get("human_reviewer"),
                 "human_notes": item.get("human_notes"),
@@ -2008,10 +2068,26 @@ def build_manual_review_queue(
                 reason = f"{reason} [Criterion {crit}]"
             used_reasons.add(reason)
 
+            m_j_names: list[str] = []
+            m_j_prio = "unscoped"
+            if scope_profile:
+                for p in (pages or []):
+                    u = p.get("url") if isinstance(p, dict) else getattr(p, "url", "")
+                    if u:
+                        for m in scope_profile.match_page(str(u)):
+                            if m not in m_j_names:
+                                m_j_names.append(m)
+                m_j_prio = scope_profile.highest_priority(m_j_names)
+            m_j_rank = PRIORITY_RANKS.get(m_j_prio, 3)
+
             queue.append(
                 {
                     "risk": "MEDIUM",
                     "risk_rank": 1,
+                    "journey_priority": m_j_prio.upper(),
+                    "journey_priority_rank": m_j_rank,
+                    "journeys": m_j_names,
+                    "journey": ", ".join(m_j_names) if m_j_names else "unscoped",
                     "priority": "P3",
                     "criterion": crit,
                     "rule_id": crit,
@@ -2027,12 +2103,20 @@ def build_manual_review_queue(
             )
             seen_keys.add((crit, crit))
 
-    queue.sort(key=lambda x: (x["risk_rank"], -x["page_count"], x["criterion"], x["rule_id"]))
+    queue.sort(
+        key=lambda x: (
+            x.get("journey_priority_rank", 3),
+            x["risk_rank"],
+            -x["page_count"],
+            x["criterion"],
+            x["rule_id"],
+        )
+    )
     return queue
 
 
 def export_jira_csv(findings: list[dict[str, Any]], output_path: str | Path) -> Path:
-    """Export findings as Jira import CSV with stable IDs and sanitized URLs."""
+    """Export findings as Jira import CSV with stable IDs, sanitized URLs, and journey scope."""
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fieldnames = [
@@ -2043,6 +2127,8 @@ def export_jira_csv(findings: list[dict[str, Any]], output_path: str | Path) -> 
         "selector",
         "fix",
         "verification",
+        "in_scope",
+        "journey",
     ]
     rows = []
     for f in findings:
@@ -2063,6 +2149,8 @@ def export_jira_csv(findings: list[dict[str, Any]], output_path: str | Path) -> 
             or "Manual fix required"
         ).strip()
         verif = str(f.get("verification_status") or f.get("status") or "OPEN")
+        in_scope = bool(f.get("in_scope", True))
+        j_val = str(f.get("journey") or ", ".join(f.get("journeys") or [])).strip()
         rows.append(
             {
                 "id": stable_id,
@@ -2072,8 +2160,15 @@ def export_jira_csv(findings: list[dict[str, Any]], output_path: str | Path) -> 
                 "selector": sel,
                 "fix": fix,
                 "verification": verif,
+                "in_scope": "true" if in_scope else "false",
+                "journey": j_val or ("unscoped" if not in_scope else ""),
             }
         )
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+    return path
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
         writer.writeheader()
@@ -2186,6 +2281,7 @@ def _report_context(
     likely_false_positives: list[dict[str, Any]] | None = None,
     manual_reviews: list[dict[str, Any]] | None = None,
     timings: Mapping[str, Any] | None = None,
+    scope_profile: Any = None,
 ) -> dict[str, Any]:
     """Assemble the complete report context."""
     scan = conn.execute("SELECT * FROM scans WHERE id = ?", (scan_id,)).fetchone()
@@ -2207,12 +2303,56 @@ def _report_context(
         p["url"] = sanitize_url(p.get("url"))
 
     # Core metrics and matrices
+    from ..scope import Journey, ScopeProfile, derive_draft_scope
+
+    if scope_profile is None and scan["config_json"]:
+        try:
+            cfg_data = json.loads(scan["config_json"])
+            if cfg_data.get("scope"):
+                scope_profile = ScopeProfile.from_dict(cfg_data["scope"])
+            elif cfg_data.get("scope_file"):
+                scope_profile = ScopeProfile.load(cfg_data["scope_file"])
+        except Exception:
+            pass
+
+    if scope_profile is None:
+        distinct_journeys = set()
+        for f in findings:
+            for j in f.get("journeys", []):
+                if j and j != "unscoped":
+                    distinct_journeys.add(j)
+        for p in pages:
+            p_j = p.get("journeys")
+            if p_j:
+                try:
+                    p_j_list = json.loads(p_j) if isinstance(p_j, str) else p_j
+                    for j in p_j_list:
+                        if j and j != "unscoped":
+                            distinct_journeys.add(j)
+                except Exception:
+                    pass
+        if distinct_journeys:
+            scope_profile = ScopeProfile(
+                journeys=[Journey(name=j, priority="normal") for j in sorted(distinct_journeys)]
+            )
+        else:
+            scope_profile = derive_draft_scope(pages=pages)
+
     metrics = DecisionEngine(conn).metrics(scan_id)
     matrix = build_matrix(conn, scan_id, page_set=page_set)
     summary_data, criterion_metrics, automation_summary = build_executive_summary(
         findings, matrix, inconclusive
     )
-    manual_review_queue = build_manual_review_queue(inconclusive, matrix, pages)
+    manual_review_queue = build_manual_review_queue(
+        inconclusive, matrix, pages, scope_profile=scope_profile
+    )
+    manual_queue_pending = sum(
+        1 for item in manual_review_queue if item.get("status") != "RESOLVED"
+    )
+    manual_queue_resolved = sum(
+        1 for item in manual_review_queue if item.get("status") == "RESOLVED"
+    )
+    manual_queue_counts = {"pending": manual_queue_pending, "resolved": manual_queue_resolved}
 
     # Compute comprehensive image pixel capture metrics across all image checks executed in scan
     img_rows = conn.execute(
@@ -2998,7 +3138,133 @@ def _report_context(
         ),
     }
 
+    # Journey scope partitioning
+    in_scope_findings = [f for f in findings if f.get("in_scope", True)]
+    out_of_scope_findings = [f for f in findings if not f.get("in_scope", True)]
+
+    in_scope_pages = [p for p in pages if p.get("in_scope") not in (0, False, "0")]
+    out_of_scope_pages = [p for p in pages if p.get("in_scope") in (0, False, "0")]
+
+    in_scope_docs = [d for d in document_audits if d.get("in_scope") not in (0, False, "0")]
+    out_of_scope_docs = [d for d in document_audits if d.get("in_scope") in (0, False, "0")]
+
+    journey_stats = []
+    if scope_profile:
+        for j in scope_profile.journeys:
+            j_pages = [p for p in in_scope_pages if j.name in (p.get("journeys") or [])]
+            j_docs = [d for d in in_scope_docs if j.name in (d.get("journeys") or [])]
+            j_findings = [f for f in in_scope_findings if j.name in (f.get("journeys") or [])]
+            journey_stats.append(
+                {
+                    "name": j.name,
+                    "priority": j.priority,
+                    "page_count": len(j_pages),
+                    "doc_count": len(j_docs),
+                    "finding_count": len(j_findings),
+                    "url_patterns": j.url_patterns,
+                    "documents": j.documents,
+                }
+            )
+
+    scope_method_box = {
+        "journeys": journey_stats,
+        "pages_covered": [p.get("url") for p in in_scope_pages],
+        "pages_covered_count": len(in_scope_pages),
+        "docs_covered": [
+            d.get("title") or d.get("file_name") or d.get("url") for d in in_scope_docs
+        ],
+        "docs_covered_count": len(in_scope_docs),
+        "docs_not_covered": [
+            d.get("title") or d.get("file_name") or d.get("url") for d in out_of_scope_docs
+        ],
+        "docs_not_covered_count": len(out_of_scope_docs),
+        "pages_not_covered": [p.get("url") for p in out_of_scope_pages],
+        "pages_not_covered_count": len(out_of_scope_pages),
+        "notice": (
+            "Out-of-scope areas were scanned but are not part of the audited scope; "
+            "absence of findings there does not mean conformance."
+        ),
+    }
+
+    in_scope_severity = Counter(item.get("severity") or "UNKNOWN" for item in in_scope_findings)
+    in_scope_priority = Counter(item.get("priority") or "P4" for item in in_scope_findings)
+    out_of_scope_severity = Counter(
+        item.get("severity") or "UNKNOWN" for item in out_of_scope_findings
+    )
+    out_of_scope_priority = Counter(item.get("priority") or "P4" for item in out_of_scope_findings)
+
+    executive_summary_counts = {
+        "in_scope": {
+            "total": len(in_scope_findings),
+            "p1": in_scope_priority.get("P1", 0),
+            "p2": in_scope_priority.get("P2", 0),
+            "p3": in_scope_priority.get("P3", 0),
+            "p4": in_scope_priority.get("P4", 0),
+            "critical": in_scope_severity.get("CRITICAL", 0),
+            "high": in_scope_severity.get("HIGH", 0),
+            "medium": in_scope_severity.get("MEDIUM", 0),
+            "low": in_scope_severity.get("LOW", 0),
+        },
+        "out_of_scope": {
+            "total": len(out_of_scope_findings),
+            "p1": out_of_scope_priority.get("P1", 0),
+            "p2": out_of_scope_priority.get("P2", 0),
+            "p3": out_of_scope_priority.get("P3", 0),
+            "p4": out_of_scope_priority.get("P4", 0),
+            "critical": out_of_scope_severity.get("CRITICAL", 0),
+            "high": out_of_scope_severity.get("HIGH", 0),
+            "medium": out_of_scope_severity.get("MEDIUM", 0),
+            "low": out_of_scope_severity.get("LOW", 0),
+        },
+    }
+
+    prio_order = {"critical": 0, "high": 1, "normal": 2}
+    sorted_journeys = sorted(
+        scope_profile.journeys if scope_profile else [],
+        key=lambda j: (prio_order.get(j.priority, 3), j.name),
+    )
+    section_a_journeys = []
+    seen_fids = set()
+    for j in sorted_journeys:
+        j_findings = [f for f in in_scope_findings if j.name in (f.get("journeys") or [])]
+        section_a_journeys.append(
+            {
+                "name": j.name,
+                "priority": j.priority,
+                "findings": j_findings,
+                "finding_count": len(j_findings),
+            }
+        )
+        for f in j_findings:
+            seen_fids.add(f.get("id"))
+
+    untagged_in_scope = [f for f in in_scope_findings if f.get("id") not in seen_fids]
+    if untagged_in_scope or not section_a_journeys:
+        section_a_journeys.append(
+            {
+                "name": (
+                    "General In-Scope Findings"
+                    if section_a_journeys
+                    else "Audited In-Scope Findings"
+                ),
+                "priority": "normal",
+                "findings": untagged_in_scope if section_a_journeys else in_scope_findings,
+                "finding_count": len(
+                    untagged_in_scope if section_a_journeys else in_scope_findings
+                ),
+            }
+        )
+
+    section_b_findings = list(out_of_scope_findings)
+
     return {
+        "scope_profile": scope_profile.to_dict() if scope_profile else None,
+        "scope_method_box": scope_method_box,
+        "executive_summary_counts": executive_summary_counts,
+        "in_scope_findings": in_scope_findings,
+        "out_of_scope_findings": out_of_scope_findings,
+        "section_a_journeys": section_a_journeys,
+        "section_b_findings": section_b_findings,
         "scan": scan_dict,
         "pages": pages,
         "page_set": page_set.to_dict(),
@@ -3026,6 +3292,7 @@ def _report_context(
         "automation_summary": automation_summary,
         "manual_checklist": manual_review_queue,
         "manual_review_queue": manual_review_queue,
+        "manual_queue_counts": manual_queue_counts,
         "image_pixel_summary": image_pixel_summary,
         "confidence_and_limitations": confidence_and_limitations,
         "opaque_or_blank_count": opaque_or_blank_count,
@@ -3229,6 +3496,7 @@ def build_report(
     output_docx: str | Path | None = None,
     timings: Mapping[str, Any] | None = None,
     timing_sink: Any = None,
+    scope_profile: Any = None,
 ) -> str:
     """Render and export a report as PDF, HTML and canonical JSON; return rendered HTML."""
     f_data = _finding_data(conn, scan_id)
@@ -3240,6 +3508,7 @@ def build_report(
         likely_false_positives=f_data[2] if len(f_data) > 2 else [],
         manual_reviews=f_data[3] if len(f_data) > 3 else [],
         timings=timings,
+        scope_profile=scope_profile,
     )
     html_started = perf_counter()
     rendered = _render_report_context(context)

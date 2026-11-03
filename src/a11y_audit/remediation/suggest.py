@@ -160,7 +160,7 @@ def _specific_fix_advice(
                 ],
             )
 
-        target_ratio = 3.1 if is_large else 4.6
+        target_ratio = 3.0 if is_large else 4.5
         solved = solve_hue_preserving_contrast(fg, bg, min_ratio=target_ratio)
         if solved:
             passing_color, new_ratio = solved

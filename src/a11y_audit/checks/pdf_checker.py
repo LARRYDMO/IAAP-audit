@@ -106,11 +106,38 @@ def _extract_struct_tree_stats(root_obj: Any) -> dict[str, int]:
     return stats
 
 
+def compute_pdf_document_counts(rows: list[Any]) -> dict[str, Any]:
+    """Return unique fetched document and host-page counts for one scan."""
+    documents: set[str] = set()
+    host_pages: set[str] = set()
+    for row in rows:
+        data = dict(row)
+        if int(data.get("file_size_bytes") or 0) <= 0:
+            continue
+        url = sanitize_url(str(data.get("url") or ""))
+        file_name = str(data.get("file_name") or "")
+        documents.add(url or file_name)
+        host_page = sanitize_url(str(data.get("page_url") or ""))
+        if not host_page and data.get("raw_details"):
+            with contextlib.suppress(ValueError, TypeError):
+                raw = json.loads(data["raw_details"])
+                host_page = sanitize_url(str(raw.get("summary", {}).get("host_page_url") or ""))
+        if host_page:
+            host_pages.add(host_page)
+    return {
+        "unique_documents": documents,
+        "unique_host_pages": host_pages,
+        "document_count": len(documents),
+        "host_page_count": len(host_pages),
+    }
+
+
 def audit_pdf(
     pdf_bytes: bytes,
     url: str,
     host_page_url: str = "",
     host_page_lang: str = "en",
+    has_navigation: bool = False,
 ) -> dict[str, Any]:
     """Audit a PDF document against WCAG 2.2 and PDF techniques (PDF1-PDF23)."""
     clean_url = sanitize_url(url)
@@ -179,7 +206,9 @@ def audit_pdf(
         is_marked = True
 
     has_struct_tree = "/StructTreeRoot" in catalog
-    is_tagged = is_marked and has_struct_tree
+    struct_stats = _extract_struct_tree_stats(catalog) if has_struct_tree else {}
+    struct_tree_has_children = struct_stats.get("total_elements", 0) > 0
+    is_tagged = is_marked and has_struct_tree and struct_tree_has_children
 
     if not is_tagged:
         findings.append(
@@ -192,7 +221,8 @@ def audit_pdf(
                 "title": f"Untagged PDF document: {file_name}",
                 "description": (
                     f"Document '{file_name}' lacks structural tagging (/MarkInfo /Marked true "
-                    "or /StructTreeRoot). Without tags, screen readers cannot navigate headings, "
+                    "or a StructTreeRoot with children). Without tags, screen readers cannot "
+                    "navigate headings, "
                     "lists, tables, or read content in logical reading order."
                 ),
                 "recommendation": (
@@ -212,7 +242,7 @@ def audit_pdf(
                 "severity": "LOW",
                 "title": f"Tagged PDF structure present: {file_name}",
                 "description": (
-                    "Document includes valid /MarkInfo /Marked and /StructTreeRoot tags."
+                    "Document includes /MarkInfo /Marked true and a StructTreeRoot with children."
                 ),
                 "recommendation": "Maintain structured tags across future document revisions.",
                 "selector": "pdf:catalog/MarkInfo",
@@ -282,34 +312,75 @@ def audit_pdf(
 
     # 3. Natural Language & Language Detection (WCAG 3.1.1, Technique PDF16)
     catalog_lang = str(catalog.get("/Lang") or "").strip()
+    page_extraction: list[dict[str, Any]] = []
     extracted_text_pieces: list[str] = []
-    for page in reader.pages:
+    for page_number, page in enumerate(reader.pages, start=1):
+        page_text = ""
+        extraction_method = "pypdf"
         try:
-            ptxt = page.extract_text() or ""
-            if ptxt.strip():
-                extracted_text_pieces.append(ptxt.strip())
+            page_text = page.extract_text() or ""
         except Exception:
-            pass
+            page_text = ""
+        if not page_text.strip():
+            try:
+                from pdfminer.high_level import extract_text_to_fp
+                from pdfminer.layout import LAParams
+
+                buffer = io.StringIO()
+                extract_text_to_fp(
+                    io.BytesIO(pdf_bytes),
+                    buffer,
+                    laparams=LAParams(),
+                    page_numbers=[page_number - 1],
+                    output_type="text",
+                    codec=None,
+                )
+                page_text = buffer.getvalue()
+                if page_text.strip():
+                    extraction_method = "pdfminer"
+            except Exception:
+                page_text = ""
+        chars = len(page_text)
+        page_extraction.append(
+            {
+                "page": page_number,
+                "extracted_characters": chars,
+                "extraction_method": extraction_method if chars else "none",
+                "has_ocr_text": False,
+            }
+        )
+        if page_text.strip():
+            extracted_text_pieces.append(page_text.strip())
 
     full_text = " ".join(extracted_text_pieces)
     words = full_text.split()
     word_count = len(words)
-    is_image_only = page_count > 0 and (word_count < 10 or len(full_text.strip()) < 30)
+    is_image_only = page_count > 0 and all(
+        int(page_info["extracted_characters"]) == 0
+        and not bool(page_info["has_ocr_text"])
+        for page_info in page_extraction
+    )
 
     detected_lang = ""
     is_hindi_marathi = bool(DEVANAGARI_PATTERN.search(full_text))
 
+    language_source = "catalog" if catalog_lang else ""
     if not is_image_only and word_count >= 15:
         try:
             import langdetect
 
             langdetect.DetectorFactory.seed = 0
             detected_lang = langdetect.detect(full_text)
+            language_source = "detected from text"
         except Exception:
             pass
 
     if is_hindi_marathi and detected_lang not in {"hi", "mr"}:
         detected_lang = "hi"
+        language_source = "detected from text"
+
+    if is_image_only and not catalog_lang:
+        language_source = "undetected"
 
     lang_match = True
     if not catalog_lang:
@@ -428,10 +499,9 @@ def audit_pdf(
         )
 
     # 5. Structure Tree Tags (Headings, Tables, Figure Alt) (WCAG 1.1.1, 1.3.1)
-    struct_stats = _extract_struct_tree_stats(catalog) if has_struct_tree else {}
     has_alt_tags = True
 
-    if has_struct_tree:
+    if has_struct_tree and not is_image_only and full_text.strip():
         fig_count = struct_stats.get("figures", 0)
         fig_alt_count = struct_stats.get("figures_with_alt", 0)
         if fig_count > 0 and fig_alt_count < fig_count:
@@ -446,38 +516,64 @@ def audit_pdf(
                     "severity": "HIGH",
                     "title": f"Figures lack alternative text in document: {file_name}",
                     "description": (
-                        f"Found {fig_count} figure element(s) in '{file_name}', but {missing_fig} "
+                        f"Found {fig_count} figure tag(s) in '{file_name}', but {missing_fig} "
                         "lack a descriptive /Alt attribute in the structure tree."
                     ),
                     "recommendation": (
                         "Provide descriptive alternative text for all figures using the /Alt "
-                        "attribute on /Figure structure elements (technique PDF1)."
+                        "attribute on /Figure structure tags (technique PDF1)."
                     ),
                     "selector": "pdf:structTree/Figure",
                 }
             )
-
-        # Headings in documents over 1 page
-        if page_count > 1 and word_count > 100 and struct_stats.get("headings", 0) == 0:
+    elif is_image_only:
+        for rule_id, criterion, title in (
+            ("pdf-figure-alt", "1.1.1", "Figure alternative-text check not tested"),
+            ("pdf-structure-headings", "1.3.1", "Structural heading check not tested"),
+        ):
             findings.append(
-                {
-                    "rule_id": "pdf-structure-headings",
-                    "criterion": "1.3.1",
-                    "result": "FAIL",
-                    "technique": "PDF9",
-                    "severity": "MEDIUM",
-                    "title": f"Document lacks structural headings: {file_name}",
-                    "description": (
-                        f"Document '{file_name}' ({page_count} pages, {word_count} words) contains "
-                        "no /H or /H1-/H6 structure elements in its tag tree."
-                    ),
-                    "recommendation": (
-                        "Tag section titles and major topics with appropriate heading levels "
-                        "(/H1-/H6) to facilitate assistive technology navigation."
-                    ),
-                    "selector": "pdf:structTree/Headings",
-                }
+            {
+                "rule_id": rule_id,
+                "criterion": criterion,
+                "result": "NOT_TESTED",
+                "technique": "PDF1" if rule_id == "pdf-figure-alt" else "PDF9",
+                "severity": "INFO",
+                "title": f"{title}: {file_name}",
+                "description": (
+                    f"'{file_name}' is image-only with zero extracted characters on every "
+                    "page and no OCR text; structure-dependent checks were not run."
+                ),
+                "recommendation": "Apply OCR and add a tagged structure tree before testing.",
+                "selector": "pdf:structTree",
+            }
             )
+
+    if (
+        has_struct_tree
+        and not is_image_only
+        and page_count > 1
+        and word_count > 100
+        and struct_stats.get("headings", 0) == 0
+    ):
+        findings.append(
+            {
+                "rule_id": "pdf-structure-headings",
+                "criterion": "1.3.1",
+                "result": "FAIL",
+                "technique": "PDF9",
+                "severity": "MEDIUM",
+                "title": f"Document lacks structural headings: {file_name}",
+                "description": (
+                    f"Document '{file_name}' ({page_count} pages, {word_count} words) contains "
+                    "no /H or /H1-/H6 structure tags in its tag tree."
+                ),
+                "recommendation": (
+                    "Tag section titles and major topics with appropriate heading levels "
+                    "(/H1-/H6) to facilitate assistive technology navigation."
+                ),
+                "selector": "pdf:structTree/Headings",
+            }
+        )
 
     # 6. Interactive Form Fields Tooltips (WCAG 4.1.2, Technique PDF12)
     forms_have_tooltips = True
@@ -532,14 +628,22 @@ def audit_pdf(
                 {
                     "rule_id": "pdf-bookmarks",
                     "criterion": "2.4.5",
-                    "result": "FAIL",
+                    "result": "NEEDS_REVIEW" if has_navigation else "FAIL",
                     "technique": "PDF2",
                     "severity": "MEDIUM",
                     "title": f"Large document lacks navigational bookmarks: {file_name}",
                     "description": (
                         f"Document '{file_name}' has {page_count} pages but provides no "
-                        "bookmarks (/Outlines). Documents over 20 pages require bookmarks "
-                        "for multi-page navigation."
+                        "bookmarks (/Outlines). "
+                        + (
+                            "A download or other navigation exists; verify whether bookmarks "
+                            "are necessary for the available navigation."
+                            if has_navigation
+                            else (
+                                "Documents over 20 pages require bookmarks for "
+                                "multi-page navigation."
+                            )
+                        )
                     ),
                     "recommendation": (
                         "Generate a hierarchy of bookmarks matching the document's table of "
@@ -649,12 +753,39 @@ def audit_pdf(
         "file_size_bytes": file_size,
         "is_tagged": is_tagged,
         "has_struct_tree": has_struct_tree,
+        "struct_tree_has_children": struct_tree_has_children,
+        "marked_true": is_marked,
         "has_title": has_meaningful_title,
         "display_doc_title": display_doc_title,
         "catalog_lang": catalog_lang,
         "detected_lang": detected_lang,
+        "language_source": language_source,
         "lang_match": lang_match,
         "is_image_only": is_image_only,
+        "no_text_page_count": sum(
+            1 for page_info in page_extraction
+            if int(page_info["extracted_characters"]) == 0
+            and not bool(page_info["has_ocr_text"])
+        ),
+        "content_type": (
+            "IMAGE-ONLY"
+            if is_image_only
+            else (
+                "MIXED"
+                if any(int(p["extracted_characters"]) == 0 for p in page_extraction)
+                else "TEXT"
+            )
+        ),
+        "page_extraction": page_extraction,
+        "extraction_method": (
+            "OCR"
+            if any(p["has_ocr_text"] for p in page_extraction)
+            else (
+                "pdfminer"
+                if any(p["extraction_method"] == "pdfminer" for p in page_extraction)
+                else "pypdf"
+            )
+        ),
         "has_alt_tags": has_alt_tags,
         "forms_have_tooltips": forms_have_tooltips,
         "form_field_count": form_field_count,
@@ -673,6 +804,7 @@ def download_and_audit_pdf(
     authorized: set[str],
     host_page_url: str = "",
     host_page_lang: str = "en",
+    has_navigation: bool = False,
     max_bytes: int = 50 * 1024 * 1024,
     page: Any = None,
 ) -> dict[str, Any]:
@@ -877,6 +1009,7 @@ def download_and_audit_pdf(
         clean_url,
         host_page_url=host_page_url,
         host_page_lang=host_page_lang,
+        has_navigation=has_navigation,
     )
 
 
@@ -1075,6 +1208,7 @@ def audit_page_pdf_documents(
             authorized,
             host_page_url=host_url,
             host_page_lang=host_lang,
+            has_navigation=has_download_link,
             page=page,
         )
         summary = pdf_audit_res.get("summary", {})
@@ -1236,13 +1370,13 @@ def group_pdf_findings(conn: sqlite3.Connection, scan_id: int) -> None:
         ("pdf-tagged", "1.3.1", "HIGH", "HIGH"),
         ("pdf-image-only", "1.1.1", "CRITICAL", "URGENT"),
         ("pdf-form-tooltips", "4.1.2", "HIGH", "HIGH"),
-        ("pdf-bookmarks", "2.4.5", "MEDIUM", "MEDIUM"),
+        ("pdf-bookmarks", "2.4.5", "MEDIUM", "P4"),
         ("pdf-embedded-lang-parts", "3.1.2", "MEDIUM", "MEDIUM"),
     ]
 
     for rule_id, criterion, default_sev, default_prio in rules_to_group:
         affected_docs: list[dict[str, Any]] = []
-        is_review_rule = rule_id == "pdf-embedded-lang-parts"
+        is_review_rule = rule_id in {"pdf-embedded-lang-parts", "pdf-bookmarks"}
         target_result = "NEEDS_REVIEW" if is_review_rule else "FAIL"
 
         for pd in parsed_docs:
@@ -1257,6 +1391,8 @@ def group_pdf_findings(conn: sqlite3.Connection, scan_id: int) -> None:
                 f.get("rule_id") == rule_id and f.get("result") == target_result
                 for f in pd["findings"]
             )
+            if rule_id == "pdf-tagged" and pd.get("is_tagged"):
+                has_matched = False
             is_tag_fail = rule_id == "pdf-tagged" and not pd.get("is_tagged")
             is_title_fail = rule_id == "pdf-title" and (
                 not pd.get("has_title") or not pd.get("display_doc_title")
@@ -1328,7 +1464,7 @@ def group_pdf_findings(conn: sqlite3.Connection, scan_id: int) -> None:
                 "(technique PDF12)."
             )
         elif rule_id == "pdf-bookmarks":
-            title = f"{count} of {total_docs} large PDFs lack bookmarks"
+            title = f"{count} of {total_docs} large PDFs lack bookmarks (REVIEW)"
             desc = (
                 f"{count} of {total_docs} PDF documents exceed 20 pages but lack bookmarks.\n\n"
                 "Affected documents:\n"
@@ -1352,77 +1488,30 @@ def group_pdf_findings(conn: sqlite3.Connection, scan_id: int) -> None:
             continue
 
         # Collect affected URLs including host pages and cluster URLs
-        affected_url_set: set[str] = set()
-        max_existing_count = 0
-        preserved_urls: list[str] = []
-        cluster_size_max = 0
+        counts = compute_pdf_document_counts(affected_docs)
+        affected_url_set: set[str] = set(counts["unique_host_pages"])
 
-        # Check existing findings for template cluster URLs
-        existing_f = conn.execute(
-            """
-            SELECT f.affected_urls, f.occurrence_count FROM findings f
-            LEFT JOIN check_results cr ON f.check_result_id = cr.id
-            LEFT JOIN pages p ON cr.page_id = p.id
-            LEFT JOIN scan_check_results scr ON f.scan_check_result_id = scr.id
-            WHERE (p.scan_id = ? OR scr.scan_id = ?) AND f.rule_id = ?
-            """,
-            (scan_id, scan_id, rule_id),
-        ).fetchall()
-        for ef in existing_f:
-            if ef["occurrence_count"]:
-                max_existing_count = max(max_existing_count, int(ef["occurrence_count"]))
-            if ef["affected_urls"]:
-                try:
-                    f_urls = json.loads(ef["affected_urls"])
-                    if isinstance(f_urls, list):
-                        if len(f_urls) > len(preserved_urls):
-                            preserved_urls = f_urls
-                        for au in f_urls:
-                            affected_url_set.add(sanitize_url(au))
-                except Exception:
-                    pass
-
-        for d in affected_docs:
-            u = d.get("page_url") or d.get("host_page_url") or d.get("url")
-            if u:
-                affected_url_set.add(sanitize_url(u))
-            page_id = d.get("page_id")
-            if page_id:
-                p_row = conn.execute(
-                    "SELECT template_id, url FROM pages WHERE id = ?", (page_id,)
-                ).fetchone()
-                if p_row and p_row["template_id"]:
-                    tc = conn.execute(
-                        "SELECT cluster_size, urls FROM template_clusters "
-                        "WHERE scan_id = ? AND template_id = ?",
-                        (scan_id, p_row["template_id"]),
-                    ).fetchone()
-                    if tc:
-                        if tc["cluster_size"]:
-                            cluster_size_max = max(cluster_size_max, int(tc["cluster_size"]))
-                        if tc["urls"]:
-                            try:
-                                c_urls = json.loads(tc["urls"])
-                                if isinstance(c_urls, list) and len(c_urls) > len(preserved_urls):
-                                    preserved_urls = [sanitize_url(cu) for cu in c_urls]
-                                for cu in c_urls:
-                                    affected_url_set.add(sanitize_url(cu))
-                            except Exception:
-                                pass
-
-        affected_urls = (
-            preserved_urls
-            if len(preserved_urls) > len(affected_url_set)
-            else (
-                sorted(affected_url_set)
-                if affected_url_set
-                else [sanitize_url(d.get("url") or "") for d in affected_docs]
-            )
+        affected_urls = sorted(affected_url_set)
+        final_count = counts["document_count"]
+        host_count = counts["host_page_count"]
+        title = title.replace(
+            f"{count} of {total_docs} PDFs",
+            f"{count} of {total_docs} documents",
         )
-        final_count = max(count, max_existing_count, cluster_size_max, len(affected_urls))
-
-        aff_str = f"affects {len(affected_urls)} URLs" if len(affected_urls) > 1 else ""
-        full_desc = f"{desc} ({aff_str})" if aff_str and aff_str not in desc else desc
+        if rule_id == "pdf-tagged":
+            title = f"{count} of {total_docs} documents untagged"
+            if host_count:
+                title += f" (hosted on {host_count} pages)"
+        elif rule_id == "pdf-lang":
+            title = f"{count} of {total_docs} documents have no document language"
+            if host_count:
+                title += f" (hosted on {host_count} pages)"
+        elif host_count:
+            title = f"{title} (hosted on {host_count} pages)"
+        count_suffix = (
+            f" Affects {count} unique documents, {host_count} unique host pages."
+        )
+        full_desc = f"{desc}{count_suffix}"
 
         # Delete any existing individual findings for this rule in this scan
         conn.execute(
@@ -1466,6 +1555,9 @@ def group_pdf_findings(conn: sqlite3.Connection, scan_id: int) -> None:
             rule_id=rule_id,
             occurrence_count=final_count,
             affected_urls=json.dumps(affected_urls),
-            dom_snippet=f"PDF Documents ({count} of {total_docs} affected)",
+            dom_snippet=(
+                f"PDF Documents ({count} of {total_docs} affected; "
+                f"{host_count} host pages)"
+            ),
         )
         conn.commit()

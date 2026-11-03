@@ -60,6 +60,8 @@ class ScanTimings:
     ai_retries: int = 0
     ai_failures: int = 0
     ai_model_latency_seconds: float = 0.0
+    ai_suggestions_generated: int = 0
+    ai_suggestions_displayed: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         """Convert timings to rounded dictionary for serialization."""
@@ -92,6 +94,8 @@ class ScanTimings:
             "ai_retries": self.ai_retries,
             "ai_failures": self.ai_failures,
             "ai_model_latency_seconds": round(self.ai_model_latency_seconds, 2),
+            "ai_suggestions_generated": self.ai_suggestions_generated,
+            "ai_suggestions_displayed": self.ai_suggestions_displayed,
             "page_durations": self.page_durations,
             "operation_durations": self.operation_durations,
             "ai_request_telemetry": self.ai_request_telemetry,
@@ -475,6 +479,8 @@ def run_scan(
     mode: str | None = None,
     clean: bool = False,
     exclude_test_urls: bool = True,
+    scope_file: str | Path | None = None,
+    scope_only: bool = False,
 ) -> ScanResult:
     """Run crawl, deterministic checks, AI, decisions, recommendations, and report."""
     t_scan_start = perf_counter()
@@ -496,6 +502,28 @@ def run_scan(
     output.mkdir(parents=True, exist_ok=True)
     conn = init_db(config.database_path)
     conn.commit_seconds = 0.0
+
+    target_scope_file = scope_file or getattr(config, "scope_file", None)
+    is_scope_only = scope_only or getattr(config, "scope_only", False)
+    from .scope import ScopeProfile, apply_scope_to_scan, derive_draft_scope
+
+    if target_scope_file:
+        scope_profile = ScopeProfile.load(target_scope_file)
+        _emit(
+            progress,
+            f"scope: loaded profile ({len(scope_profile.journeys)} journey(s))",
+        )
+    else:
+        scope_profile = derive_draft_scope(pages=[{"url": u} for u in urls])
+        _emit(
+            progress,
+            f"scope: derived draft profile with {len(scope_profile.journeys)} journey(s)",
+        )
+
+    scan_config = config.model_dump()
+    scan_config["scope"] = scope_profile.to_dict()
+    scan_config["scope_only"] = is_scope_only
+
     requested_urls = json.dumps(urls)
     previous = conn.execute(
         "SELECT id, urls, status FROM scans ORDER BY id DESC LIMIT 20"
@@ -509,7 +537,13 @@ def run_scan(
         None,
     )
     if scan_id is None:
-        scan_id = repo.create_scan(conn, urls, config.model_dump(), str(output))
+        scan_id = repo.create_scan(conn, urls, scan_config, str(output))
+    else:
+        conn.execute(
+            "UPDATE scans SET config_json = ? WHERE id = ?",
+            (json.dumps(scan_config), scan_id),
+        )
+        conn.commit()
     try:
         _emit(progress, "crawl: discovering authorized same-domain pages")
         t_crawl = perf_counter()
@@ -609,6 +643,16 @@ def run_scan(
         with chromium_context(config) as context:
             timings.browser_init_seconds = perf_counter() - t_b_init
             for index, url in enumerate(sampled_urls, 1):
+                if (
+                    config.total_budget_seconds is not None
+                    and perf_counter() - t_scan_start >= config.total_budget_seconds
+                ):
+                    _emit(
+                        progress,
+                        f"budget: total budget of {config.total_budget_seconds:.1f}s reached; "
+                        "remaining pages skipped",
+                    )
+                    break
                 row = existing.get(url)
                 if row and row["status"] == "completed":
                     _emit(progress, f"page {index}/{len(sampled_urls)}: skipped completed {url}")
@@ -676,13 +720,23 @@ def run_scan(
                     # those commits keeps all check/evidence writes atomic at page completion.
                     if hasattr(conn, "defer_commits"):
                         conn.defer_commits = True
+
+                    is_page_in_scope = bool(scope_profile.match_page(url))
+                    page_mode = selected_mode
+                    if is_scope_only and not is_page_in_scope:
+                        page_mode = "axe-only"
+                        _emit(
+                            progress,
+                            f"page {index}/{len(sampled_urls)}: out-of-scope; running axe-only",
+                        )
+
                     _run_deterministic(
                         page,
                         conn,
                         page_id,
                         str(output),
                         scan_id,
-                        selected_mode,
+                        page_mode,
                         config.skip_link_max_focusables,
                         config.axe_incomplete_cap_per_rule,
                         timings=timings,
@@ -760,12 +814,19 @@ def run_scan(
                         conn.defer_commits = False
                         conn.rollback()
                     page.close()
+                    page_elapsed = perf_counter() - page_started
+                    if page_elapsed > config.per_page_budget_seconds:
+                        _emit(
+                            progress,
+                            f"page {index}/{len(sampled_urls)}: exceeded per-page budget "
+                            f"({page_elapsed:.1f}s > {config.per_page_budget_seconds:.1f}s)",
+                        )
                     timings.page_durations.append(
                         {
                             "page_url": url,
                             "page_id": page_id,
                             "navigation_seconds": round(nav_elapsed, 3),
-                            "total_seconds": round(perf_counter() - page_started, 3),
+                            "total_seconds": round(page_elapsed, 3),
                         }
                     )
 
@@ -775,9 +836,13 @@ def run_scan(
                 progress,
                 "documents: auditing linked and embedded PDF documents across all discovered pages",
             )
+            if is_scope_only:
+                pdf_target_urls = [u for u in page_urls if scope_profile.match_page(u)]
+            else:
+                pdf_target_urls = page_urls
             audit_discovered_pdf_documents(
                 context,
-                page_urls,
+                pdf_target_urls,
                 scan_id,
                 conn,
                 output_dir,
@@ -1023,6 +1088,8 @@ def run_scan(
             timings.ai_retries = getattr(ai_caller, "total_retries", 0)
             timings.ai_failures = getattr(ai_caller, "total_failures", 0)
             timings.ai_model_latency_seconds = getattr(ai_caller, "total_inference_seconds", 0.0)
+            timings.ai_suggestions_generated = int(v_stats.get("suggestions_generated", 0))
+            timings.ai_suggestions_displayed = int(v_stats.get("suggestions_displayed", 0))
             timings.ai_request_telemetry = [
                 {
                     "task_name": call.get("task_name"),
@@ -1052,6 +1119,8 @@ def run_scan(
             _emit(progress, "ai: skipped (deterministic mode active)")
 
         t_agg = perf_counter()
+        _emit(progress, "scope: mapping findings and components to user journeys")
+        apply_scope_to_scan(conn, scan_id, scope_profile)
         from .coverage.checklist import build_checklist, export_checklist_csv
         from .coverage.matrix import build_matrix, export_matrix_csv
 
@@ -1108,6 +1177,7 @@ def run_scan(
 
         if report_file:
             _emit(progress, "report: rendering PDF")
+            apply_scope_to_scan(conn, scan_id, scope_profile)
             timings.database_commit_seconds = conn.commit_seconds
             t_rep = perf_counter()
             build_report(
@@ -1116,6 +1186,7 @@ def run_scan(
                 report_file,
                 timings=timings.to_dict(),
                 timing_sink=timings,
+                scope_profile=scope_profile,
             )
             timings.report_generation_seconds = perf_counter() - t_rep
             _emit(

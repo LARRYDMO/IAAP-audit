@@ -38,6 +38,57 @@ class TemplateCluster:
         return f"{self.cluster_size} pages share this template"
 
 
+def compute_dom_skeleton_hash(skeleton: str) -> str:
+    """Return a stable hash for a rendered DOM skeleton."""
+    return hashlib.sha256(skeleton.encode("utf-8")).hexdigest()[:16]
+
+
+def shared_component_signatures(page: Any) -> dict[str, str]:
+    """Hash repeated header, footer, navigation, and form component skeletons."""
+    try:
+        values = page.evaluate(
+            """() => Object.fromEntries(
+              ['header','footer','nav','form'].map(tag => {
+                const node = document.querySelector(tag);
+                return [tag, node ? node.outerHTML.replace(/\\s+/g, ' ')
+                  .replace(/\\b(id|data-[\\w-]+|href)=("[^"]*"|'[^']*')/g, '')
+                  .slice(0, 12000) : ''];
+              })
+            )"""
+        )
+    except Exception:
+        return {}
+    return {
+        name: compute_dom_skeleton_hash(str(value))
+        for name, value in (values or {}).items()
+        if value
+    }
+
+
+def cluster_by_skeleton(
+    page_skeletons: dict[str, str],
+    max_per_cluster: int = 3,
+) -> tuple[list[str], dict[str, TemplateCluster]]:
+    """Cluster already-rendered pages by DOM skeleton hash and sample each cluster."""
+    clusters: dict[str, TemplateCluster] = {}
+    for url, skeleton in page_skeletons.items():
+        skeleton_hash = compute_dom_skeleton_hash(skeleton)
+        template_id = f"tmpl_{skeleton_hash[:12]}"
+        cluster = clusters.setdefault(
+            template_id,
+            TemplateCluster(
+                template_id=template_id,
+                path_pattern="DOM skeleton",
+                skeleton_hash=skeleton_hash,
+            ),
+        )
+        cluster.cluster_size += 1
+        cluster.all_urls.append(url)
+        if len(cluster.sampled_urls) < max_per_cluster:
+            cluster.sampled_urls.append(url)
+    return [url for cluster in clusters.values() for url in cluster.sampled_urls], clusters
+
+
 def normalize_path_pattern(url: str) -> str:
     """Normalize a URL to its semantic path pattern by replacing dynamic segments."""
     clean = sanitize_url(url)
@@ -95,8 +146,14 @@ def compute_template_id(path_pattern: str, dom_skeleton: str) -> str:
 def cluster_discovered_urls(
     urls: list[str],
     max_per_cluster: int = 3,
+    skeletons: dict[str, str] | None = None,
 ) -> tuple[list[str], dict[str, TemplateCluster]]:
-    """Initial URL clustering by path pattern, returning (sampled_urls, clusters_map)."""
+    """Cluster URLs, preferring rendered DOM skeletons when supplied."""
+    if skeletons:
+        return cluster_by_skeleton(
+            {url: skeletons[url] for url in urls if url in skeletons},
+            max_per_cluster=max_per_cluster,
+        )
     clusters: dict[str, TemplateCluster] = {}
 
     for url in urls:

@@ -226,15 +226,16 @@ def check_alt_text_quality(
             if (parent) {
               parentAccessibleName = (
                 parent.getAttribute("aria-label") ||
+                (parent.getAttribute("aria-labelledby")
+                  ? parent.getAttribute("aria-labelledby").split(/\\s+/)
+                    .map(id => document.getElementById(id)?.innerText || "")
+                    .join(" ")
+                  : "") ||
                 parent.getAttribute("title") ||
                 parent.innerText ||
                 parent.textContent ||
                 ""
               ).trim().slice(0, 160);
-              if (!parentAccessibleName && parent.tagName.toLowerCase() === "a") {
-                const href = parent.getAttribute("href") || "";
-                if (href) parentAccessibleName = `Link to ${href}`;
-              }
             }
             const contextContainer = img.closest(
               "header, nav, main, section, article, figure, aside, footer, form"
@@ -298,6 +299,8 @@ def check_alt_text_quality(
               surroundingText,
               headingText,
               parentAccessibleName,
+              parentTag: parent?.tagName?.toLowerCase() || "",
+              parentHref: parent?.getAttribute("href") || "",
               componentPurpose,
               width,
               height,
@@ -342,6 +345,8 @@ def check_alt_text_quality(
             "surrounding_text": el.get("surroundingText", ""),
             "heading_text": el.get("headingText", ""),
             "parent_accessible_name": el.get("parentAccessibleName", ""),
+            "parent_tag": el.get("parentTag", ""),
+            "parent_href": el.get("parentHref", ""),
             "component_purpose": el.get("componentPurpose", ""),
         }
 
@@ -591,6 +596,39 @@ def check_alt_text_quality(
                 )
             )
         # 6. Generic single-word labels (e.g. 'logo', 'icon') -> NEEDS_REVIEW
+        elif (
+            el.get("parentTag") == "a"
+            and re.search(r"\b(?:logo|neo\s+group\s+logo)\b", effective_alt, re.IGNORECASE)
+        ):
+            reviews += 1
+            results.append(
+                persist_result(
+                    conn,
+                    page_id,
+                    rule_id=ALT_TEXT_QUALITY,
+                    result="NEEDS_REVIEW",
+                    selector=selector,
+                    criterion="1.1.1",
+                    dom_snippet=html,
+                    detail={
+                        "title": "Link image alt text may not describe destination",
+                        "description": (
+                            f"The link image alt text '{effective_alt}' identifies the brand "
+                            "but may not describe the link destination."
+                        ),
+                        "observed_condition": f"alt='{effective_alt}' on link image",
+                        "expected_condition": (
+                            "Alt text should describe the link destination or action"
+                        ),
+                        "html": html,
+                        **image_evidence,
+                        "reproduction_steps": (
+                            f"1. Inspect '{selector}'. 2. Confirm that the alt text "
+                            "describes the link destination."
+                        ),
+                    },
+                )
+            )
         elif _GENERIC_LABEL_ALT_PATTERN.search(effective_alt):
             reviews += 1
             from ..evidence.image import capture_element_pixels
@@ -1175,13 +1213,24 @@ def check_images_of_text(
             const ariaHidden = img.getAttribute("aria-hidden") === "true";
             const width = img.naturalWidth || img.width || img.offsetWidth || 0;
             const height = img.naturalHeight || img.height || img.offsetHeight || 0;
-            const isHidden = ariaHidden ||
-                             role === "presentation" ||
-                             role === "none" ||
-                             img.hasAttribute("hidden") ||
-                             style.display === "none" ||
-                             style.visibility === "hidden" ||
-                             parseFloat(style.opacity || "1") === 0;
+            let isHidden = ariaHidden ||
+                           role === "presentation" ||
+                           role === "none" ||
+                           img.hasAttribute("hidden") ||
+                           style.display === "none" ||
+                           style.visibility === "hidden" ||
+                           parseFloat(style.opacity || "1") === 0;
+            let ancestor = img.parentElement;
+            while (ancestor && !isHidden) {
+              const ancestorStyle = window.getComputedStyle(ancestor);
+              isHidden = ancestor.hasAttribute("hidden") ||
+                         ancestorStyle.display === "none" ||
+                         ancestorStyle.visibility === "hidden" ||
+                         parseFloat(ancestorStyle.opacity || "1") === 0;
+              ancestor = ancestor.parentElement;
+            }
+            const rect = img.getBoundingClientRect();
+            isHidden = isHidden || rect.width <= 0 || rect.height <= 0;
             const isAutoDecorative = isHidden;
             const isSvg = tagName === "svg" || src.endsWith(".svg");
             const svgHasText = isSvg && img.querySelector && !!img.querySelector("text");

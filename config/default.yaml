@@ -8,7 +8,7 @@ ollama_timeout_seconds: 60
 ollama_seed: 42
 
 # Crawler settings
-max_concurrent_pages: 2
+max_concurrent_pages: 4
 page_delay_seconds: 1.0
 max_pages_per_site: 50
 max_depth: 3

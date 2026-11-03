@@ -115,7 +115,7 @@ def compute_contrast_fix(
     is_large: bool = False,
 ) -> tuple[str, float]:
     """Compute passing color candidate and new contrast ratio (with 0.1 margin)."""
-    min_ratio = 3.1 if is_large else 4.6
+    min_ratio = 3.0 if is_large else 4.5
     solved = solve_hue_preserving_contrast(fg_color, bg_color, min_ratio=min_ratio)
     if solved:
         return solved
@@ -629,7 +629,7 @@ def generate_rule_fix(
                 ],
             )
 
-        target_ratio = 3.1 if is_large else 4.6
+        target_ratio = 3.0 if is_large else 4.5
         solved = solve_hue_preserving_contrast(fg, bg, min_ratio=target_ratio)
         if solved:
             passing_color, new_ratio = solved
@@ -1619,6 +1619,12 @@ def validate_rule_fix_in_playwright(
     det = detail or {}
 
     if not fix.after_code or fix.recommended_change.startswith("Manual fix required"):
+        clean_rec = fix.recommended_change.strip()
+        if clean_rec.startswith("Manual fix required:"):
+            clean_rec = clean_rec[len("Manual fix required:") :].strip()
+        elif clean_rec.startswith("Manual fix required"):
+            clean_rec = clean_rec[len("Manual fix required") :].strip()
+        clean_rec = clean_rec.rstrip(".")
         return {
             "status": "NEEDS_REVIEW",
             "verification_status": "NOT_VERIFIABLE",
@@ -1627,7 +1633,7 @@ def validate_rule_fix_in_playwright(
             "selector": scoped_sel,
             "applied_patch": "",
             "details": (
-                f"Manual fix required: {fix.recommended_change}. "
+                f"Manual fix required: {clean_rec}. "
                 "Not verifiable via automated injection."
             ),
         }
@@ -1790,7 +1796,7 @@ def validate_rule_fix_in_playwright(
         except (ValueError, TypeError):
             measured_ratio_float = 0.0
 
-        target_ratio = 3.1 if req_ratio <= 3.0 else 4.6
+        target_ratio = 3.0 if req_ratio <= 3.0 else 4.5
         rescan_pass = measured_ratio_float >= target_ratio
         return {
             "status": "PASS" if rescan_pass else "FAIL",

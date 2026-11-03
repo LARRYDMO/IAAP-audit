@@ -207,12 +207,29 @@ def capture_element_pixels(
                 const bg = style.backgroundImage || '';
                 const alt = el.getAttribute('alt') || '';
                 const cls = typeof el.className === 'string' ? el.className : '';
+                const rect = el.getBoundingClientRect();
+                let hidden = el.hasAttribute('hidden') ||
+                    style.display === 'none' ||
+                    style.visibility === 'hidden' ||
+                    parseFloat(style.opacity || '1') === 0 ||
+                    rect.width <= 0 ||
+                    rect.height <= 0;
+                let ancestor = el.parentElement;
+                while (ancestor && !hidden) {
+                    const ancestorStyle = window.getComputedStyle(ancestor);
+                    hidden = ancestor.hasAttribute('hidden') ||
+                        ancestorStyle.display === 'none' ||
+                        ancestorStyle.visibility === 'hidden' ||
+                        parseFloat(ancestorStyle.opacity || '1') === 0;
+                    ancestor = ancestor.parentElement;
+                }
                 return {
                     tag: tag,
                     src: srcAttr,
                     bg: bg,
                     alt: alt,
                     cls: cls,
+                    hidden: hidden,
                     isSvg: tag === 'svg' || srcAttr.endsWith('.svg'),
                     isBg: bg && bg !== 'none' && bg.includes('url(')
                 };
@@ -231,6 +248,18 @@ def capture_element_pixels(
     method_used = "none"
     error_details: list[str] = []
     methods_tried: list[str] = []
+
+    if meta.get("hidden"):
+        return ImageCaptureResult(
+            crop_b64=None,
+            phash="",
+            pixels_captured=False,
+            capture_method="hidden_element",
+            failure_reason=f"Element '{sel}' is hidden or has no rendered area",
+            byte_size=0,
+            is_non_blank=False,
+            methods_tried=[],
+        )
 
     # 1. Pre-handling for <img> with lazy loading: scroll into view and trigger decode
     if locator is not None:

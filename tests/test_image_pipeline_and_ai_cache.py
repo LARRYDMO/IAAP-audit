@@ -18,7 +18,12 @@ from a11y_audit.ai.manual_review import log_human_decision
 from a11y_audit.ai.triage import triage_finding
 from a11y_audit.db.models import init_db
 from a11y_audit.evidence.image import compute_phash, is_sufficient_image_crop, resize_image_crop
-from a11y_audit.evidence.packet import ComputedProperties, EvidencePacket
+from a11y_audit.evidence.packet import (
+    ComputedProperties,
+    EvidencePacket,
+    compute_image_cache_key,
+    compute_image_context_hash,
+)
 from a11y_audit.report.builder import render_report_html
 
 
@@ -32,6 +37,38 @@ def _create_sample_png(
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     return base64.b64encode(buf.getvalue()).decode("ascii")
+
+
+def test_image_cache_key_uses_stable_task_context_not_model_or_page_text() -> None:
+    """Image-purpose cache identity remains stable across models and page locations."""
+    context_a = compute_image_context_hash(
+        alt_text="Neo Group logo",
+        aria_label="",
+        link_parent="Home|content",
+        surrounding_text="page one surrounding text",
+    )
+    context_b = compute_image_context_hash(
+        alt_text="Neo Group logo",
+        aria_label="",
+        link_parent="Home|content",
+        surrounding_text="page two surrounding text",
+    )
+    assert context_a == context_b
+    key_a = compute_image_cache_key(
+        model="qwen2.5vl:7b",
+        prompt_version="image-purpose-v1",
+        phash="abc123",
+        context_hash=context_a,
+        task_type="image-purpose",
+    )
+    key_b = compute_image_cache_key(
+        model="different-model",
+        prompt_version="image-purpose-v1",
+        phash="abc123",
+        context_hash=context_b,
+        task_type="image-purpose",
+    )
+    assert key_a == key_b
 
 
 def test_image_resizing_and_phash():
@@ -677,5 +714,3 @@ def test_prompt_version_bumped_to_v3():
     from a11y_audit.ai.decorative import IMAGE_TRIAGE_PROMPT_VERSION
 
     assert IMAGE_TRIAGE_PROMPT_VERSION == "image-triage-v3.0"
-
-

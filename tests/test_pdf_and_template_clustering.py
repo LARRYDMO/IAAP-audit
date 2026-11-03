@@ -17,7 +17,7 @@ from a11y_audit.checks.pdf_checker import (
     check_embedded_viewer,
 )
 from a11y_audit.config import AppConfig
-from a11y_audit.crawler.clustering import cluster_discovered_urls
+from a11y_audit.crawler.clustering import cluster_by_skeleton, cluster_discovered_urls
 from a11y_audit.report.builder import render_report_html
 from a11y_audit.scan import run_scan
 
@@ -89,7 +89,17 @@ def test_tagged_titled_accessible_pdf_passes() -> None:
             pypdf.generic.NameObject("/MarkInfo"): pypdf.generic.DictionaryObject(
                 {pypdf.generic.NameObject("/Marked"): pypdf.generic.BooleanObject(True)}
             ),
-            pypdf.generic.NameObject("/StructTreeRoot"): pypdf.generic.DictionaryObject({}),
+            pypdf.generic.NameObject("/StructTreeRoot"): pypdf.generic.DictionaryObject(
+                {
+                    pypdf.generic.NameObject("/K"): pypdf.generic.DictionaryObject(
+                        {
+                            pypdf.generic.NameObject("/S"): pypdf.generic.NameObject(
+                                "/Document"
+                            )
+                        }
+                    )
+                }
+            ),
             pypdf.generic.NameObject("/Lang"): pypdf.generic.TextStringObject("en"),
             pypdf.generic.NameObject("/ViewerPreferences"): pypdf.generic.DictionaryObject(
                 {pypdf.generic.NameObject("/DisplayDocTitle"): pypdf.generic.BooleanObject(True)}
@@ -196,6 +206,21 @@ def test_template_clustering_deduplicates_url_list() -> None:
     assert len(c.all_urls) == 16
     assert c.path_pattern == "/policy-viewer"
     assert len(sampled_urls) == 3
+
+
+def test_template_clustering_can_group_by_dom_skeleton() -> None:
+    """Rendered DOM skeletons, rather than paths, define template groups."""
+    sampled, clusters = cluster_by_skeleton(
+        {
+            "https://example.test/a": "body(header nav main)",
+            "https://example.test/b": "body(header nav main)",
+            "https://example.test/c": "body(main footer)",
+        },
+        max_per_cluster=1,
+    )
+    assert len(clusters) == 2
+    assert len(sampled) == 2
+    assert sorted(cluster.cluster_size for cluster in clusters.values()) == [1, 2]
 
 
 class MultiViewerHandler(http.server.BaseHTTPRequestHandler):
@@ -384,12 +409,16 @@ def test_16_viewer_pages_produce_16_pdf_rows(
         "SELECT * FROM findings WHERE public_id = 'F-PDF-LANG-GROUPED'"
     ).fetchone()
     assert grouped_lang is not None
-    assert "16 of 16 PDFs have no document language" in grouped_lang["title"]
+    assert "16 of 16 documents have no document language" in grouped_lang["title"]
 
     # 4. Render HTML report and verify 16 PDF rows in Document Accessibility table
     html = render_report_html(conn, result.scan_id)
     assert "Document accessibility" in html
-    assert "16 of 16 PDFs have no document language" in html
+    assert "16 of 16 documents have no document language" in html
+    assert "'element'" not in html
+    assert "Manual fix required: Manual" not in html
+    assert "hosted on 0 pages" not in html
     for i in range(1, 17):
         assert f"policy_{i}.pdf" in html
-
+    assert "Pages with text:" in html
+    assert "16 documents, 1 host pages" in html

@@ -217,6 +217,7 @@ class AICallWrapper:
             data_dict.get("verdict")
             or data_dict.get("classification")
             or data_dict.get("decision")
+            or data_dict.get("result")
             or ""
         ).strip().lower()
         if not verdict or verdict in {
@@ -252,11 +253,19 @@ class AICallWrapper:
             return False
         return self.is_valid_schema_verdict(result.data)
 
-    def _read_cache(self, input_hash: str, schema_cls: type[T] | None) -> AICallResult | None:
+    def _read_cache(
+        self,
+        input_hash: str,
+        schema_cls: type[T] | None,
+        expected_model: str | None = None,
+    ) -> AICallResult | None:
         """Look up result in memory or SQLite cache."""
         if input_hash in self._memory_cache:
             hit = self._memory_cache[input_hash]
-            if not self._is_cacheable(hit):
+            if (
+                not self._is_cacheable(hit)
+                or (expected_model and hit.model and hit.model != expected_model)
+            ):
                 del self._memory_cache[input_hash]
             else:
                 if not hit.cached:
@@ -278,10 +287,13 @@ class AICallWrapper:
         if self.conn is not None:
             try:
                 row = self.conn.execute(
-                    "SELECT decision_json FROM ai_decision_cache WHERE cache_key = ?",
+                    "SELECT decision_json, model_name FROM ai_decision_cache WHERE cache_key = ?",
                     (input_hash,),
                 ).fetchone()
                 if row:
+                    stored_model = row["model_name"] if hasattr(row, "keys") else row[1]
+                    if stored_model and expected_model and stored_model != expected_model:
+                        return None
                     raw_str = row[0]
                     raw_lower = raw_str.lower()
                     if any(
@@ -351,9 +363,9 @@ class AICallWrapper:
                     else json.dumps(result.data)
                 )
                 self.conn.execute(
-                    "INSERT OR REPLACE INTO ai_decision_cache (cache_key, rule_id, decision_json) "
-                    "VALUES (?, ?, ?)",
-                    (input_hash, "call_wrapper", data_json),
+                    "INSERT OR REPLACE INTO ai_decision_cache "
+                    "(cache_key, rule_id, decision_json, model_name) VALUES (?, ?, ?, ?)",
+                    (input_hash, "call_wrapper", data_json, result.model),
                 )
                 self.conn.commit()
             except Exception as exc:
@@ -399,7 +411,16 @@ class AICallWrapper:
             with urlopen(req, timeout=timeout) as resp:
                 resp_json = json.loads(resp.read().decode("utf-8"))
                 return resp_json.get("message", {}).get("content", "")
-        except (HTTPError, URLError, TimeoutError) as exc:
+        except HTTPError as exc:
+            try:
+                body = exc.read().decode("utf-8", errors="replace").strip()
+            except Exception:
+                body = ""
+            detail = f": {body}" if body else ""
+            raise AICallError(
+                f"Ollama request error: HTTP {exc.code} {exc.reason}{detail}"
+            ) from exc
+        except (URLError, TimeoutError) as exc:
             raise AICallError(f"Ollama request error: {exc}") from exc
 
     def _call_anthropic(
@@ -512,7 +533,7 @@ class AICallWrapper:
                 f"{versioned_schema}:{prompt_version}:{target_model}",
             )
 
-        cached_hit = self._read_cache(input_hash, schema_cls)
+        cached_hit = self._read_cache(input_hash, schema_cls, expected_model=target_model)
         if cached_hit:
             self.cache_hits += 1
             self.models_used.add(cached_hit.model)

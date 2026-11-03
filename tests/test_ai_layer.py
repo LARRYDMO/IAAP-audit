@@ -41,7 +41,10 @@ from a11y_audit.decision.clustering import (
 from a11y_audit.decision.severity_rubric import (
     calculate_priority_from_proposal,
 )
-from a11y_audit.evidence.packet import build_evidence_packet
+from a11y_audit.evidence.packet import (
+    build_evidence_packet,
+    capture_padded_screenshot_b64,
+)
 from a11y_audit.remediation.validated_fix import (
     contrast_ratio,
     passing_colors,
@@ -328,6 +331,15 @@ def test_build_evidence_packet_with_mock_page():
     assert packet.computed.accessible_name == "Sign In"
     assert packet.computed.is_inside_nav_or_footer is True
     assert packet.ancestor_chain == ["a.btn", "nav", "body"]
+
+
+@pytest.mark.parametrize("selector", ["", "body", "html", ":root", "*"])
+def test_page_level_selectors_do_not_capture_whole_page(selector):
+    """Page-level findings must not produce misleading whole-page screenshot evidence."""
+    mock_page = MagicMock()
+
+    assert capture_padded_screenshot_b64(mock_page, selector) is None
+    mock_page.screenshot.assert_not_called()
 
 
 # ---------------------------------------------------------------------------

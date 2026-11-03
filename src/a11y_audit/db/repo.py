@@ -21,11 +21,15 @@ def create_page(
     url: str,
     render_quality: str | None = None,
     render_reasons: str | None = None,
+    in_scope: bool = True,
+    journeys: list[str] | str | None = None,
 ) -> int:
     """Insert a new page row and return its ID."""
+    journeys_str = journeys if isinstance(journeys, str) else json.dumps(journeys or [])
     cursor = conn.execute(
-        "INSERT INTO pages (scan_id, url, render_quality, render_reasons) VALUES (?, ?, ?, ?)",
-        (scan_id, url, render_quality, render_reasons),
+        "INSERT INTO pages (scan_id, url, render_quality, render_reasons, in_scope, journeys) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (scan_id, url, render_quality, render_reasons, int(in_scope), journeys_str),
     )
     conn.commit()
     return cursor.lastrowid
@@ -149,8 +153,11 @@ def add_finding(
     triage_confidence: float | None = None,
     triage_reason: str | None = None,
     occurrence_id: str | None = None,
+    in_scope: bool = True,
+    journeys: list[str] | str | None = None,
 ) -> int:
     """Insert a finding and return its ID."""
+    journeys_str = journeys if isinstance(journeys, str) else json.dumps(journeys or [])
     cursor = conn.execute(
         "INSERT INTO findings "
         "(public_id, occurrence_id, check_result_id, fingerprint, component_id, template_id, "
@@ -160,8 +167,8 @@ def add_finding(
         "observed_condition, reproduction_steps, remediation_verification, "
         "affected_urls, source, model_name, prompt_version, confidence, "
         "cluster_key, quality_gate_passed, triage_verdict, triage_confidence, "
-        "triage_reason) VALUES "
-        f"({', '.join('?' for _ in range(34))})",
+        "triage_reason, in_scope, journeys) VALUES "
+        f"({', '.join('?' for _ in range(36))})",
         (
             public_id,
             occurrence_id,
@@ -197,6 +204,8 @@ def add_finding(
             triage_verdict,
             triage_confidence,
             triage_reason,
+            int(in_scope),
+            journeys_str,
         ),
     )
     conn.commit()

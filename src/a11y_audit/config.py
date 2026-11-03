@@ -16,9 +16,12 @@ class AppConfig(BaseModel):
     vision_model: str | None = None
     ollama_timeout_seconds: float = 60.0
     ollama_seed: int = 42
-    max_concurrent_pages: int = 2
+    max_concurrent_pages: int = 4
+    per_page_budget_seconds: float = 60.0
+    total_budget_seconds: float | None = None
     page_delay_seconds: float = 1.0
     max_pages_per_site: int = 50
+    max_pages_per_cluster: int = 3
     max_depth: int = 3
     page_timeout_ms: int = 30_000
     user_agent: str = "a11y-audit/0.1.0"
@@ -34,6 +37,8 @@ class AppConfig(BaseModel):
     hosted_vision_api_key: str | None = None
     use_hosted_vision: bool = False
     redact_evidence: bool = True
+    scope_file: str | None = None
+    scope_only: bool = False
 
 
 _AI_TRUE = frozenset({"1", "true", "yes", "on"})

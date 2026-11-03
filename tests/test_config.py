@@ -8,7 +8,7 @@ def test_load_config_defaults():
     config = load_config("nonexistent.yaml")
     assert config.ollama_url == "http://localhost:11434"
     assert config.model == "qwen2.5:7b"
-    assert config.max_concurrent_pages == 2
+    assert config.max_concurrent_pages == 4
     assert config.confidence_threshold == 0.85
 
 

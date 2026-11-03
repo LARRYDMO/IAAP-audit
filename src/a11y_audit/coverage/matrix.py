@@ -10,6 +10,7 @@ from typing import Any
 
 import yaml
 
+from ..checks.pdf_checker import compute_pdf_document_counts
 from ..checks.rules import EMITTED_RULE_IDS
 from ..db import repo
 
@@ -123,7 +124,7 @@ def build_matrix(
         and "could not fetch" not in str(d["raw_details"] or "").lower()
     ]
     failed_fetch_docs = [d for d in doc_rows if d not in fetched_docs]
-    n_fetched = len(fetched_docs)
+    n_fetched = compute_pdf_document_counts(fetched_docs)["document_count"]
     m_failed_fetch = len(failed_fetch_docs)
 
     doc_has_title_fail = any(
@@ -245,12 +246,14 @@ def build_matrix(
         else:
             n_ok = len(ok_pages_executed)
 
-        # Pages executed count (for criteria with PDF document evaluation, count documents if 0)
-        doc_eval_criteria = {"2.4.2", "3.1.1", "3.1.2", "1.3.1", "4.1.2"}
-        if n_ok == 0 and n_fetched > 0 and criterion_id in doc_eval_criteria:
-            pages_executed = n_fetched
-        else:
-            pages_executed = n_ok
+        # Keep the machine-readable count numeric, while exposing document coverage separately.
+        doc_eval_criteria = {"1.1.1", "1.3.1", "2.4.2", "3.1.1", "3.1.2", "4.1.2"}
+        pages_executed = n_ok + n_fetched if criterion_id in doc_eval_criteria else n_ok
+        pages_executed_display = (
+            f"{n_ok} pages + {n_fetched} documents"
+            if criterion_id in doc_eval_criteria and n_fetched
+            else str(pages_executed)
+        )
 
         # Inspect active findings mapped to this criterion
         active_f = [
@@ -620,6 +623,7 @@ def build_matrix(
                 "execution_status": execution_status,
                 "audit_outcome": audit_outcome,
                 "pages_executed": pages_executed,
+                "pages_executed_display": pages_executed_display,
                 "manual_review_needed": manual_review_needed,
                 "default_automation": default_auto,
                 "status": status,

@@ -1341,6 +1341,8 @@ def check_forms_and_input_assistance(
                     detail={
                         "title": f"No form or input controls found for criterion {crit}",
                         "proof": "no form controls found",
+                        "controlCount": 0,
+                        "inputCount": 0,
                         "selectors_checked": FORM_CONTROL_SELECTORS,
                     },
                 )
@@ -1363,6 +1365,8 @@ def check_forms_and_input_assistance(
                     "description": (
                         f"{unlabeled} form control(s) lack an associated label or aria-label."
                     ),
+                    "controlCount": form_info.get("controlCount", 0),
+                    "inputCount": form_info.get("inputCount", 0),
                     "selectors_checked": FORM_CONTROL_SELECTORS,
                 },
             )
@@ -1382,6 +1386,8 @@ def check_forms_and_input_assistance(
                 detail={
                     "title": "Form controls have associated labels or instructions",
                     "description": desc_msg,
+                    "controlCount": form_info.get("controlCount", 0),
+                    "inputCount": form_info.get("inputCount", 0),
                     "selectors_checked": FORM_CONTROL_SELECTORS,
                 },
             )
@@ -1466,13 +1472,14 @@ def check_forms_and_input_assistance(
             criterion="3.3.1",
             result="NOT_TESTED",
             detail={
-                "title": "Error state was not triggered during automated scan",
+                "title": "Control present, error states not triggered",
                 "description": (
                     f"Evaluated {form_info.get('inputCount', 0)} input controls across "
                     f"{form_info.get('formCount', 0)} forms. Error identification requires "
                     "submitting invalid data and observing error text (WCAG 3.3.1)."
                 ),
                 "selectors_checked": FORM_CONTROL_SELECTORS,
+                "controlCount": form_info.get("controlCount", 0),
                 "inputCount": form_info.get("inputCount", 0),
                 "formCount": form_info.get("formCount", 0),
                 "error_state_triggered": False,
@@ -1487,13 +1494,14 @@ def check_forms_and_input_assistance(
             criterion="3.3.3",
             result="NOT_TESTED",
             detail={
-                "title": "Error suggestion was not triggered during automated scan",
+                "title": "Control present, error states not triggered",
                 "description": (
                     f"Evaluated {form_info.get('inputCount', 0)} input controls across "
                     f"{form_info.get('formCount', 0)} forms. Error suggestion requires "
                     "triggering validation errors to confirm correction guidance (WCAG 3.3.3)."
                 ),
                 "selectors_checked": FORM_CONTROL_SELECTORS,
+                "controlCount": form_info.get("controlCount", 0),
                 "inputCount": form_info.get("inputCount", 0),
                 "formCount": form_info.get("formCount", 0),
                 "error_state_triggered": False,

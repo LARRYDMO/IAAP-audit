@@ -2,12 +2,13 @@
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
+from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 import pytest
 
 from a11y_audit.config import AppConfig
-from a11y_audit.crawler.discovery import discover
+from a11y_audit.crawler.discovery import _sitemap_urls, discover
 
 
 class FixtureHandler(BaseHTTPRequestHandler):
@@ -89,3 +90,14 @@ def test_discovery_keeps_redirect_query_and_deduplicates_repeated_links(fixture_
     config.max_depth = 1
     urls = discover([fixture_server], config, {"localhost"})
     assert urls.count(fixture_server.rstrip("/") + "/items?page=2") == 1
+
+
+def test_sitemap_network_failure_does_not_abort_discovery(caplog):
+    """A transient sitemap failure falls back to normal page-link discovery."""
+    def fail(_url: str) -> None:
+        raise RuntimeError("APIRequestContext.get: socket hang up")
+
+    page = SimpleNamespace(request=SimpleNamespace(get=fail))
+    with caplog.at_level("WARNING"):
+        assert _sitemap_urls(page, "https://www.neo.group/") == []
+    assert "continuing with page-link discovery" in caplog.text

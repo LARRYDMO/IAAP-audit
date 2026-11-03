@@ -51,6 +51,14 @@ def scan(
         "--redact-evidence/--no-redact-evidence",
         help="Blur/black out text inside input fields in evidence screenshots.",
     ),
+    scope: str | None = typer.Option(
+        None, "--scope", help="Path to journey scope profile file (YAML/JSON)."
+    ),
+    scope_only: bool = typer.Option(
+        False,
+        "--scope-only",
+        help="Run deep checks only on in-scope pages, and axe-only on the rest.",
+    ),
 ) -> None:
     """Run an accessibility pre-audit on a URL or the URLs listed in URLS_FILE."""
     config = cfg.load_config()
@@ -83,6 +91,30 @@ def scan(
         ]
         typer.echo(f"Scanning URLs from: {urls_file}")
     typer.echo(f"Found {len(urls)} URL(s) to scan.")
+    import sys
+
+    from .scope import ScopeProfile, derive_draft_scope
+
+    if scope:
+        profile_path = Path(scope)
+        if not profile_path.exists():
+            typer.echo(f"Error: scope file not found: {scope}", err=True)
+            raise typer.Exit(code=1)
+        scope_profile = ScopeProfile.load(profile_path)
+        typer.echo(
+            f"Loaded scope profile from {scope}: {len(scope_profile.journeys)} journey(s) defined."
+        )
+    else:
+        draft = derive_draft_scope(pages=[{"url": u} for u in urls])
+        typer.echo("\n--- Draft Journey Scope Profile ---")
+        typer.echo(draft.to_yaml().strip())
+        typer.echo("-----------------------------------\n")
+        if sys.stdin.isatty():
+            confirmed = typer.confirm("Confirm draft scope profile for this audit?", default=True)
+            if not confirmed:
+                typer.echo("Scan aborted by user.")
+                raise typer.Exit(code=0)
+
     authorized = load_authorized_domains()
     configured_targets = all(is_domain_authorized(url, authorized) for url in urls)
     if report or no_ai or configured_targets:
@@ -97,6 +129,8 @@ def scan(
                 progress=typer.echo,
                 clean=clean,
                 exclude_test_urls=exclude_test_urls,
+                scope_file=scope,
+                scope_only=scope_only,
             )
             if result.timings:
                 t = result.timings

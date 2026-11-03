@@ -284,7 +284,12 @@ def classify_image_purpose(
     alt_text = str(metadata.get("alt") or "")
     aria_label = str(computed.get("aria_label") or "")
     nearest_heading = str(metadata.get("heading_text") or computed.get("nearest_heading") or "")
-    link_parent = str(parent_name or computed.get("link_parent") or "")
+    role_context = (
+        "presentation"
+        if re.search(r"\brole\s*=\s*['\"](?:presentation|none)['\"]", html, re.I)
+        else "content"
+    )
+    link_parent = f"{parent_name or computed.get('link_parent') or ''}|{role_context}"
     surrounding_text = str(metadata.get("surrounding_text") or context or "")[:200]
     if not surrounding_text.strip():
         parts = []
@@ -294,8 +299,6 @@ def classify_image_purpose(
             parts.append(f"Heading: {nearest_heading}")
         if link_parent:
             parts.append(f"Link: {link_parent}")
-        if metadata.get("page_url"):
-            parts.append(f"Page: {metadata['page_url']}")
         surrounding_text = " | ".join(parts)[:200]
 
     ctx_hash = compute_image_context_hash(
@@ -310,7 +313,7 @@ def classify_image_purpose(
         prompt_version=IMAGE_TRIAGE_PROMPT_VERSION,
         phash=phash,
         context_hash=ctx_hash,
-        rule_id=rule_id,
+        task_type="image-purpose",
     )
 
     clean_html = re.sub(r"\s+data-a11y-[a-z0-9_-]+=['\"][^'\"]*['\"]", "", html)
@@ -513,13 +516,12 @@ def classify_review_queue_images(
                 detail["surrounding_text"] = " | ".join(ctx_candidates)[:200]
 
         context_values = (
-            detail.get("surrounding_text"),
-            detail.get("parent_text"),
             detail.get("parent_accessible_name"),
-            detail.get("heading_text"),
             detail.get("alt"),
             detail.get("aria_label"),
-            detail.get("page_url"),
+            detail.get("surrounding_text"),
+            detail.get("heading_text"),
+            detail.get("title"),
         )
         context_available = any(str(value or "").strip() for value in context_values)
 
@@ -583,22 +585,20 @@ def classify_review_queue_images(
             and context_available
         ):
             phash = compute_phash(crop_b64)
-            ctx_hash = compute_image_context_hash(
-                alt_text=str(detail.get("alt") or ""),
-                aria_label=str(detail.get("aria_label") or ""),
-                nearest_heading=str(detail.get("heading_text") or ""),
-                link_parent=str(detail.get("parent_accessible_name") or ""),
-                surrounding_text=str(detail.get("surrounding_text") or "")[:200],
+            # pHash is the per-scan identity: repeated logos use one model call even
+            # when their surrounding page context differs. Preserve semantic
+            # presentational variants as separate tasks.
+            semantic_variant = (
+                "presentation"
+                if re.search(r"\brole\s*=\s*['\"](?:presentation|none)['\"]", html, re.I)
+                else "content"
             )
-            target_v_model = configured_vision_model(caller) or "vision-model"
-            cache_key = compute_image_cache_key(
-                model=target_v_model,
-                prompt_version=IMAGE_TRIAGE_PROMPT_VERSION,
-                phash=phash,
-                context_hash=ctx_hash,
-                rule_id=rule_id,
+            task_type = (
+                "image-text"
+                if rule_id in {"images-of-text", "image-of-text"}
+                else "image-purpose"
             )
-            sig = cache_key
+            sig = f"{phash}:{semantic_variant}:{task_type}"
             vision_groups.setdefault(sig, []).append((cr_id, rule_id, detail, html, crop_b64))
         else:
             # Explicit report when vision model or crop is unavailable
@@ -619,20 +619,18 @@ def classify_review_queue_images(
                     "Visual assessment requires manual verification of image content "
                     "and surrounding context."
                 )
+            detail["ai_classification"] = "needs_human"
+            detail["support_level"] = "NONE"
+            detail["visual_assessment"] = (
+                f"Visual assessment was unavailable: {unavailable_reason}"
+            )
+            detail["ai_reason"] = unavailable_reason
             if caller is not None:
                 detail["is_ai_draft"] = True
                 detail["label"] = "AI-suggested"
-                detail["ai_classification"] = "needs_human"
-                detail["support_level"] = "NONE"
-                detail["visual_assessment"] = (
-                    f"Visual assessment was unavailable: {unavailable_reason}"
-                )
-                detail["ai_reason"] = unavailable_reason
             else:
                 detail.pop("is_ai_draft", None)
                 detail.pop("label", None)
-                detail.pop("ai_classification", None)
-                detail.pop("ai_reason", None)
             if not has_pixels:
                 detail["reason_undecided"] = (
                     f"Visual assessment unavailable: {unavailable_reason}. "
@@ -782,6 +780,8 @@ def classify_review_queue_images(
         "auto_decorative": auto_decorative_count,
         "vision_classified": vision_classified_count,
         "needs_human": needs_human_count,
+        "suggestions_generated": vision_classified_count,
+        "suggestions_displayed": vision_classified_count,
     }
 
 
