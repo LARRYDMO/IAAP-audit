@@ -12,3 +12,4 @@ eval/site_tests/
 *.key
 *.secret
 credentials.txt
+.cache/
