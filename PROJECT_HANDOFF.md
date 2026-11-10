@@ -2,6 +2,10 @@
 
 Put this file in the project root next to AGENTS.md. AGENTS.md holds the coding rules; this file holds the goal, status and working agreements. Status items are based on reports from a previous AI assistant and have NOT all been verified against the code. Verify before relying on them.
 
+For the current automation and reliability update, see
+[`ISSUE_FIX_LOG.md`](ISSUE_FIX_LOG.md). The dated status sections below are
+historical; use that log for newly verified changes and remaining limitations.
+
 ## 1. Goal (what we are building and why)
 
 A command-line tool that runs a one-time accessibility PRE-AUDIT on websites a client has authorized. It scans pages against WCAG 2.2 Level A/AA and produces a PDF/HTML report with:

@@ -20,10 +20,12 @@ def test_scan_missing_file():
     assert result.exit_code == 1
 
 
-def test_scan_with_file(tmp_path):
-    """scan with a valid file prints status."""
+def test_scan_with_file(tmp_path, monkeypatch):
+    """A valid input file still requires authorized target domains."""
+    monkeypatch.setattr("a11y_audit.cli.load_authorized_domains", lambda: set())
     urls_file = tmp_path / "urls.txt"
     urls_file.write_text("https://example.com\n", encoding="utf-8")
     result = runner.invoke(app, ["scan", str(urls_file)])
-    assert result.exit_code == 0
+    assert result.exit_code == 1
     assert "config" in result.output.lower()
+    assert "not authorized" in result.output.lower()

@@ -1604,6 +1604,21 @@ def sanitize_or_generate_fix(
     )
 
 
+def _unverified_preview(rule_id: str, selector: str, reason: str) -> dict[str, Any]:
+    """Describe an inconclusive browser preview without implying a source edit."""
+    return {
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": False,
+        "verification_scope": "browser_snapshot_preview",
+        "source_applied": False,
+        "rule_id": rule_id,
+        "selector": selector,
+        "applied_patch": "",
+        "details": f"Browser preview only; website source was not changed. {reason}",
+    }
+
+
 def validate_rule_fix_in_playwright(
     page: Any,
     rule_id: str,
@@ -1613,9 +1628,41 @@ def validate_rule_fix_in_playwright(
     detail: dict[str, Any] | None = None,
     finding_id: int | str | None = None,
 ) -> dict[str, Any]:
-    """Apply the fix in Playwright and re-run rule check to verify the issue is resolved."""
+    """Preview a fix only when its recorded selector identifies exactly one element."""
+    scoped_sel = (selector or "").strip()
+    try:
+        match_count = page.locator(scoped_sel).count() if scoped_sel else 0
+    except Exception:
+        return _unverified_preview(rule_id, scoped_sel, "The recorded selector is invalid.")
+    if match_count != 1:
+        return _unverified_preview(
+            rule_id,
+            scoped_sel,
+            f"The recorded selector matched {match_count} elements; exactly one is required.",
+        )
+    result = _validate_rule_fix_preview(
+        page, rule_id, scoped_sel, dom_snippet, fix, detail, finding_id
+    )
+    result["verification_scope"] = "browser_snapshot_preview"
+    result["source_applied"] = False
+    result["details"] = (
+        "Browser preview only; website source was not changed. " + result.get("details", "")
+    )
+    return result
+
+
+def _validate_rule_fix_preview(
+    page: Any,
+    rule_id: str,
+    selector: str,
+    dom_snippet: str,
+    fix: RemediationSuggestion,
+    detail: dict[str, Any] | None = None,
+    finding_id: int | str | None = None,
+) -> dict[str, Any]:
+    """Apply a fix to the uniquely identified preview target and check that condition."""
     clean_rule = rule_id.lower().strip()
-    scoped_sel = resolve_scoped_selector(selector, dom_snippet)
+    scoped_sel = selector
     det = detail or {}
 
     if not fix.after_code or fix.recommended_change.startswith("Manual fix required"):
@@ -1638,41 +1685,11 @@ def validate_rule_fix_in_playwright(
             ),
         }
 
-    target_id_str = str(finding_id or "")
     js_finder = (
-        f"function getTarget(sel, tag) {{\n"
-        f"  let el = null;\n"
-        f"  const fid = {json.dumps(target_id_str)};\n"
-        f"  if (fid) {{\n"
-        f"    try {{\n"
-        f"      el = document.querySelector(`[data-a11y-target=\"${{fid}}\"]`);\n"
-        f"    }} catch(e) {{}}\n"
-        f"  }}\n"
-        f"  if (!el && sel) {{\n"
-        f"    try {{\n"
-        f"      const list = Array.from(document.querySelectorAll(sel));\n"
-        f"      if (list.length === 1) el = list[0];\n"
-        f"      else if (list.length > 1) {{\n"
-        f"        const snip = {json.dumps(dom_snippet[:300])};\n"
-        f"        for (const cand of list) {{\n"
-        f"          const matchesClass = snip && snip.includes(cand.className);\n"
-        f"          const matchesHtml = snip && cand.outerHTML.trim() === snip.trim();\n"
-        f"          if (matchesClass || matchesHtml) {{\n"
-        f"            el = cand; break;\n"
-        f"          }}\n"
-        f"        }}\n"
-        f"        if (!el && list.length > 0) el = list[0];\n"
-        f"      }}\n"
-        f"    }} catch(e) {{}}\n"
-        f"  }}\n"
-        f"  if (!el && tag) {{\n"
-        f"    try {{ el = document.querySelector(tag); }} catch(e) {{}}\n"
-        f"  }}\n"
-        f"  if (el && fid && !el.getAttribute('data-a11y-target')) {{\n"
-        f"    el.setAttribute('data-a11y-target', fid);\n"
-        f"  }}\n"
-        f"  return el;\n"
-        f"}}\n"
+        "function getTarget(sel) {\n"
+        "  const matches = document.querySelectorAll(sel);\n"
+        "  return matches.length === 1 ? matches[0] : null;\n"
+        "}\n"
     )
 
     # 1. Button Name (WCAG 4.1.2) - Icon-only buttons / accessible names
@@ -1823,8 +1840,7 @@ def validate_rule_fix_in_playwright(
     if clean_rule in {"focus-visible"}:
         patch = (
             f"(() => {{\n"
-            f"  const el = document.querySelector('{scoped_sel}') || "
-            f"document.querySelector('input');\n"
+            f"  const el = document.querySelector({json.dumps(scoped_sel)});\n"
             f"  if (el) {{\n"
             f"    el.style.outline = '2px solid rgb(2, 132, 199)';\n"
             f"    el.style.outlineOffset = '2px';\n"
@@ -1834,8 +1850,7 @@ def validate_rule_fix_in_playwright(
         page.evaluate(patch)
         rescan_pass = page.evaluate(
             f"(() => {{\n"
-            f"  const el = document.querySelector('{scoped_sel}') || "
-            f"document.querySelector('input');\n"
+            f"  const el = document.querySelector({json.dumps(scoped_sel)});\n"
             f"  if (!el) return false;\n"
             f"  el.focus();\n"
             f"  const s = window.getComputedStyle(el);\n"
@@ -1940,16 +1955,14 @@ def validate_rule_fix_in_playwright(
     if clean_rule in {"color-alone"}:
         patch = (
             f"(() => {{\n"
-            f"  const el = document.querySelector('{scoped_sel}') || "
-            f"document.querySelector('a[href=\"/about-us\"]');\n"
+            f"  const el = document.querySelector({json.dumps(scoped_sel)});\n"
             f"  if (el) {{ el.style.textDecoration = 'underline'; }}\n"
             f"}})()"
         )
         page.evaluate(patch)
         rescan_pass = page.evaluate(
             f"(() => {{\n"
-            f"  const el = document.querySelector('{scoped_sel}') || "
-            f"document.querySelector('a[href=\"/about-us\"]');\n"
+            f"  const el = document.querySelector({json.dumps(scoped_sel)});\n"
             f"  if (!el) return false;\n"
             f"  const s = window.getComputedStyle(el);\n"
             f"  return (s.textDecorationLine || s.textDecoration || '').includes('underline');\n"
@@ -1978,8 +1991,7 @@ def validate_rule_fix_in_playwright(
         select_id = id_match.group(1) if id_match else "serviceSelection"
         patch = (
             f"(() => {{\n"
-            f"  const sel = document.querySelector('{scoped_sel}') || "
-            f"document.querySelector('select');\n"
+            f"  const sel = document.querySelector({json.dumps(scoped_sel)});\n"
             f"  if (!sel) return false;\n"
             f"  if (!sel.getAttribute('id')) sel.setAttribute('id', '{select_id}');\n"
             f"  const realId = sel.getAttribute('id');\n"
@@ -1997,8 +2009,7 @@ def validate_rule_fix_in_playwright(
         page.evaluate(patch)
         rescan_pass = page.evaluate(
             f"(() => {{\n"
-            f"  const sel = document.querySelector('{scoped_sel}') || "
-            f"document.querySelector('select');\n"
+            f"  const sel = document.querySelector({json.dumps(scoped_sel)});\n"
             f"  if (!sel) return false;\n"
             f"  return Boolean(sel.labels && sel.labels.length > 0);\n"
             f"}})()"
@@ -2026,16 +2037,14 @@ def validate_rule_fix_in_playwright(
         unique_label = label_match.group(1) if label_match else "View profile and details"
         patch = (
             f"(() => {{\n"
-            f"  const el = document.querySelector('{scoped_sel}') || "
-            f"document.querySelector('a');\n"
+            f"  const el = document.querySelector({json.dumps(scoped_sel)});\n"
             f"  if (el) {{ el.setAttribute('aria-label', '{unique_label}'); }}\n"
             f"}})()"
         )
         page.evaluate(patch)
         rescan_pass = page.evaluate(
             f"(() => {{\n"
-            f"  const el = document.querySelector('{scoped_sel}') || "
-            f"document.querySelector('a');\n"
+            f"  const el = document.querySelector({json.dumps(scoped_sel)});\n"
             f"  if (!el) return false;\n"
             f"  const l = el.getAttribute('aria-label');\n"
             f"  return Boolean(l && l !== 'link-name');\n"
@@ -2065,7 +2074,7 @@ def validate_rule_fix_in_playwright(
     if clean_rule in {"target-size"}:
         patch = (
             f"(() => {{\n"
-            f"  const el = document.querySelector('{scoped_sel}') || document.querySelector('a');\n"
+            f"  const el = document.querySelector({json.dumps(scoped_sel)});\n"
             f"  if (el) {{\n"
             f"    el.style.minWidth = '24px';\n"
             f"    el.style.minHeight = '24px';\n"
@@ -2077,7 +2086,7 @@ def validate_rule_fix_in_playwright(
         page.evaluate(patch)
         rescan_pass = page.evaluate(
             f"(() => {{\n"
-            f"  const el = document.querySelector('{scoped_sel}') || document.querySelector('a');\n"
+            f"  const el = document.querySelector({json.dumps(scoped_sel)});\n"
             f"  if (!el) return false;\n"
             f"  const r = el.getBoundingClientRect();\n"
             f"  return (r.width >= 24 && r.height >= 24) || el.style.minWidth === '24px';\n"
@@ -2134,11 +2143,7 @@ def validate_rule_fix_in_playwright(
 
     # 11. Reflow (WCAG 1.4.10)
     if clean_rule in {"reflow"}:
-        target_sel = (
-            scoped_sel
-            if scoped_sel and scoped_sel not in {":root", "html", "body", "element", "none"}
-            else ".container, main, [role='main']"
-        )
+        target_sel = scoped_sel
         patch = (
             f"(() => {{\n"
             f"  const els = document.querySelectorAll('{target_sel}');\n"
@@ -2204,13 +2209,14 @@ def regenerate_scan_remediations(
     validate_with_playwright: bool = True,
     report_path: Any | None = None,
 ) -> list[dict[str, Any]]:
-    """Regenerate compliant remediation advice and run Playwright re-scan verification."""
+    """Generate advice and optionally preview each fix in an isolated saved snapshot."""
     from pathlib import Path
 
     rows = conn.execute(
         """
         SELECT f.id, f.public_id, f.rule_id, f.wcag_criterion, f.selector, f.dom_snippet,
-               f.affected_urls, cr.detail, cr.page_id, p.url
+               f.affected_urls, f.priority, f.severity, f.recommendation,
+               cr.detail, cr.page_id, p.url
         FROM findings f
         JOIN check_results cr ON f.check_result_id = cr.id
         JOIN pages p ON cr.page_id = p.id
@@ -2226,7 +2232,6 @@ def regenerate_scan_remediations(
     results: list[dict[str, Any]] = []
     playwright_ctx = None
     browser = None
-    page = None
 
     if validate_with_playwright:
         try:
@@ -2234,92 +2239,92 @@ def regenerate_scan_remediations(
 
             playwright_ctx = sync_playwright().start()
             browser = playwright_ctx.chromium.launch(headless=True)
-            page = browser.new_page()
         except Exception as exc:
-            LOGGER.warning("Could not launch Playwright for fix re-scan validation: %s", exc)
+            LOGGER.warning("Could not launch Playwright for fix preview: %s", type(exc).__name__)
 
     try:
         for row in rows:
             r_dict = dict(row)
+            rule_id = r_dict["rule_id"] or ""
+            scoped_sel = r_dict["selector"] or ""
+            dom_snippet = r_dict["dom_snippet"] or ""
+            prio = r_dict.get("priority") or "P4"
+            sev = r_dict.get("severity") or "UNKNOWN"
+            factors: dict[str, Any] = {}
+            clean_rec = r_dict.get("recommendation") or "Manual review required."
+            verification_info = _unverified_preview(
+                rule_id,
+                scoped_sel,
+                "Browser validation was disabled."
+                if not validate_with_playwright
+                else "The browser preview is unavailable.",
+            )
             try:
                 detail = (
                     json.loads(r_dict["detail"])
                     if isinstance(r_dict["detail"], str)
                     else (r_dict["detail"] or {})
                 )
-                rule_id = r_dict["rule_id"]
-                selector = r_dict["selector"]
-                dom_snippet = r_dict["dom_snippet"] or ""
                 page_url = r_dict["url"] or ""
+                fix = generate_rule_fix(
+                    rule_id=rule_id,
+                    selector=scoped_sel,
+                    dom_snippet=dom_snippet,
+                    detail=detail,
+                    page_url=page_url,
+                )
+                clean_rec = clean_fix_text(fix.recommended_change)
 
-                scoped_sel = resolve_scoped_selector(selector, dom_snippet)
-                verification_info = None
-
-                if page is not None:
-                    # Load page from saved rendered HTML evidence or live URL
-                    evidence_row = conn.execute(
-                        "SELECT file_path FROM evidence WHERE page_id = ? "
-                        "AND evidence_type = 'rendered_html' LIMIT 1",
-                        (r_dict["page_id"],),
-                    ).fetchone()
-
-                    target_uri = page_url
-                    if (
-                        evidence_row
-                        and evidence_row["file_path"]
-                        and Path(evidence_row["file_path"]).exists()
-                    ):
-                        target_uri = Path(evidence_row["file_path"]).resolve().as_uri()
-
-                    if page.url != target_uri:
-                        page.goto(target_uri, wait_until="domcontentloaded", timeout=20000)
-
-                    # Compute unique selector and fetch untruncated HTML from live DOM
-                    from ..decision.severity_rubric import generate_unique_selector
-
-                    unique_candidate = generate_unique_selector(page, scoped_sel)
+                if browser is not None:
                     try:
-                        if page.locator(unique_candidate).count() == 1:
-                            scoped_sel = unique_candidate
-                    except Exception:
-                        pass
-
-                    try:
-                        untruncated = page.evaluate(
-                            f"(() => {{ let el = null; "
-                            f"try {{ el = document.querySelector('{scoped_sel}'); }} catch(e) {{}} "
-                            f"return el ? el.outerHTML : ''; }})()"
+                        evidence_row = conn.execute(
+                            "SELECT file_path, content FROM evidence WHERE page_id = ? "
+                            "AND evidence_type = 'rendered_html' ORDER BY id DESC LIMIT 1",
+                            (r_dict["page_id"],),
+                        ).fetchone()
+                        snapshot = ""
+                        if evidence_row:
+                            snapshot_path = evidence_row["file_path"]
+                            if snapshot_path and Path(snapshot_path).is_file():
+                                snapshot = Path(snapshot_path).read_text(encoding="utf-8")
+                            elif evidence_row["content"]:
+                                snapshot = evidence_row["content"]
+                        if not snapshot.strip():
+                            verification_info = _unverified_preview(
+                                rule_id, scoped_sel, "Saved rendered HTML evidence is unavailable."
+                            )
+                        else:
+                            # A fresh context prevents one finding's patch or page state from
+                            # influencing another. Saved scripts cannot execute or use the network.
+                            with browser.new_context(
+                                java_script_enabled=False,
+                                service_workers="block",
+                                offline=True,
+                            ) as preview_context:
+                                preview_context.route("**/*", lambda route: route.abort())
+                                page = preview_context.new_page()
+                                page.set_content(
+                                    snapshot, wait_until="domcontentloaded", timeout=20000
+                                )
+                                if scoped_sel and page.locator(scoped_sel).count() == 1:
+                                    dom_snippet = page.locator(scoped_sel).evaluate(
+                                        "element => element.outerHTML"
+                                    )
+                                verification_info = validate_rule_fix_in_playwright(
+                                    page=page,
+                                    rule_id=rule_id,
+                                    selector=scoped_sel,
+                                    dom_snippet=dom_snippet,
+                                    fix=fix,
+                                    detail=detail,
+                                    finding_id=r_dict["id"],
+                                )
+                    except Exception as preview_exc:
+                        verification_info = _unverified_preview(
+                            rule_id,
+                            scoped_sel,
+                            f"Snapshot preview failed ({type(preview_exc).__name__}).",
                         )
-                        if untruncated:
-                            dom_snippet = untruncated
-                    except Exception:
-                        pass
-
-                    fix = generate_rule_fix(
-                        rule_id=rule_id,
-                        selector=scoped_sel,
-                        dom_snippet=dom_snippet,
-                        detail=detail,
-                        page_url=page_url,
-                    )
-
-                    verification_info = validate_rule_fix_in_playwright(
-                        page=page,
-                        rule_id=rule_id,
-                        selector=scoped_sel,
-                        dom_snippet=dom_snippet,
-                        fix=fix,
-                        detail=detail,
-                        finding_id=r_dict["id"],
-                    )
-                else:
-                    fix = generate_rule_fix(
-                        rule_id=rule_id,
-                        selector=scoped_sel,
-                        dom_snippet=dom_snippet,
-                        detail=detail,
-                        page_url=page_url,
-                    )
 
                 # Re-rate per-element rubric factors
                 from ..decision.severity_rubric import evaluate_element_rubric
@@ -2333,7 +2338,6 @@ def regenerate_scan_remediations(
 
                 verif_json = json.dumps(verification_info) if verification_info else None
 
-                clean_rec = clean_fix_text(fix.recommended_change)
                 clean_rationale = clean_fix_text(factors["rationale"])
                 aff_urls_raw = r_dict.get("affected_urls")
                 occ_count = int(r_dict.get("occurrence_count") or 1)
@@ -2376,7 +2380,22 @@ def regenerate_scan_remediations(
                 )
                 conn.commit()
             except Exception as row_exc:
-                LOGGER.warning("Verification failed for row %s: %s", r_dict.get("id"), row_exc)
+                LOGGER.warning(
+                    "Remediation generation failed for row %s: %s",
+                    r_dict.get("id"),
+                    type(row_exc).__name__,
+                )
+                verification_info = _unverified_preview(
+                    rule_id,
+                    scoped_sel,
+                    f"Remediation processing failed ({type(row_exc).__name__}).",
+                )
+                with contextlib.suppress(Exception):
+                    conn.execute(
+                        "UPDATE findings SET remediation_verification = ? WHERE id = ?",
+                        (json.dumps(verification_info), r_dict["id"]),
+                    )
+                    conn.commit()
 
             results.append(
                 {
@@ -2390,15 +2409,16 @@ def regenerate_scan_remediations(
                     "recommendation": clean_rec,
                     "remediation_verification": verification_info,
                     "untruncated_html": dom_snippet,
+                    "source_applied": False,
                 }
             )
     finally:
-        if page is not None:
-            page.close()
         if browser is not None:
-            browser.close()
+            with contextlib.suppress(Exception):
+                browser.close()
         if playwright_ctx is not None:
-            playwright_ctx.stop()
+            with contextlib.suppress(Exception):
+                playwright_ctx.stop()
 
     if report_path is not None:
         from ..report.builder import build_report

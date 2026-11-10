@@ -37,9 +37,8 @@ def _criteria(result: dict[str, Any]) -> list[str]:
                 c = f"{digits[0]}.{digits[1]}.{digits[2:]}"
                 if c != "4.1.1":
                     tag_criteria.append(c)
-        elif tag[:1].isdigit() and "." in tag:
-            if tag != "4.1.1":
-                tag_criteria.append(tag)
+        elif tag[:1].isdigit() and "." in tag and tag != "4.1.1":
+            tag_criteria.append(tag)
 
     rule_id = result.get("id", "")
     mapped = get_criteria_for_rule(rule_id)

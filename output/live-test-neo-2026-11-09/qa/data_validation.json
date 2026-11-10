@@ -1,0 +1,448 @@
+{
+  "scan_id": 1,
+  "generated_at_utc": "2026-11-09T22:18:06.642523+00:00",
+  "overall_status": "FAIL",
+  "summary": {
+    "PASS": 30,
+    "FAIL": 2
+  },
+  "counts": {
+    "pages": 5,
+    "page_statuses": {
+      "completed": 5
+    },
+    "render_qualities": {
+      "OK": 5
+    },
+    "page_check_count": 948,
+    "page_check_outcomes": {
+      "FAIL": 45,
+      "NEEDS_REVIEW": 147,
+      "PASS": 533,
+      "NOT_APPLICABLE": 213,
+      "NOT_TESTED": 10
+    },
+    "scan_check_count": 4,
+    "scan_check_outcomes": {
+      "PASS": 3,
+      "NEEDS_REVIEW": 1
+    },
+    "database_finding_count": 11,
+    "report_grouped_findings": 8,
+    "issue_inventory_findings": 11,
+    "report_summary": {
+      "finding_count": 8,
+      "total_occurrences": 38,
+      "inconclusive_count": 14,
+      "severity": [
+        [
+          "CRITICAL",
+          1
+        ],
+        [
+          "HIGH",
+          1
+        ],
+        [
+          "LOW",
+          2
+        ],
+        [
+          "MEDIUM",
+          4
+        ]
+      ],
+      "priority": [
+        [
+          "P1",
+          1
+        ],
+        [
+          "P2",
+          1
+        ],
+        [
+          "P3",
+          4
+        ],
+        [
+          "P4",
+          2
+        ]
+      ],
+      "principles": [
+        [
+          "Operable",
+          1
+        ],
+        [
+          "Perceivable",
+          5
+        ],
+        [
+          "Understandable",
+          2
+        ]
+      ],
+      "open_issues": 8
+    },
+    "report_page_set": {
+      "discovered_count": 5,
+      "sampled_count": 5,
+      "inherited_count": 0,
+      "opaque_count": 0,
+      "inspectable_count": 5
+    },
+    "report_criterion_metrics": {
+      "pass_count": 35,
+      "fail_count": 5,
+      "review_count": 4,
+      "not_applicable_count": 9,
+      "not_tested_count": 2,
+      "evaluated_denominator": 44,
+      "pass_rate": 0.7954545454545454,
+      "median_pass_pages": 5,
+      "pass_headline": "35 criteria PASS on the pages where they ran (median 5 pages)",
+      "summary_display": "35 PASS / 5 FAIL / 4 REVIEW"
+    },
+    "report_execution_counts": {
+      "EXECUTED": 53,
+      "NOT_EXECUTED": 2
+    },
+    "unresolved_check_counts": {
+      "page": {
+        "ERROR": 0,
+        "NEEDS_REVIEW": 147,
+        "NOT_TESTED": 10
+      },
+      "scan": {
+        "ERROR": 0,
+        "NEEDS_REVIEW": 1,
+        "NOT_TESTED": 0
+      }
+    }
+  },
+  "results": [
+    {
+      "check": "scan_completed",
+      "status": "PASS",
+      "details": {
+        "scan_id": 1,
+        "status": "completed"
+      }
+    },
+    {
+      "check": "live_content_checks_executed",
+      "status": "PASS",
+      "details": {
+        "inspectable_completed_pages": 5,
+        "page_checks": 948
+      },
+      "reproduction": "Compare pages.status/render_quality with check_results for scan 1."
+    },
+    {
+      "check": "required_artifacts_nonempty",
+      "status": "PASS",
+      "details": {
+        "missing_or_empty": []
+      },
+      "reproduction": "Run the recorded CLI command with --report and without --clean; inspect these paths."
+    },
+    {
+      "check": "pdf_signature",
+      "status": "PASS",
+      "details": "Only the PDF file signature is checked here; visual QA is separate."
+    },
+    {
+      "check": "structured_exports_parse",
+      "status": "PASS"
+    },
+    {
+      "check": "report_scan_metadata_matches_completed_database",
+      "status": "FAIL",
+      "details": {
+        "database_status": "completed",
+        "report_status": "pending"
+      },
+      "reproduction": "Compare SELECT status FROM scans WHERE id=1 with report.json scan.status."
+    },
+    {
+      "check": "assert_executive_summary_counts_match",
+      "status": "PASS"
+    },
+    {
+      "check": "assert_summary_arithmetic_derives_from_one_list",
+      "status": "PASS"
+    },
+    {
+      "check": "assert_no_pass_matrix_with_open_findings",
+      "status": "PASS"
+    },
+    {
+      "check": "assert_no_url_query_strings",
+      "status": "PASS"
+    },
+    {
+      "check": "assert_no_placeholder_remediations",
+      "status": "PASS"
+    },
+    {
+      "check": "assert_contrast_summary_matches_details",
+      "status": "PASS"
+    },
+    {
+      "check": "assert_cross_page_evidence_is_page_level",
+      "status": "PASS"
+    },
+    {
+      "check": "report_screenshot_references",
+      "status": "PASS"
+    },
+    {
+      "check": "issue_inventory_matches_database_rows",
+      "status": "PASS",
+      "details": {
+        "declared": 11,
+        "exported": 11,
+        "database": 11
+      },
+      "reproduction": "Count findings joined through either check_results/pages or scan_check_results for scan 1."
+    },
+    {
+      "check": "issue_unresolved_counts_match_database",
+      "status": "PASS",
+      "details": {
+        "actual": {
+          "page": {
+            "ERROR": 0,
+            "NEEDS_REVIEW": 147,
+            "NOT_TESTED": 10
+          },
+          "scan": {
+            "ERROR": 0,
+            "NEEDS_REVIEW": 1,
+            "NOT_TESTED": 0
+          }
+        },
+        "exported": {
+          "page": {
+            "ERROR": 0,
+            "NEEDS_REVIEW": 147,
+            "NOT_TESTED": 10
+          },
+          "scan": {
+            "ERROR": 0,
+            "NEEDS_REVIEW": 1,
+            "NOT_TESTED": 0
+          }
+        }
+      },
+      "reproduction": "Group page and scan check_results by result, normalizing legacy aliases."
+    },
+    {
+      "check": "issue_csv_inventory_and_summary_rows",
+      "status": "PASS",
+      "details": {
+        "finding_rows": 11,
+        "summary_rows": 6
+      },
+      "reproduction": "Parse issues_and_fixes.csv with csv.DictReader and count record_type values."
+    },
+    {
+      "check": "issue_csv_summary_values",
+      "status": "PASS",
+      "details": {
+        "summary_rows": 6
+      }
+    },
+    {
+      "check": "report_public_ids_are_in_raw_inventory",
+      "status": "PASS",
+      "details": {
+        "unmatched_public_id_count": 0
+      },
+      "reproduction": "Compare report.findings[*].public_id with issue inventory IDs; grouped counts may differ."
+    },
+    {
+      "check": "preview_is_not_source_application",
+      "status": "PASS",
+      "details": {
+        "incorrect_application_states": 0,
+        "incorrect_preview_scopes": 0
+      },
+      "reproduction": "Inspect application_status and browser_preview.scope in each exported issue."
+    },
+    {
+      "check": "preview_preserves_database_detection",
+      "status": "PASS",
+      "details": {
+        "mismatched_detection_status_count": 0
+      }
+    },
+    {
+      "check": "failed_image_crops_remain_uncertain_with_reason",
+      "status": "PASS",
+      "details": {
+        "failed_crop_check_ids": [
+          171,
+          177,
+          367,
+          555
+        ],
+        "incorrectly_decided_check_ids": [],
+        "missing_failure_reason_check_ids": [],
+        "unsupported_definitive_finding_ids": []
+      },
+      "reproduction": "Inspect images-of-text check_results where detail.pixels_captured=false; require review status, capture_failure_reason, and no definitive FAIL finding."
+    },
+    {
+      "check": "image_review_preserves_capture_limitations",
+      "status": "FAIL",
+      "details": {
+        "image_review_executions": 54,
+        "pixels_captured": 50,
+        "failed_crop_executions": 4,
+        "grouped_report_rows": 1,
+        "grouped_occurrences": [
+          54
+        ],
+        "grouped_pixel_states": [
+          false
+        ],
+        "failure_check_ids_missing_their_reason_in_report": [
+          367,
+          555
+        ],
+        "assessment": "Grouping retains review status but loses distinct capture limitations and applies the first occurrence's capture state to a mixed group."
+      },
+      "reproduction": "Compare images-of-text check_results.detail for IDs171,177,367,555 against report.json inconclusive/manual_review_queue. The54-occurrence group combines50 captured images with4 failed captures and retains only the first failure reason."
+    },
+    {
+      "check": "stored_evidence_files_exist",
+      "status": "PASS",
+      "details": {
+        "evidence_records": 413,
+        "missing_file_evidence_ids": []
+      },
+      "reproduction": "Inspect evidence.file_path entries joined to scan1 pages and resolve absolute/relative paths."
+    },
+    {
+      "check": "required_evidence_files_have_content",
+      "status": "PASS",
+      "details": {
+        "empty_linked_or_nonsnippet_evidence_ids": [],
+        "empty_unlinked_raw_snippet_count": 330
+      },
+      "reproduction": "Verify linked finding evidence and page/screenshot artifacts are nonempty. Unlinked raw snippet placeholders are recorded separately."
+    },
+    {
+      "check": "database_findings_have_stored_evidence",
+      "status": "PASS",
+      "details": {
+        "finding_ids_without_evidence": []
+      },
+      "reproduction": "For each scan 1 finding, require at least one linked evidence record."
+    },
+    {
+      "check": "coverage_inventory",
+      "status": "PASS",
+      "details": {
+        "matrix_rows": 55,
+        "unique_criteria": 55
+      }
+    },
+    {
+      "check": "coverage_execution_totals",
+      "status": "PASS",
+      "details": {
+        "executed": 53,
+        "not_executed": 2
+      }
+    },
+    {
+      "check": "deterministic_run_has_no_ai_calls",
+      "status": "PASS",
+      "details": {
+        "profile_ai_calls": 0,
+        "report_ai_enabled": false
+      }
+    },
+    {
+      "check": "export_url_secrets_redacted",
+      "status": "PASS",
+      "details": {
+        "violation_count": 0,
+        "field_locations": []
+      },
+      "reproduction": "Parse URLs in report/issue exports; inspect userinfo and sensitive query parameter names without printing values."
+    },
+    {
+      "check": "issue_csv_formula_cells_neutralized",
+      "status": "PASS",
+      "details": {
+        "unsafe_cell_count": 0
+      }
+    },
+    {
+      "check": "report_has_no_active_captured_scripts_or_handlers",
+      "status": "PASS",
+      "details": {
+        "script": 0,
+        "iframe": 0,
+        "object": 0,
+        "embed": 0,
+        "event_handlers": 0,
+        "javascript_urls": 0
+      },
+      "reproduction": "Parse saved report.html with HTMLParser; inspect real active tags/attributes, not escaped snippets."
+    }
+  ],
+  "suspected_bugs": [
+    {
+      "check": "report_scan_metadata_matches_completed_database",
+      "details": {
+        "database_status": "completed",
+        "report_status": "pending"
+      },
+      "reproduction": "Compare SELECT status FROM scans WHERE id=1 with report.json scan.status."
+    },
+    {
+      "check": "image_review_preserves_capture_limitations",
+      "details": {
+        "image_review_executions": 54,
+        "pixels_captured": 50,
+        "failed_crop_executions": 4,
+        "grouped_report_rows": 1,
+        "grouped_occurrences": [
+          54
+        ],
+        "grouped_pixel_states": [
+          false
+        ],
+        "failure_check_ids_missing_their_reason_in_report": [
+          367,
+          555
+        ],
+        "assessment": "Grouping retains review status but loses distinct capture limitations and applies the first occurrence's capture state to a mixed group."
+      },
+      "reproduction": "Compare images-of-text check_results.detail for IDs171,177,367,555 against report.json inconclusive/manual_review_queue. The54-occurrence group combines50 captured images with4 failed captures and retains only the first failure reason."
+    }
+  ],
+  "observations": [
+    {
+      "type": "raw_artifact_quality",
+      "blocking": false,
+      "description": "Empty raw element-snippet files were recorded without finding links. These are not missing files or missing linked finding evidence.",
+      "count": 330,
+      "example_evidence_ids": [
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "reproduction": "Inspect zero-byte element_snippet evidence rows with finding_id IS NULL."
+    }
+  ],
+  "scope": "Read-only validation of stored live scan artifacts; no website requests or source/config changes."
+}

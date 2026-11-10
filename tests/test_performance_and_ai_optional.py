@@ -533,6 +533,7 @@ def test_deterministic_scan_makes_zero_ollama_calls(tmp_path) -> None:
         mock_urlopen.side_effect = AssertionError("HTTP request made during deterministic scan!")
 
         cfg = load_config()
+        cfg.database_path = str(tmp_path / "audit.db")
         assert cfg.ai_analysis_enabled is False
 
         # Run scan in deterministic mode

@@ -1,0 +1,518 @@
+{
+  "reviewed_at_utc": "2026-11-09T22:44:21.392709+00:00",
+  "scope": "Current runtime events only. No prompts, tokenizer/template metadata, environment maps or full command lines retained. No service/model calls.",
+  "files": [
+    {
+      "name": "server-1.log",
+      "bytes": 2777,
+      "modified_at_utc": "2026-11-09T20:33:49.997724+00:00"
+    },
+    {
+      "name": "server-2.log",
+      "bytes": 2778,
+      "modified_at_utc": "2026-11-08T13:46:40.540850+00:00"
+    },
+    {
+      "name": "server-3.log",
+      "bytes": 22999,
+      "modified_at_utc": "2026-11-07T23:10:27.859716+00:00"
+    },
+    {
+      "name": "server-4.log",
+      "bytes": 2777,
+      "modified_at_utc": "2026-11-07T21:07:49.015020+00:00"
+    },
+    {
+      "name": "server-5.log",
+      "bytes": 2777,
+      "modified_at_utc": "2026-11-06T09:04:55.686864+00:00"
+    },
+    {
+      "name": "server.log",
+      "bytes": 88952,
+      "modified_at_utc": "2026-11-09T22:43:55.281635+00:00"
+    }
+  ],
+  "current_runtime_events": [
+    {
+      "file": "server.log",
+      "line": 8,
+      "timestamp": "2026-11-09T22:11:16.888Z",
+      "message": "failure during llama-server GPU discovery",
+      "error": "llama-server --list-devices failed: exit status 2170"
+    },
+    {
+      "file": "server.log",
+      "line": 9,
+      "timestamp": "2026-11-09T22:11:26.100Z",
+      "message": "inference compute",
+      "description": "NVIDIA GeForce GTX 1660 Ti",
+      "total": "6.0 GiB",
+      "available": "5.0 GiB"
+    },
+    {
+      "file": "server.log",
+      "line": 13,
+      "timestamp": "2026/11/09 - 22:31:12",
+      "http_status": 200,
+      "elapsed": "296.53ms",
+      "method": "GET",
+      "endpoint": "/api/tags"
+    },
+    {
+      "file": "server.log",
+      "line": 14,
+      "timestamp": "2026/11/09 - 22:32:06",
+      "http_status": 200,
+      "elapsed": "40.24ms",
+      "method": "GET",
+      "endpoint": "/api/tags"
+    },
+    {
+      "file": "server.log",
+      "line": 111,
+      "timestamp": "2026-11-09T22:39:47.603Z",
+      "message": "system memory",
+      "total": "15.8 GiB",
+      "free": "4.5 GiB",
+      "free_swap": "10.9 GiB"
+    },
+    {
+      "file": "server.log",
+      "line": 112,
+      "timestamp": "2026-11-09T22:39:47.603Z",
+      "message": "gpu memory",
+      "free": "5.0 GiB",
+      "available": "4.6 GiB"
+    },
+    {
+      "file": "server.log",
+      "line": 113,
+      "timestamp": "2026-11-09T22:39:47.603Z",
+      "message": "loading model via llama-server"
+    },
+    {
+      "file": "server.log",
+      "line": 114,
+      "timestamp": "2026-11-09T22:39:47.603Z",
+      "message": "waiting for llama-server to start responding"
+    },
+    {
+      "file": "server.log",
+      "line": 115,
+      "timestamp": "2026-11-09T22:39:47.605Z",
+      "message": "waiting for llama-server to become available",
+      "status": "llm server error"
+    },
+    {
+      "file": "server.log",
+      "line": 120,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:39:47.605Z",
+      "runtime_detail": "The following devices will have suboptimal performance due to a lack of tensor cores:"
+    },
+    {
+      "file": "server.log",
+      "line": 139,
+      "timestamp": "2026-11-09T22:39:48.112Z",
+      "message": "waiting for llama-server to become available",
+      "status": "llm server loading model"
+    },
+    {
+      "file": "server.log",
+      "line": 296,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:39:48.112Z",
+      "runtime_detail": "load_tensors: offloaded 25/29 layers to GPU"
+    },
+    {
+      "file": "server.log",
+      "line": 297,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:39:48.112Z",
+      "runtime_detail": "load_tensors:        CUDA0 model buffer size =  3616.41 MiB"
+    },
+    {
+      "file": "server.log",
+      "line": 298,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:39:48.112Z",
+      "runtime_detail": "load_tensors:    CUDA_Host model buffer size =   844.04 MiB"
+    },
+    {
+      "file": "server.log",
+      "line": 322,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:39:48.112Z",
+      "runtime_detail": "llama_kv_cache:      CUDA0 KV buffer size =   192.00 MiB"
+    },
+    {
+      "file": "server.log",
+      "line": 337,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:39:48.112Z",
+      "runtime_detail": "cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)"
+    },
+    {
+      "file": "server.log",
+      "line": 339,
+      "timestamp": "2026-11-09T22:40:45.300Z",
+      "message": "Load failed",
+      "error": "timed out waiting for llama-server to start: context canceled"
+    },
+    {
+      "file": "server.log",
+      "line": 340,
+      "timestamp": "2026/11/09 - 22:40:45",
+      "http_status": 499,
+      "elapsed": "1m0s",
+      "method": "POST",
+      "endpoint": "/api/chat"
+    },
+    {
+      "file": "server.log",
+      "line": 341,
+      "timestamp": "2026/11/09 - 22:40:46",
+      "http_status": 200,
+      "elapsed": "3.38ms",
+      "method": "GET",
+      "endpoint": "/api/ps"
+    },
+    {
+      "file": "server.log",
+      "line": 345,
+      "timestamp": "2026-11-09T22:40:50.454Z",
+      "message": "system memory",
+      "total": "15.8 GiB",
+      "free": "4.7 GiB",
+      "free_swap": "10.9 GiB"
+    },
+    {
+      "file": "server.log",
+      "line": 346,
+      "timestamp": "2026-11-09T22:40:50.454Z",
+      "message": "gpu memory",
+      "free": "5.0 GiB",
+      "available": "4.6 GiB"
+    },
+    {
+      "file": "server.log",
+      "line": 347,
+      "timestamp": "2026-11-09T22:40:50.454Z",
+      "message": "loading model via llama-server"
+    },
+    {
+      "file": "server.log",
+      "line": 348,
+      "timestamp": "2026-11-09T22:40:50.454Z",
+      "message": "waiting for llama-server to start responding"
+    },
+    {
+      "file": "server.log",
+      "line": 349,
+      "timestamp": "2026-11-09T22:40:50.454Z",
+      "message": "waiting for llama-server to become available",
+      "status": "llm server error"
+    },
+    {
+      "file": "server.log",
+      "line": 354,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:40:50.454Z",
+      "runtime_detail": "The following devices will have suboptimal performance due to a lack of tensor cores:"
+    },
+    {
+      "file": "server.log",
+      "line": 373,
+      "timestamp": "2026-11-09T22:40:51.208Z",
+      "message": "waiting for llama-server to become available",
+      "status": "llm server loading model"
+    },
+    {
+      "file": "server.log",
+      "line": 530,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:40:51.208Z",
+      "runtime_detail": "load_tensors: offloaded 25/29 layers to GPU"
+    },
+    {
+      "file": "server.log",
+      "line": 531,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:40:51.208Z",
+      "runtime_detail": "load_tensors:        CUDA0 model buffer size =  3616.41 MiB"
+    },
+    {
+      "file": "server.log",
+      "line": 532,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:40:51.208Z",
+      "runtime_detail": "load_tensors:    CUDA_Host model buffer size =   844.04 MiB"
+    },
+    {
+      "file": "server.log",
+      "line": 556,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:40:51.208Z",
+      "runtime_detail": "llama_kv_cache:      CUDA0 KV buffer size =   192.00 MiB"
+    },
+    {
+      "file": "server.log",
+      "line": 571,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:40:51.208Z",
+      "runtime_detail": "cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)"
+    },
+    {
+      "file": "server.log",
+      "line": 573,
+      "timestamp": "2026-11-09T22:41:47.790Z",
+      "message": "Load failed",
+      "error": "timed out waiting for llama-server to start: context canceled"
+    },
+    {
+      "file": "server.log",
+      "line": 574,
+      "timestamp": "2026/11/09 - 22:41:48",
+      "http_status": 499,
+      "elapsed": "1m0s",
+      "method": "POST",
+      "endpoint": "/api/chat"
+    },
+    {
+      "file": "server.log",
+      "line": 575,
+      "timestamp": "2026-11-09T22:41:53.273Z",
+      "message": "llama-server GPU discovery watchdog timed out",
+      "error": "context deadline exceeded"
+    },
+    {
+      "file": "server.log",
+      "line": 576,
+      "timestamp": "2026-11-09T22:41:53.273Z",
+      "message": "failure during llama-server GPU discovery",
+      "error": "context deadline exceeded"
+    },
+    {
+      "file": "server.log",
+      "line": 577,
+      "timestamp": "2026-11-09T22:41:53.273Z",
+      "message": "unable to refresh free memory, using old values"
+    },
+    {
+      "file": "server.log",
+      "line": 581,
+      "timestamp": "2026-11-09T22:41:53.483Z",
+      "message": "system memory",
+      "total": "15.8 GiB",
+      "free": "4.5 GiB",
+      "free_swap": "10.3 GiB"
+    },
+    {
+      "file": "server.log",
+      "line": 582,
+      "timestamp": "2026-11-09T22:41:53.483Z",
+      "message": "gpu memory",
+      "free": "5.0 GiB",
+      "available": "4.6 GiB"
+    },
+    {
+      "file": "server.log",
+      "line": 583,
+      "timestamp": "2026-11-09T22:41:53.484Z",
+      "message": "loading model via llama-server"
+    },
+    {
+      "file": "server.log",
+      "line": 584,
+      "timestamp": "2026-11-09T22:41:53.484Z",
+      "message": "waiting for llama-server to start responding"
+    },
+    {
+      "file": "server.log",
+      "line": 585,
+      "timestamp": "2026-11-09T22:41:53.487Z",
+      "message": "waiting for llama-server to become available",
+      "status": "llm server error"
+    },
+    {
+      "file": "server.log",
+      "line": 590,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:41:53.487Z",
+      "runtime_detail": "The following devices will have suboptimal performance due to a lack of tensor cores:"
+    },
+    {
+      "file": "server.log",
+      "line": 609,
+      "timestamp": "2026-11-09T22:41:54.243Z",
+      "message": "waiting for llama-server to become available",
+      "status": "llm server loading model"
+    },
+    {
+      "file": "server.log",
+      "line": 766,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:41:54.243Z",
+      "runtime_detail": "load_tensors: offloaded 25/29 layers to GPU"
+    },
+    {
+      "file": "server.log",
+      "line": 767,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:41:54.243Z",
+      "runtime_detail": "load_tensors:        CUDA0 model buffer size =  3616.41 MiB"
+    },
+    {
+      "file": "server.log",
+      "line": 768,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:41:54.243Z",
+      "runtime_detail": "load_tensors:    CUDA_Host model buffer size =   844.04 MiB"
+    },
+    {
+      "file": "server.log",
+      "line": 792,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:41:54.243Z",
+      "runtime_detail": "llama_kv_cache:      CUDA0 KV buffer size =   192.00 MiB"
+    },
+    {
+      "file": "server.log",
+      "line": 807,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:41:54.243Z",
+      "runtime_detail": "cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)"
+    },
+    {
+      "file": "server.log",
+      "line": 809,
+      "timestamp": "2026-11-09T22:42:50.467Z",
+      "message": "Load failed",
+      "error": "timed out waiting for llama-server to start: context canceled"
+    },
+    {
+      "file": "server.log",
+      "line": 810,
+      "timestamp": "2026/11/09 - 22:42:50",
+      "http_status": 499,
+      "elapsed": "1m0s",
+      "method": "POST",
+      "endpoint": "/api/chat"
+    },
+    {
+      "file": "server.log",
+      "line": 814,
+      "timestamp": "2026-11-09T22:42:55.293Z",
+      "message": "system memory",
+      "total": "15.8 GiB",
+      "free": "4.6 GiB",
+      "free_swap": "10.6 GiB"
+    },
+    {
+      "file": "server.log",
+      "line": 815,
+      "timestamp": "2026-11-09T22:42:55.293Z",
+      "message": "gpu memory",
+      "free": "5.0 GiB",
+      "available": "4.6 GiB"
+    },
+    {
+      "file": "server.log",
+      "line": 816,
+      "timestamp": "2026-11-09T22:42:55.294Z",
+      "message": "loading model via llama-server"
+    },
+    {
+      "file": "server.log",
+      "line": 817,
+      "timestamp": "2026-11-09T22:42:55.294Z",
+      "message": "waiting for llama-server to start responding"
+    },
+    {
+      "file": "server.log",
+      "line": 818,
+      "timestamp": "2026-11-09T22:42:55.296Z",
+      "message": "waiting for llama-server to become available",
+      "status": "llm server error"
+    },
+    {
+      "file": "server.log",
+      "line": 823,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:42:55.296Z",
+      "runtime_detail": "The following devices will have suboptimal performance due to a lack of tensor cores:"
+    },
+    {
+      "file": "server.log",
+      "line": 842,
+      "timestamp": "2026-11-09T22:42:56.055Z",
+      "message": "waiting for llama-server to become available",
+      "status": "llm server loading model"
+    },
+    {
+      "file": "server.log",
+      "line": 999,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:42:56.055Z",
+      "runtime_detail": "load_tensors: offloaded 25/29 layers to GPU"
+    },
+    {
+      "file": "server.log",
+      "line": 1000,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:42:56.055Z",
+      "runtime_detail": "load_tensors:        CUDA0 model buffer size =  3616.41 MiB"
+    },
+    {
+      "file": "server.log",
+      "line": 1001,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:42:56.055Z",
+      "runtime_detail": "load_tensors:    CUDA_Host model buffer size =   844.04 MiB"
+    },
+    {
+      "file": "server.log",
+      "line": 1025,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:42:56.055Z",
+      "runtime_detail": "llama_kv_cache:      CUDA0 KV buffer size =   192.00 MiB"
+    },
+    {
+      "file": "server.log",
+      "line": 1040,
+      "timestamp": null,
+      "preceding_log_timestamp": "2026-11-09T22:42:56.055Z",
+      "runtime_detail": "cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)"
+    },
+    {
+      "file": "server.log",
+      "line": 1064,
+      "timestamp": "2026-11-09T22:43:35.034Z",
+      "message": "llama-server started in 39.74 seconds"
+    },
+    {
+      "file": "server.log",
+      "line": 1067,
+      "timestamp": "2026-11-09T22:43:35.037Z",
+      "message": "waiting for llama-server to start responding"
+    },
+    {
+      "file": "server.log",
+      "line": 1068,
+      "timestamp": "2026-11-09T22:43:35.045Z",
+      "message": "llama-server started in 39.75 seconds"
+    },
+    {
+      "file": "server.log",
+      "line": 1086,
+      "timestamp": "2026/11/09 - 22:43:53",
+      "http_status": 500,
+      "elapsed": "1m0s",
+      "method": "POST",
+      "endpoint": "/api/chat"
+    }
+  ],
+  "inference": "Text-model requests reach the installed runner, but loading/initialization can be canceled at the application request timeout and retried. No explicit current OOM established.",
+  "historical_files_included_as_inventory_only": true
+}

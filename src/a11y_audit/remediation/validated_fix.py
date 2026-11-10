@@ -26,9 +26,8 @@ def _focus_target_is_obscured(page: Any, selector: str) -> bool:
     if not target.count() or not target.is_visible():
         return True
     target.focus()
-    return bool(
-        page.evaluate(
-            """selector => {
+    obscured = page.evaluate(
+        """selector => {
               const el = document.querySelector(selector);
               if (!el || document.activeElement !== el) return true;
               const r = el.getBoundingClientRect();
@@ -45,9 +44,59 @@ def _focus_target_is_obscured(page: Any, selector: str) -> bool:
               }
               return visibleSamples === 0;
             }""",
-            selector,
-        )
+        selector,
     )
+    # Only an explicit boolean result can establish that the target is visible.
+    return obscured is not False
+
+
+def _axe_rule_target_passed(results: Any, rule: str, selector: str) -> bool:
+    """Require a positive same-rule, same-target axe result with no unresolved match."""
+    if not isinstance(results, dict) or results.get("error") is not None:
+        return False
+
+    passed = False
+    for category in ("violations", "incomplete", "passes", "inapplicable"):
+        entries = results.get(category)
+        if not isinstance(entries, list):
+            return False
+        for entry in entries:
+            if (
+                not isinstance(entry, dict)
+                or not isinstance(entry.get("id"), str)
+                or not entry["id"].strip()
+            ):
+                return False
+            nodes = entry.get("nodes")
+            if not isinstance(nodes, list):
+                return False
+            matching_rule = entry["id"] == rule
+            if matching_rule and (category == "inapplicable" or not nodes):
+                return False
+            for node in nodes:
+                if not isinstance(node, dict):
+                    return False
+                target = node.get("target")
+                if not isinstance(target, list) or not target:
+                    return False
+                if not all(
+                    (isinstance(part, str) and bool(part))
+                    or (
+                        isinstance(part, list)
+                        and bool(part)
+                        and all(isinstance(item, str) and bool(item) for item in part)
+                    )
+                    for part in target
+                ):
+                    return False
+                # Axe uses a selector path; a simple selector identifies only a
+                # one-part path, not a matching leaf inside another frame/shadow root.
+                if not matching_rule or target != [selector]:
+                    continue
+                if category != "passes":
+                    return False
+                passed = True
+    return passed
 
 
 # Standard accessible palette candidates spanning dark to light tones
@@ -250,11 +299,7 @@ def validate_fix(
             still_failing = _focus_target_is_obscured(page, selector)
         elif axe_runner is not None:
             results = axe_runner(page, rules=[rule])
-            violations = getattr(results, "violations", [])
-            still_failing = any(
-                (v.get("target") if isinstance(v, dict) else getattr(v, "target", "")) == selector
-                for v in violations
-            )
+            still_failing = not _axe_rule_target_passed(results, rule, selector)
         else:
             # Without a deterministic retest, never claim the proposed change passed.
             still_failing = True

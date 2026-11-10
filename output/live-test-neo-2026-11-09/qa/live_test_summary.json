@@ -1,0 +1,203 @@
+{
+  "generated_at_utc": "2026-11-09T22:18:14.884043+00:00",
+  "assessment": "Live deterministic pipeline completed successfully; accuracy and report defects remain. Not ready for unreviewed client delivery.",
+  "target": "https://www.neo.group/",
+  "scope": {
+    "pages": 5,
+    "max_depth": 1,
+    "ai_enabled": false,
+    "ai_not_tested_reason": "Local Ollama service was unavailable.",
+    "full_site_audit": false
+  },
+  "execution": {
+    "exit_code": 0,
+    "final_database_scan": {
+      "id": 1,
+      "status": "completed",
+      "runtime_seconds": 296.1332495999959
+    },
+    "cli_total_seconds": 296.19,
+    "page_checks": 948,
+    "cross_page_checks": 4,
+    "completed_pages": 5,
+    "render_quality_ok_pages": 5
+  },
+  "report_counts": {
+    "finding_count": 8,
+    "total_occurrences": 38,
+    "inconclusive_count": 14,
+    "severity": [
+      [
+        "CRITICAL",
+        1
+      ],
+      [
+        "HIGH",
+        1
+      ],
+      [
+        "LOW",
+        2
+      ],
+      [
+        "MEDIUM",
+        4
+      ]
+    ],
+    "priority": [
+      [
+        "P1",
+        1
+      ],
+      [
+        "P2",
+        1
+      ],
+      [
+        "P3",
+        4
+      ],
+      [
+        "P4",
+        2
+      ]
+    ],
+    "principles": [
+      [
+        "Operable",
+        1
+      ],
+      [
+        "Perceivable",
+        5
+      ],
+      [
+        "Understandable",
+        2
+      ]
+    ],
+    "open_issues": 8
+  },
+  "passed_verification": [
+    "Unattended CLI completed without prompts.",
+    "PDF, HTML, JSON, CSV and issue logs generated.",
+    "Grouped report and raw issue inventory totals reconcile using their different grouping semantics.",
+    "55 WCAG criterion inventory and execution totals reconcile.",
+    "Failed image captures remain review outcomes in stored checks.",
+    "Temporary browser previews are labelled separately from source application.",
+    "Export URL privacy and report active-content checks passed."
+  ],
+  "defects": [
+    {
+      "id": "LIVE-001",
+      "impact": "high",
+      "area": "detection accuracy",
+      "title": "Named image controls are falsely reported as unnamed controls",
+      "observed": "A11Y-a87298cfbd is P1/CRITICAL across five URLs, although #menu parent button has aria-label=\"Open navigation menu\". Stored check evidence itself records that parent accessible name.",
+      "expected": "Do not report a missing control name when the parent control already has a valid accessible name.",
+      "reproduce": "Run check_alt_text_quality on <button aria-label=\"Open navigation menu\"><img id=\"menu\" alt=\"\" width=\"24\" height=\"24\"></button>. It returns FAIL claiming no accessible name. aria-labelledby reproduces the same problem; the genuinely unnamed control also returns FAIL.",
+      "code_location": "src/a11y_audit/checks/semantic.py:456",
+      "evidence": [
+        "qa/named_control_reproduction.json",
+        "report.json",
+        "1/page-1.html"
+      ]
+    },
+    {
+      "id": "LIVE-002",
+      "impact": "medium",
+      "area": "review evidence",
+      "title": "Grouping loses image-review capture details",
+      "observed": "54 images-of-text review occurrences (50 captured, four failed) collapse into a row carrying one failed-capture status/reason. Distinct 305x1 and 385x1 failure reasons and selectors are lost from report review data.",
+      "expected": "Retain per-occurrence capture availability, failure reasons and selectors when grouping review outcomes.",
+      "reproduce": "Compare images-of-text check_results.detail in audit.db with report.json review rows and HTML.",
+      "evidence": [
+        "qa/data_validation.json",
+        "audit.db",
+        "report.json"
+      ]
+    },
+    {
+      "id": "LIVE-003",
+      "impact": "medium",
+      "area": "export lifecycle",
+      "title": "Completed scan is exported as pending",
+      "observed": "report.json scan.status is pending while final database scan.status is completed.",
+      "expected": "Final exported scan state matches the successfully completed scan.",
+      "reproduce": "Run recorded command; compare report.json scan.status with SELECT status FROM scans WHERE id=1.",
+      "evidence": [
+        "qa/execution_review.json",
+        "report.json",
+        "audit.db"
+      ]
+    },
+    {
+      "id": "LIVE-004",
+      "impact": "low",
+      "area": "timing",
+      "title": "Report total runtime excludes report generation",
+      "observed": "HTML/PDF report Total Runtime is 4m 37.3s; CLI and final database record approximately 4m 56.2s.",
+      "expected": "Total Runtime includes report generation, or is clearly labelled as scan time before report generation.",
+      "reproduce": "Compare PDF cover/HTML with scan.log and final scans.runtime_seconds.",
+      "evidence": [
+        "qa/execution_review.json",
+        "qa/page-001.png",
+        "scan.log"
+      ]
+    },
+    {
+      "id": "LIVE-005",
+      "impact": "medium",
+      "area": "PDF structure",
+      "title": "Generated PDF lacks tag structure and document language",
+      "observed": "PDF catalog has no /MarkInfo, /StructTreeRoot or /Lang. Title metadata is present.",
+      "expected": "Accessible report export requires a separately verified tagged document and language metadata.",
+      "reproduce": "Inspect PDF catalog with pypdf. This structural inspection is not a complete PDF accessibility validation.",
+      "evidence": [
+        "qa/pdf_inspection.json",
+        "qa/qa_summary.json"
+      ]
+    },
+    {
+      "id": "LIVE-006",
+      "impact": "low",
+      "area": "PDF layout",
+      "title": "Coverage table row splits across pages",
+      "observed": "WCAG 3.2.3 row splits at pages45-46, leaving Understandable alone at top of page46.",
+      "expected": "Keep a criterion row together across PDF page boundaries.",
+      "reproduce": "Render PDF pages45-46.",
+      "evidence": [
+        "qa/page-045.png",
+        "qa/page-046.png"
+      ]
+    },
+    {
+      "id": "LIVE-007",
+      "impact": "medium",
+      "area": "evidence presentation",
+      "title": "Displayed focus screenshot does not identify the target",
+      "observed": "PDF page24 has a small full-page screenshot dominated by a popup; the affected email field cannot be identified in the displayed evidence.",
+      "expected": "Present a legible target crop or clearly marked relevant element, retaining context.",
+      "reproduce": "Render PDF page24 and compare to finding selector input[name=\"email\"].",
+      "evidence": [
+        "qa/page-024.png",
+        "qa/qa_summary.json"
+      ]
+    }
+  ],
+  "observations": [
+    "First page exceeded the advisory 60-second budget (61.7 seconds); a warning was logged and overall run remained within the 600-second budget.",
+    "Two navigation timeouts recovered via DOMContentLoaded fallback; all five pages were inspectable.",
+    "The same complete finding cards repeat in journey sections, increasing the report to 46 pages.",
+    "Some unlinked element_snippet records have empty files; no linked finding evidence was missing."
+  ],
+  "changes_this_test": "Generated isolated test artifacts and QA files only; no source or original configuration edits.",
+  "artifacts": {
+    "pdf": "report.pdf",
+    "html": "report.html",
+    "report_json": "report.json",
+    "issues_and_fixes": "logs/scan_1/issues_and_fixes.json",
+    "manifest": "run_manifest.json",
+    "log": "scan.log"
+  }
+}

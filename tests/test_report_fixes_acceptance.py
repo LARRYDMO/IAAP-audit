@@ -50,6 +50,7 @@ def test_reflow_never_suggests_overflow_x_on_root():
 def test_reflow_verifier_only_marks_verified_if_scroll_gone_at_320px():
     """Reflow verifier must only mark verified_by_rescan if horizontal scroll is gone at 320px."""
     page = MagicMock()
+    page.locator.return_value.count.return_value = 1
     page.viewport_size = {"width": 1280, "height": 720}
 
     fix = generate_rule_fix(
@@ -88,6 +89,7 @@ def test_reflow_verifier_only_marks_verified_if_scroll_gone_at_320px():
 def test_contrast_verifier_uses_same_threshold_as_check():
     """Verifier must enforce 4.5 for normal text and 3.0 for large text."""
     page = MagicMock()
+    page.locator.return_value.count.return_value = 1
     fix = generate_rule_fix(
         rule_id="color-contrast",
         selector=".caption",

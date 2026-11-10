@@ -1,0 +1,91 @@
+{
+  "reviewed_at_utc": "2026-11-09T22:51:34.493271+00:00",
+  "scope": "Read-only final probe metadata and local runtime log review. No additional probes/model/website requests.",
+  "text_probe": {
+    "model": "qwen2.5:7b",
+    "status": "PASS",
+    "elapsed_seconds": 33.53,
+    "attempts": 1,
+    "live_schema_valid": true,
+    "synthetic_assessment": {
+      "decision": "FAIL",
+      "criterion": "1.1.1",
+      "evidence_reference_valid": true
+    },
+    "confidence_gate_valid": true,
+    "local_boundary_checks_valid": true,
+    "self_reported_confidence": 1.0,
+    "timeout_override_seconds": 120.0,
+    "interpretation": "The text service/client/schema smoke passed in33.53s, within the original60s timeout. This result does not show that a longer timeout was necessary, or establish broader AI accuracy."
+  },
+  "installed_vision_probe": {
+    "default_configured_vision_model": "qwen2.5vl:7b",
+    "temporary_override_model": "gemma4:e2b-it-qat",
+    "status_transport_and_schema": "PASS",
+    "elapsed_seconds": 136.704,
+    "attempts": 2,
+    "attempt_latencies_seconds": [
+      122.072,
+      10.136
+    ],
+    "attempt_transport_success": [
+      false,
+      true
+    ],
+    "image_attached_on_both_attempts": true,
+    "live_schema_valid": true,
+    "model_verdict": "contains_text",
+    "model_confidence": null,
+    "text_unloaded_before_vision": true,
+    "vision_unloaded_afterward": true,
+    "accuracy_evaluated": false,
+    "definitive_accurate_image_judgment_established": false,
+    "interpretation": "InstalledGemma vision image transport and strict schema validation succeeded on retry. The first120s attempt failed after122.072s; the warm retry succeeded in10.136s. A contains_text verdict with confidenceNULL is not evidence of calibrated vision accuracy or a completed website vision audit."
+  },
+  "configuration_separation": {
+    "original_file": "config/default.yaml",
+    "original_current_text_model": "qwen2.5:7b",
+    "original_current_vision_model": "qwen2.5vl:7b",
+    "original_vision_matches_default_scan": true,
+    "probe_override_does_not_replace_original": true,
+    "probe_changes_were_in_memory_only": true
+  },
+  "observed_telemetry_defect": {
+    "summary": "Wrapper timeout_count remains0 despite a failed120s vision attempt followed by retry.",
+    "reported_timeout_count": 0,
+    "failed_first_attempt_seconds": 122.072,
+    "likely_cause": "call_wrapper.py checks for the substring timeout, while the transport exception normally says timed out. This is a source-supported explanation, not an extra network test."
+  },
+  "vision_window_http_events": [
+    {
+      "line": 1505,
+      "timestamp_utc": "2026-11-09T22:48:17+00:00",
+      "http_status": 200,
+      "elapsed": "7.21ms"
+    },
+    {
+      "line": 1871,
+      "timestamp_utc": "2026-11-09T22:50:19+00:00",
+      "http_status": 500,
+      "elapsed": "2m0s"
+    },
+    {
+      "line": 1910,
+      "timestamp_utc": "2026-11-09T22:50:29+00:00",
+      "http_status": 200,
+      "elapsed": "8.07s"
+    },
+    {
+      "line": 1911,
+      "timestamp_utc": "2026-11-09T22:50:31+00:00",
+      "http_status": 200,
+      "elapsed": "4.91ms"
+    }
+  ],
+  "source_artifacts": [
+    "qa/text_model_smoke.json",
+    "qa/installed_vision_smoke.json",
+    "qa/synthetic_vision_probe.png"
+  ],
+  "source_or_original_config_modified_by_review": false
+}

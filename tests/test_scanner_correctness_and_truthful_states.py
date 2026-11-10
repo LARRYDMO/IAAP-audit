@@ -74,6 +74,7 @@ def test_truthful_state_model_remediation_and_verification():
         tested_pages=tested_pages,
         current_failures_by_key={},
         current_check_errors_by_rule={},
+        current_successful_checks={("https://example.com/about", "color-contrast")},
     )
     assert status_pass == VerificationState.VERIFICATION_PASSED.value
     assert "no longer reproduces" in details_pass

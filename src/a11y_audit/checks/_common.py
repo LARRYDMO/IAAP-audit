@@ -19,6 +19,17 @@ from ..decision.status import normalize_status
 RESULT_STATES = {"PASS", "FAIL", "NOT_APPLICABLE", "INCONCLUSIVE", "NEEDS_REVIEW", "NOT_TESTED"}
 
 
+def _unique_sanitized_urls(urls: list[str]) -> list[str]:
+    """Return report-facing page URLs once each, preserving their observed order."""
+    from ..url_utils import sanitize_url
+
+    return list(
+        dict.fromkeys(
+            clean for url in urls if (clean := sanitize_url(url)) and clean != "Cross-page"
+        )
+    )
+
+
 def truncate_html_at_tag_boundary(html: str, max_length: int = 400) -> str:
     """Truncate HTML snippet strictly at a tag boundary and append '…'.
 
@@ -83,6 +94,7 @@ def register_finding(
     dom_snippet: str | None = None,
     page_url: str = "",
     status: str = "OPEN",
+    affected_urls: list[str] | None = None,
 ) -> int:
     """Register or group a failure finding, preserving occurrences and per-page evidence."""
     group_id = component_id or template_id or ""
@@ -173,6 +185,9 @@ def register_finding(
             scu = sanitize_url(cu)
             if scu and scu not in urls:
                 urls.append(scu)
+        if affected_urls is not None:
+            urls = _unique_sanitized_urls([*urls, *affected_urls])
+            new_count = max(1, len(urls))
 
         from ..decision.severity_rubric import evaluate_rule_rubric
 
@@ -221,6 +236,9 @@ def register_finding(
     urls = [sanitize_url(u) for u in cluster_urls if u]
     if clean_url and clean_url not in urls:
         urls.append(clean_url)
+    if affected_urls is not None:
+        urls = _unique_sanitized_urls(affected_urls)
+        initial_count = max(1, len(urls))
 
     from ..decision.severity_rubric import evaluate_rule_rubric
 
@@ -414,12 +432,30 @@ def persist_scan_result(
     rule_engine: str = "cross-page",
 ) -> dict[str, Any]:
     """Persist a scan-level execution record with grouping."""
+    raw_page_items = detail.get("page_items") or []
+    raw_affected_urls = detail.get("affected_pages")
+    if raw_affected_urls is None:
+        raw_affected_urls = [
+            item.get("url", "") if isinstance(item, dict) else str(item)
+            for item in raw_page_items
+        ]
+    affected_urls = _unique_sanitized_urls(raw_affected_urls)
+    stored_detail = {**detail, "affected_pages": affected_urls}
+    if "page_items" in detail:
+        from ..url_utils import sanitize_url
+
+        stored_detail["page_items"] = [
+            {**item, "url": sanitize_url(item.get("url"))}
+            if isinstance(item, dict)
+            else {"url": sanitize_url(str(item))}
+            for item in raw_page_items
+        ]
     norm_result = normalize_status(result)
     output = {
         "rule_id": rule_id,
         "result": norm_result,
         "criterion": criterion,
-        "detail": detail,
+        "detail": stored_detail,
         "evidence_ids": [],
     }
     if conn is None or scan_id is None:
@@ -431,7 +467,7 @@ def persist_scan_result(
         rule_id,
         str(norm_result),
         confidence=1.0 if norm_result in {"PASS", "FAIL", "NOT_APPLICABLE"} else None,
-        detail=json.dumps(detail, sort_keys=True),
+        detail=json.dumps(stored_detail, sort_keys=True),
         criterion=criterion,
     )
     output["scan_check_result_id"] = result_id
@@ -446,17 +482,18 @@ def persist_scan_result(
             rule_id=rule_id,
             selector=detail.get("selector") or ":root",
             title=detail.get("title", rule_id),
-            detail=detail,
+            detail=stored_detail,
             criterion=criterion,
             rule_engine=rule_engine,
             status="NEEDS_REVIEW" if norm_result == "NEEDS_REVIEW" else "OPEN",
+            affected_urls=affected_urls,
         )
         if finding_id > 0:
             output["finding_id"] = finding_id
 
             # Cross-page findings (2.4.2, 3.2.6, etc.) must list evidence as page-level items:
             # {url, title or help-link-location}, not element snippets. Never attach 'label'.
-            page_items = detail.get("page_items") or []
+            page_items = raw_page_items
             if not page_items and detail.get("affected_pages"):
                 page_items = [{"url": u} for u in detail["affected_pages"]]
 
@@ -470,9 +507,11 @@ def persist_scan_result(
                     ).fetchone()
                     if row:
                         page_id = row[0]
-                ev_content = (
-                    json.dumps(p_item) if isinstance(p_item, dict) else json.dumps({"url": p_url})
-                )
+                from ..url_utils import sanitize_url
+
+                stored_item = p_item.copy() if isinstance(p_item, dict) else {}
+                stored_item["url"] = sanitize_url(p_url)
+                ev_content = json.dumps(stored_item)
                 ev_id = repo.add_evidence(
                     conn,
                     finding_id=finding_id,

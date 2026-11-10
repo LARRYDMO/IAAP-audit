@@ -110,6 +110,7 @@ class ScanResult:
     report_path: Path | None
     ai_stats: Any = None
     timings: dict[str, float] = field(default_factory=dict)
+    issue_log_paths: tuple[Path, ...] = ()
 
     def __iter__(self):
         """Preserve compatibility with callers unpacking ``(scan_id, report)``."""
@@ -171,6 +172,90 @@ def _page_requires_page_artifacts(conn: sqlite3.Connection, page_id: int) -> boo
         ).fetchone()
         is not None
     )
+
+
+def _extract_page_shape(page: Any, render_quality: str | None = None) -> dict[str, Any]:
+    """Collect the small comparison record required by scan-level checks."""
+    shape = page.evaluate(
+        r"""() => {
+          const h1 = document.querySelector('h1');
+          const helpRegex = /(contact(\s+for\s+investors)?|help|support|grievance|faq)/i;
+          const help = [];
+          for (const el of document.querySelectorAll(
+            "a[href], button, [role='button'], [role='link']"
+          )) {
+            const text = (el.innerText || el.getAttribute('aria-label') ||
+              el.getAttribute('title') || '').trim();
+            const href = (el.getAttribute('href') || '').trim();
+            if (!helpRegex.test(text) && !helpRegex.test(href) &&
+              !href.startsWith('tel:') && !href.startsWith('mailto:')) continue;
+            let section = 'main';
+            if (el.closest("header, [role='banner'], nav, [role='navigation']")) {
+              section = 'header';
+            } else if (el.closest("footer, [role='contentinfo']")) {
+              section = 'footer';
+            }
+            help.push({text: text.slice(0, 50), href: href.slice(0, 100), section});
+          }
+          return {
+            h1: h1 ? h1.innerText.trim() : '',
+            nav: [...document.querySelectorAll('nav a, header a')]
+              .map(a => a.innerText.trim()),
+            help,
+          };
+        }"""
+    )
+    if (
+        not isinstance(shape, dict)
+        or not isinstance(shape.get("h1"), str)
+        or not isinstance(shape.get("nav"), list)
+        or not all(isinstance(item, str) for item in shape["nav"])
+        or not isinstance(shape.get("help"), list)
+        or not all(isinstance(item, dict) for item in shape["help"])
+    ):
+        raise ValueError("Page comparison inputs are unavailable or malformed")
+    return {
+        "url": page.url,
+        "title": page.title(),
+        "h1": shape["h1"],
+        "nav": shape["nav"],
+        "help": shape["help"],
+        "render_quality": render_quality or "OK",
+    }
+
+
+def _store_page_shape(
+    conn: sqlite3.Connection, page_id: int, shape: dict[str, Any]
+) -> None:
+    """Preserve a completed page's comparison inputs for a later resumed scan."""
+    repo.add_evidence(
+        conn,
+        page_id=page_id,
+        evidence_type="page_shape",
+        content=json.dumps(shape, sort_keys=True),
+    )
+
+
+def _stored_page_shape(conn: sqlite3.Connection, page_id: int) -> dict[str, Any] | None:
+    """Return a usable saved shape, or request safe reconstruction for older scans."""
+    row = conn.execute(
+        "SELECT content FROM evidence WHERE page_id = ? AND evidence_type = 'page_shape' "
+        "ORDER BY id DESC LIMIT 1",
+        (page_id,),
+    ).fetchone()
+    if row is None:
+        return None
+    try:
+        shape = json.loads(row["content"])
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(shape, dict):
+        return None
+    if not isinstance(shape.get("url"), str) or not isinstance(shape.get("title"), str):
+        return None
+    if not isinstance(shape.get("nav"), list) or not isinstance(shape.get("help"), list):
+        return None
+    return shape
 
 
 def _run_deterministic(
@@ -298,6 +383,10 @@ def _run_deterministic(
         ("check_bypass_blocks", check_bypass_blocks),
     )
     for check_name, check_fn in custom_checks:
+        check_options = (
+            {"max_focusables": skip_link_max_focusables}
+            if check_name == "check_bypass_blocks" else {}
+        )
         _timed_operation(
             timings,
             "custom_heuristic",
@@ -307,6 +396,7 @@ def _run_deterministic(
             conn,
             page_id,
             page_url=page_url,
+            **check_options,
         )
 
     # Deterministic semantic checks replacing unnecessary AI dependencies
@@ -638,10 +728,43 @@ def run_scan(
                 )
 
         page_shapes: list[dict[str, Any]] = []
+        cross_page_shapes_complete = True
 
         t_b_init = perf_counter()
         with chromium_context(config) as context:
             timings.browser_init_seconds = perf_counter() - t_b_init
+            for completed_row in existing.values():
+                if completed_row["status"] != "completed":
+                    continue
+                shape = _stored_page_shape(conn, completed_row["id"])
+                if shape is None:
+                    resumed_page = None
+                    try:
+                        resumed_page = load_page(
+                            context,
+                            completed_row["url"],
+                            config,
+                            authorized,
+                            timings=timings,
+                            profile_stage="resume_shape_navigation",
+                        )
+                        response_status = getattr(resumed_page, "last_response_status", 200)
+                        if isinstance(response_status, int) and response_status >= 400:
+                            raise ValueError("Completed page could not be reconstructed")
+                        shape = _extract_page_shape(resumed_page, completed_row["render_quality"])
+                        _store_page_shape(conn, completed_row["id"], shape)
+                    except Exception as exc:
+                        cross_page_shapes_complete = False
+                        LOGGER.warning(
+                            "Could not restore comparison shape for page %s: %s",
+                            completed_row["id"],
+                            type(exc).__name__,
+                        )
+                    finally:
+                        if resumed_page is not None:
+                            resumed_page.close()
+                if shape is not None:
+                    page_shapes.append(shape)
             for index, url in enumerate(sampled_urls, 1):
                 if (
                     config.total_budget_seconds is not None
@@ -754,61 +877,25 @@ def run_scan(
                     if hasattr(conn, "defer_commits"):
                         conn.defer_commits = False
                     conn.commit()
-                    page_shapes.append(
-                        {
-                            "url": page.url,
-                            "title": page.title(),
-                            "h1": page.evaluate(
-                                "() => { const el = document.querySelector('h1'); "
-                                "return el ? el.innerText.trim() : ''; }"
-                            ),
-                            "nav": page.evaluate(
-                                "() => [...document.querySelectorAll('nav a, header a')]"
-                                ".map(a => a.innerText.trim())"
-                            ),
-                            "help": page.evaluate(
-                                """() => {
-                                  const helpRegex = new RegExp(
-                                    "(contact(\\\\s+for\\\\s+investors)?|help|support|grievance|faq)",
-                                    "i"
-                                  );
-                                  const results = [];
-                                  const sel = "a[href], button, [role='button'], [role='link']";
-                                  const elements = [...document.querySelectorAll(sel)];
-                                  for (const el of elements) {
-                                    const text = (
-                                      el.innerText ||
-                                      el.getAttribute("aria-label") ||
-                                      el.getAttribute("title") ||
-                                      ""
-                                    ).trim();
-                                    const href = (el.getAttribute("href") || "").trim();
-                                    const matches =
-                                      helpRegex.test(text) ||
-                                      href.startsWith("tel:") ||
-                                      href.startsWith("mailto:") ||
-                                      helpRegex.test(href);
-                                    if (!matches) continue;
-                                    let section = "main";
-                                    const headerSel = (
-                                      "header, [role='banner'], nav, [role='navigation']"
-                                    );
-                                    if (el.closest(headerSel)) {
-                                      section = "header";
-                                    } else if (el.closest("footer, [role='contentinfo']")) {
-                                      section = "footer";
-                                    }
-                                    results.push({
-                                      text: text.slice(0, 50),
-                                      href: href.slice(0, 100),
-                                      section,
-                                    });
-                                  }
-                                  return results;
-                                }"""
-                            ),
-                        }
-                    )
+                    try:
+                        quality_row = conn.execute(
+                            "SELECT render_quality FROM pages WHERE id = ?", (page_id,)
+                        ).fetchone()
+                        shape = _extract_page_shape(page, quality_row["render_quality"])
+                        _store_page_shape(conn, page_id, shape)
+                        page_shapes.append(shape)
+                    except Exception as exc:
+                        cross_page_shapes_complete = False
+                        LOGGER.warning(
+                            "Comparison inputs unavailable for page %s: %s",
+                            page_id,
+                            type(exc).__name__,
+                        )
+                        _emit(
+                            progress,
+                            f"cross-page: comparison inputs unavailable for page {page_id} "
+                            f"({type(exc).__name__}); page check results were retained",
+                        )
                 finally:
                     if getattr(conn, "defer_commits", False):
                         conn.defer_commits = False
@@ -852,8 +939,15 @@ def run_scan(
         group_pdf_findings(conn, scan_id)
         from .checks.cross_page import check_cross_page
 
-        repo.replace_scan_check_results(conn, scan_id)
-        check_cross_page(page_shapes, conn, scan_id)
+        if cross_page_shapes_complete:
+            repo.replace_scan_check_results(conn, scan_id)
+            check_cross_page(page_shapes, conn, scan_id)
+        else:
+            _emit(
+                progress,
+                "cross-page: retained previous results because one or more page comparison "
+                "inputs were unavailable; comparisons were not refreshed",
+            )
         _emit(progress, "browser: released before AI pass")
         ai_stats = None
         client: SuggestionClient = _NoAIClient()
@@ -1173,6 +1267,11 @@ def run_scan(
                 f"{v_summary['inconclusive']} inconclusive)",
             )
 
+        from .report.issue_log import export_scan_issue_log
+
+        issue_log_paths = export_scan_issue_log(conn, scan_id, output / "logs" / f"scan_{scan_id}")
+        _emit(progress, f"issues: written {issue_log_paths[0]} and {issue_log_paths[1]}")
+
         report_file = Path(report_path) if report_path else None
 
         if report_file:
@@ -1225,6 +1324,12 @@ def run_scan(
             f"ai={timings.ai_inference_seconds:.2f}s/{timings.ai_call_count} call(s), "
             f"report={timings.report_generation_seconds:.2f}s)",
         )
-        return ScanResult(scan_id, report_file, ai_stats, timings=timings.to_dict())
+        return ScanResult(
+            scan_id,
+            report_file,
+            ai_stats,
+            timings=timings.to_dict(),
+            issue_log_paths=issue_log_paths,
+        )
     finally:
         conn.close()

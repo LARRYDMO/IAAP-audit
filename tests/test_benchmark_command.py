@@ -3,8 +3,10 @@
 import json
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
+from a11y_audit import cli
 from a11y_audit.benchmark import (
     BenchmarkSummary,
     PageBenchmarkResult,
@@ -15,14 +17,59 @@ from a11y_audit.benchmark import (
     save_benchmark_baseline,
 )
 from a11y_audit.cli import app
+from a11y_audit.config import AppConfig
+from a11y_audit.db import repo
+from a11y_audit.db.models import init_db
 
 runner = CliRunner()
 
 
-def test_evaluate_scan_benchmark_scan_53():
-    """Verify evaluation on real scan #53 produces valid TP, missed, extra and metrics."""
+@pytest.fixture()
+def benchmark_database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Seed isolated accounting examples using unchanged canonical expected entries."""
+    database = tmp_path / "benchmark.db"
+    conn = init_db(database)
     expected = load_expected_findings()
-    summary = evaluate_scan_benchmark(scan_id=53, expected=expected)
+    entries = [
+        expected["colour-and-contrast-focus-not-visible"],
+        expected["typography-inadequate-line-height-used"],
+        expected["colour-and-contrast-colour-alone-is-used-to-convey-content"],
+    ]
+    try:
+        conn.execute(
+            "INSERT INTO scans (id, status, urls) VALUES (?, ?, ?)",
+            (53, "completed", json.dumps([entry.url for entry in entries])),
+        )
+        conn.commit()
+        for index, entry in enumerate(entries):
+            page_id = repo.create_page(conn, 53, entry.url)
+            # Two observed failures and one absent failure exercise TP and missed
+            # accounting; these synthetic rows make no scanner-accuracy claim.
+            if index < 2:
+                rule_id = entry.expected_rules[0]
+                check_id = repo.add_check_result(
+                    conn, page_id, rule_id, "FAIL", criterion=entry.wcag_criterion,
+                )
+                repo.add_finding(
+                    conn,
+                    fingerprint=f"benchmark-accounting-{index}",
+                    title=entry.title,
+                    check_result_id=check_id,
+                    rule_id=rule_id,
+                    wcag_criterion=entry.wcag_criterion,
+                )
+    finally:
+        conn.close()
+
+    monkeypatch.setattr(cli.cfg, "load_config", lambda: AppConfig(database_path=str(database)))
+    monkeypatch.chdir(tmp_path)
+    return database
+
+
+def test_evaluate_scan_benchmark_scan_53(benchmark_database: Path):
+    """Verify seeded scan accounting produces valid TP, missed, extra and metrics."""
+    expected = load_expected_findings()
+    summary = evaluate_scan_benchmark(scan_id=53, expected=expected, db_path=benchmark_database)
 
     assert isinstance(summary, BenchmarkSummary)
     assert summary.total_pages > 0
@@ -39,10 +86,10 @@ def test_evaluate_scan_benchmark_scan_53():
     assert any("missed" in s for s in statuses)
 
 
-def test_format_benchmark_table():
+def test_format_benchmark_table(benchmark_database: Path):
     """Verify tabular string output contains headers and status columns."""
     expected = load_expected_findings()
-    summary = evaluate_scan_benchmark(scan_id=53, expected=expected)
+    summary = evaluate_scan_benchmark(scan_id=53, expected=expected, db_path=benchmark_database)
     table = format_benchmark_table(summary)
 
     assert "Test Page" in table
@@ -97,7 +144,7 @@ def test_baseline_save_and_threshold_enforcement(tmp_path: Path):
     assert summary_passed.recall >= loaded["recall"]
 
 
-def test_cli_benchmark_command_with_scan_id(tmp_path: Path):
+def test_cli_benchmark_command_with_scan_id(tmp_path: Path, benchmark_database: Path):
     """Verify a11y-audit benchmark CLI command executes with --scan-id and writes baseline."""
     baseline_file = tmp_path / "baseline.json"
 
@@ -261,7 +308,7 @@ def test_format_missed_items_covers_five_core_categories():
     assert "1.3.1" in formatted
 
 
-def test_baseline_recorded_separately_from_run(tmp_path: Path):
+def test_baseline_recorded_separately_from_run(tmp_path: Path, benchmark_database: Path):
     """Verify current run is saved to --run-file and existing baseline is left intact."""
     baseline_file = tmp_path / "baseline.json"
     run_file = tmp_path / "current_run.json"

@@ -1,0 +1,65 @@
+{
+    "pdf":  "G:\\Larry\\IAAP-audit\\output\\live-test-neo-ai-2026-11-09\\report.pdf",
+    "html":  "G:\\Larry\\IAAP-audit\\output\\live-test-neo-ai-2026-11-09\\report.html",
+    "page_count":  35,
+    "sampled_pages":  [
+                          1,
+                          2,
+                          3,
+                          5,
+                          33,
+                          34
+                      ],
+    "observations":  [
+                         {
+                             "kind":  "incorrect_ai_status",
+                             "pages":  [
+                                           1,
+                                           2
+                                       ],
+                             "finding":  "Cover engine description, cover AI status, and confidence box all say AI: disabled, although this was the AI-enabled test run."
+                         },
+                         {
+                             "kind":  "missing_error_detail",
+                             "pages":  [
+                                           3
+                                       ],
+                             "finding":  "Only AI ERRORS: 1 is shown. Rendered report text contains no model names, timeout explanation, missing-model explanation, AI attempt count, or Measured AI work section."
+                         },
+                         {
+                             "kind":  "missing_actionable_finding",
+                             "pages":  [
+                                           33
+                                       ],
+                             "finding":  "Focus Visible criterion 2.4.7 remains FAIL on 4 pages in the matrix, but neither focus-visible nor Missing visible focus indicator appears in the detailed report text."
+                         },
+                         {
+                             "kind":  "retained_critical_finding",
+                             "pages":  [
+                                           5
+                                       ],
+                             "finding":  "The #menu empty-alt finding A11Y-a87298cfbd remains P1 CRITICAL and identifies its source as heuristic; browser-preview verification is explicitly qualified as source unchanged."
+                         },
+                         {
+                             "kind":  "pagination",
+                             "pages":  [
+                                           2,
+                                           3
+                                       ],
+                             "finding":  "The AI ERRORS: 1 badge is separated from other check-outcome badges by a page break, appearing alone at the top of page 3."
+                         },
+                         {
+                             "kind":  "pdf_structure",
+                             "finding":  "Title metadata is present; catalog has no MarkInfo, StructTreeRoot, or Lang. Structural accessibility has not been validated."
+                         }
+                     ],
+    "text_search":  {
+                        "ai_disabled_occurrences":  3,
+                        "measured_ai_work_occurrences":  0,
+                        "ai_calls_occurrences":  0,
+                        "timeout_occurrences":  0,
+                        "qwen_model_name_occurrences":  0,
+                        "missing_visible_focus_indicator_occurrences":  0
+                    },
+    "changes":  "QA JSON, extracted text, and rendered PNGs only; no source, config, or PDF modifications."
+}

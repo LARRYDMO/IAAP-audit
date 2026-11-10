@@ -26,7 +26,7 @@ Designed to run **100% locally** on a laptop without external cloud dependencies
 
 ```powershell
 # Clone or navigate to the repository
-cd "C:\Larry\work_PC\WORK\IAAP Audit"
+cd "G:\Larry\IAAP-audit"
 
 # Create and activate virtual environment
 python -m venv .venv
@@ -49,7 +49,7 @@ Contextual AI checks (alt text refinement, decorative image classification) run 
 ollama pull qwen2.5:7b
 
 # (Optional) Pull vision model for image context inspection
-ollama pull qwen2.5-vl:7b
+ollama pull qwen2.5vl:7b
 ```
 
 ---
@@ -59,6 +59,10 @@ ollama pull qwen2.5-vl:7b
 Run directly via `python -m tool` or `a11y-audit`:
 
 ### Scan a Single URL
+
+Scans run without confirmation prompts by default. The tool derives the journey
+scope automatically, or uses the file supplied with `--scope`. Use `--interactive`
+only when you want to confirm the draft scope in a terminal.
 
 ```powershell
 # Deterministic scan (AI disabled, default)
@@ -77,6 +81,23 @@ python -m tool scan urls.txt --no-ai --output-dir output --report output/report.
 
 > **Domain Authorization:** Target domains must be authorized in `config/authorized_domains.txt` before scanning.
 
+Empty URL files, unauthorized targets, and invalid page limits return a nonzero
+exit code. Domain authorization and SSRF checks remain active in unattended mode.
+Uncertain checks are recorded for follow-up without stopping for operator input.
+
+For an unattended run with a PDF and companion reports:
+
+```powershell
+python -m tool scan urls.txt --non-interactive --no-ai `
+  --max-pages 5 --output-dir output\audit --report output\audit\report.pdf
+```
+
+The tool generates fix recommendations automatically. Browser verification tests
+candidates in isolated captured-page previews; it does not change a target
+website. A failed or unavailable check remains unresolved rather than becoming a
+successful repair. Re-scan verification requires an observed successful check on
+the same page and rule.
+
 ### Compare Scans (Diff Command)
 
 Compare two consecutive scans by stable finding ID to track regressions and resolved issues:
@@ -89,7 +110,18 @@ python -m tool diff output/scan_A.json output/scan_B.json
 
 ## Output Artifacts
 
-Each scan produces:
+Every completed scan writes a separate issue and fix inventory under
+`<output-dir>/logs/scan_<id>/`:
+
+- `issues_and_fixes.json`: detected findings, affected URLs, proposed fixes,
+  preview verification, and unresolved check counts.
+- `issues_and_fixes.csv`: the same finding inventory and check-count summaries.
+
+These files are generated even without `--report` and remain available with
+`--clean`. The tool's own defects, changes, and validation results are tracked in
+[`ISSUE_FIX_LOG.md`](ISSUE_FIX_LOG.md).
+
+When `--report` is provided, the scan also produces:
 1. `report.pdf`: Polished executive PDF report with cover, metrics, findings, manual review queue, and coverage matrix.
 2. `report.html`: Standalone accessible HTML report.
 3. `report.json`: Canonical JSON export containing stable finding IDs and accounting data.
@@ -102,6 +134,9 @@ Each scan produces:
 Run the full pytest suite or targeted check modules:
 
 ```powershell
+# Run lint and the complete test suite; returns nonzero if either fails
+python scripts/check_project.py
+
 # Run entire test suite
 pytest
 

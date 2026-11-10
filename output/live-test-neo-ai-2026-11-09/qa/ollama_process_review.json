@@ -1,0 +1,43 @@
+﻿{
+    "observed_at_utc":  "2026-11-09T22:45:11.8355871Z",
+    "scope":  "Read-only Ollama listener and runner resource metadata; no command lines, environment, or model requests.",
+    "listeners":  [
+                      {
+                          "LocalAddress":  "127.0.0.1",
+                          "LocalPort":  11434,
+                          "OwningProcess":  40280
+                      }
+                  ],
+    "processes":  [
+                      {
+                          "Id":  22448,
+                          "ProcessName":  "llama-server",
+                          "Path":  "C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Ollama\\lib\\ollama\\llama-server.exe",
+                          "CPU":  139.140625,
+                          "WorkingSet64":  1579667456,
+                          "PrivateMemorySize64":  6006325248,
+                          "StartTimeUtc":  "2026-11-09T22:42:55.2708334Z"
+                      },
+                      {
+                          "Id":  40280,
+                          "ProcessName":  "ollama",
+                          "Path":  "C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Ollama\\ollama.exe",
+                          "CPU":  5.328125,
+                          "WorkingSet64":  34672640,
+                          "PrivateMemorySize64":  61935616,
+                          "StartTimeUtc":  "2026-11-09T22:11:03.5205350Z"
+                      },
+                      {
+                          "Id":  48900,
+                          "ProcessName":  "ollama app",
+                          "Path":  "C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Ollama\\ollama app.exe",
+                          "CPU":  1.359375,
+                          "WorkingSet64":  106958848,
+                          "PrivateMemorySize64":  57573376,
+                          "StartTimeUtc":  "2026-11-09T22:11:02.1605896Z"
+                      }
+                  ],
+    "runner_count":  1,
+    "executable_version_resource":  "FileVersion and ProductVersion absent",
+    "service_version_from_run_manifest":  "0.40.15"
+}

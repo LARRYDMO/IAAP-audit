@@ -1,5 +1,6 @@
 """Typer CLI entrypoint for a11y-audit."""
 
+from contextlib import closing
 from pathlib import Path
 
 import typer
@@ -7,6 +8,7 @@ import typer
 from . import config as cfg
 from .safety import is_domain_authorized, load_authorized_domains
 from .scan import run_scan
+from .url_utils import sanitize_text, sanitize_url
 
 app = typer.Typer(
     name="a11y-audit",
@@ -36,7 +38,7 @@ def scan(
     ),
     no_ai: bool = typer.Option(False, "--no-ai", help="Disable contextual AI analysis."),
     max_pages: int | None = typer.Option(
-        None, "--max-pages", help="Maximum pages to crawl per site."
+        None, "--max-pages", min=1, help="Maximum pages to crawl per site."
     ),
     clean: bool = typer.Option(
         False, "--clean", help="Remove intermediate raw page folders after report generation."
@@ -59,6 +61,11 @@ def scan(
         "--scope-only",
         help="Run deep checks only on in-scope pages, and axe-only on the rest.",
     ),
+    non_interactive: bool = typer.Option(
+        True,
+        "--non-interactive/--interactive",
+        help="Accept the derived scope automatically; use --interactive to review it first.",
+    ),
 ) -> None:
     """Run an accessibility pre-audit on a URL or the URLs listed in URLS_FILE."""
     config = cfg.load_config()
@@ -76,7 +83,7 @@ def scan(
     target_str = urls_file.strip()
     if target_str.startswith("http://") or target_str.startswith("https://"):
         urls = [target_str]
-        typer.echo(f"Scanning single URL: {target_str}")
+        typer.echo(f"Scanning single URL: {sanitize_url(target_str)}")
     else:
         urls_path = Path(urls_file)
         if not urls_path.exists():
@@ -87,10 +94,21 @@ def scan(
         urls = [
             line.strip()
             for line in content.splitlines()
-            if line.strip() and not line.startswith("#")
+            if line.strip() and not line.lstrip().startswith("#")
         ]
         typer.echo(f"Scanning URLs from: {urls_file}")
     typer.echo(f"Found {len(urls)} URL(s) to scan.")
+    if not urls:
+        typer.echo("Error: no URLs supplied.", err=True)
+        raise typer.Exit(code=1)
+
+    authorized = load_authorized_domains()
+    if not all(is_domain_authorized(url, authorized) for url in urls):
+        typer.echo(
+            "Error: a target domain is not authorized in config/authorized_domains.txt.",
+            err=True,
+        )
+        raise typer.Exit(code=1)
     import sys
 
     from .scope import ScopeProfile, derive_draft_scope
@@ -107,65 +125,58 @@ def scan(
     else:
         draft = derive_draft_scope(pages=[{"url": u} for u in urls])
         typer.echo("\n--- Draft Journey Scope Profile ---")
-        typer.echo(draft.to_yaml().strip())
+        typer.echo(sanitize_text(draft.to_yaml().strip()))
         typer.echo("-----------------------------------\n")
-        if sys.stdin.isatty():
+        if not non_interactive and sys.stdin.isatty():
             confirmed = typer.confirm("Confirm draft scope profile for this audit?", default=True)
             if not confirmed:
                 typer.echo("Scan aborted by user.")
                 raise typer.Exit(code=0)
 
-    authorized = load_authorized_domains()
-    configured_targets = all(is_domain_authorized(url, authorized) for url in urls)
-    if report or no_ai or configured_targets:
-        try:
-            result = run_scan(
-                urls,
-                config,
-                authorized=authorized,
-                output_dir=output_dir,
-                report_path=report,
-                no_ai=skip_ai,
-                progress=typer.echo,
-                clean=clean,
-                exclude_test_urls=exclude_test_urls,
-                scope_file=scope,
-                scope_only=scope_only,
+    try:
+        result = run_scan(
+            urls,
+            config,
+            authorized=authorized,
+            output_dir=output_dir,
+            report_path=report,
+            no_ai=skip_ai,
+            progress=typer.echo,
+            clean=clean,
+            exclude_test_urls=exclude_test_urls,
+            scope_file=scope,
+            scope_only=scope_only,
+        )
+        if result.timings:
+            t = result.timings
+            typer.echo(
+                f"\n[DONE] Scan finished in {t.get('total_seconds', 0.0):.1f}s "
+                f"(Crawl: {t.get('crawl_seconds', 0.0):.1f}s, "
+                f"Axe: {t.get('axe_core_seconds', 0.0):.1f}s, "
+                f"Heuristics: {t.get('custom_heuristics_seconds', 0.0):.1f}s, "
+                f"AI: {t.get('ai_inference_seconds', 0.0):.1f}s, "
+                f"Report: {t.get('report_generation_seconds', 0.0):.1f}s)"
             )
-            if result.timings:
-                t = result.timings
-                typer.echo(
-                    f"\n[DONE] Scan finished in {t.get('total_seconds', 0.0):.1f}s "
-                    f"(Crawl: {t.get('crawl_seconds', 0.0):.1f}s, "
-                    f"Axe: {t.get('axe_core_seconds', 0.0):.1f}s, "
-                    f"Heuristics: {t.get('custom_heuristics_seconds', 0.0):.1f}s, "
-                    f"AI: {t.get('ai_inference_seconds', 0.0):.1f}s, "
-                    f"Report: {t.get('report_generation_seconds', 0.0):.1f}s)"
-                )
-            # Display Rule Priority Rubric Table for all detected findings
-            from .db.models import init_db
-            from .decision.severity_rubric import format_rule_priority_table
+        # Display Rule Priority Rubric Table for all detected findings
+        from .db.models import init_db
+        from .decision.severity_rubric import format_rule_priority_table
 
-            conn = init_db(config.database_path)
+        with closing(init_db(config.database_path)) as conn:
             rules_in_scan = [
                 r[0]
                 for r in conn.execute(
                     "SELECT DISTINCT cr.rule_id FROM check_results cr "
-                    "JOIN pages p ON cr.page_id = p.id WHERE p.scan_id = ? AND cr.result = 'FAIL'",
+                    "JOIN pages p ON cr.page_id = p.id "
+                    "WHERE p.scan_id = ? AND cr.result = 'FAIL'",
                     (result.scan_id,),
                 ).fetchall()
                 if r[0]
             ]
-            if rules_in_scan:
-                typer.echo("\n" + format_rule_priority_table(rules_in_scan))
-        except Exception as exc:
-            typer.echo(f"Scan failed: {exc}", err=True)
-            raise typer.Exit(code=1) from exc
-    else:
-        typer.echo(
-            "No scan was run because the URL domain is not authorized. "
-            "Add it to config/authorized_domains.txt or use --report/--no-ai after authorization."
-        )
+        if rules_in_scan:
+            typer.echo("\n" + format_rule_priority_table(rules_in_scan))
+    except Exception as exc:
+        typer.echo(f"Scan failed: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
 
 
 @app.command()
@@ -198,8 +209,8 @@ def benchmark(
     scan_id: int | None = typer.Option(
         None, "--scan-id", "-s", help="Use an existing scan ID instead of running a new scan."
     ),
-    expected_file: str = typer.Option(
-        "expected_findings.json", "--expected", "-e", help="Path to expected findings JSON."
+    expected_file: str | None = typer.Option(
+        None, "--expected", "-e", help="Expected findings JSON (defaults to the bundled dataset)."
     ),
     baseline_file: str = typer.Option(
         "benchmark_baseline.json", "--baseline", "-b", help="Path to benchmark baseline JSON."
@@ -353,7 +364,7 @@ def regenerate_fixes(
     ),
     db_path: str = typer.Option("data/a11y_audit.db", "--db", help="Path to sqlite DB."),
 ) -> None:
-    """Regenerate compliant remediation advice and live Playwright re-scan verification."""
+    """Regenerate fix advice and verify isolated captured-page previews."""
     import sqlite3
 
     from .remediation.templates import regenerate_scan_remediations

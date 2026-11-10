@@ -1,6 +1,8 @@
 """Tests for expanded deterministic WCAG 2.2 checks, Jira CSV, and Manual Review Queue."""
 
 import csv
+import json
+import sqlite3
 from unittest.mock import MagicMock
 
 import pytest
@@ -175,6 +177,127 @@ def test_bypass_blocks_missing_fail(mem_db):
     assert len(results) == 1
     assert results[0]["rule_id"] == SKIP_LINK
     assert results[0]["result"] == "FAIL"
+
+
+def test_bypass_blocks_browser_failure_is_persisted_without_false_result(
+    mem_db: tuple[sqlite3.Connection, int, int],
+) -> None:
+    """A failed browser inspection records uncertainty without inventing evidence."""
+    conn, _, page_id = mem_db
+    mock_page = MagicMock()
+    error_detail = "synthetic-sensitive-browser-error-detail"
+    mock_page.evaluate.side_effect = RuntimeError(error_detail)
+
+    results = check_bypass_blocks(mock_page, conn=conn, page_id=page_id)
+
+    assert len(results) == 1
+    assert results[0]["result"] == "INCONCLUSIVE"
+    assert results[0]["selector"] == ""
+    assert results[0]["evidence_ids"] == []
+    assert "finding_id" not in results[0]
+    row = conn.execute(
+        "SELECT rule_id, criterion, result, confidence, detail FROM check_results "
+        "WHERE page_id = ?",
+        (page_id,),
+    ).fetchone()
+    assert row["rule_id"] == SKIP_LINK
+    assert row["criterion"] == "2.4.1"
+    assert row["result"] == "NEEDS_REVIEW"
+    assert row["confidence"] is None
+    assert "Manual verification" in json.loads(row["detail"])["description"]
+    assert error_detail not in row["detail"]
+    assert error_detail not in json.dumps(results)
+    assert conn.execute("SELECT COUNT(*) FROM findings").fetchone()[0] == 0
+    assert conn.execute("SELECT COUNT(*) FROM evidence").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        None,
+        {},
+        [],
+        "unexpected browser result",
+        {"interactiveCount": 0},
+        {
+            "hasSkipLink": False,
+            "hasMain": False,
+            "hasNav": False,
+            "hasH1": False,
+            "hasHeader": False,
+            "interactiveCount": -1,
+        },
+        {
+            "hasSkipLink": False,
+            "hasMain": False,
+            "hasNav": False,
+            "hasH1": False,
+            "hasHeader": False,
+            "interactiveCount": False,
+        },
+        {
+            "hasSkipLink": False,
+            "hasMain": False,
+            "hasNav": False,
+            "hasH1": False,
+            "interactiveCount": 0,
+        },
+    ],
+    ids=[
+        "missing",
+        "empty-mapping",
+        "list",
+        "text",
+        "missing-observations",
+        "negative-count",
+        "boolean-count",
+        "missing-header-observation",
+    ],
+)
+def test_bypass_blocks_unusable_payload_is_inconclusive(
+    mem_db: tuple[sqlite3.Connection, int, int], payload: object
+) -> None:
+    """Absent or malformed observations cannot establish a pass or failure."""
+    conn, _, page_id = mem_db
+    mock_page = MagicMock()
+    mock_page.evaluate.return_value = payload
+
+    results = check_bypass_blocks(mock_page, conn=conn, page_id=page_id)
+
+    assert results[0]["result"] == "INCONCLUSIVE"
+    rows = conn.execute(
+        "SELECT result FROM check_results WHERE page_id = ?", (page_id,)
+    ).fetchall()
+    assert [row["result"] for row in rows] == ["NEEDS_REVIEW"]
+    assert conn.execute("SELECT COUNT(*) FROM findings").fetchone()[0] == 0
+
+
+def test_bypass_blocks_observed_minimal_page_still_passes(
+    mem_db: tuple[sqlite3.Connection, int, int],
+) -> None:
+    """A successful empty-page observation remains distinct from inspection failure."""
+    conn, _, page_id = mem_db
+    mock_page = MagicMock()
+    mock_page.evaluate.return_value = {
+        "hasSkipLink": False,
+        "skipLinkHtml": "",
+        "hasMain": False,
+        "hasNav": False,
+        "hasHeader": False,
+        "hasH1": False,
+        "interactiveCount": 0,
+    }
+
+    results = check_bypass_blocks(mock_page, conn=conn, page_id=page_id)
+
+    assert results[0]["result"] == "PASS"
+    assert "No repeated navigation" in results[0]["detail"]["description"]
+    row = conn.execute(
+        "SELECT result, confidence FROM check_results WHERE page_id = ?", (page_id,)
+    ).fetchone()
+    assert row["result"] == "PASS"
+    assert row["confidence"] == 1.0
+    assert conn.execute("SELECT COUNT(*) FROM findings").fetchone()[0] == 0
 
 
 def test_export_jira_csv(tmp_path):

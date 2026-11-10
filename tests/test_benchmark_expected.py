@@ -32,12 +32,19 @@ GDS_CATEGORIES = {
 
 
 def test_expected_findings_file_exists():
-    """Verify that expected_findings.json exists on disk."""
-    assert Path("expected_findings.json").exists(), "Missing expected_findings.json at root"
+    """Verify canonical and mirrored benchmark data exist without requiring a root copy."""
     assert EXPECTED_FINDINGS_PATH.exists(), f"Missing {EXPECTED_FINDINGS_PATH}"
     # Also verify eval/expected_findings.json fallback/mirror exists
     mirror_path = Path("eval/expected_findings.json")
     assert mirror_path.exists(), "Missing eval/expected_findings.json mirror"
+
+
+def test_default_findings_load_without_optional_root_copy(tmp_path, monkeypatch):
+    """The default benchmark resolves its canonical data when a root copy is absent."""
+    monkeypatch.setattr(
+        "a11y_audit.benchmark.ROOT_FINDINGS_PATH", tmp_path / "missing-root-copy.json"
+    )
+    assert len(load_expected_findings()) == 142
 
 
 def test_expected_findings_count_and_schema():

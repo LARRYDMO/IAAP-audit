@@ -1,0 +1,246 @@
+{
+  "scan": {
+    "id": 1,
+    "status": "completed",
+    "created_at": "2026-11-09 22:32:11",
+    "runtime_seconds": 907.8217078000016
+  },
+  "manifest_exit": 0,
+  "performance": {
+    "crawl_seconds": 64.14,
+    "browser_init_seconds": 0.81,
+    "axe_core_seconds": 7.31,
+    "custom_heuristics_seconds": 84.67,
+    "evidence_capture_seconds": 7.63,
+    "ai_init_seconds": 0.0,
+    "ai_inference_seconds": 634.41,
+    "aggregation_dedup_seconds": 2.44,
+    "recommendation_seconds": 434.79,
+    "report_generation_seconds": 18.71,
+    "report_html_seconds": 0.31,
+    "report_pdf_seconds": 9.2,
+    "report_json_seconds": 0.12,
+    "database_commit_seconds": 6.04,
+    "page_navigation_seconds": 79.12,
+    "screenshot_seconds": 5.84,
+    "total_seconds": 908.29,
+    "ai_call_count": 101,
+    "ai_cache_lookups": 67,
+    "ai_cache_hits": 21,
+    "ai_cache_misses": 46,
+    "ai_requests_sent": 92,
+    "ai_successful_responses": 0,
+    "ai_total_prompts": 67,
+    "ai_timeouts": 0,
+    "ai_retries": 92,
+    "ai_failures": 46,
+    "ai_model_latency_seconds": 0.0,
+    "ai_suggestions_generated": 61,
+    "ai_suggestions_displayed": 61
+  },
+  "ai_runs": [],
+  "ai_cache_count": 0,
+  "check_status_counts": [
+    {
+      "result": "AI_ERROR",
+      "count": 1
+    },
+    {
+      "result": "FAIL",
+      "count": 44
+    },
+    {
+      "result": "NEEDS_REVIEW",
+      "count": 147
+    },
+    {
+      "result": "NOT_APPLICABLE",
+      "count": 213
+    },
+    {
+      "result": "NOT_TESTED",
+      "count": 10
+    },
+    {
+      "result": "PASS",
+      "count": 533
+    }
+  ],
+  "findings_ai_errors": [
+    {
+      "public_id": "A11Y-2060dbc29d",
+      "rule_id": "focus-visible",
+      "status": "AI_ERROR",
+      "triage_verdict": "needs_human"
+    }
+  ],
+  "failed_wrapper_operations": {
+    "triage_finding": 1,
+    "classify_image_purpose": 45
+  },
+  "recommendation_timeout_warnings": 5,
+  "scan_log_last_written_utc": "2026-11-09T22:47:20.662653+00:00",
+  "ollama_post_chat_response_count_in_scan_window": 102,
+  "ollama_http_status_counts": {
+    "404": 92,
+    "499": 3,
+    "500": 2,
+    "200": 5
+  },
+  "ollama_non404_http_events": [
+    {
+      "timestamp_utc": "2026-11-09T22:40:45+00:00",
+      "status": 499,
+      "elapsed": "1m0s"
+    },
+    {
+      "timestamp_utc": "2026-11-09T22:41:48+00:00",
+      "status": 499,
+      "elapsed": "1m0s"
+    },
+    {
+      "timestamp_utc": "2026-11-09T22:42:50+00:00",
+      "status": 499,
+      "elapsed": "1m0s"
+    },
+    {
+      "timestamp_utc": "2026-11-09T22:43:53+00:00",
+      "status": 500,
+      "elapsed": "1m0s"
+    },
+    {
+      "timestamp_utc": "2026-11-09T22:44:55+00:00",
+      "status": 500,
+      "elapsed": "1m0s"
+    },
+    {
+      "timestamp_utc": "2026-11-09T22:45:47+00:00",
+      "status": 200,
+      "elapsed": "49.7s"
+    },
+    {
+      "timestamp_utc": "2026-11-09T22:46:04+00:00",
+      "status": 200,
+      "elapsed": "14.54s"
+    },
+    {
+      "timestamp_utc": "2026-11-09T22:46:21+00:00",
+      "status": 200,
+      "elapsed": "14.76s"
+    },
+    {
+      "timestamp_utc": "2026-11-09T22:46:44+00:00",
+      "status": 200,
+      "elapsed": "20.3s"
+    },
+    {
+      "timestamp_utc": "2026-11-09T22:47:00+00:00",
+      "status": 200,
+      "elapsed": "4.87ms"
+    }
+  ],
+  "artifact": "ai_execution_review.json",
+  "review_status": "completed",
+  "reviewed_at_utc": "2026-11-09T22:48:55.975543+00:00",
+  "scope": "Completed current-config live AI scan; read-only database/artifact/runtime log inspection. No additional model or website requests by this reviewer. Separate sequential probes are outside this scan window.",
+  "model_configuration": {
+    "text_model": "qwen2.5:7b",
+    "vision_model": "qwen2.5vl:7b",
+    "vision_model_installed": false,
+    "installed_models": [
+      "gemma4:e2b-it-qat",
+      "qwen2.5-coder:1.5b-base",
+      "qwen3:8b",
+      "qwen2.5:7b"
+    ],
+    "service_version": "0.40.15"
+  },
+  "request_reconciliation": {
+    "wrapper_attempts_all_missing_vision_http_404": 92,
+    "wrapper_failed_operations": 46,
+    "recommendation_logical_calls": 9,
+    "recommendation_http_responses": {
+      "499": 3,
+      "500": 2,
+      "200": 4
+    },
+    "model_unload_control_http_200": 1,
+    "all_observed_post_chat_responses_in_scan_window": 102,
+    "profile_ai_call_count": 101,
+    "profile_ai_requests_sent": 92,
+    "schema_observation_note": "ai_runs and successful_responses cover wrapper calls only. Direct recommendation response schemas are not persisted, so HTTP200 is distinguished from independently audited structured model success."
+  },
+  "observed_defects": [
+    {
+      "id": "AI-EXEC-001",
+      "summary": "Missing configured vision model is retried for every candidate group without an availability preflight or short circuit.",
+      "evidence": {
+        "missing_model": "qwen2.5vl:7b",
+        "failed_operations": 46,
+        "http_404_attempts": 92,
+        "wrapper_ai_wall_seconds": 199.62,
+        "successful_wrapper_responses": 0
+      }
+    },
+    {
+      "id": "AI-EXEC-002",
+      "summary": "Vision-classified/suggestion counters count fallback review outcomes as classifications and suggestions.",
+      "evidence": {
+        "reported_vision_classified": 61,
+        "reported_suggestions_generated": 61,
+        "reported_suggestions_displayed": 61,
+        "actual_model_tagged_image_rows_needing_human_at_confidence_zero": 61,
+        "successful_wrapper_responses": 0
+      }
+    },
+    {
+      "id": "AI-EXEC-003",
+      "summary": "Telemetry mixes logical/grouped reuse with HTTP requests and omits failed-call latency and recommendation timeouts.",
+      "evidence": {
+        "cache_hits_reported": 21,
+        "persisted_ai_decisions": 0,
+        "persisted_ai_runs": 0,
+        "ai_retries_reported": 92,
+        "actual_extra_wrapper_retry_attempts": 46,
+        "ai_timeouts_reported": 0,
+        "recommendation_timeout_warnings": 5,
+        "summed_model_latency_seconds": 0.0,
+        "ai_wall_seconds": 634.41
+      }
+    },
+    {
+      "id": "AI-EXEC-004",
+      "summary": "Missing-model triage error replaces an original heuristic FAIL with AI_ERROR, reducing open issue totals without resolving the defect.",
+      "evidence": {
+        "finding_id": "A11Y-2060dbc29d",
+        "rule_id": "focus-visible",
+        "final_finding_status": "AI_ERROR",
+        "linked_check_result": "AI_ERROR",
+        "logged_open_issues_before": 10,
+        "logged_open_issues_after": 8,
+        "code_rule_false_positive_count": 1,
+        "successful_model_resolutions": 0
+      }
+    },
+    {
+      "id": "AI-EXEC-005",
+      "summary": "Configured total scan budget does not bound the AI/recommendation stages.",
+      "evidence": {
+        "configured_total_budget_seconds": 600,
+        "observed_total_seconds": 908.29,
+        "overrun_seconds": 308.29,
+        "exit_code": 0
+      }
+    }
+  ],
+  "service_diagnostics": {
+    "runtime_log_artifact": "qa/ollama_log_review.json",
+    "process_artifact": "qa/ollama_process_review.json",
+    "current_gpu": "NVIDIA GeForce GTX1660Ti,6GiBVRAM",
+    "system_memory_reported": "15.8GiB",
+    "cold_load_cancellation_observed": true,
+    "runner_start_after_latest_reload_seconds": 39.74,
+    "explicit_oom_established": false,
+    "interpretation": "Repeated60s client cancellation aborted earlier cold loads; the later runner started and eventually produced4 successful HTTP responses. Exact predictive accuracy is not established by transport success."
+  }
+}

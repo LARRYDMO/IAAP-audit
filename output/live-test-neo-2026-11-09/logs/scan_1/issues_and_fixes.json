@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 11,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 147,
+      "NOT_TESTED": 10
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 1,
+      "NOT_TESTED": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-dfd6475a1d",
+      "scope": "page",
+      "rule_id": "color-contrast",
+      "criterion": "1.4.3",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Elements must meet minimum color contrast ratio thresholds",
+      "description": "Element 'h2.dogood' text (#0d1220) has insufficient contrast ratio of 1.08:1 against background (#000614), failing the required 3.0:1 threshold.",
+      "selector": "h2.dogood",
+      "affected_urls": [
+        "https://www.neo.group/"
+      ],
+      "recommendation": "Update the text color of 'h2.dogood' (matches 1 element on page) from #0d1220 to #40599D (achieved contrast ratio: 3.02:1 vs background #000614, meets or exceeds 3.0:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #0d1220.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "PASS",
+        "verification_status": "VERIFIED",
+        "verified_by_rescan": true,
+        "details": "Browser preview only; website source was not changed. Before: FAIL, After: PASS. Color set to #40599D. Re-scan verified contrast ratio 3.02:1 meets required 3.0:1 threshold (margin >= 3.0).",
+        "selector": "h2.dogood"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-2060dbc29d",
+      "scope": "page",
+      "rule_id": "focus-visible",
+      "criterion": "2.4.7",
+      "detection_status": "FAIL",
+      "count": 5,
+      "title": "Missing visible focus indicator",
+      "description": "Interactive form control 'input[name=\"email\"]' lacks a visible focus indicator when receiving keyboard focus. (affects 5 URLs)",
+      "selector": "input[name=\"email\"]",
+      "affected_urls": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers"
+      ],
+      "recommendation": "Add visible focus indicator styling using ':focus-visible' (outline: 2px solid #005a9c; outline-offset: 2px;) when 'input[name=\"email\"]' (matches 1 element on page) receives keyboard focus (outline color #005a9c achieves >= 3:1 contrast against backgrounds).",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. The recorded selector matched 2 elements; exactly one is required.",
+        "selector": "input[name=\"email\"]"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-2b0416ebb7",
+      "scope": "page",
+      "rule_id": "form-field-multiple-labels",
+      "criterion": "3.3.2",
+      "detection_status": "FAIL",
+      "count": 5,
+      "title": "Form control missing accessible label or instructions",
+      "description": "Element 'input[name=\"email\"]' fails form-field-multiple-labels: Form control missing accessible label or instructions. (affects 5 URLs)",
+      "selector": "input[name=\"email\"]",
+      "affected_urls": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers"
+      ],
+      "recommendation": "Manual fix required: Associate 'input[name=\"email\"]' with an explicit <label> element or provide an aria-label attribute.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. The recorded selector matched 2 elements; exactly one is required.",
+        "selector": "input[name=\"email\"]"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-7e0597658c",
+      "scope": "page",
+      "rule_id": "alt-text-quality",
+      "criterion": "1.1.1",
+      "detection_status": "FAIL",
+      "count": 9,
+      "title": "Interactive image has empty alt text",
+      "description": "Interactive control 'img.logo.nophone' contains an image that has empty alt text (alt=''), leaving destination unannounced to assistive technologies. (affects 5 URLs)",
+      "selector": "img.logo.nophone",
+      "affected_urls": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers"
+      ],
+      "recommendation": "Provide purposeful alt text describing the control's destination or function (e.g., alt=\"Neo Group home\").",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "PASS",
+        "verification_status": "VERIFIED",
+        "verified_by_rescan": true,
+        "details": "Browser preview only; website source was not changed. Before: FAIL, After: PASS. Alt text set to 'Neo Group home'. Re-scan verified purposeful accessible name.",
+        "selector": "img.logo.nophone"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-a87298cfbd",
+      "scope": "page",
+      "rule_id": "alt-text-quality",
+      "criterion": "1.1.1",
+      "detection_status": "FAIL",
+      "count": 5,
+      "title": "Interactive image has empty alt text",
+      "description": "Primary navigation toggle ('#menu') has empty alt text (alt=''), completely blocking navigation access for screen reader and speech input users. (affects 5 URLs)",
+      "selector": "#menu",
+      "affected_urls": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers"
+      ],
+      "recommendation": "Provide purposeful alt text describing the control's destination or function (e.g., alt=\"Open navigation menu\").",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "PASS",
+        "verification_status": "VERIFIED",
+        "verified_by_rescan": true,
+        "details": "Browser preview only; website source was not changed. Before: FAIL, After: PASS. Alt text set to 'Open navigation menu'. Re-scan verified purposeful accessible name.",
+        "selector": "#menu"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-956e614c64",
+      "scope": "page",
+      "rule_id": "color-alone",
+      "criterion": "1.4.1",
+      "detection_status": "FAIL",
+      "count": 4,
+      "title": "Link indistinguishable from surrounding text",
+      "description": "Link 'Discover Our Story' in navigation lacks an underline or non-color interactive cues.",
+      "selector": "a[href=\"/about-us\"]",
+      "affected_urls": [
+        "https://www.neo.group/"
+      ],
+      "recommendation": "Add an underline or border to the inline link scoped to 'a[href=\"/about-us\"]' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. The recorded selector matched 4 elements; exactly one is required.",
+        "selector": "a[href=\"/about-us\"]"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-bd35587702",
+      "scope": "page",
+      "rule_id": "alt-text-quality",
+      "criterion": "1.1.1",
+      "detection_status": "FAIL",
+      "count": 5,
+      "title": "Interactive image has empty alt text",
+      "description": "Secondary/supplementary navigation link; lacks accessible name but alternative pathways exist and core site task completion is not blocked (P3 / MEDIUM). (affects 2 URLs)",
+      "selector": "img:nth-of-type(1)",
+      "affected_urls": [
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/careers"
+      ],
+      "recommendation": "Provide purposeful alt text describing the control's destination or function (e.g., alt=\"LinkedIn company profile\").",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. The recorded selector matched 19 elements; exactly one is required.",
+        "selector": "img:nth-of-type(1)"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-af0c50f2e2",
+      "scope": "page",
+      "rule_id": "alt-text-quality",
+      "criterion": "1.1.1",
+      "detection_status": "FAIL",
+      "count": 5,
+      "title": "Interactive image has empty alt text",
+      "description": "Secondary/supplementary navigation link; lacks accessible name but alternative pathways exist and core site task completion is not blocked (P3 / MEDIUM). (affects 2 URLs)",
+      "selector": "img:nth-of-type(1)",
+      "affected_urls": [
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards"
+      ],
+      "recommendation": "Provide purposeful alt text describing the control's destination or function (e.g., alt=\"LinkedIn company profile\").",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. The recorded selector matched 17 elements; exactly one is required.",
+        "selector": "img:nth-of-type(1)"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-24923eb8a5",
+      "scope": "page",
+      "rule_id": "alt-text-quality",
+      "criterion": "1.1.1",
+      "detection_status": "FAIL",
+      "count": 3,
+      "title": "Interactive image has empty alt text",
+      "description": "Secondary/supplementary navigation link; lacks accessible name but alternative pathways exist and core site task completion is not blocked (P3 / MEDIUM).",
+      "selector": "img:nth-of-type(1)",
+      "affected_urls": [
+        "https://www.neo.group/awards"
+      ],
+      "recommendation": "Provide purposeful alt text describing the control's destination or function (e.g., alt=\"LinkedIn company profile\").",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. The recorded selector matched 13 elements; exactly one is required.",
+        "selector": "img:nth-of-type(1)"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-2d0bbaf9b9",
+      "scope": "page",
+      "rule_id": "alt-text-quality",
+      "criterion": "1.1.1",
+      "detection_status": "FAIL",
+      "count": 3,
+      "title": "Interactive image has empty alt text",
+      "description": "Secondary/supplementary navigation link; lacks accessible name but alternative pathways exist and core site task completion is not blocked (P3 / MEDIUM).",
+      "selector": "img:nth-of-type(1)",
+      "affected_urls": [
+        "https://www.neo.group/careers"
+      ],
+      "recommendation": "Provide purposeful alt text describing the control's destination or function (e.g., alt=\"LinkedIn company profile\").",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. The recorded selector matched 15 elements; exactly one is required.",
+        "selector": "img:nth-of-type(1)"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-5fa17454d6",
+      "scope": "scan",
+      "rule_id": "consistent-help",
+      "criterion": "3.2.6",
+      "detection_status": "NEEDS_REVIEW",
+      "count": 5,
+      "title": "Help mechanism placement requires review",
+      "description": "Help mechanisms detected across pages with differing landmark placements or orders. (affects 5 URLs)",
+      "selector": ":root",
+      "affected_urls": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers"
+      ],
+      "recommendation": "",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NOT_TESTED",
+        "verification_status": "UNVERIFIED",
+        "verified_by_rescan": null
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import sqlite3
 from typing import Any
 
 from ._common import persist_result
+from .cross_page import SKIP_LINK_INSPECTION
 from .rules import (
     AUDIO_CONTROL,
     CHARACTER_KEY_SHORTCUTS,
@@ -1515,52 +1516,68 @@ def check_bypass_blocks(
     page: Any,
     conn: sqlite3.Connection | None = None,
     page_id: int | None = None,
+    max_focusables: int = 5,
 ) -> list[dict[str, Any]]:
     """Check for skip link, landmark regions, or heading structure to bypass blocks (WCAG 2.4.1)."""
     try:
-        info = page.evaluate(
-            """() => {
-                const links = [...document.querySelectorAll('a[href^="#"]')];
-                const skipLink = links.find(a => {
-                    const txt = (a.innerText || '').toLowerCase();
-                    const href = a.getAttribute('href') || '';
-                    return (
-                        txt.includes('skip') ||
-                        txt.includes('main content') ||
-                        href === '#main' ||
-                        href === '#content'
-                    );
-                });
-
-                const hasMain = !!document.querySelector('main, [role="main"]');
-                const hasNav = !!document.querySelector('nav, [role="navigation"]');
-                const hasHeader = !!document.querySelector('header, [role="banner"]');
-                const hasH1 = !!document.querySelector('h1, [role="heading"][aria-level="1"]');
-                const interactiveCount = document.querySelectorAll(
-                    'a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
-                ).length;
-
-                return {
-                    hasSkipLink: !!skipLink,
-                    skipLinkHtml: skipLink ? skipLink.outerHTML.slice(0, 150) : '',
-                    hasMain,
-                    hasNav,
-                    hasHeader,
-                    hasH1,
-                    interactiveCount
-                };
-            }"""
-        ) or {}
+        info = page.evaluate(SKIP_LINK_INSPECTION, max_focusables)
     except Exception:
-        info = {
-            "hasSkipLink": False,
-            "skipLinkHtml": "",
-            "hasMain": False,
-            "hasNav": False,
-            "hasHeader": False,
-            "hasH1": False,
-            "interactiveCount": 0,
-        }
+        info = None
+
+    valid_info = (
+        isinstance(info, dict)
+        and all(
+            isinstance(info.get(field), bool)
+            for field in ("hasSkipLink", "hasMain", "hasNav", "hasH1")
+        )
+        and isinstance(info.get("hasHeader", False), bool)
+        and isinstance(info.get("skipLinkHtml", ""), str)
+        and (
+            "interactiveCount" not in info
+            or (
+                type(info["interactiveCount"]) is int
+                and info["interactiveCount"] >= 0
+                and isinstance(info.get("hasHeader"), bool)
+            )
+        )
+    )
+    if not valid_info:
+        return [
+            persist_result(
+                conn,
+                page_id,
+                rule_id=SKIP_LINK,
+                criterion="2.4.1",
+                result="INCONCLUSIVE",
+                detail={
+                    "title": "Bypass mechanism could not be evaluated",
+                    "description": (
+                        "Browser inspection did not return usable bypass-block evidence. "
+                        "Manual verification is required."
+                    ),
+                },
+            )
+        ]
+
+    if info.get("skipLinkState") in ("PASS", "FAIL", "INCONCLUSIVE"):
+        return [
+            persist_result(
+                conn,
+                page_id,
+                rule_id=SKIP_LINK,
+                criterion="2.4.1",
+                result=info["skipLinkState"],
+                selector=info.get("skipLinkSelector", ""),
+                dom_snippet=info.get("skipLinkHtml"),
+                detail={
+                    "title": "Bypass mechanism inspection",
+                    "description": info.get("reason", "Bypass mechanism needs manual review."),
+                    "has_skip_link": info["hasSkipLink"],
+                    "has_main_landmark": info["hasMain"],
+                    "has_nav_landmark": info["hasNav"],
+                },
+            )
+        ]
 
     # If the page has no navigation or header landmarks and very few interactive controls,
     # there are no repeated blocks of content that require a bypass mechanism.

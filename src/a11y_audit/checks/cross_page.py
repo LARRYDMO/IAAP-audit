@@ -22,6 +22,95 @@ LANDMARK_ROLES = {
     "region",
 }
 
+SKIP_LINK_INSPECTION = r"""(limit = 5) => {
+  limit = Number.isInteger(limit) && limit >= 0 ? limit : 5;
+  const excludedRegions = 'nav,header,[role="navigation"],[role="banner"]';
+  const headingSelector = 'h1,h2,h3,h4,h5,h6,[role="heading"][aria-level]';
+  const rendered = (element) => {
+    if (!element || element.closest('[hidden],[inert],[aria-hidden="true"]')) return false;
+    const style = getComputedStyle(element);
+    return style.display !== 'none' && !['hidden', 'collapse'].includes(style.visibility)
+      && element.getClientRects().length > 0;
+  };
+  const tabbable = (element) => rendered(element) && element.tabIndex >= 0
+    && !element.matches(':disabled');
+  const controls = [...document.querySelectorAll(
+    'a[href],button,input:not([type="hidden"]),select,textarea,[tabindex]'
+  )];
+  const tabOrder = controls.filter(tabbable).sort((left, right) => {
+    const leftOrder = left.tabIndex > 0 ? left.tabIndex : Infinity;
+    const rightOrder = right.tabIndex > 0 ? right.tabIndex : Infinity;
+    return leftOrder === rightOrder ? 0 : leftOrder - rightOrder;
+  });
+  const contentTarget = (element) => rendered(element)
+    && !element.closest(excludedRegions)
+    && (element.matches('main,[role="main"],' + headingSelector)
+      || /^(main|content)(?:$|[-_])/i.test(element.id));
+  const hasMain = [...document.querySelectorAll('main,[role="main"]')].some(rendered);
+  const hasNav = [...document.querySelectorAll('nav,[role="navigation"]')].some(rendered);
+  const hasHeader = [...document.querySelectorAll('header,[role="banner"]')].some(rendered);
+  const hasH1 = [...document.querySelectorAll('h1,[role="heading"][aria-level="1"]')]
+    .some(rendered);
+  const alternative = [...document.querySelectorAll('main,[role="main"],' + headingSelector)]
+    .some(contentTarget);
+  const base = {hasMain, hasNav, hasHeader, hasH1, interactiveCount: tabOrder.length};
+  const output = (state, reason, candidate = null, verified = false) => ({
+    ...base, state, skipLinkState: state, reason, hasSkipLink: verified,
+    skipLinkHtml: candidate ? candidate.outerHTML.slice(0, 400) : '',
+    skipLinkSelector: candidate
+      ? (candidate.id ? '#' + CSS.escape(candidate.id)
+        : 'a[href="' + CSS.escape(candidate.getAttribute('href')) + '"]') : ''
+  });
+  let broken = null;
+  for (const link of document.querySelectorAll('a[href^="#"]')) {
+    const href = link.getAttribute('href');
+    let targetId;
+    try { targetId = decodeURIComponent(href.slice(1)); }
+    catch { targetId = href.slice(1); }
+    const target = document.getElementById(targetId);
+    const text = [link.textContent, link.getAttribute('aria-label'), link.getAttribute('title')]
+      .filter(Boolean).join(' ');
+    const intended = /\b(skip|bypass)\b|\b(main|primary)\s+content\b/i.test(text);
+    const mainDestination = target && target.matches('main,[role="main"]');
+    if (!intended && !mainDestination && !/^(main|content)(?:$|[-_])/i.test(targetId)) continue;
+    const tabIndex = tabOrder.indexOf(link);
+    const preceding = tabOrder.filter(control =>
+      control.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).length;
+    if ((tabIndex >= 0 ? tabIndex : preceding) >= limit) continue;
+    let reason = '';
+    let uncertain = false;
+    if (!target) reason = 'Skip-link target does not exist.';
+    else if (!contentTarget(target)) {
+      reason = 'Skip-link target is not visible main content or a content heading.';
+      uncertain = true;
+    } else if (!tabbable(link)) reason = 'Skip link is not keyboard focusable.';
+    else {
+      const previous = document.activeElement;
+      link.focus();
+      const focused = document.activeElement === link && rendered(link);
+      if (previous && typeof previous.focus === 'function') previous.focus();
+      if (document.activeElement === link && previous !== link) link.blur();
+      if (focused) return output(
+        'PASS', 'An early keyboard-focusable skip link points to visible main content.', link, true
+      );
+      reason = 'Skip link could not receive keyboard focus.';
+    }
+    if (!broken) broken = {link, reason, uncertain};
+  }
+  if (!hasNav && !hasHeader && tabOrder.length <= 3) {
+    return output('PASS', 'No navigation or header blocks requiring bypass were observed.');
+  }
+  if (broken) return output(
+    alternative || broken.uncertain ? 'INCONCLUSIVE' : 'FAIL',
+    broken.reason + (alternative ? ' Alternative main or heading evidence needs review.' : ''),
+    broken.link
+  );
+  return output('INCONCLUSIVE', alternative
+    ? 'Main or heading evidence exists, but no early working skip link was verified.'
+    : 'No early working skip link or clear content bypass was verified.');
+}"""
+
 
 def check_skip_link(
     page: Any,
@@ -30,52 +119,7 @@ def check_skip_link(
     max_focusables: int = 5,
 ) -> list[dict[str, Any]]:
     """Check an early focusable skip link and its same-document target."""
-    result = page.evaluate(
-        """(limit) => {
-          const selector = 'a[href^="#"]';
-          const links = [...document.querySelectorAll(selector)];
-          const focusable = links.filter((link) => {
-            const index = [...document.querySelectorAll(
-              'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])'
-            )].indexOf(link);
-            return index >= 0 && index < limit;
-          });
-          const candidate = focusable[0];
-          if (!candidate) {
-            const main = document.querySelector(
-              'main, [role="main"], [role="banner"], [role="navigation"], ' +
-              '[role="complementary"], [role="contentinfo"], h1,h2,h3,h4,h5,h6'
-            );
-            return {
-              state: main ? "PASS" : "INCONCLUSIVE",
-              reason: main ? "No skip link, but main content landmarks and headings exist."
-                : "No early skip link or clear main content target was found."
-            };
-          }
-          const targetId = candidate.getAttribute("href").slice(1);
-          const target = document.getElementById(targetId);
-          const targetRole = target && (
-            target.tagName.toLowerCase() === "main" ||
-            ["H1","H2","H3","H4","H5","H6"].includes(target.tagName) ||
-            ["main","banner","navigation","complementary","contentinfo","region"]
-              .includes(target.getAttribute("role"))
-          );
-          if (!target) return {state: "FAIL", reason: "Skip-link target does not exist."};
-          if (!targetRole) {
-            return {
-              state: "INCONCLUSIVE",
-              reason: "Target exists but is not a clear landmark or heading."
-            };
-          }
-          candidate.focus();
-          return {
-            state: document.activeElement === candidate ? "PASS" : "FAIL",
-            reason: document.activeElement === candidate
-              ? "Early skip link focuses successfully." : "Skip link is not focusable."
-          };
-        }""",
-        max_focusables,
-    )
+    result = page.evaluate(SKIP_LINK_INSPECTION, max_focusables)
     return [
         persist_result(
             conn,
@@ -83,6 +127,8 @@ def check_skip_link(
             rule_id=SKIP_LINK,
             criterion="2.4.1",
             result=result["state"],
+            selector=result.get("skipLinkSelector", ""),
+            dom_snippet=result.get("skipLinkHtml"),
             detail={"title": "Skip link", "description": result["reason"]},
         )
     ]

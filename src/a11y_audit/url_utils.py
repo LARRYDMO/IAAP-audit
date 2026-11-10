@@ -83,7 +83,8 @@ def sanitize_url(url: str | None) -> str:
 
         return path
 
-    netloc = parsed.netloc if parsed.netloc else ""
+    # User information can contain passwords even when the query string is empty.
+    netloc = parsed.netloc.rsplit("@", 1)[-1] if parsed.netloc else ""
     netloc_lower = netloc.lower()
 
     # S3 bucket hostnames: show only sanitized title/filename, not bucket hostname

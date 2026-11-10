@@ -1,0 +1,146 @@
+{
+  "aria_label": {
+    "html": "<button type=\"button\" aria-label=\"Open navigation menu\"><img id=\"menu\" alt=\"\" width=\"24\" height=\"24\"></button>",
+    "results": [
+      {
+        "rule_id": "alt-text-quality",
+        "result": "FAIL",
+        "selector": "#menu",
+        "criterion": "1.1.1",
+        "detail": {
+          "title": "Interactive image has empty alt text",
+          "description": "Image is the sole content of an interactive control (link/button) but has empty alt text (alt=''). Control has no accessible name.",
+          "observed_condition": "alt='' on sole interactive child image",
+          "expected_condition": "Descriptive alt text or aria-label for interactive control",
+          "html": "<img id=\"menu\" alt=\"\" width=\"24\" height=\"24\" data-a11y-image-index=\"0\">",
+          "image_url": "",
+          "alt": "",
+          "dimensions": {
+            "width": 24,
+            "height": 24
+          },
+          "stable_locator": "#menu",
+          "surrounding_text": "",
+          "heading_text": "",
+          "parent_accessible_name": "Open navigation menu",
+          "parent_tag": "button",
+          "parent_href": "",
+          "component_purpose": "button",
+          "reproduction_steps": "1. Inspect '#menu'.\n2. Add descriptive alt text or aria-label to the control."
+        },
+        "evidence_ids": []
+      }
+    ]
+  },
+  "aria_labelledby": {
+    "html": "<span id=\"name\">Open navigation menu</span><button type=\"button\" aria-labelledby=\"name\"><img id=\"menu\" alt=\"\" width=\"24\" height=\"24\"></button>",
+    "results": [
+      {
+        "rule_id": "alt-text-quality",
+        "result": "FAIL",
+        "selector": "#menu",
+        "criterion": "1.1.1",
+        "detail": {
+          "title": "Interactive image has empty alt text",
+          "description": "Image is the sole content of an interactive control (link/button) but has empty alt text (alt=''). Control has no accessible name.",
+          "observed_condition": "alt='' on sole interactive child image",
+          "expected_condition": "Descriptive alt text or aria-label for interactive control",
+          "html": "<img id=\"menu\" alt=\"\" width=\"24\" height=\"24\" data-a11y-image-index=\"0\">",
+          "image_url": "",
+          "alt": "",
+          "dimensions": {
+            "width": 24,
+            "height": 24
+          },
+          "stable_locator": "#menu",
+          "surrounding_text": "",
+          "heading_text": "",
+          "parent_accessible_name": "Open navigation menu",
+          "parent_tag": "button",
+          "parent_href": "",
+          "component_purpose": "button",
+          "reproduction_steps": "1. Inspect '#menu'.\n2. Add descriptive alt text or aria-label to the control."
+        },
+        "evidence_ids": []
+      }
+    ]
+  },
+  "unnamed": {
+    "html": "<button type=\"button\"><img id=\"menu\" alt=\"\" width=\"24\" height=\"24\"></button>",
+    "results": [
+      {
+        "rule_id": "alt-text-quality",
+        "result": "FAIL",
+        "selector": "#menu",
+        "criterion": "1.1.1",
+        "detail": {
+          "title": "Interactive image has empty alt text",
+          "description": "Image is the sole content of an interactive control (link/button) but has empty alt text (alt=''). Control has no accessible name.",
+          "observed_condition": "alt='' on sole interactive child image",
+          "expected_condition": "Descriptive alt text or aria-label for interactive control",
+          "html": "<img id=\"menu\" alt=\"\" width=\"24\" height=\"24\" data-a11y-image-index=\"0\">",
+          "image_url": "",
+          "alt": "",
+          "dimensions": {
+            "width": 24,
+            "height": 24
+          },
+          "stable_locator": "#menu",
+          "surrounding_text": "",
+          "heading_text": "",
+          "parent_accessible_name": "",
+          "parent_tag": "button",
+          "parent_href": "",
+          "component_purpose": "button",
+          "reproduction_steps": "1. Inspect '#menu'.\n2. Add descriptive alt text or aria-label to the control."
+        },
+        "evidence_ids": []
+      }
+    ]
+  },
+  "visible_text": {
+    "html": "<button type=\"button\">Open navigation menu<img id=\"menu\" alt=\"\" width=\"24\" height=\"24\"></button>",
+    "results": [
+      {
+        "rule_id": "alt-text-quality",
+        "result": "NEEDS_REVIEW",
+        "selector": "#menu",
+        "criterion": "1.1.1",
+        "detail": {
+          "title": "Content image has empty alt text",
+          "description": "Image (24x24) has empty alt text (alt='') without explicit decorative role. Verify if image is decorative.",
+          "observed_condition": "alt='' on content image",
+          "expected_condition": "Descriptive alt text or explicit role='presentation'",
+          "html": "<img id=\"menu\" alt=\"\" width=\"24\" height=\"24\" data-a11y-image-index=\"0\">",
+          "screenshot_crop_b64": null,
+          "phash": "",
+          "pixels_captured": false,
+          "capture_method": "canvas/SVG screenshot",
+          "capture_failure_reason": "Captured image crop is blank (uniform flat color or fully transparent)",
+          "byte_size": 128,
+          "is_non_blank": false,
+          "capture_methods_tried": [
+            "canvas/SVG screenshot"
+          ],
+          "image_url": "",
+          "alt": "",
+          "dimensions": {
+            "width": 24,
+            "height": 24
+          },
+          "stable_locator": "#menu",
+          "surrounding_text": "Open navigation menu",
+          "heading_text": "",
+          "parent_accessible_name": "Open navigation menu",
+          "parent_tag": "button",
+          "parent_href": "",
+          "component_purpose": "button",
+          "width": 24,
+          "height": 24,
+          "reproduction_steps": "1. Inspect '#menu'.\n2. Confirm if decorative (add role='presentation') or describe."
+        },
+        "evidence_ids": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,518 @@
+{
+  "generated_at_utc": "2026-11-09T22:50:35.208297+00:00",
+  "overall_status": "FAIL",
+  "summary": {
+    "PASS": 8,
+    "NOT_TESTED": 5,
+    "FAIL": 9
+  },
+  "counts": {
+    "scan_id": 1,
+    "confidence_threshold": 0.85,
+    "evaluation_mode": false,
+    "configured_text_model": "qwen2.5:7b",
+    "configured_vision_model": "qwen2.5vl:7b",
+    "ai_run_records": 0,
+    "ai_run_analyzers": {},
+    "models": [],
+    "ai_final_states": {},
+    "schema_valid_records": 0,
+    "schema_invalid_record_ids": [],
+    "schema_unmapped_record_ids": [],
+    "schema_valid_fallback_record_ids": [],
+    "schema_valid_fresh_records": 0,
+    "malformed_flags": 0,
+    "retried_records": 0,
+    "low_confidence_flags": 0,
+    "evidence_rejected_flags": 0,
+    "cache_hit_records": 0,
+    "page_check_outcomes": {
+      "FAIL": 44,
+      "NEEDS_REVIEW": 147,
+      "PASS": 533,
+      "NOT_APPLICABLE": 213,
+      "AI_ERROR": 1,
+      "NOT_TESTED": 10
+    },
+    "scan_check_outcomes": {
+      "PASS": 3,
+      "NEEDS_REVIEW": 1
+    },
+    "raw_findings": 11,
+    "grouped_report_findings": 6,
+    "prior_named_menu_control_trace": [
+      {
+        "finding_id": "A11Y-a87298cfbd",
+        "selector": "#menu",
+        "source_parent_accessible_name": "Open navigation menu",
+        "packet_accessible_name": "",
+        "packet_parent_link_button_name": "Open navigation menu",
+        "packet_source": "stored_live_packet",
+        "packet_name_preserved": true,
+        "packet_has_image_crop": false,
+        "finding_status": "OPEN",
+        "triage_verdict": "needs_human",
+        "triage_confidence": 0.0,
+        "triage_reason_markers": [
+          "evidence_incomplete",
+          "screenshot_crop_b64",
+          "missing"
+        ],
+        "report_occurrences": [
+          {
+            "priority": "P1",
+            "severity": "CRITICAL",
+            "status": "OPEN"
+          }
+        ]
+      }
+    ],
+    "provider_telemetry": {
+      "attempts": 92,
+      "successful_responses": 0,
+      "failed_tasks": 46,
+      "timeout_attempts": 0,
+      "retries": 92,
+      "report_ai_errors": 1,
+      "report_ai_enabled": false
+    },
+    "log_observations": {
+      "timeout_mentions": 5,
+      "failed_wrapper_tasks": 46,
+      "model_not_found_wrapper_tasks": 46,
+      "missing_model_names": [
+        "qwen2.5vl:7b"
+      ],
+      "direct_remediation_timeout_tasks": 5,
+      "budget_exceeded_mentions": 0
+    },
+    "comparison_with_deterministic_run": {
+      "interpretation": "Descriptive comparison, not an accuracy score; timing, sampling, and DOM can change.",
+      "baseline": {
+        "total_seconds": 296.19,
+        "pages": 5,
+        "grouped_findings": 8,
+        "raw_findings": 11,
+        "criterion_outcomes": {
+          "FAIL": 5,
+          "NOT_APPLICABLE": 9,
+          "PASS": 35,
+          "NEEDS_REVIEW": 4,
+          "NOT_TESTED": 2
+        }
+      },
+      "ai_run": {
+        "total_seconds": 908.29,
+        "pages": 5,
+        "grouped_findings": 6,
+        "raw_findings": 11,
+        "criterion_outcomes": {
+          "FAIL": 4,
+          "NOT_APPLICABLE": 9,
+          "PASS": 35,
+          "NEEDS_REVIEW": 5,
+          "NOT_TESTED": 2
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "check": "scan_ready",
+      "status": "PASS",
+      "details": {
+        "scan_id": 1,
+        "database_status": "completed"
+      }
+    },
+    {
+      "check": "ai_exports_ready",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "check": "persisted_ai_decisions_validate_against_expected_schemas",
+      "status": "NOT_TESTED",
+      "details": "No AI decision/reply records were persisted; schema success is not inferred from an empty table."
+    },
+    {
+      "check": "contextual_confidence_gate",
+      "status": "NOT_TESTED",
+      "details": "No stored contextual AIDecision outcomes are available to assess this gate."
+    },
+    {
+      "check": "rejected_evidence_is_not_decisive",
+      "status": "NOT_TESTED",
+      "details": "No stored contextual AIDecision outcomes are available to assess this gate."
+    },
+    {
+      "check": "model_triage_dismissals_meet_confidence_gate",
+      "status": "NOT_TESTED",
+      "details": "No schema-validated model triage replies were stored."
+    },
+    {
+      "check": "advisory_image_or_failed_capture_is_not_unsupported_pass",
+      "status": "PASS",
+      "details": {
+        "unsupported_check_ids": [],
+        "failed_image_crop_check_ids": [
+          367,
+          555
+        ]
+      }
+    },
+    {
+      "check": "raw_model_output_retention_respects_evaluation_mode",
+      "status": "PASS",
+      "details": {
+        "evaluation_mode": false,
+        "records_retaining_raw_output": 0
+      },
+      "reproduction": "Inspect ai_runs.raw_model_output presence when scans.config_json evaluation_mode is false; do not print content."
+    },
+    {
+      "check": "known_menu_accessible_name_preserved_in_packet",
+      "status": "PASS",
+      "details": [
+        {
+          "finding_id": "A11Y-a87298cfbd",
+          "selector": "#menu",
+          "source_parent_accessible_name": "Open navigation menu",
+          "packet_accessible_name": "",
+          "packet_parent_link_button_name": "Open navigation menu",
+          "packet_source": "stored_live_packet",
+          "packet_name_preserved": true,
+          "packet_has_image_crop": false,
+          "finding_status": "OPEN",
+          "triage_verdict": "needs_human",
+          "triage_confidence": 0.0,
+          "triage_reason_markers": [
+            "evidence_incomplete",
+            "screenshot_crop_b64",
+            "missing"
+          ],
+          "report_occurrences": [
+            {
+              "priority": "P1",
+              "severity": "CRITICAL",
+              "status": "OPEN"
+            }
+          ]
+        }
+      ],
+      "reproduction": "Compare the menu check detail parent_accessible_name with its saved/reconstructed EvidencePacket computed names."
+    },
+    {
+      "check": "known_named_menu_false_positive_corrected_by_ai",
+      "status": "FAIL",
+      "details": {
+        "removed_from_active_report": false,
+        "finding_statuses": [
+          "OPEN"
+        ],
+        "triage_reason_markers": [
+          [
+            "evidence_incomplete",
+            "screenshot_crop_b64",
+            "missing"
+          ]
+        ]
+      },
+      "reproduction": "Track baseline finding A11Y-a87298cfbd/#menu through ai-run DB triage and active report findings; its source control is named Open navigation menu."
+    },
+    {
+      "check": "deterministic_focus_failure_remains_actionable_after_ai_failure",
+      "status": "FAIL",
+      "details": {
+        "representative_findings": [
+          {
+            "finding_id": "A11Y-2060dbc29d",
+            "finding_status": "AI_ERROR",
+            "representative_check_id": 117,
+            "representative_check_result": "AI_ERROR",
+            "retained_deterministic_detail_title": "Missing visible focus indicator",
+            "active_report_present": false,
+            "manual_review_queue_present": false
+          }
+        ],
+        "all_focus_visible_check_outcomes": {
+          "AI_ERROR": 1,
+          "FAIL": 4
+        },
+        "criterion_2_4_7_outcome": "FAIL",
+        "assessment": "This checks loss of the actionable grouped finding/queue and mutation of its representative result. Other page FAIL results and criterion FAIL may remain."
+      },
+      "reproduction": "Compare baseline and AI-run finding A11Y-2060dbc29d, its representative check_result, retained Missing visible focus indicator detail, and report/manual-review inclusion."
+    },
+    {
+      "check": "report_ai_counters_match_final_profile",
+      "status": "FAIL",
+      "details": {
+        "counter_pairs": {
+          "inference_attempts": {
+            "report": 92,
+            "profile": 92
+          },
+          "successful_responses": {
+            "report": 0,
+            "profile": 0
+          },
+          "retried_requests": {
+            "report": 0,
+            "profile": 92
+          },
+          "cache_lookups": {
+            "report": 67,
+            "profile": 67
+          },
+          "cache_hits": {
+            "report": 21,
+            "profile": 21
+          },
+          "cache_misses": {
+            "report": 46,
+            "profile": 46
+          }
+        },
+        "mismatches": [
+          "retried_requests"
+        ]
+      }
+    },
+    {
+      "check": "successful_responses_do_not_exceed_attempts",
+      "status": "PASS",
+      "details": {
+        "successes": 0,
+        "attempts": 92
+      }
+    },
+    {
+      "check": "ai_enabled_disclosure_matches_actual_requests",
+      "status": "FAIL",
+      "details": {
+        "attempts": 92,
+        "report_ai_enabled": false
+      }
+    },
+    {
+      "check": "contextual_or_vision_ai_persisted_a_valid_model_reply",
+      "status": "FAIL",
+      "details": {
+        "successful_response_counter": 0,
+        "fresh_schema_valid_records": 0,
+        "attempts": 92,
+        "timeouts": 0,
+        "failed_tasks": 46
+      }
+    },
+    {
+      "check": "ai_failures_are_disclosed_in_report",
+      "status": "FAIL",
+      "details": {
+        "profile_failed_tasks": 46,
+        "report_ai_errors": 1
+      },
+      "reproduction": "Compare performance_profile.ai_failures with report.ai_metrics.ai_errors and visible review/error disclosure."
+    },
+    {
+      "check": "issue_inventory_is_complete_and_preview_only",
+      "status": "PASS",
+      "details": {
+        "database_findings": 11,
+        "issue_findings": 11
+      }
+    },
+    {
+      "check": "issue_csv_matches_raw_inventory",
+      "status": "PASS",
+      "details": null
+    },
+    {
+      "check": "configured_model_was_available_for_live_ai_requests",
+      "status": "FAIL",
+      "details": {
+        "model_not_found_tasks": 46,
+        "missing_model_names": [
+          "qwen2.5vl:7b"
+        ],
+        "failure_class": "Ollama HTTP404 model not found; these are not schema-invalid model replies."
+      },
+      "reproduction": "Inspect scan.log Validation failed after retry entries for the configured vision model."
+    },
+    {
+      "check": "retry_counter_measures_extra_attempts",
+      "status": "FAIL",
+      "details": {
+        "attempts": 92,
+        "failed_tasks": 46,
+        "expected_extra_attempts": 46,
+        "profile_retry_counter": 92
+      },
+      "reproduction": "For the46 failed two-attempt wrapper tasks,92 attempts comprise46 initial attempts and46 retries."
+    },
+    {
+      "check": "all_ai_timeout_paths_are_counted",
+      "status": "FAIL",
+      "details": {
+        "direct_remediation_timeout_tasks": 5,
+        "profile_ai_timeouts": 0
+      },
+      "reproduction": "Compare timed-out Remediation suggestion failed log entries with performance_profile.ai_timeouts."
+    },
+    {
+      "check": "direct_text_suggestion_schema_success_audit",
+      "status": "NOT_TESTED",
+      "details": {
+        "measurement_status": "NOT_MEASURED",
+        "non_wrapper_call_count_difference": 9,
+        "direct_text_timeout_tasks": 5,
+        "reason": "Direct text suggestions are not recorded in ai_runs, and no accepted-reply counter distinguishes valid suggestions from silent schema fallback. FindingRecommendation.used_fallback is not persisted, and final recommendation text can be overwritten by deterministic templates. HTTP200 responses or report prose do not prove schema acceptance. Separate root-run smoke probes are outside this scan QA."
+      }
+    }
+  ],
+  "suspected_bugs": [
+    {
+      "check": "known_named_menu_false_positive_corrected_by_ai",
+      "status": "FAIL",
+      "details": {
+        "removed_from_active_report": false,
+        "finding_statuses": [
+          "OPEN"
+        ],
+        "triage_reason_markers": [
+          [
+            "evidence_incomplete",
+            "screenshot_crop_b64",
+            "missing"
+          ]
+        ]
+      },
+      "reproduction": "Track baseline finding A11Y-a87298cfbd/#menu through ai-run DB triage and active report findings; its source control is named Open navigation menu."
+    },
+    {
+      "check": "deterministic_focus_failure_remains_actionable_after_ai_failure",
+      "status": "FAIL",
+      "details": {
+        "representative_findings": [
+          {
+            "finding_id": "A11Y-2060dbc29d",
+            "finding_status": "AI_ERROR",
+            "representative_check_id": 117,
+            "representative_check_result": "AI_ERROR",
+            "retained_deterministic_detail_title": "Missing visible focus indicator",
+            "active_report_present": false,
+            "manual_review_queue_present": false
+          }
+        ],
+        "all_focus_visible_check_outcomes": {
+          "AI_ERROR": 1,
+          "FAIL": 4
+        },
+        "criterion_2_4_7_outcome": "FAIL",
+        "assessment": "This checks loss of the actionable grouped finding/queue and mutation of its representative result. Other page FAIL results and criterion FAIL may remain."
+      },
+      "reproduction": "Compare baseline and AI-run finding A11Y-2060dbc29d, its representative check_result, retained Missing visible focus indicator detail, and report/manual-review inclusion."
+    },
+    {
+      "check": "report_ai_counters_match_final_profile",
+      "status": "FAIL",
+      "details": {
+        "counter_pairs": {
+          "inference_attempts": {
+            "report": 92,
+            "profile": 92
+          },
+          "successful_responses": {
+            "report": 0,
+            "profile": 0
+          },
+          "retried_requests": {
+            "report": 0,
+            "profile": 92
+          },
+          "cache_lookups": {
+            "report": 67,
+            "profile": 67
+          },
+          "cache_hits": {
+            "report": 21,
+            "profile": 21
+          },
+          "cache_misses": {
+            "report": 46,
+            "profile": 46
+          }
+        },
+        "mismatches": [
+          "retried_requests"
+        ]
+      }
+    },
+    {
+      "check": "ai_enabled_disclosure_matches_actual_requests",
+      "status": "FAIL",
+      "details": {
+        "attempts": 92,
+        "report_ai_enabled": false
+      }
+    },
+    {
+      "check": "contextual_or_vision_ai_persisted_a_valid_model_reply",
+      "status": "FAIL",
+      "details": {
+        "successful_response_counter": 0,
+        "fresh_schema_valid_records": 0,
+        "attempts": 92,
+        "timeouts": 0,
+        "failed_tasks": 46
+      }
+    },
+    {
+      "check": "ai_failures_are_disclosed_in_report",
+      "status": "FAIL",
+      "details": {
+        "profile_failed_tasks": 46,
+        "report_ai_errors": 1
+      },
+      "reproduction": "Compare performance_profile.ai_failures with report.ai_metrics.ai_errors and visible review/error disclosure."
+    },
+    {
+      "check": "configured_model_was_available_for_live_ai_requests",
+      "status": "FAIL",
+      "details": {
+        "model_not_found_tasks": 46,
+        "missing_model_names": [
+          "qwen2.5vl:7b"
+        ],
+        "failure_class": "Ollama HTTP404 model not found; these are not schema-invalid model replies."
+      },
+      "reproduction": "Inspect scan.log Validation failed after retry entries for the configured vision model."
+    },
+    {
+      "check": "retry_counter_measures_extra_attempts",
+      "status": "FAIL",
+      "details": {
+        "attempts": 92,
+        "failed_tasks": 46,
+        "expected_extra_attempts": 46,
+        "profile_retry_counter": 92
+      },
+      "reproduction": "For the46 failed two-attempt wrapper tasks,92 attempts comprise46 initial attempts and46 retries."
+    },
+    {
+      "check": "all_ai_timeout_paths_are_counted",
+      "status": "FAIL",
+      "details": {
+        "direct_remediation_timeout_tasks": 5,
+        "profile_ai_timeouts": 0
+      },
+      "reproduction": "Compare timed-out Remediation suggestion failed log entries with performance_profile.ai_timeouts."
+    }
+  ],
+  "observations": [
+    "Successful wrapper calls, retry attempts, cache fan-out, and fallback decisions are different populations; ai_runs row count is not asserted equal to HTTP attempts.",
+    "Schema validity and safe review fallback demonstrate pipeline behavior, not accessibility accuracy or model correctness."
+  ],
+  "scope": "Read-only AI-result assessment of isolated stored artifacts; no website/Ollama requests or source/config edits."
+}

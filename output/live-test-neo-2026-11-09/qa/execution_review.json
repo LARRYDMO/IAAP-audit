@@ -1,0 +1,133 @@
+{
+  "generated_at_utc": "2026-11-09T22:17:13.726279+00:00",
+  "scope": "Read-only review of completed live-test artifacts; no additional website requests or source/config changes.",
+  "execution": {
+    "exit_code": 0,
+    "database_scan": {
+      "id": 1,
+      "status": "completed",
+      "runtime_seconds": 296.1332495999959
+    },
+    "profile_total_seconds": 296.19,
+    "total_budget_seconds": 600.0,
+    "within_total_budget": true,
+    "pages": [
+      {
+        "id": 1,
+        "url": "https://www.neo.group/",
+        "status": "completed",
+        "render_quality": "OK"
+      },
+      {
+        "id": 2,
+        "url": "https://www.neo.group/about-us",
+        "status": "completed",
+        "render_quality": "OK"
+      },
+      {
+        "id": 3,
+        "url": "https://www.neo.group/asset-management",
+        "status": "completed",
+        "render_quality": "OK"
+      },
+      {
+        "id": 4,
+        "url": "https://www.neo.group/awards",
+        "status": "completed",
+        "render_quality": "OK"
+      },
+      {
+        "id": 5,
+        "url": "https://www.neo.group/careers",
+        "status": "completed",
+        "render_quality": "OK"
+      }
+    ],
+    "all_pages_completed_with_ok_render": true,
+    "ai_runs": 0,
+    "ai_requests_sent": 0,
+    "ai_call_count": 0,
+    "ai_inference_seconds": 0.0,
+    "navigation_timeouts_with_successful_fallback": [
+      {
+        "stage": "crawler_navigation",
+        "operation": "goto_load_error",
+        "page_url": "https://www.neo.group/careers",
+        "seconds": 30.0139,
+        "detail": "TimeoutError"
+      },
+      {
+        "stage": "crawler_navigation",
+        "operation": "goto_domcontentloaded_fallback",
+        "page_url": "https://www.neo.group/careers",
+        "seconds": 0.8029
+      },
+      {
+        "stage": "scan_navigation",
+        "operation": "goto_load_error",
+        "page_url": "https://www.neo.group/",
+        "seconds": 30.0042,
+        "detail": "TimeoutError"
+      },
+      {
+        "stage": "scan_navigation",
+        "operation": "goto_domcontentloaded_fallback",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.702
+      }
+    ]
+  },
+  "observed_limitations": [
+    {
+      "item": "Per-page budget is advisory, not a cancellation deadline. The first page exceeded60s and logged the overrun.",
+      "per_page_budget_seconds": 60.0,
+      "over_budget_pages": [
+        {
+          "page_url": "https://www.neo.group/",
+          "page_id": 1,
+          "navigation_seconds": 30.935,
+          "total_seconds": 61.667
+        }
+      ]
+    },
+    {
+      "item": "Image capture limitations are recorded in scan.log; blank, hidden, and sub-minimum crops were not available for visual checks."
+    },
+    {
+      "item": "Report preserves AI-disabled disclosure and explicitly lists2 untested criteria (3.1.2,3.3.1),148 review check outcomes, and9 pending review queue entries."
+    },
+    {
+      "item": "The test sampled the configured5-page crawl; it makes no site-wide accuracy or conformance claim."
+    }
+  ],
+  "defects": [
+    {
+      "id": "EXECUTION-001",
+      "severity": "medium",
+      "summary": "Canonical JSON retains pending lifecycle after successful completion.",
+      "evidence": {
+        "report_json_scan_status": "pending",
+        "database_scan_status": "completed",
+        "manifest_exit_code": 0
+      },
+      "cause": "scan.py builds reports before persisting completed scan status.",
+      "visible_html_pdf_status": "Neither displays the scan lifecycle status. The word pending refers only to the legitimate review queue."
+    },
+    {
+      "id": "EXECUTION-002",
+      "severity": "low",
+      "summary": "Report Total Runtime captures pre-report duration rather than total completed run.",
+      "evidence": {
+        "report_json_runtime_seconds": 277.3424970999913,
+        "html_and_pdf_cover_runtime": "4m37.3s",
+        "database_completed_runtime_seconds": 296.1332495999959,
+        "performance_profile_total_seconds": 296.19,
+        "difference_seconds": 18.848,
+        "report_generation_seconds": 18.43,
+        "pdf_cover_page": 1
+      },
+      "cause": "Runtime is captured before report generation and reused in report context; final timing is written after exports."
+    }
+  ],
+  "no_source_changes": true
+}

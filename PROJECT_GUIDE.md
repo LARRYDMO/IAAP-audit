@@ -178,7 +178,7 @@ files outside the configured output directory.
 From PowerShell:
 
 ```powershell
-cd "C:\Larry\work_PC\WORK\IAAP Audit"
+cd "G:\Larry\IAAP-audit"
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -216,9 +216,9 @@ python -m tool scan https://example.com `
   --report output\example\report.pdf
 ```
 
-The first interactive run displays a draft journey scope. Confirm it when the
-scope is suitable. In automation, pipe `y` or provide an explicit `--scope`
-file.
+Runs accept a derived journey scope automatically. Provide an explicit `--scope`
+file to use a saved profile. Use `--interactive` to request scope confirmation in
+a terminal; unattended execution is the default.
 
 ### 6.2 Scan URLs from a file
 

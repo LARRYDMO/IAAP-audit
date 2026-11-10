@@ -1,0 +1,223 @@
+{
+  "generated_at_utc": "2026-11-09T22:51:30.786178+00:00",
+  "assessment": "Ollama can return schema-valid text and image responses in isolated probes. The current configured audit AI pipeline has model-availability, timeout, evidence-preservation and reporting defects; the live report is not ready for unreviewed client delivery.",
+  "target": "https://www.neo.group/",
+  "scope": {
+    "pages": 5,
+    "full_site_audit": false,
+    "ai_requested": true,
+    "source_changes": false,
+    "original_config_changes": false,
+    "new_models_downloaded": false
+  },
+  "live_scan": {
+    "exit_code": 0,
+    "total_seconds": 908.29,
+    "configured_budget_seconds": 600,
+    "ai_including_recommendation_seconds": 634.41,
+    "wrapper_request_attempts": 92,
+    "wrapper_successful_responses": 0,
+    "failed_wrapper_tasks": 46,
+    "persisted_ai_decisions": 0,
+    "text_recommendation_http_requests": 9,
+    "text_recommendation_http_successes": 4,
+    "text_recommendation_logged_timeouts": 5,
+    "text_recommendation_schema_acceptance": "NOT_MEASURED",
+    "report_summary": {
+      "finding_count": 6,
+      "total_occurrences": 29,
+      "inconclusive_count": 14,
+      "severity": [
+        [
+          "CRITICAL",
+          1
+        ],
+        [
+          "LOW",
+          2
+        ],
+        [
+          "MEDIUM",
+          3
+        ]
+      ],
+      "priority": [
+        [
+          "P1",
+          1
+        ],
+        [
+          "P3",
+          3
+        ],
+        [
+          "P4",
+          2
+        ]
+      ],
+      "principles": [
+        [
+          "Perceivable",
+          4
+        ],
+        [
+          "Understandable",
+          2
+        ]
+      ],
+      "open_issues": 6
+    }
+  },
+  "isolated_probes": {
+    "text": {
+      "status": "PASS",
+      "model": "qwen2.5:7b",
+      "latency_seconds": 33.53,
+      "configured_diagnostic_timeout_seconds": 120.0,
+      "actual_latency_below_default_60_seconds": true,
+      "live_schema_valid": true,
+      "synthetic_missing_alt_assessment_correct": true,
+      "confidence_gate_valid": true,
+      "evidence_references_valid": true,
+      "scope": "One synthetic text fixture through actual application client/schema; not real-site AI coverage.",
+      "artifact": "qa/text_model_smoke.json"
+    },
+    "vision": {
+      "status": "PASS",
+      "configured_default_model": "qwen2.5vl:7b",
+      "installed_model_override": "gemma4:e2b-it-qat",
+      "live_schema_valid": true,
+      "attempt_count": 2,
+      "attempts": [
+        {
+          "model": "gemma4:e2b-it-qat",
+          "images_attached": true,
+          "schema_name": "ImageAnalysisVerdict",
+          "timeout_seconds": 120.0,
+          "transport_success": false,
+          "error_type": "AICallError",
+          "latency_seconds": 122.072
+        },
+        {
+          "model": "gemma4:e2b-it-qat",
+          "images_attached": true,
+          "schema_name": "ImageAnalysisVerdict",
+          "timeout_seconds": 120.0,
+          "transport_success": true,
+          "response_character_count": 121,
+          "latency_seconds": 10.136
+        }
+      ],
+      "configured_diagnostic_timeout_seconds": 120.0,
+      "text_model_unloaded_first": true,
+      "vision_model_unloaded_after": true,
+      "accuracy_evaluated": false,
+      "scope": "One synthetic raster fixture; transport/schema success after retry does not establish real-site image judgment accuracy or confidence.",
+      "artifact": "qa/installed_vision_smoke.json"
+    }
+  },
+  "observed_issues": [
+    {
+      "id": "AI-LIVE-001",
+      "category": "configuration",
+      "impact": "high",
+      "title": "Configured vision model is not installed",
+      "observed": "qwen2.5vl:7b is configured but absent from installed models.46 analysis tasks failed with92 HTTP404 attempts.",
+      "reproduce": "Run the recorded five-page --ai command with the recorded configuration and installed model inventory.",
+      "evidence": [
+        "run_manifest.json",
+        "scan.log",
+        "qa/ai_execution_review.json"
+      ]
+    },
+    {
+      "id": "AI-LIVE-002",
+      "category": "runtime resilience",
+      "impact": "high",
+      "title": "Request timeout does not accommodate observed startup/inference",
+      "observed": "Five text recommendations timed out with the default60-second request window. In isolated Gemma diagnostic, runner startup took76.48seconds; first120-second request timed out, then retry returned schema-valid JSON in10.136seconds. No explicit out-of-memory error was established.",
+      "reproduce": "Inspect Ollama request/startup timestamps and isolated probe transport metadata.",
+      "evidence": [
+        "qa/ollama_log_review.json",
+        "qa/ollama_process_review.json",
+        "qa/installed_vision_smoke.json"
+      ]
+    },
+    {
+      "id": "AI-LIVE-003",
+      "category": "finding preservation",
+      "impact": "high",
+      "title": "AI failure hides an existing actionable finding",
+      "observed": "Missing-model error changes representative focus-visible check from FAIL to AI_ERROR and finding from OPEN to AI_ERROR. The finding disappears from detailed report and manual review queue. Four other page FAIL checks and criterion2.4.7 FAIL remain. This is not successful AI resolution.",
+      "reproduce": "Compare stable finding A11Y-2060dbc29d in previous deterministic run and current DB/report after vision404.",
+      "evidence": [
+        "qa/ai_data_validation.json",
+        "report.json",
+        "audit.db"
+      ]
+    },
+    {
+      "id": "AI-LIVE-004",
+      "category": "report disclosure",
+      "impact": "high",
+      "title": "Enabled-but-failed AI is reported as disabled",
+      "observed": "CLI--ai enabled analysis and attempted calls, but final PDF/HTML repeatedly says AI:disabled, omits model-not-found/timeouts and displays only AI ERRORS:1.",
+      "reproduce": "Compare run_manifest.json, scan.log and rendered PDF/HTML cover/confidence sections.",
+      "evidence": [
+        "qa/qa_summary.json",
+        "qa/pdf_inspection.json",
+        "report.pdf",
+        "report.html"
+      ]
+    },
+    {
+      "id": "AI-LIVE-005",
+      "category": "telemetry",
+      "impact": "medium",
+      "title": "Counters misrepresent failed image work and mix measurement scopes",
+      "observed": "CLI/profile report61 vision classifications/suggestions despite zero successful image responses;21 cache hits represent grouped reuse of failed reviews. Failed request latency is0.0 in summed telemetry. Retry and timeout counters do not match actual failures. Recommendation requests are excluded from wrapper telemetry and their schema acceptance is not persisted.",
+      "reproduce": "Reconcile scan.log/performance_profile with ai_runs, ai_decision_cache and server HTTP events. The isolated vision first request also timed out while timeout_count remained0.",
+      "evidence": [
+        "qa/ai_execution_review.json",
+        "qa/ai_data_validation.json",
+        "performance_profile.json",
+        "qa/installed_vision_smoke.json"
+      ]
+    },
+    {
+      "id": "AI-LIVE-006",
+      "category": "execution budget",
+      "impact": "medium",
+      "title": "Configured total budget does not bound AI and recommendations",
+      "observed": "Run took908.29seconds against configured600seconds. Time budget is checked during page processing and does not stop later AI/recommendation work.",
+      "reproduce": "Compare configured total_budget_seconds, CLI timings and AI/recommendation stages.",
+      "evidence": [
+        "run_manifest.json",
+        "scan.log",
+        "performance_profile.json"
+      ]
+    }
+  ],
+  "existing_unresolved_accuracy_issue": "Named#menu parent has aria-label Open navigation menu, but finding A11Y-a87298cfbd remains OPEN P1/CRITICAL. AI packet retains the name but missing crop sends it to review; no valid AI correction occurred.",
+  "qa_check_summary": {
+    "PASS": 8,
+    "NOT_TESTED": 5,
+    "FAIL": 9
+  },
+  "limitations": [
+    "Five-page bounded test, not a complete site audit.",
+    "Isolated vision smoke verifies local request/response/schema behavior only; image judgment accuracy was not evaluated.",
+    "Four HTTP200 text recommendation responses do not prove schema-valid advice was accepted; this is not measured by persisted scan data.",
+    "Previously observed PDF tagging/layout and deterministic false-positive issues remain unresolved."
+  ],
+  "artifacts": {
+    "pdf": "report.pdf",
+    "html": "report.html",
+    "raw_log": "scan.log",
+    "separate_issue_log": "logs/scan_1/issues_and_fixes.json",
+    "data_qa": "qa/ai_data_validation.json",
+    "execution_qa": "qa/ai_execution_review.json",
+    "pdf_qa": "qa/qa_summary.json"
+  },
+  "changes_this_test": "Separate test outputs/QA scripts and copied test configuration only. Original source and configuration were not edited. Ollama service was left running; probe models were unloaded sequentially."
+}

@@ -510,9 +510,14 @@ def test_validate_fix_marks_verified_by_rescan():
         verification_status="unverified",
     )
 
-    # Mock axe_runner that returns 0 violations after patch
+    # Mock axe JSON explicitly reporting that this rule passed on the target.
     mock_axe = MagicMock()
-    mock_axe.return_value.violations = []
+    mock_axe.return_value = {
+        "violations": [],
+        "incomplete": [],
+        "passes": [{"id": "image-alt", "nodes": [{"target": ["img"]}]}],
+        "inapplicable": [],
+    }
 
     verified = validate_fix(
         mock_page,
@@ -865,6 +870,7 @@ def test_run_scan_full_ai_mode(tmp_path):
     from a11y_audit.scan import run_scan
 
     cfg = load_config()
+    cfg.database_path = str(tmp_path / "audit.db")
     out_dir = tmp_path / "scan_out"
 
     with (

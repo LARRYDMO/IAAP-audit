@@ -1,0 +1,998 @@
+{
+  "crawl_seconds": 64.14,
+  "browser_init_seconds": 0.81,
+  "axe_core_seconds": 7.31,
+  "custom_heuristics_seconds": 84.67,
+  "evidence_capture_seconds": 7.63,
+  "ai_init_seconds": 0.0,
+  "ai_inference_seconds": 634.41,
+  "aggregation_dedup_seconds": 2.44,
+  "recommendation_seconds": 434.79,
+  "report_generation_seconds": 18.71,
+  "report_html_seconds": 0.31,
+  "report_pdf_seconds": 9.2,
+  "report_json_seconds": 0.12,
+  "database_commit_seconds": 6.04,
+  "page_navigation_seconds": 79.12,
+  "screenshot_seconds": 5.84,
+  "total_seconds": 908.29,
+  "ai_call_count": 101,
+  "ai_cache_lookups": 67,
+  "ai_cache_hits": 21,
+  "ai_cache_misses": 46,
+  "ai_requests_sent": 92,
+  "ai_successful_responses": 0,
+  "ai_total_prompts": 67,
+  "ai_timeouts": 0,
+  "ai_retries": 92,
+  "ai_failures": 46,
+  "ai_model_latency_seconds": 0.0,
+  "ai_suggestions_generated": 61,
+  "ai_suggestions_displayed": 61,
+  "page_durations": [
+    {
+      "page_url": "https://www.neo.group/",
+      "page_id": 1,
+      "navigation_seconds": 26.8,
+      "total_seconds": 52.624
+    },
+    {
+      "page_url": "https://www.neo.group/about-us",
+      "page_id": 2,
+      "navigation_seconds": 9.152,
+      "total_seconds": 47.555
+    },
+    {
+      "page_url": "https://www.neo.group/asset-management",
+      "page_id": 3,
+      "navigation_seconds": 30.228,
+      "total_seconds": 46.683
+    },
+    {
+      "page_url": "https://www.neo.group/awards",
+      "page_id": 4,
+      "navigation_seconds": 4.781,
+      "total_seconds": 17.817
+    },
+    {
+      "page_url": "https://www.neo.group/careers",
+      "page_id": 5,
+      "navigation_seconds": 8.154,
+      "total_seconds": 20.006
+    }
+  ],
+  "operation_durations": [
+    {
+      "stage": "crawler",
+      "operation": "browser_context_startup",
+      "page_url": "",
+      "seconds": 4.2227
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/",
+      "seconds": 12.11
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "https://www.neo.group/",
+      "seconds": 1.0962
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "https://www.neo.group/",
+      "seconds": 6.2074
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "https://www.neo.group/",
+      "seconds": 1.0005
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 10.3109
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 10.8185
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 10.0616
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 6.6024
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/",
+      "seconds": 26.58
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/",
+      "seconds": 2.4611
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0195
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0358
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/",
+      "seconds": 2.2121
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0226
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.3584
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0036
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0032
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0034
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0064
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0053
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0653
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0078
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0056
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0081
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0061
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/",
+      "seconds": 4.3447
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0557
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0158
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/",
+      "seconds": 10.4526
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.008
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0269
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.7829
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.008
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0024
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.014
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0029
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/",
+      "seconds": 2.4531
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 9.0382
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 1.021
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0189
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0154
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.6184
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0093
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.1601
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0034
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0038
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0042
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0058
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.006
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0355
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0084
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.007
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0073
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0071
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 16.0549
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0414
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0098
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 18.6472
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0075
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0112
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0676
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.007
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0033
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0039
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0025
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.7619
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_error",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 30.0528,
+      "detail": "TimeoutError"
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_domcontentloaded_fallback",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0725
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 1.0204
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0174
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0935
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 1.0527
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0098
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.2937
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0041
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0035
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0037
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.006
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0064
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0446
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0099
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.006
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0054
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0148
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 1.458
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.038
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0059
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 9.057
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0073
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0119
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.1511
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0103
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0033
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0041
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0031
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 1.7567
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 4.617
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 2.0268
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0194
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0453
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.5957
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0176
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.1663
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0046
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0045
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0042
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.007
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0098
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0453
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0064
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0078
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0083
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0071
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.6905
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.034
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0055
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 6.5047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0084
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0135
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0735
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0071
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0046
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.2896
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.028
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 1.7189
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 8.0702
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.7822
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0118
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0202
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 1.0125
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0097
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.1376
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0035
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0055
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0038
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0038
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0039
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0307
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0053
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0067
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0066
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0048
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 3.2079
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0288
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0082
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 4.9088
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0071
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0131
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0341
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0026
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0049
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0022
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.9375
+    }
+  ],
+  "ai_request_telemetry": []
+}

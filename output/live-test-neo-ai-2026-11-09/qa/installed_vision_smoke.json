@@ -1,0 +1,93 @@
+{
+  "started_at_utc": "2026-11-09T22:48:15.070330+00:00",
+  "status": "PASS",
+  "test_kind": "installed_vision_transport_and_schema_probe",
+  "configured_default_vision_model": "qwen2.5vl:7b",
+  "probe_vision_model_override": "gemma4:e2b-it-qat",
+  "original_configuration_changed": false,
+  "text_model_to_unload_first": "qwen2.5:7b",
+  "text_model_unloaded": true,
+  "vision_model_unloaded": true,
+  "maximum_inference_attempts": 2,
+  "timeout_seconds_per_attempt": 120.0,
+  "timeout_override_from_default": true,
+  "website_requested": false,
+  "raw_model_output_stored": false,
+  "accuracy_evaluated": false,
+  "human_review_required": true,
+  "judgment_note": "One synthetic fixture proves transport/schema behavior only.",
+  "synthetic_fixture_path": "G:\\Larry\\IAAP-audit\\output\\live-test-neo-ai-2026-11-09\\qa\\synthetic_vision_probe.png",
+  "live_schema_valid": true,
+  "model": "gemma4:e2b-it-qat",
+  "cache_hit": false,
+  "model_verdict": "contains_text",
+  "model_confidence": null,
+  "model_claims_visible_evidence": true,
+  "definitive_accurate_image_judgment_established": false,
+  "retried": true,
+  "model_unload_events": [
+    {
+      "endpoint": "/api/chat",
+      "model": "qwen2.5:7b",
+      "images_attached": false,
+      "schema_supplied": false,
+      "is_model_unload": true,
+      "timeout_seconds": 120.0,
+      "transport_success": true,
+      "response_content_is_text": true,
+      "response_character_count": 0,
+      "latency_seconds": 2.056
+    },
+    {
+      "endpoint": "/api/chat",
+      "model": "gemma4:e2b-it-qat",
+      "images_attached": false,
+      "schema_supplied": false,
+      "is_model_unload": true,
+      "timeout_seconds": 120.0,
+      "transport_success": true,
+      "response_content_is_text": true,
+      "response_character_count": 0,
+      "latency_seconds": 2.064
+    }
+  ],
+  "transport_attempt_count": 2,
+  "transport_attempts": [
+    {
+      "model": "gemma4:e2b-it-qat",
+      "images_attached": true,
+      "schema_name": "ImageAnalysisVerdict",
+      "timeout_seconds": 120.0,
+      "transport_success": false,
+      "error_type": "AICallError",
+      "latency_seconds": 122.072
+    },
+    {
+      "model": "gemma4:e2b-it-qat",
+      "images_attached": true,
+      "schema_name": "ImageAnalysisVerdict",
+      "timeout_seconds": 120.0,
+      "transport_success": true,
+      "response_character_count": 121,
+      "latency_seconds": 10.136
+    }
+  ],
+  "wrapper_telemetry": {
+    "cache_lookups": 1,
+    "cache_hits": 0,
+    "cache_misses": 1,
+    "requests_sent_to_provider": 2,
+    "inference_attempts": 2,
+    "calls_made": 2,
+    "successful_responses": 1,
+    "total_retries": 1,
+    "total_failures": 0,
+    "timeout_count": 0,
+    "summed_latency_seconds": 132.273,
+    "models_used": [
+      "gemma4:e2b-it-qat"
+    ]
+  },
+  "elapsed_seconds": 136.704,
+  "completed_at_utc": "2026-11-09T22:50:31.773781+00:00"
+}

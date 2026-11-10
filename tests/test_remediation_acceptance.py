@@ -576,6 +576,10 @@ def test_regression_scan7_canonical_metrics_and_report_reconciliation():
     conn = sqlite3.connect(str(db_path))
     conn.row_factory = sqlite3.Row
 
+    if conn.execute("SELECT 1 FROM scans WHERE id = 7").fetchone() is None:
+        conn.close()
+        pytest.skip("Optional historical Scan #7 is absent from data/a11y_audit.db")
+
     # 1. Metric arithmetic
     engine = DecisionEngine(conn)
     metrics = engine.metrics(7)

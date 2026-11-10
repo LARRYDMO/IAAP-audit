@@ -1,0 +1,2 @@
+# PDF object offsets are byte positions; newline translation corrupts them.
+*.pdf binary

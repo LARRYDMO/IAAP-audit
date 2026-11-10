@@ -1,0 +1,240 @@
+Loaded config: mode=Full (AI: qwen2.5:7b)
+Output directory: G:\Larry\IAAP-audit\output\live-test-neo-ai-2026-11-09
+Scanning single URL: https://www.neo.group/
+Found 1 URL(s) to scan.
+
+--- Draft Journey Scope Profile ---
+journeys:
+- name: Read policies and disclosures
+  priority: critical
+  url_patterns:
+  - '*policy*'
+  - '*disclosure*'
+  - '*terms*'
+  - '*privacy*'
+  - '*disclaimer*'
+  selectors:
+  - .policy-content
+  - article.policy
+  - '[data-journey=''policy'']'
+  documents:
+  - '*policy*'
+  - '*disclosure*'
+  - '*terms*'
+  - '*privacy*'
+- name: Grievance redressal
+  priority: critical
+  url_patterns:
+  - '*grievance*'
+  - '*redressal*'
+  - '*ombudsman*'
+  - '*complaint*'
+  - '*nodal*'
+  selectors:
+  - .grievance-form
+  - '[data-journey=''grievance'']'
+  documents:
+  - '*grievance*'
+  - '*redressal*'
+  - '*ombudsman*'
+- name: Contact and support
+  priority: high
+  url_patterns:
+  - '*contact*'
+  - '*support*'
+  - '*help*'
+  - '*reach-us*'
+  - '*branches*'
+  selectors:
+  - .contact-info
+  - '[data-journey=''contact'']'
+  documents: []
+- name: Apply or enquire (forms)
+  priority: high
+  url_patterns:
+  - '*apply*'
+  - '*enquire*'
+  - '*enquiry*'
+  - '*form*'
+  - '*register*'
+  - '*loan*'
+  selectors:
+  - form
+  - input
+  - select
+  - textarea
+  documents: []
+- name: Financial reporting
+  priority: normal
+  url_patterns:
+  - '*financial*'
+  - '*investor*'
+  - '*annual-report*'
+  - '*results*'
+  - '*liquidity*'
+  - '*risk*'
+  selectors:
+  - .financial-reports
+  - '[data-journey=''financial'']'
+  documents:
+  - '*annual*'
+  - '*financial*'
+  - '*liquidity*'
+  - '*risk*'
+  - '*report*'
+-----------------------------------
+
+scope: derived draft profile with 5 journey(s)
+crawl: discovering authorized same-domain pages
+crawl: discovered 5 page(s) in 64.14s
+page 1/5: evidence and checks
+page 2/5: evidence and checks
+Image capture failed for 'img[data-a11y-image-index="5"]' (http_request): Image dimensions (305x1) below minimum 8x8 threshold or invalid PNG.
+Image capture failed for 'img[data-a11y-image-index="8"]' (hidden_element): Element 'img[data-a11y-image-index="8"]' is hidden or has no rendered area
+Image text check capture failed for 'img[data-a11y-imgtext-index="5"]' (http_request): Image dimensions (305x1) below minimum 8x8 threshold or invalid PNG.
+page 3/5: evidence and checks
+Image capture failed for 'img[data-a11y-image-index="3"]' (svg_screenshot): Image dimensions (385x1) below minimum 8x8 threshold or invalid PNG.
+Image text check capture failed for 'img[data-a11y-imgtext-index="3"]' (svg_screenshot): Image dimensions (385x1) below minimum 8x8 threshold or invalid PNG.
+page 4/5: evidence and checks
+page 5/5: evidence and checks
+G:\Larry\IAAP-audit\.venv\Lib\site-packages\PIL\Image.py:1134: UserWarning: Palette images with Transparency expressed in bytes should be converted to RGBA images
+  warnings.warn(
+Image capture failed for 'img[data-a11y-image-index="6"]' (hidden_element): Element 'img[data-a11y-image-index="6"]' is hidden or has no rendered area
+Image capture failed for 'img[data-a11y-image-index="7"]' (hidden_element): Element 'img[data-a11y-image-index="7"]' is hidden or has no rendered area
+Image capture failed for 'img[data-a11y-image-index="8"]' (hidden_element): Element 'img[data-a11y-image-index="8"]' is hidden or has no rendered area
+Image capture failed for 'img[data-a11y-image-index="9"]' (hidden_element): Element 'img[data-a11y-image-index="9"]' is hidden or has no rendered area
+Image capture failed for 'img[data-a11y-image-index="10"]' (hidden_element): Element 'img[data-a11y-image-index="10"]' is hidden or has no rendered area
+documents: auditing linked and embedded PDF documents across all discovered pages
+browser: released before AI pass
+ai: contextual triage and validation
+ai: triaging 8 heuristic finding(s)
+Validation failed after retry for triage_finding: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Triage call error for A11Y-2060dbc29d: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+evidence_incomplete for A11Y-a87298cfbd: missing screenshot_crop_b64
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+[AI TRIAGE] Heuristic findings: 8 | Resolved as false positive: 1 | Confirmed: 0 | Escalated: 7 | Open issues: 10 -> 8
+ai: classifying manual review images with vision model
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+Validation failed after retry for classify_image_purpose: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}
+Image classification failed after retry: Model failed to produce valid JSON schema after retry: Ollama request error: HTTP 404 Not Found: {"error":"model 'qwen2.5vl:7b' not found"}; falling back to needs_human
+[AI REVIEW] Images classified: 0 auto-decorative (<=2px/hidden), 61 vision-classified, 31 needs human review
+ai: 67 lookup(s) (21 hit(s), 46 miss(es)), 92 attempt(s) in 199.62s (summed latency: 0.0s)
+scope: mapping findings and components to user journeys
+recommend: generating finding recommendations
+Remediation suggestion failed for finding A11Y-dfd6475a1d: Ollama request failed: timed out
+recommend 1/9: A11Y-dfd6475a1d
+Remediation suggestion failed for finding A11Y-2b0416ebb7: Ollama request failed: timed out
+recommend 2/9: A11Y-2b0416ebb7
+Remediation suggestion failed for finding A11Y-7e0597658c: Ollama request failed: timed out
+recommend 3/9: A11Y-7e0597658c
+Remediation suggestion failed for finding A11Y-a87298cfbd: Ollama request failed: timed out
+recommend 4/9: A11Y-a87298cfbd
+Remediation suggestion failed for finding A11Y-956e614c64: Ollama request failed: timed out
+recommend 5/9: A11Y-956e614c64
+recommend 6/9: A11Y-bd35587702
+recommend 7/9: A11Y-af0c50f2e2
+recommend 8/9: A11Y-24923eb8a5
+recommend 9/9: A11Y-2d0bbaf9b9
+issues: written G:\Larry\IAAP-audit\output\live-test-neo-ai-2026-11-09\logs\scan_1\issues_and_fixes.json and G:\Larry\IAAP-audit\output\live-test-neo-ai-2026-11-09\logs\scan_1\issues_and_fixes.csv
+report: rendering PDF
+report: written G:\Larry\IAAP-audit\output\live-test-neo-ai-2026-11-09\report.pdf in 18.71s
+timings: total=908.29s (crawl=64.14s, axe=7.31s, heuristics=84.67s, ai=634.41s/101 call(s), report=18.71s)
+
+[DONE] Scan finished in 908.3s (Crawl: 64.1s, Axe: 7.3s, Heuristics: 84.7s, AI: 634.4s, Report: 18.7s)
+
+--- Rule Priority Rubric Mapping ---
+Rule                             | Priority | Severity  | Blocks Task | Affects Tech   | Critical Flow
+---------------------------------------------------------------------------------------------------------
+alt-text-quality                 | P4       | LOW       | False       | screen_reader  | False        
+color-alone                      | P3       | MEDIUM    | False       | low_vision     | True         
+color-contrast                   | P3       | MEDIUM    | False       | low_vision     | True         
+focus-visible                    | P2       | HIGH      | False       | multiple       | True         
+form-field-multiple-labels       | P3       | MEDIUM    | True        | screen_reader  | False        
+---------------------------------------------------------------------------------------------------------
+Total findings with UNKNOWN severity: 0

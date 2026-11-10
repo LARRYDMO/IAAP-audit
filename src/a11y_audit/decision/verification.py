@@ -26,8 +26,13 @@ def evaluate_finding_verification(
     tested_pages: set[str],
     current_failures_by_key: dict[tuple[str, str], dict[str, Any]],
     current_check_errors_by_rule: dict[str, bool],
+    *,
+    current_successful_checks: set[tuple[str, str]] | None = None,
 ) -> tuple[str, str]:
     """Evaluate whether a prior finding passed, failed, or is inconclusive on rescan.
+
+    Failure and error inputs must be scoped to the finding's page. A pass requires
+    an explicit successful execution for that page and rule; absence is not proof.
 
     Returns:
         (verification_status, details_message)
@@ -38,7 +43,7 @@ def evaluate_finding_verification(
     url = str(prior_finding.get("url") or prior_finding.get("page_url") or "")
 
     # Check if page was tested
-    if url and url not in tested_pages:
+    if not url or url not in tested_pages:
         return (
             VerificationState.VERIFICATION_INCONCLUSIVE.value,
             f"Page '{url}' was not re-crawled in subsequent scan.",
@@ -48,14 +53,19 @@ def evaluate_finding_verification(
     if current_check_errors_by_rule.get(rule_id, False):
         return (
             VerificationState.VERIFICATION_INCONCLUSIVE.value,
-            f"Check '{rule_id}' could not be completed due to execution error.",
+            f"Check '{rule_id}' could not be completed successfully on page '{url}'.",
         )
 
-    # Check if the same issue still reproduces in current scan
-    still_failing = (rule_id, fingerprint) in current_failures_by_key or (
-        rule_id,
-        selector,
-    ) in current_failures_by_key
+    # Keep matches on the same page even if a caller supplies unfiltered rows.
+    matching_failures = (
+        current_failures_by_key.get((rule_id, fingerprint)),
+        current_failures_by_key.get((rule_id, selector)),
+    )
+    still_failing = any(
+        failure is not None
+        and str(failure.get("url") or failure.get("page_url") or url) == url
+        for failure in matching_failures
+    )
 
     if still_failing:
         return (
@@ -63,7 +73,13 @@ def evaluate_finding_verification(
             f"Issue '{rule_id}' on '{selector}' remains present in subsequent scan.",
         )
 
-    # If the page and rule were tested and the issue is not present, it passed
+    if (url, rule_id) not in (current_successful_checks or set()):
+        return (
+            VerificationState.VERIFICATION_INCONCLUSIVE.value,
+            f"No successful execution of check '{rule_id}' was recorded for page '{url}'.",
+        )
+
+    # A successful execution on this page supports the absence of the prior defect.
     return (
         VerificationState.VERIFICATION_PASSED.value,
         f"Subsequent scan rechecked rule '{rule_id}' on '{selector}'; issue no longer reproduces.",
@@ -74,7 +90,7 @@ def recheck_prior_scan_findings(
     conn: sqlite3.Connection,
     current_scan_id: int,
 ) -> dict[str, int]:
-    """Compare current scan against the immediate prior scan for the same target domain(s).
+    """Compare current scan against the immediate prior scan with the same target URLs.
 
     Preserves previous finding records and verification evidence for complete audit history.
     """
@@ -89,7 +105,7 @@ def recheck_prior_scan_findings(
     prior_scan_row = conn.execute(
         """
         SELECT id FROM scans
-        WHERE id < ? AND (urls = ? OR urls IS NOT NULL)
+        WHERE id < ? AND urls = ?
         ORDER BY id DESC LIMIT 1
         """,
         (current_scan_id, urls_val),
@@ -110,42 +126,48 @@ def recheck_prior_scan_findings(
     }
 
     # 3. Gather current failures
-    current_failures_by_key: dict[tuple[str, str], dict[str, Any]] = {}
+    failures_by_page: dict[str, dict[tuple[str, str], dict[str, Any]]] = {}
     current_f_rows = conn.execute(
         """
-        SELECT f.id, f.rule_id, f.fingerprint, f.selector
+        SELECT f.id, COALESCE(NULLIF(f.rule_id, ''), cr.rule_id) AS rule_id,
+               f.fingerprint, f.selector, p.url
         FROM findings f
         JOIN check_results cr ON f.check_result_id = cr.id
         JOIN pages p ON cr.page_id = p.id
         WHERE p.scan_id = ? AND cr.result = 'FAIL'
-        UNION ALL
-        SELECT f.id, f.rule_id, f.fingerprint, f.selector
-        FROM findings f
-        JOIN scan_check_results scr ON f.scan_check_result_id = scr.id
-        WHERE scr.scan_id = ? AND scr.result = 'FAIL'
-        """,
-        (current_scan_id, current_scan_id),
-    ).fetchall()
-    for row in current_f_rows:
-        current_failures_by_key[(row["rule_id"], row["fingerprint"])] = dict(row)
-        if row["selector"]:
-            current_failures_by_key[(row["rule_id"], row["selector"])] = dict(row)
-
-    # 4. Check for errors in current scan
-    err_rows = conn.execute(
-        """
-        SELECT DISTINCT cr.rule_id FROM check_results cr
-        JOIN pages p ON cr.page_id = p.id
-        WHERE p.scan_id = ? AND cr.result = 'ERROR'
         """,
         (current_scan_id,),
     ).fetchall()
-    errors_by_rule = {r[0]: True for r in err_rows if r[0]}
+    for row in current_f_rows:
+        page_failures = failures_by_page.setdefault(row["url"], {})
+        page_failures[(row["rule_id"], row["fingerprint"])] = dict(row)
+        if row["selector"]:
+            page_failures[(row["rule_id"], row["selector"])] = dict(row)
+
+    # 4. Require positive execution evidence on the same page and rule. Review,
+    # skipped and error outcomes prevent a success claim even beside a PASS row.
+    execution_rows = conn.execute(
+        """
+        SELECT p.url, cr.rule_id, cr.result FROM check_results cr
+        JOIN pages p ON cr.page_id = p.id
+        WHERE p.scan_id = ?
+        """,
+        (current_scan_id,),
+    ).fetchall()
+    successful_checks: set[tuple[str, str]] = set()
+    errors_by_page: dict[str, dict[str, bool]] = {}
+    for row in execution_rows:
+        result = str(row["result"]).upper()
+        if result in {"PASS", "NOT_APPLICABLE"}:
+            successful_checks.add((row["url"], row["rule_id"]))
+        elif result != "FAIL":
+            errors_by_page.setdefault(row["url"], {})[row["rule_id"]] = True
 
     # 5. Fetch open prior findings
     prior_findings = conn.execute(
         """
-        SELECT f.id, f.rule_id, f.fingerprint, f.selector, f.status, f.recommendation,
+        SELECT f.id, COALESCE(NULLIF(f.rule_id, ''), cr.rule_id) AS rule_id,
+               f.fingerprint, f.selector, f.status, f.recommendation,
                f.remediation_verification, p.url
         FROM findings f
         JOIN check_results cr ON f.check_result_id = cr.id
@@ -161,8 +183,9 @@ def recheck_prior_scan_findings(
         status, details = evaluate_finding_verification(
             prior_finding=p_dict,
             tested_pages=current_pages,
-            current_failures_by_key=current_failures_by_key,
-            current_check_errors_by_rule=errors_by_rule,
+            current_failures_by_key=failures_by_page.get(p_dict["url"], {}),
+            current_check_errors_by_rule=errors_by_page.get(p_dict["url"], {}),
+            current_successful_checks=successful_checks,
         )
 
         stats["rechecked"] += 1
@@ -176,8 +199,10 @@ def recheck_prior_scan_findings(
         existing_verif: dict[str, Any] = {}
         if p_dict.get("remediation_verification"):
             try:
-                existing_verif = json.loads(p_dict["remediation_verification"])
-            except Exception:
+                parsed_verif = json.loads(p_dict["remediation_verification"])
+                if isinstance(parsed_verif, dict):
+                    existing_verif = parsed_verif
+            except (TypeError, ValueError):
                 existing_verif = {}
 
         existing_verif["verification_status"] = status
