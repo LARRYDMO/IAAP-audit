@@ -1,0 +1,266 @@
+scope: derived draft profile with 5 journey(s)
+crawl: discovering authorized same-domain pages
+crawl: discovered 10 page(s) in 104.26s
+page 1/10: evidence and checks
+page 2/10: evidence and checks
+Image capture failed for 'img[data-a11y-image-index="5"]' (http_request): Image dimensions (305x1) below minimum 8x8 threshold or invalid PNG.
+Image text check capture failed for 'img[data-a11y-imgtext-index="5"]' (http_request): Image dimensions (305x1) below minimum 8x8 threshold or invalid PNG.
+page 3/10: evidence and checks
+Image capture failed for 'img[data-a11y-image-index="3"]' (svg_screenshot): Image dimensions (385x1) below minimum 8x8 threshold or invalid PNG.
+Image text check capture failed for 'img[data-a11y-imgtext-index="3"]' (svg_screenshot): Image dimensions (385x1) below minimum 8x8 threshold or invalid PNG.
+page 4/10: evidence and checks
+page 5/10: evidence and checks
+G:\Larry\IAAP-audit\.venv\Lib\site-packages\PIL\Image.py:1134: UserWarning: Palette images with Transparency expressed in bytes should be converted to RGBA images
+  warnings.warn(
+page 6/10: evidence and checks
+page 7/10: evidence and checks
+page 8/10: evidence and checks
+page 9/10: evidence and checks
+page 10/10: evidence and checks
+documents: auditing linked and embedded PDF documents across all discovered pages
+browser: released before AI pass
+ai: contextual triage and validation
+ai: triaging 1 heuristic finding(s)
+[AI TRIAGE] Heuristic findings: 1 | Resolved as false positive: 0 | Confirmed: 0 | Escalated: 1 | Open issues: 4 -> 4
+ai: classifying manual review images with vision model
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+AI task classify_image_purpose failed: AICallBudgetExceeded
+Image classification failed after retry: Scan AI deadline exceeded.; falling back to needs_human
+[AI REVIEW] Images classified: 0 auto-decorative (<=2px/hidden), 2 vision-classified, 157 needs human review
+ai: 115 lookup(s) (0 hit(s), 115 miss(es)), 4 attempt(s) in 112.80s (summed latency: 79.8s)
+scope: mapping findings and components to user journeys
+recommend: generating finding recommendations
+AI task recommendation failed: AICallBudgetExceeded
+recommend 1/4: A11Y-dfd6475a1d
+AI task recommendation failed: AICallBudgetExceeded
+recommend 2/4: A11Y-ef788b5351
+AI task recommendation failed: AICallBudgetExceeded
+recommend 3/4: A11Y-2dd7c23bca
+AI task recommendation failed: AICallBudgetExceeded
+recommend 4/4: A11Y-9ba2848bbc
+issues: written G:\Larry\IAAP-audit\output\engineering-upgrade-2026-11-11\live-neo-release\logs\scan_1\issues_and_fixes.json and G:\Larry\IAAP-audit\output\engineering-upgrade-2026-11-11\live-neo-release\logs\scan_1\issues_and_fixes.csv
+report: rendering PDF
+report: written G:\Larry\IAAP-audit\output\engineering-upgrade-2026-11-11\live-neo-release\report.pdf in 130.21s
+timings: total=700.04s (crawl=104.26s, axe=20.82s, heuristics=212.30s, ai=112.80s/4 call(s), report=130.21s)
+{"outcome": "COMPLETED", "scan_id": 1}

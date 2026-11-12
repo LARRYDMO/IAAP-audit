@@ -14,6 +14,11 @@ from ..decision.fingerprint import (
     finding_fingerprint,
     normalize_selector,
 )
+from ..decision.occurrences import (
+    attach_occurrence_evidence,
+    observed_occurrence_summary,
+    record_finding_occurrences,
+)
 from ..decision.status import normalize_status
 
 RESULT_STATES = {"PASS", "FAIL", "NOT_APPLICABLE", "INCONCLUSIVE", "NEEDS_REVIEW", "NOT_TESTED"}
@@ -126,7 +131,18 @@ def register_finding(
         rule_id=rule_id,
         selector=selector,
         template_or_component_id=group_id,
-        state=detail.get("state", ""),
+        state="|".join(
+            (
+                str(detail.get("state") or ""),
+                str(detail.get("root_cause_mechanism") or title),
+                status,
+            )
+        ),
+    )
+    c_key = cluster_key(
+        criterion or "",
+        comp_fp,
+        f"{c_key}::{detail.get('root_cause_mechanism') or title}::{status}",
     )
 
     # Search for an existing finding with the same cluster key or fingerprint in this scan
@@ -164,10 +180,19 @@ def register_finding(
 
     if existing:
         finding_id = existing["id"]
-        new_count = max(
-            int(existing["occurrence_count"]) + max(1, int(detail.get("occurrence_count") or 1)),
-            cluster_size,
+        record_finding_occurrences(
+            conn,
+            finding_id,
+            check_result_id=check_result_id,
+            scan_check_result_id=scan_check_result_id,
+            page_id=page_id,
+            page_url=page_url,
+            selector=selector,
+            html=dom_snippet or detail.get("html") or "",
+            detail=detail,
+            affected_urls=affected_urls,
         )
+        new_count, observed_urls = observed_occurrence_summary(conn, finding_id)
 
         # Update affected URLs list
         from ..url_utils import sanitize_url
@@ -187,14 +212,15 @@ def register_finding(
                 urls.append(scu)
         if affected_urls is not None:
             urls = _unique_sanitized_urls([*urls, *affected_urls])
-            new_count = max(1, len(urls))
+        # Template siblings are coverage estimates, not observed defect locations.
+        urls = observed_urls
 
         from ..decision.severity_rubric import evaluate_rule_rubric
 
         # Recalculate priority based on occurrences and rule type
         rubric_prio, rubric_sev, _ = evaluate_rule_rubric(
             rule_id,
-            page_count=new_count,
+            page_count=max(1, len(urls)),
         )
         priority = rubric_prio
         severity = rubric_sev
@@ -327,7 +353,31 @@ def register_finding(
         source=source_val,
         cluster_key=c_key,
         occurrence_count=initial_count,
+        record_occurrence=False,
     )
+    record_finding_occurrences(
+        conn,
+        finding_id,
+        check_result_id=check_result_id,
+        scan_check_result_id=scan_check_result_id,
+        page_id=page_id,
+        page_url=page_url,
+        selector=selector,
+        html=clean_dom or "",
+        detail=detail,
+        affected_urls=affected_urls,
+    )
+    actual_count, actual_urls = observed_occurrence_summary(conn, finding_id)
+    actual_priority, actual_severity, _ = evaluate_rule_rubric(
+        rule_id,
+        page_count=max(1, len(actual_urls)),
+    )
+    conn.execute(
+        "UPDATE findings SET occurrence_count = ?, affected_urls = ?, "
+        "priority = ?, severity = ? WHERE id = ?",
+        (actual_count, json.dumps(actual_urls), actual_priority, actual_severity, finding_id),
+    )
+    conn.commit()
     return finding_id
 
 
@@ -417,6 +467,13 @@ def persist_result(
                     content=json.dumps(detail["focus_trace"], indent=2),
                 )
                 output["evidence_ids"].append(trace_id)
+            attach_occurrence_evidence(
+                conn,
+                finding_id,
+                output["evidence_ids"],
+                check_result_id=check_id,
+            )
+            conn.commit()
 
     return output
 
@@ -436,8 +493,7 @@ def persist_scan_result(
     raw_affected_urls = detail.get("affected_pages")
     if raw_affected_urls is None:
         raw_affected_urls = [
-            item.get("url", "") if isinstance(item, dict) else str(item)
-            for item in raw_page_items
+            item.get("url", "") if isinstance(item, dict) else str(item) for item in raw_page_items
         ]
     affected_urls = _unique_sanitized_urls(raw_affected_urls)
     stored_detail = {**detail, "affected_pages": affected_urls}
@@ -522,5 +578,13 @@ def persist_scan_result(
                     sha256=None,
                 )
                 output["evidence_ids"].append(ev_id)
+                attach_occurrence_evidence(
+                    conn,
+                    finding_id,
+                    [ev_id],
+                    scan_check_result_id=result_id,
+                    page_url=p_url,
+                )
+            conn.commit()
 
     return output

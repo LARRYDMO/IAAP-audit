@@ -13,7 +13,9 @@ from typing import Any, TextIO
 from urllib.parse import urlsplit, urlunsplit
 
 from ..decision.fingerprint import generate_stable_finding_id
+from ..decision.lifecycle import get_finding_lifecycle
 from ..url_utils import sanitize_html_snippet, sanitize_text, sanitize_url
+from .privacy import public_report_data, safe_csv_cell
 
 _APPLICATION_STATUS = "not_applied_to_source"
 _PREVIEW_SCOPE = "temporary_browser_preview"
@@ -23,7 +25,8 @@ _USERINFO_PATTERN = re.compile(r"((?:https?:)?//)[^/\s]*@", re.IGNORECASE)
 _CSV_FIELDS = (
     "record_type", "id", "scope", "rule_id", "criterion", "detection_status", "count",
     "title", "description", "selector", "affected_urls", "recommendation", "browser_preview",
-    "application_status",
+    "application_status", "finding_status", "remediation_status", "verification_status",
+    "lifecycle_updated_at",
 )
 
 
@@ -45,7 +48,7 @@ def _safe_text(value: object) -> str:
     if not isinstance(value, str):
         return ""
     text = _URL_PATTERN.sub(lambda match: _safe_url(match.group(0)), value)
-    return sanitize_text(sanitize_html_snippet(text))
+    return public_report_data(sanitize_text(sanitize_html_snippet(text)))
 
 
 def _json_value(value: object) -> Any:
@@ -135,6 +138,7 @@ def _finding_record(finding: dict[str, Any]) -> dict[str, Any]:
     )
     return {
         "id": stable_id,
+        **get_finding_lifecycle(finding),
         "scope": "scan" if finding.get("scan_check_result_id") is not None else "page",
         "rule_id": rule_id,
         "criterion": criterion,
@@ -187,9 +191,7 @@ def _atomic_write(path: Path, writer: Callable[[TextIO], None]) -> None:
 
 def _csv_cell(value: Any) -> Any:
     """Keep untrusted text from becoming a spreadsheet formula when CSV is opened."""
-    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
-        return "'" + value
-    return value
+    return safe_csv_cell(value)
 
 
 def export_scan_issue_log(

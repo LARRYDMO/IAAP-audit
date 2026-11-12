@@ -85,6 +85,8 @@ def test_ai_scan_twice_cache_hit_ratio_greater_than_80(
                     "uses_visible_evidence": True,
                 }
             )
+        if schema_cls is RemediationSuggestion:
+            return mock_suggest(self, system_prompt, user_prompt).model_dump_json()
         # Default triage verdict
         return json.dumps(
             {
@@ -107,8 +109,10 @@ def test_ai_scan_twice_cache_hit_ratio_greater_than_80(
         )
 
     # RUN 1: AI scan populates SQLite ai_cache table
-    with patch.object(AICallWrapper, "_invoke_backend", mock_invoke_backend), patch.object(
-        OllamaClient, "suggest", mock_suggest
+    with (
+        patch.object(AICallWrapper, "_invoke_backend", mock_invoke_backend),
+        patch.object(AICallWrapper, "_prepare_attempt", lambda self, model: self._check_budget()),
+        patch.object(OllamaClient, "unload"),
     ):
         result1 = run_scan(
             urls=[target_url],
@@ -125,8 +129,10 @@ def test_ai_scan_twice_cache_hit_ratio_greater_than_80(
     assert result1.ai_stats.cache_misses > 0 or result1.ai_stats.llm_calls > 0
 
     # RUN 2: Re-run scan on same URL using the SAME database
-    with patch.object(AICallWrapper, "_invoke_backend", mock_invoke_backend), patch.object(
-        OllamaClient, "suggest", mock_suggest
+    with (
+        patch.object(AICallWrapper, "_invoke_backend", mock_invoke_backend),
+        patch.object(AICallWrapper, "_prepare_attempt", lambda self, model: self._check_budget()),
+        patch.object(OllamaClient, "unload"),
     ):
         result2 = run_scan(
             urls=[target_url],

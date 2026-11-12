@@ -1,0 +1,351 @@
+{
+  "target": "https://www.neo.group/",
+  "mode": "deterministic, AI disabled",
+  "purpose": "Final-source end-to-end proof after safe opaque link identity and report scope/crop disclosure corrections",
+  "comparison_limit": "One page; cannot compare runtime or accuracy with ten-page scans",
+  "outcome": "COMPLETED",
+  "scan_id": 1,
+  "timings": {
+    "crawl_seconds": 22.37,
+    "browser_init_seconds": 0.78,
+    "axe_core_seconds": 1.89,
+    "custom_heuristics_seconds": 16.21,
+    "evidence_capture_seconds": 2.03,
+    "ai_init_seconds": 0.0,
+    "ai_inference_seconds": 0.0,
+    "aggregation_dedup_seconds": 0.2,
+    "recommendation_seconds": 3.64,
+    "report_generation_seconds": 8.79,
+    "report_html_seconds": 0.86,
+    "report_pdf_seconds": 6.27,
+    "report_json_seconds": 0.89,
+    "database_commit_seconds": 4.36,
+    "page_navigation_seconds": 11.46,
+    "screenshot_seconds": 2.28,
+    "total_seconds": 72.52,
+    "ai_call_count": 0,
+    "ai_cache_lookups": 0,
+    "ai_cache_hits": 0,
+    "ai_cache_misses": 0,
+    "ai_requests_sent": 0,
+    "ai_successful_responses": 0,
+    "ai_total_prompts": 0,
+    "ai_timeouts": 0,
+    "ai_retries": 0,
+    "ai_failures": 0,
+    "ai_model_latency_seconds": 0.0,
+    "ai_suggestions_generated": 0,
+    "ai_suggestions_displayed": 0,
+    "page_durations": [
+      {
+        "page_url": "https://www.neo.group/",
+        "page_id": 1,
+        "navigation_seconds": 11.461,
+        "total_seconds": 33.622
+      }
+    ],
+    "operation_durations": [
+      {
+        "stage": "crawler",
+        "operation": "browser_context_startup",
+        "page_url": "",
+        "seconds": 1.0506
+      },
+      {
+        "stage": "crawler_navigation",
+        "operation": "goto_load_settled",
+        "page_url": "https://www.neo.group/",
+        "seconds": 12.6031
+      },
+      {
+        "stage": "crawler",
+        "operation": "sitemap_fetch_parse",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.7955
+      },
+      {
+        "stage": "crawler",
+        "operation": "extract_links",
+        "page_url": "https://www.neo.group/",
+        "seconds": 6.31
+      },
+      {
+        "stage": "crawler",
+        "operation": "rate_limit_delay",
+        "page_url": "https://www.neo.group/",
+        "seconds": 1.0004
+      },
+      {
+        "stage": "scan_navigation",
+        "operation": "goto_load_settled",
+        "page_url": "https://www.neo.group/",
+        "seconds": 11.2861
+      },
+      {
+        "stage": "axe_core",
+        "operation": "run_axe",
+        "page_url": "https://www.neo.group/",
+        "seconds": 1.8868
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_page_metadata",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0215
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_target_size",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0312
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_keyboard",
+        "page_url": "https://www.neo.group/",
+        "seconds": 4.4762
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_contextual_contrast",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0552
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_presentation",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.361
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_accessible_authentication",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.015
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_dragging_movements",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0043
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_redundant_entry",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0061
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_media_and_timing",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.007
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_input_and_context",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0073
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_orientation",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0344
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_meaningful_sequence",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0051
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_sensory_characteristics",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.007
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_forms_and_input_assistance",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.1669
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_bypass_blocks",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0081
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_alt_text_quality",
+        "page_url": "https://www.neo.group/",
+        "seconds": 1.0852
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_link_button_clarity",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.1731
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_form_error_helpfulness",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0055
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_images_of_text",
+        "page_url": "https://www.neo.group/",
+        "seconds": 8.9358
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_heading_label_quality",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0067
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_label_in_name",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.1188
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_page_language",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.4599
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_color_alone",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.1997
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_line_height",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0053
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_pseudo_lists",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0054
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_pseudo_headings",
+        "page_url": "https://www.neo.group/",
+        "seconds": 0.0056
+      },
+      {
+        "stage": "evidence_capture",
+        "operation": "conditional_page_and_element_evidence",
+        "page_url": "https://www.neo.group/",
+        "seconds": 2.0249
+      }
+    ],
+    "ai_request_telemetry": []
+  },
+  "checks": {
+    "completed": true,
+    "one_inspected_page": true,
+    "criteria_reconcile": true,
+    "images_reconcile": true,
+    "no_ai_requests": true,
+    "exports_exist": true,
+    "source_unchanged": true
+  },
+  "source_snapshot": {
+    "src\\a11y_audit\\__init__.py": "5222847f6e2c10f31cf7167264abafae2f431001dc48ea9bbd9122a7df054ea6",
+    "src\\a11y_audit\\__main__.py": "c5e06d31798cf180ca596d90ad9b07b19955e1a115b1d61a2531eb9753be627b",
+    "src\\a11y_audit\\ai\\__init__.py": "1ef7df07fb232e521e4c0248e5c7a753ae9638d64bfa45c739c794cd8155bef4",
+    "src\\a11y_audit\\ai\\analyzers.py": "03492c797dbecead8cc2f242ecde192beb0726e8ffee8ab15cf484b42328750b",
+    "src\\a11y_audit\\ai\\call_wrapper.py": "479e32c8de3010ebe880455f9863a53eb216c5a78ac283098921879d67ddc211",
+    "src\\a11y_audit\\ai\\decorative.py": "852219870c80d7799b3718e5cd2534cb2bf3db8ca4948d1ac48abbd776d52792",
+    "src\\a11y_audit\\ai\\ground_rules.py": "5550a5bdecc87891df0721756ebe797583f004ad46dfeaf91ddf0761844506b6",
+    "src\\a11y_audit\\ai\\manual_review.py": "36b755d4f40acc5a50a1195ba0a8f1cf52a89c166c915c253c3dc69931c01110",
+    "src\\a11y_audit\\ai\\ollama_client.py": "d643a5fa4ed12a55c6463575b9ccf68438b9ae6ac34ebe2fcb6170571824a9d1",
+    "src\\a11y_audit\\ai\\prompts.py": "b9c57e10e9eba179cc382c16e03ac493eeab02bb94f78ea9f694e1b5a6e99124",
+    "src\\a11y_audit\\ai\\schemas.py": "4550d3985f507f34abdb080a432fc48f549be3769186ffe0cf0841a4f7bafffe",
+    "src\\a11y_audit\\ai\\tool_bug.py": "8d190726c2f2c09d9b8ad843baa981ae80764e25efffd34d0a0eba652fef2769",
+    "src\\a11y_audit\\ai\\triage.py": "181bbda8ab1e1ae2891fea50b0ed3a262898700b01e13056cd7d4d638875c5f6",
+    "src\\a11y_audit\\benchmark.py": "07e12e550e4b557dd655efe21d3cfcf51b94f5fe4f13a7172b8aabd7697325b1",
+    "src\\a11y_audit\\checks\\__init__.py": "50250858d3e96b5f0d8ad8ea89460fb34cd85b3c6bf17b07107dd26b046b726d",
+    "src\\a11y_audit\\checks\\_common.py": "84d6824f1ab716d0fbb6525d59d0b45cc7bbdfd653351c41ab6c56fd3a93dc36",
+    "src\\a11y_audit\\checks\\accessible_name.py": "de3c00bcf33c13d134d491ff93bc99c095778317236fba56685d2706425ac630",
+    "src\\a11y_audit\\checks\\axe_runner.py": "f5135a596802b5fbde4e82789682513be1ef1e9d88d855c6158395c32a69c136",
+    "src\\a11y_audit\\checks\\behavioral.py": "af106752e89c39a08b1b5fe2bbaf59ad879defc0bbb72ecd28b20b95d5834187",
+    "src\\a11y_audit\\checks\\contrast.py": "5656cb6bbf1a4389bb153e2e100eb850b022cede797c6b87c23e12b20787123e",
+    "src\\a11y_audit\\checks\\cross_page.py": "b2a43dd7f92429ef181e8a2fb8fc37a789998764fb572b9041ee0378feec8841",
+    "src\\a11y_audit\\checks\\extended.py": "a48777de57da343cfe355efffe7a113d55e0f2f7789198831b9d8e280d566319",
+    "src\\a11y_audit\\checks\\keyboard.py": "72ffbd0ba3809cb3a411c0a4f4ef19ddce10f28a24cc997e0df62f4a393a9d7f",
+    "src\\a11y_audit\\checks\\pdf_checker.py": "99dbba4960f3e0fac031c41c23e432ef597b09dfdc54f90d1db5b8a126bb9f4b",
+    "src\\a11y_audit\\checks\\rules.py": "3c81b92c3564b5a23a5140f4887489679b5dd267c78c6cb00f69fb5cf44dcbb7",
+    "src\\a11y_audit\\checks\\semantic.py": "10af4027981904fcc9eaf57cdc0ff3bec6549cc8095250e54df2e158bb2e6fd2",
+    "src\\a11y_audit\\checks\\target_size.py": "bfcc00585103b6d9c95436cc80f2f622c8f8bd7a8a60d0ec4547bbde56c0f073",
+    "src\\a11y_audit\\checks\\wcag22.py": "b83147a7ac9b77ddd4a354881b5eb3c532ecd0c4e732fc6bfe20f7a74a36effe",
+    "src\\a11y_audit\\cli.py": "c515bd154fa6abf3feffb61f58c61a8114f39c4f08bacd553755d09fbb12c44a",
+    "src\\a11y_audit\\config.py": "c710f8e2e932c69c5cc89a05c7525f4f3538cf2c8b32fc6bfa245cab1dc3acaf",
+    "src\\a11y_audit\\coverage\\__init__.py": "26b2e7a79caa95af3eee18e016025c2e2daabb4c28b28a74625a0bbde1d6acf1",
+    "src\\a11y_audit\\coverage\\checklist.py": "79dbf21f7c96c2574ec83b0ddfb20c4dee8b2800e679a26e7e2fca7203486b1b",
+    "src\\a11y_audit\\coverage\\matrix.py": "34d89b550232537c983b737feceb544ceddd1594cef63a6836454483678fd457",
+    "src\\a11y_audit\\crawler\\__init__.py": "9ad4249a1d8a4a5b251a1b13232eb4c1e4a6cfd1aab852ef7865f15963dc37cd",
+    "src\\a11y_audit\\crawler\\browser.py": "40b2efe6b53263673446f3e873b98bdd95d61e83b43beac832edec5c6933aa09",
+    "src\\a11y_audit\\crawler\\clustering.py": "d411ba9febece03741bca252f0096e814f580aba6d838e8a2807e2dc843286cc",
+    "src\\a11y_audit\\crawler\\discovery.py": "d99495e7f9a78d96e8243320deff99bdc80f76a5ffa57c9c4a33a8dfadd7800c",
+    "src\\a11y_audit\\crawler\\finalize.py": "7f3b1b7541ace50ed89b6cf1299c3096768ef471a240e70bc7ef8ebc368cc8dd",
+    "src\\a11y_audit\\crawler\\ledger.py": "c594fa190d117ed97373b8e79eb7cbc162cf133a98c0259a7bb6b3b71bc8a950",
+    "src\\a11y_audit\\crawler\\render_quality.py": "6377b130de8d7e01dda093aa81ec13bd90e4eb3fdffd7fb13ef9ce2f6854b5ac",
+    "src\\a11y_audit\\crawler\\safe_fetch.py": "847a54ab09480cee415691c2bed2f995bb89646176e08df3d7835d8f79296384",
+    "src\\a11y_audit\\criteria_map.py": "34df3a6be0812f5b46299cb4e8b9378d517002814de588511f2b26e2646dc7be",
+    "src\\a11y_audit\\db\\__init__.py": "7f8c942d2ba29b963ce2d365cb5141576117d49e5f35d3f3ed9283aba2069ea0",
+    "src\\a11y_audit\\db\\models.py": "3b92f383fc1f3394806d3d53915a3d9f5dfc133b454075b22002d571d7781f31",
+    "src\\a11y_audit\\db\\repo.py": "6acf3cc4ec6bff5bbb80b12d542435bcbf0c8310d028f9043bc054dc0533a3c5",
+    "src\\a11y_audit\\decision\\__init__.py": "6ecfa5cdef0d1bf65142e051fb911aa794551f5ef3fda0ba593b9f95e5acccef",
+    "src\\a11y_audit\\decision\\clustering.py": "db6bdfb24001b0b97bd84165b4f7da1f356866caccf28ea12c32a44dc995bdfe",
+    "src\\a11y_audit\\decision\\engine.py": "270863f4a88c9e6a9d355c755eb4ccf720cc61150d4bcdc30ae457007b17dcd1",
+    "src\\a11y_audit\\decision\\fingerprint.py": "13aec919da6a6c6a3685b4581b7838e1a2725a1313c001e8f6b0607ff97358e8",
+    "src\\a11y_audit\\decision\\lifecycle.py": "ec388fe539eade328754991d5cf74ee7061afc64aac997bad2c07fad226cc785",
+    "src\\a11y_audit\\decision\\manual_register.py": "dc6bffb7bf2d00a65fa9a378af954067fe8015b5e52b481e9b986f44cb5de8e8",
+    "src\\a11y_audit\\decision\\occurrences.py": "9c81833cc03ff7829449c3188335c0587692b11d6ab2eed37600a427dbd3f5c0",
+    "src\\a11y_audit\\decision\\quality_gate.py": "b8b9fa32c012ce9263f8c8004e9e8c8559a57e449ab06374f530e0ea8392574f",
+    "src\\a11y_audit\\decision\\severity.py": "b144387de649e46a3594e9f86bf281bf116e0a79befb07cc9a9eb79d720b38e4",
+    "src\\a11y_audit\\decision\\severity_rubric.py": "0d6ca5f51542b028f3e3909e8073809ee652e54093623409016721d08373c450",
+    "src\\a11y_audit\\decision\\status.py": "be67ad885d1f13162d7fd207e205efb212bcbef07e90261b0763e85b2f973b3f",
+    "src\\a11y_audit\\decision\\verification.py": "8d257de00e08e1d2392a3985bd01f1bbadbec008fdf90d64973dbc97f0cc041c",
+    "src\\a11y_audit\\evidence\\__init__.py": "2f5a4f611d2ebc1a005bcba17fd89fe6710cb98feac9fd0e023d72fa2bee3705",
+    "src\\a11y_audit\\evidence\\capture.py": "85e925e7dc93b53a22994ac1b7198cede614a18dbbc563d1cbb02f66f71b7a24",
+    "src\\a11y_audit\\evidence\\image.py": "b6908541b02ce54a747babb1fca401d553de8ee8d49b3e15b2510865679108c3",
+    "src\\a11y_audit\\evidence\\inventory.py": "45342383df04294aa7cb0f20b159fb7894e365b425e2328b058457ead484b4b4",
+    "src\\a11y_audit\\evidence\\packet.py": "6d3d7aadfa67cd51581abb9e355030209c07ee467a007855e5754e4f5d606f4a",
+    "src\\a11y_audit\\lifecycle_cli.py": "97e7b8bda961a90afd79bfc72a6a3ba01883c56f0702830d61c35cc5de87a2cd",
+    "src\\a11y_audit\\manual_cli.py": "a60dbce02aa8cac97e0c4614111506974669f4fa04eee4b364acfbf314c7a0ef",
+    "src\\a11y_audit\\pageset.py": "09ff72126457d25b6be38b1ae754f4405208e31557328ea781bdfeeaaeb4d2cc",
+    "src\\a11y_audit\\remediation\\__init__.py": "54548e1c1ee22bdce840ae0dcfd1224af828860d0f3ed2b64182d0610a4341cb",
+    "src\\a11y_audit\\remediation\\colors.py": "ee9ef23c53d93fd86605a259f250df7052e2469a00933a9b2aaf5d97da8b7122",
+    "src\\a11y_audit\\remediation\\framework_detect.py": "2fbf4aee19165a8d1912045340459bbb760faa160bcd7a0b3106923c9d847f8e",
+    "src\\a11y_audit\\remediation\\icon_inference.py": "df350eb36112a894227dc92604ce3ca9966e4b318b2633be35af0832c1d6f3e5",
+    "src\\a11y_audit\\remediation\\selectors.py": "4db198cdb9a99e0d5ef848ed4b6f7ec1b5d15fe1c7e96a42d483c8929fe9bd68",
+    "src\\a11y_audit\\remediation\\suggest.py": "f69a4faae6681e8eaa74bbd69c0ff14d88fdaf5ec4e3664a6640a4a39e0683dc",
+    "src\\a11y_audit\\remediation\\templates.py": "56cb66c163f647bbeb2834145b7c3183d9a3602a9117d96c95a712f29c926c37",
+    "src\\a11y_audit\\remediation\\validated_fix.py": "33589fc617d178236e36204212881da12ed1750138ecfa3d80d89972e02ee490",
+    "src\\a11y_audit\\report\\__init__.py": "ee26bc94d832a287d34cddb5cd15abf041172b8407e9978ac5e03f20e65e987b",
+    "src\\a11y_audit\\report\\builder.py": "f0069e95e1b3bb9acce955e95255a465c57f295f3f4472497825f02488b300cb",
+    "src\\a11y_audit\\report\\diff.py": "d2fa0b0cc6af953b9cb0a5df2aef4dc3965a6db72221711cd2ec28beeb82d8c1",
+    "src\\a11y_audit\\report\\issue_log.py": "85a2d8cda8c1a263c80e90be12e525063453f376a6ccf056c7aa9453b723ed9d",
+    "src\\a11y_audit\\report\\occurrences.py": "ea35948e84a38039674f35199f38f1b30c18c496fde83cf0676e34a6383d53d0",
+    "src\\a11y_audit\\report\\privacy.py": "84ed7b0161ad14a98ca18b93909d344b875cb1575b3054f994fac1bc4f8c6113",
+    "src\\a11y_audit\\report\\templates\\report.html": "8f9dbaad9814a33e0fabf72c16e51367e239f1b124eb360081eb344eaf34db1e",
+    "src\\a11y_audit\\safety.py": "3df568b97744d640978c4163b2db5b292576ebeab9b76510319f6f73fd47c228",
+    "src\\a11y_audit\\scan.py": "c8ad2a7046afaa8d43bf64b2d20170d653fbfe02f6950ad04b1d2a1275b525cf",
+    "src\\a11y_audit\\scope.py": "4dc3fe7eb31c409aca125c51715c7d871b59f9e3f1b5470bfd9b676f768539b7",
+    "src\\a11y_audit\\ui.py": "1d050a2956379b56304dfe586ef35053b44cc999f7025a835b6d51c3deb25c96",
+    "src\\a11y_audit\\url_utils.py": "982c34c98b6ec6ee72af47fd59e3e64d223de02706405debf2bdd7654d4559ee"
+  }
+}

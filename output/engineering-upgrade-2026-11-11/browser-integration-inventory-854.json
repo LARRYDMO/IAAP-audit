@@ -1,0 +1,2168 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-11T23:44:05.271929+00:00",
+  "classification": "conservative_real_browser_integration_candidates",
+  "definition": "Parametrized pytest cases using actual Chromium through their test, fixture, local scan/discovery, or saved-snapshot preview path. Mocked scan/crawl contexts are excluded. This is a conservative explicit subset, not every kind of integration test.",
+  "generation_method": "Fresh pytest --collect-only via collection plugin after final packet/select/excerpt source freeze; static inspection of test/fixture/local-helper calls. New packet cases are classified using the module's inspected real Chromium page fixture dependency. No test fixture setup, Chromium launch, live website or Ollama request was performed. Pytest cache and Python bytecode writing were disabled; before/after source and test hashes matched.",
+  "collect_exit": 0,
+  "collected_suite_cases_at_inventory_time": 854,
+  "candidate_count": 205,
+  "node_ids": [
+    "tests/test_accessible_name_regressions.py::test_bad_idrefs_are_diagnostics_even_with_usable_fallback[-empty_aria_labelledby-Save]",
+    "tests/test_accessible_name_regressions.py::test_bad_idrefs_are_diagnostics_even_with_usable_fallback[missing-invalid_name_reference:missing-Save]",
+    "tests/test_accessible_name_regressions.py::test_bad_idrefs_are_diagnostics_even_with_usable_fallback[name name-duplicate_name_reference-Save Save]",
+    "tests/test_accessible_name_regressions.py::test_duplicate_ids_and_self_reference_are_kept_as_diagnostics",
+    "tests/test_accessible_name_regressions.py::test_duplicate_preexisting_name_indices_do_not_create_ambiguous_selectors",
+    "tests/test_accessible_name_regressions.py::test_empty_valid_reference_does_not_invent_name_from_attribute_presence",
+    "tests/test_accessible_name_regressions.py::test_form_evidence_targets_actual_unlabelled_control_after_named_newsletter",
+    "tests/test_accessible_name_regressions.py::test_hover_and_keyboard_focus_cues_are_checked_without_dispatching_handlers",
+    "tests/test_accessible_name_regressions.py::test_hover_only_cue_retains_review_for_missing_keyboard_focus_evidence",
+    "tests/test_accessible_name_regressions.py::test_image_only_named_links_and_repeated_descriptive_links_are_not_missing_names",
+    "tests/test_accessible_name_regressions.py::test_labelled_select_compares_label_to_name_not_selected_option",
+    "tests/test_accessible_name_regressions.py::test_legend_is_recorded_as_instructions_without_inventing_option_labels",
+    "tests/test_accessible_name_regressions.py::test_link_descendant_underline_is_rendered_non_color_cue",
+    "tests/test_accessible_name_regressions.py::test_named_interactive_parent_prevents_empty_alt_false_failure[aria-label=\"Home\"]",
+    "tests/test_accessible_name_regressions.py::test_named_interactive_parent_prevents_empty_alt_false_failure[aria-labelledby=\"home\"]",
+    "tests/test_accessible_name_regressions.py::test_native_action_input_names_are_checked_in_collector",
+    "tests/test_accessible_name_regressions.py::test_native_value_text_is_not_invented_as_visible_label[<input id=\"target\" aria-label=\"Your name\" value=\"Current entered value\">]",
+    "tests/test_accessible_name_regressions.py::test_native_value_text_is_not_invented_as_visible_label[<textarea id=\"target\" aria-label=\"Your message\">A current draft value</textarea>]",
+    "tests/test_accessible_name_regressions.py::test_native_value_text_is_not_invented_as_visible_label[control0]",
+    "tests/test_accessible_name_regressions.py::test_nested_interactive_controls_are_separate_structure_review",
+    "tests/test_accessible_name_regressions.py::test_partial_descendant_underline_does_not_overclaim_entire_link_distinction",
+    "tests/test_accessible_name_regressions.py::test_programmatic_name_alone_does_not_prove_visible_instructions[aria-label=\"Email\"]",
+    "tests/test_accessible_name_regressions.py::test_programmatic_name_alone_does_not_prove_visible_instructions[placeholder=\"Email\"]",
+    "tests/test_accessible_name_regressions.py::test_programmatic_name_alone_does_not_prove_visible_instructions[title=\"Email\"]",
+    "tests/test_accessible_name_regressions.py::test_select_visible_label_excludes_every_option_from_2_5_3_advice[False]",
+    "tests/test_accessible_name_regressions.py::test_select_visible_label_excludes_every_option_from_2_5_3_advice[True]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<a id=\"target\" href=\"#\"><svg><title>Search</title></svg></a>-Search]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<button id=\"target\"><img alt=\"Save\"><img alt=\"document\"></button>-Save document]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<button id=\"target\"><span style=\"display:none\">Wrong</span>Save</button>-Save]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<button id=\"target\"><span style=\"position:absolute;clip-path:inset(50%)\">Save</span></button>-Save]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<div id=\"target\" role=\"button\"><img alt=\"Open menu\"></div>-Open menu]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" aria-label=\"Email address for newsletter\">-Email address for newsletter]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" placeholder=\"Search documents\">-Search documents]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" title=\"Search documents\">-Search documents]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"image\" alt=\"Search\">-Search]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"reset\">-Reset]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"submit\" value=\"Send message\">-Send message]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<label for=\"target\">Email address</label><input id=\"target\">-Email address]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<label for=\"target\">First</label><label for=\"target\">Second</label><input id=\"target\">-First Second]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<label>Email address<input id=\"target\"></label>-Email address]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[html4-Hidden reference]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[html5-First Second]",
+    "tests/test_accessible_name_regressions.py::test_supplemental_hidden_button_text_is_not_required_in_visible_label",
+    "tests/test_accessible_name_regressions.py::test_unnamed_interactive_image_records_same_missing_name_root_cause",
+    "tests/test_accessible_name_regressions.py::test_unnamed_native_input_button_is_correctly_attributed_to_4_1_2",
+    "tests/test_accessible_name_regressions.py::test_unresolved_idref_with_fallback_is_reviewed_instead_of_false_pass",
+    "tests/test_accessible_name_regressions.py::test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span aria-hidden=\"true\">Save</span>]",
+    "tests/test_accessible_name_regressions.py::test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span style=\"clip-path:inset(0 round 4px)\">Save</span>]",
+    "tests/test_accessible_name_regressions.py::test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span style=\"color:transparent\"><span style=\"color:black\">Save</span></span>]",
+    "tests/test_accessible_name_regressions.py::test_visible_native_label_pass_is_scoped_and_label_in_name_uses_shared_name",
+    "tests/test_accessible_name_regressions.py::test_visually_hidden_name_does_not_prove_visible_form_instructions",
+    "tests/test_ai_scan_cache_hit_ratio.py::test_ai_scan_twice_cache_hit_ratio_greater_than_80",
+    "tests/test_axe_and_evidence.py::test_bad_fixture_produces_axe_findings_and_hashed_evidence",
+    "tests/test_button_icon_and_verification.py::test_button_fixture_gets_previous_next_and_verified",
+    "tests/test_button_icon_and_verification.py::test_contrast_fixture_gets_verified",
+    "tests/test_button_icon_and_verification.py::test_css_escape_and_no_tailwind_chains",
+    "tests/test_button_icon_and_verification.py::test_duplicate_titles_proposes_table",
+    "tests/test_contextual_contrast_browser.py::test_gradient_background_is_review_without_fabricated_ratio",
+    "tests/test_contextual_contrast_browser.py::test_low_contrast_direct_text_is_retained_alongside_good_descendant_text",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#767676-PASS-4.5]",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#777-FAIL-4.5]",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.5px-700-#888-FAIL-4.5]",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-600-#888-FAIL-4.5]",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-700-#888-PASS-3]",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[23.9px-400-#888-FAIL-4.5]",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[24px-400-#888-PASS-3]",
+    "tests/test_contextual_contrast_browser.py::test_natively_disabled_components_are_exempt_from_text_contrast_failure[<button disabled style=\"color:#aaa;background:white\">Inactive control</button>]",
+    "tests/test_contextual_contrast_browser.py::test_natively_disabled_components_are_exempt_from_text_contrast_failure[<fieldset disabled><button style=\"color:#aaa;background:white\">Inactive control</button></fieldset>]",
+    "tests/test_contextual_contrast_browser.py::test_no_known_opaque_background_does_not_invent_white",
+    "tests/test_contextual_contrast_browser.py::test_opaque_inner_background_hides_outer_gradient_for_text_contrast",
+    "tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[filter:opacity(.2)]",
+    "tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[mix-blend-mode:multiply]",
+    "tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[opacity:.2]",
+    "tests/test_contextual_contrast_browser.py::test_translucent_foreground_requires_rendered_measurement",
+    "tests/test_contextual_contrast_browser.py::test_transparent_inner_background_can_use_confirmed_opaque_ancestor",
+    "tests/test_custom_checks.py::test_bad_fixture_reports_custom_defects",
+    "tests/test_custom_checks.py::test_custom_check_outputs_use_the_shared_rule_registry",
+    "tests/test_custom_checks.py::test_good_fixture_has_no_failures",
+    "tests/test_custom_checks.py::test_wcag22_checks_detect_issues",
+    "tests/test_discovery.py::test_discover_finds_linked_and_sitemap_pages",
+    "tests/test_discovery.py::test_discovery_keeps_redirect_query_and_deduplicates_repeated_links",
+    "tests/test_element_rubric_and_unique_selectors.py::test_unique_selector_generation_resolves_to_exactly_one_element",
+    "tests/test_evidence_capture_obstruction.py::test_enrichment_retains_dom_failure_and_original_evidence_when_crop_obstructed",
+    "tests/test_evidence_capture_obstruction.py::test_hidden_target_does_not_use_visible_parent_pixels",
+    "tests/test_evidence_capture_obstruction.py::test_overlay_is_not_promoted_to_target_evidence",
+    "tests/test_evidence_capture_obstruction.py::test_scrolled_target_crop_matches_target_pixels",
+    "tests/test_evidence_capture_obstruction.py::test_unobstructed_packet_has_qualified_target_crop",
+    "tests/test_evidence_capture_obstruction.py::test_wide_target_is_not_silently_cut_at_eight_hundred_pixels",
+    "tests/test_evidence_packet_name_and_contrast.py::test_link_distinction_ratio_stays_relative_to_surrounding_text",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_contrast_is_not_rounded_up_at_aa_threshold",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_parent_name_uses_labelledby_precedence_over_aria_label",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[False]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[True]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<button id=\"target\"><img alt=\"Save\"><img alt=\"document\"></button>-Save document]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<input id=\"target\" value=\"Entered value\">-]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<label for=\"target\">Email</label><input id=\"target\" aria-label=\"Newsletter email\">-Newsletter email]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control0-]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control1-Service]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control3-Search documents]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[<p id=\"target\" style=\"color:black;background:white\">Text</p>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[markup1]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[markup2]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style=\"filter:opacity(.2)\"><p id=\"target\" style=\"color:black;background:white\">Text</p></div>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style=\"opacity:.2\"><p id=\"target\" style=\"color:black;background:white\">Text</p></div>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:black\">Unknown canvas</p>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:black;background:rgba(255,255,255,.5)\">Text</p>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:rgba(255,255,255,.05);background:black\">DO GOOD</p>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:white;background:linear-gradient(black,white)\">Text</p>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[markup6]",
+    "tests/test_evidence_selector_uniqueness.py::test_ambiguous_crop_does_not_focus_or_capture_first_match",
+    "tests/test_evidence_selector_uniqueness.py::test_ambiguous_enrichment_preserves_failure_occurrence_and_original_evidence",
+    "tests/test_evidence_selector_uniqueness.py::test_computed_collector_rejects_multiple_matches_without_first_node_context",
+    "tests/test_evidence_selector_uniqueness.py::test_exact_unique_selector_still_collects_intended_second_target",
+    "tests/test_evidence_selector_uniqueness.py::test_selector_becoming_ambiguous_during_capture_discards_context_and_pixels",
+    "tests/test_evidence_selector_uniqueness.py::test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[#missing-0-selector_not_found]",
+    "tests/test_evidence_selector_uniqueness.py::test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[.target-2-ambiguous_selector]",
+    "tests/test_golden_fixtures.py::test_fixture_blank_pdf_viewer",
+    "tests/test_golden_fixtures.py::test_fixture_carousel_arrows",
+    "tests/test_golden_fixtures.py::test_fixture_contrast_gold_link",
+    "tests/test_golden_fixtures.py::test_fixture_duplicate_titles",
+    "tests/test_golden_fixtures.py::test_fixture_iframe_no_focus_style",
+    "tests/test_golden_fixtures.py::test_fixture_lang_mismatch_tiny_text",
+    "tests/test_golden_fixtures.py::test_fixture_lang_real_mismatch",
+    "tests/test_golden_fixtures.py::test_fixture_true_keyboard_trap",
+    "tests/test_image_pipeline_and_ai_cache.py::test_images_of_text_capture_and_countable_report_summary",
+    "tests/test_image_pipeline_and_ai_cache.py::test_logo_alt_check_captures_pixels_and_receives_ai_verdict",
+    "tests/test_image_pipeline_and_ai_cache.py::test_multi_method_real_pixel_capture_and_phash",
+    "tests/test_keyboard_focus_regressions.py::test_99_percent_overlay_is_partial_and_not_entire_obstruction",
+    "tests/test_keyboard_focus_regressions.py::test_animated_focus_state_is_explicitly_uncertain",
+    "tests/test_keyboard_focus_regressions.py::test_empty_frame_surface_gets_baseline_and_ignores_previous_outline_disappearing",
+    "tests/test_keyboard_focus_regressions.py::test_empty_page_cannot_get_focus_visibility_or_obstruction_pass",
+    "tests/test_keyboard_focus_regressions.py::test_entire_opaque_rectangular_overlay_is_obstruction",
+    "tests/test_keyboard_focus_regressions.py::test_focus_inside_populated_frame_does_not_blame_its_outer_boundary",
+    "tests/test_keyboard_focus_regressions.py::test_focus_pseudo_element_indicator_is_observed",
+    "tests/test_keyboard_focus_regressions.py::test_focus_screenshot_sampling_limit_is_disclosed_and_not_generalized_to_unvisited_states",
+    "tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[.group:focus-within .indicator{outline:3px solid blue}-<div class=\"group\"><button id=\"target\">Open</button><span class=\"indicator\">Selected</span></div>-sibling_context]",
+    "tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[.group:focus-within{outline:3px solid blue}-<div class=\"group\"><button id=\"target\">Open</button></div>-ancestor]",
+    "tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[button:focus span{outline:3px solid blue}-<button id=\"target\"><span>Open</span></button>-descendant]",
+    "tests/test_keyboard_focus_regressions.py::test_inspection_never_blurs_or_refocuses_application_control",
+    "tests/test_keyboard_focus_regressions.py::test_missing_focus_indicator_has_bounded_before_after_evidence_without_activating",
+    "tests/test_keyboard_focus_regressions.py::test_nontransparent_outline_matching_background_cannot_get_false_pass",
+    "tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{border:3px solid blue}]",
+    "tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{box-shadow:0 0 0 3px blue}]",
+    "tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{outline:3px solid blue}]",
+    "tests/test_keyboard_focus_regressions.py::test_partial_coverage_is_informational_in_aa_result",
+    "tests/test_keyboard_focus_regressions.py::test_repeated_hrefs_and_names_keep_exact_unique_focus_selectors",
+    "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{background:rgba(255,0,0,0)}button{background:transparent}]",
+    "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{box-shadow:0 0 0 4px rgba(255,0,0,0)}]",
+    "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid color(srgb 0 0 1 / 0)}]",
+    "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid rgba(0,0,255,0)}]",
+    "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid transparent}]",
+    "tests/test_keyboard_focus_regressions.py::test_unavailable_focus_screenshots_require_review",
+    "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[background:rgba(255,255,255,.5)]",
+    "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[border-radius:20px]",
+    "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[opacity:.5]",
+    "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[pointer-events:none]",
+    "tests/test_pdf_and_template_clustering.py::test_16_viewer_pages_produce_16_pdf_rows",
+    "tests/test_pdf_and_template_clustering.py::test_hindi_pdf_detected_and_flags_language_of_parts",
+    "tests/test_pdf_and_template_clustering.py::test_multi_viewer_scan_reports_one_template_finding_with_16_urls",
+    "tests/test_pdf_and_template_clustering.py::test_tagged_titled_accessible_pdf_passes",
+    "tests/test_remediation_preview_isolation.py::test_each_finding_uses_original_snapshot_without_scripts_or_network",
+    "tests/test_remediation_preview_isolation.py::test_missing_or_ambiguous_selector_never_patches_another_control[#missing]",
+    "tests/test_remediation_preview_isolation.py::test_missing_or_ambiguous_selector_never_patches_another_control[.shared]",
+    "tests/test_remediation_preview_isolation.py::test_missing_or_ambiguous_selector_never_patches_another_control[[]",
+    "tests/test_remediation_preview_isolation.py::test_missing_or_ambiguous_selector_never_patches_another_control[]",
+    "tests/test_remediation_preview_isolation.py::test_missing_snapshot_retains_advice_without_live_navigation",
+    "tests/test_remediation_preview_isolation.py::test_preview_exception_preserves_advice_and_continues",
+    "tests/test_render_quality.py::test_assess_render_quality_blank_pdf_viewer",
+    "tests/test_render_quality.py::test_assess_render_quality_normal_page",
+    "tests/test_render_quality.py::test_blank_screenshot_replaced_with_note_in_evidence",
+    "tests/test_render_quality.py::test_pixel_analysis_on_content_page",
+    "tests/test_render_quality.py::test_pixel_analysis_on_synthetic_white_png",
+    "tests/test_render_quality.py::test_scan_blank_pdf_viewer_yields_iframe_focus_finding",
+    "tests/test_report_invariants.py::test_cross_page_findings_evidence_is_page_level_never_label",
+    "tests/test_report_invariants.py::test_duplicate_titles_matrix_review",
+    "tests/test_report_invariants.py::test_empty_name_button_matrix_412_fail",
+    "tests/test_report_invariants.py::test_no_ai_mode_suppression",
+    "tests/test_report_invariants.py::test_remediation_carousel_arrows_icon_inference",
+    "tests/test_report_invariants.py::test_remediation_contrast_gold_link",
+    "tests/test_report_invariants.py::test_scan_contrast_gold_link_summary_matches_details",
+    "tests/test_report_invariants.py::test_scan_invariant_executive_summary_counts",
+    "tests/test_report_invariants.py::test_scan_invariant_no_placeholder_remediations",
+    "tests/test_report_invariants.py::test_scan_invariant_no_query_strings",
+    "tests/test_report_invariants.py::test_scan_invariant_screenshots_exist_and_non_blank",
+    "tests/test_report_invariants.py::test_secret_scanner_regex_on_artifacts",
+    "tests/test_report_invariants.py::test_two_consecutive_scans_produce_identical_ids_and_order",
+    "tests/test_rule_remediation_templates.py::test_playwright_validation_of_the_six_scan84_fixes",
+    "tests/test_skip_link_browser.py::test_skip_link_candidates_must_be_early_in_keyboard_order",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[banner-is-not-content]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[content-id-target]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[disabled-controls-do-not-hide-early-skip]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[focus-is-actually-checked]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[heading-alternative-needs-review]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[hidden-link]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[hidden-until-focused]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[main-alternative-needs-review]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[measured-no-repeated-blocks]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[missing-target]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[navigation-is-not-content]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[negative-tabindex]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[unrelated-menu-is-not-skip]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[valid-main-target]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[valid-skip-after-broken-skip]",
+    "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[valid-skip-after-unrelated-fragment]",
+    "tests/test_synthetic_site_fixtures.py::test_generic_checks_run_on_unrelated_synthetic_site_fixtures"
+  ],
+  "junit_keys": [
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_bad_idrefs_are_diagnostics_even_with_usable_fallback[-empty_aria_labelledby-Save]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_bad_idrefs_are_diagnostics_even_with_usable_fallback[-empty_aria_labelledby-Save]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_bad_idrefs_are_diagnostics_even_with_usable_fallback[missing-invalid_name_reference:missing-Save]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_bad_idrefs_are_diagnostics_even_with_usable_fallback[missing-invalid_name_reference:missing-Save]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_bad_idrefs_are_diagnostics_even_with_usable_fallback[name name-duplicate_name_reference-Save Save]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_bad_idrefs_are_diagnostics_even_with_usable_fallback[name name-duplicate_name_reference-Save Save]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_duplicate_ids_and_self_reference_are_kept_as_diagnostics",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_duplicate_ids_and_self_reference_are_kept_as_diagnostics"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_duplicate_preexisting_name_indices_do_not_create_ambiguous_selectors",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_duplicate_preexisting_name_indices_do_not_create_ambiguous_selectors"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_empty_valid_reference_does_not_invent_name_from_attribute_presence",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_empty_valid_reference_does_not_invent_name_from_attribute_presence"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_form_evidence_targets_actual_unlabelled_control_after_named_newsletter",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_form_evidence_targets_actual_unlabelled_control_after_named_newsletter"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_hover_and_keyboard_focus_cues_are_checked_without_dispatching_handlers",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_hover_and_keyboard_focus_cues_are_checked_without_dispatching_handlers"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_hover_only_cue_retains_review_for_missing_keyboard_focus_evidence",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_hover_only_cue_retains_review_for_missing_keyboard_focus_evidence"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_image_only_named_links_and_repeated_descriptive_links_are_not_missing_names",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_image_only_named_links_and_repeated_descriptive_links_are_not_missing_names"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_labelled_select_compares_label_to_name_not_selected_option",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_labelled_select_compares_label_to_name_not_selected_option"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_legend_is_recorded_as_instructions_without_inventing_option_labels",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_legend_is_recorded_as_instructions_without_inventing_option_labels"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_link_descendant_underline_is_rendered_non_color_cue",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_link_descendant_underline_is_rendered_non_color_cue"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_named_interactive_parent_prevents_empty_alt_false_failure[aria-label=\"Home\"]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_named_interactive_parent_prevents_empty_alt_false_failure[aria-label=\"Home\"]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_named_interactive_parent_prevents_empty_alt_false_failure[aria-labelledby=\"home\"]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_named_interactive_parent_prevents_empty_alt_false_failure[aria-labelledby=\"home\"]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_native_action_input_names_are_checked_in_collector",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_native_action_input_names_are_checked_in_collector"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_native_value_text_is_not_invented_as_visible_label[<input id=\"target\" aria-label=\"Your name\" value=\"Current entered value\">]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_native_value_text_is_not_invented_as_visible_label[<input id=\"target\" aria-label=\"Your name\" value=\"Current entered value\">]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_native_value_text_is_not_invented_as_visible_label[<textarea id=\"target\" aria-label=\"Your message\">A current draft value</textarea>]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_native_value_text_is_not_invented_as_visible_label[<textarea id=\"target\" aria-label=\"Your message\">A current draft value</textarea>]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_native_value_text_is_not_invented_as_visible_label[control0]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_native_value_text_is_not_invented_as_visible_label[control0]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_nested_interactive_controls_are_separate_structure_review",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_nested_interactive_controls_are_separate_structure_review"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_partial_descendant_underline_does_not_overclaim_entire_link_distinction",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_partial_descendant_underline_does_not_overclaim_entire_link_distinction"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_programmatic_name_alone_does_not_prove_visible_instructions[aria-label=\"Email\"]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_programmatic_name_alone_does_not_prove_visible_instructions[aria-label=\"Email\"]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_programmatic_name_alone_does_not_prove_visible_instructions[placeholder=\"Email\"]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_programmatic_name_alone_does_not_prove_visible_instructions[placeholder=\"Email\"]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_programmatic_name_alone_does_not_prove_visible_instructions[title=\"Email\"]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_programmatic_name_alone_does_not_prove_visible_instructions[title=\"Email\"]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_select_visible_label_excludes_every_option_from_2_5_3_advice[False]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_select_visible_label_excludes_every_option_from_2_5_3_advice[False]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_select_visible_label_excludes_every_option_from_2_5_3_advice[True]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_select_visible_label_excludes_every_option_from_2_5_3_advice[True]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<a id=\"target\" href=\"#\"><svg><title>Search</title></svg></a>-Search]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<a id=\"target\" href=\"#\"><svg><title>Search</title></svg></a>-Search]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<button id=\"target\"><img alt=\"Save\"><img alt=\"document\"></button>-Save document]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<button id=\"target\"><img alt=\"Save\"><img alt=\"document\"></button>-Save document]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<button id=\"target\"><span style=\"display:none\">Wrong</span>Save</button>-Save]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<button id=\"target\"><span style=\"display:none\">Wrong</span>Save</button>-Save]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<button id=\"target\"><span style=\"position:absolute;clip-path:inset(50%)\">Save</span></button>-Save]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<button id=\"target\"><span style=\"position:absolute;clip-path:inset(50%)\">Save</span></button>-Save]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<div id=\"target\" role=\"button\"><img alt=\"Open menu\"></div>-Open menu]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<div id=\"target\" role=\"button\"><img alt=\"Open menu\"></div>-Open menu]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" aria-label=\"Email address for newsletter\">-Email address for newsletter]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<input id=\"target\" aria-label=\"Email address for newsletter\">-Email address for newsletter]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" placeholder=\"Search documents\">-Search documents]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<input id=\"target\" placeholder=\"Search documents\">-Search documents]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" title=\"Search documents\">-Search documents]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<input id=\"target\" title=\"Search documents\">-Search documents]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"image\" alt=\"Search\">-Search]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"image\" alt=\"Search\">-Search]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"reset\">-Reset]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"reset\">-Reset]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"submit\" value=\"Send message\">-Send message]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"submit\" value=\"Send message\">-Send message]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<label for=\"target\">Email address</label><input id=\"target\">-Email address]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<label for=\"target\">Email address</label><input id=\"target\">-Email address]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<label for=\"target\">First</label><label for=\"target\">Second</label><input id=\"target\">-First Second]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<label for=\"target\">First</label><label for=\"target\">Second</label><input id=\"target\">-First Second]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<label>Email address<input id=\"target\"></label>-Email address]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<label>Email address<input id=\"target\"></label>-Email address]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[html4-Hidden reference]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[html4-Hidden reference]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[html5-First Second]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[html5-First Second]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_supplemental_hidden_button_text_is_not_required_in_visible_label",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_supplemental_hidden_button_text_is_not_required_in_visible_label"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_unnamed_interactive_image_records_same_missing_name_root_cause",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_unnamed_interactive_image_records_same_missing_name_root_cause"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_unnamed_native_input_button_is_correctly_attributed_to_4_1_2",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_unnamed_native_input_button_is_correctly_attributed_to_4_1_2"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_unresolved_idref_with_fallback_is_reviewed_instead_of_false_pass",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_unresolved_idref_with_fallback_is_reviewed_instead_of_false_pass"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span aria-hidden=\"true\">Save</span>]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span aria-hidden=\"true\">Save</span>]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span style=\"clip-path:inset(0 round 4px)\">Save</span>]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span style=\"clip-path:inset(0 round 4px)\">Save</span>]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span style=\"color:transparent\"><span style=\"color:black\">Save</span></span>]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span style=\"color:transparent\"><span style=\"color:black\">Save</span></span>]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_visible_native_label_pass_is_scoped_and_label_in_name_uses_shared_name",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_visible_native_label_pass_is_scoped_and_label_in_name_uses_shared_name"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_visually_hidden_name_does_not_prove_visible_form_instructions",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_visually_hidden_name_does_not_prove_visible_form_instructions"
+    },
+    {
+      "node_id": "tests/test_ai_scan_cache_hit_ratio.py::test_ai_scan_twice_cache_hit_ratio_greater_than_80",
+      "classname": "tests.test_ai_scan_cache_hit_ratio",
+      "name": "test_ai_scan_twice_cache_hit_ratio_greater_than_80"
+    },
+    {
+      "node_id": "tests/test_axe_and_evidence.py::test_bad_fixture_produces_axe_findings_and_hashed_evidence",
+      "classname": "tests.test_axe_and_evidence",
+      "name": "test_bad_fixture_produces_axe_findings_and_hashed_evidence"
+    },
+    {
+      "node_id": "tests/test_button_icon_and_verification.py::test_button_fixture_gets_previous_next_and_verified",
+      "classname": "tests.test_button_icon_and_verification",
+      "name": "test_button_fixture_gets_previous_next_and_verified"
+    },
+    {
+      "node_id": "tests/test_button_icon_and_verification.py::test_contrast_fixture_gets_verified",
+      "classname": "tests.test_button_icon_and_verification",
+      "name": "test_contrast_fixture_gets_verified"
+    },
+    {
+      "node_id": "tests/test_button_icon_and_verification.py::test_css_escape_and_no_tailwind_chains",
+      "classname": "tests.test_button_icon_and_verification",
+      "name": "test_css_escape_and_no_tailwind_chains"
+    },
+    {
+      "node_id": "tests/test_button_icon_and_verification.py::test_duplicate_titles_proposes_table",
+      "classname": "tests.test_button_icon_and_verification",
+      "name": "test_duplicate_titles_proposes_table"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_gradient_background_is_review_without_fabricated_ratio",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_gradient_background_is_review_without_fabricated_ratio"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_low_contrast_direct_text_is_retained_alongside_good_descendant_text",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_low_contrast_direct_text_is_retained_alongside_good_descendant_text"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#767676-PASS-4.5]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#767676-PASS-4.5]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#777-FAIL-4.5]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#777-FAIL-4.5]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.5px-700-#888-FAIL-4.5]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[18.5px-700-#888-FAIL-4.5]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-600-#888-FAIL-4.5]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-600-#888-FAIL-4.5]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-700-#888-PASS-3]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-700-#888-PASS-3]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[23.9px-400-#888-FAIL-4.5]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[23.9px-400-#888-FAIL-4.5]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[24px-400-#888-PASS-3]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[24px-400-#888-PASS-3]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_natively_disabled_components_are_exempt_from_text_contrast_failure[<button disabled style=\"color:#aaa;background:white\">Inactive control</button>]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_natively_disabled_components_are_exempt_from_text_contrast_failure[<button disabled style=\"color:#aaa;background:white\">Inactive control</button>]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_natively_disabled_components_are_exempt_from_text_contrast_failure[<fieldset disabled><button style=\"color:#aaa;background:white\">Inactive control</button></fieldset>]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_natively_disabled_components_are_exempt_from_text_contrast_failure[<fieldset disabled><button style=\"color:#aaa;background:white\">Inactive control</button></fieldset>]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_no_known_opaque_background_does_not_invent_white",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_no_known_opaque_background_does_not_invent_white"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_opaque_inner_background_hides_outer_gradient_for_text_contrast",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_opaque_inner_background_hides_outer_gradient_for_text_contrast"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[filter:opacity(.2)]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_outer_compositing_prevents_false_pass_with_opaque_inner_background[filter:opacity(.2)]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[mix-blend-mode:multiply]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_outer_compositing_prevents_false_pass_with_opaque_inner_background[mix-blend-mode:multiply]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[opacity:.2]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_outer_compositing_prevents_false_pass_with_opaque_inner_background[opacity:.2]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_translucent_foreground_requires_rendered_measurement",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_translucent_foreground_requires_rendered_measurement"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_transparent_inner_background_can_use_confirmed_opaque_ancestor",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_transparent_inner_background_can_use_confirmed_opaque_ancestor"
+    },
+    {
+      "node_id": "tests/test_custom_checks.py::test_bad_fixture_reports_custom_defects",
+      "classname": "tests.test_custom_checks",
+      "name": "test_bad_fixture_reports_custom_defects"
+    },
+    {
+      "node_id": "tests/test_custom_checks.py::test_custom_check_outputs_use_the_shared_rule_registry",
+      "classname": "tests.test_custom_checks",
+      "name": "test_custom_check_outputs_use_the_shared_rule_registry"
+    },
+    {
+      "node_id": "tests/test_custom_checks.py::test_good_fixture_has_no_failures",
+      "classname": "tests.test_custom_checks",
+      "name": "test_good_fixture_has_no_failures"
+    },
+    {
+      "node_id": "tests/test_custom_checks.py::test_wcag22_checks_detect_issues",
+      "classname": "tests.test_custom_checks",
+      "name": "test_wcag22_checks_detect_issues"
+    },
+    {
+      "node_id": "tests/test_discovery.py::test_discover_finds_linked_and_sitemap_pages",
+      "classname": "tests.test_discovery",
+      "name": "test_discover_finds_linked_and_sitemap_pages"
+    },
+    {
+      "node_id": "tests/test_discovery.py::test_discovery_keeps_redirect_query_and_deduplicates_repeated_links",
+      "classname": "tests.test_discovery",
+      "name": "test_discovery_keeps_redirect_query_and_deduplicates_repeated_links"
+    },
+    {
+      "node_id": "tests/test_element_rubric_and_unique_selectors.py::test_unique_selector_generation_resolves_to_exactly_one_element",
+      "classname": "tests.test_element_rubric_and_unique_selectors",
+      "name": "test_unique_selector_generation_resolves_to_exactly_one_element"
+    },
+    {
+      "node_id": "tests/test_evidence_capture_obstruction.py::test_enrichment_retains_dom_failure_and_original_evidence_when_crop_obstructed",
+      "classname": "tests.test_evidence_capture_obstruction",
+      "name": "test_enrichment_retains_dom_failure_and_original_evidence_when_crop_obstructed"
+    },
+    {
+      "node_id": "tests/test_evidence_capture_obstruction.py::test_hidden_target_does_not_use_visible_parent_pixels",
+      "classname": "tests.test_evidence_capture_obstruction",
+      "name": "test_hidden_target_does_not_use_visible_parent_pixels"
+    },
+    {
+      "node_id": "tests/test_evidence_capture_obstruction.py::test_overlay_is_not_promoted_to_target_evidence",
+      "classname": "tests.test_evidence_capture_obstruction",
+      "name": "test_overlay_is_not_promoted_to_target_evidence"
+    },
+    {
+      "node_id": "tests/test_evidence_capture_obstruction.py::test_scrolled_target_crop_matches_target_pixels",
+      "classname": "tests.test_evidence_capture_obstruction",
+      "name": "test_scrolled_target_crop_matches_target_pixels"
+    },
+    {
+      "node_id": "tests/test_evidence_capture_obstruction.py::test_unobstructed_packet_has_qualified_target_crop",
+      "classname": "tests.test_evidence_capture_obstruction",
+      "name": "test_unobstructed_packet_has_qualified_target_crop"
+    },
+    {
+      "node_id": "tests/test_evidence_capture_obstruction.py::test_wide_target_is_not_silently_cut_at_eight_hundred_pixels",
+      "classname": "tests.test_evidence_capture_obstruction",
+      "name": "test_wide_target_is_not_silently_cut_at_eight_hundred_pixels"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_link_distinction_ratio_stays_relative_to_surrounding_text",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_link_distinction_ratio_stays_relative_to_surrounding_text"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_contrast_is_not_rounded_up_at_aa_threshold",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_contrast_is_not_rounded_up_at_aa_threshold"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_parent_name_uses_labelledby_precedence_over_aria_label",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_parent_name_uses_labelledby_precedence_over_aria_label"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[False]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[False]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[True]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[True]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<button id=\"target\"><img alt=\"Save\"><img alt=\"document\"></button>-Save document]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<button id=\"target\"><img alt=\"Save\"><img alt=\"document\"></button>-Save document]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<input id=\"target\" value=\"Entered value\">-]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<input id=\"target\" value=\"Entered value\">-]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<label for=\"target\">Email</label><input id=\"target\" aria-label=\"Newsletter email\">-Newsletter email]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<label for=\"target\">Email</label><input id=\"target\" aria-label=\"Newsletter email\">-Newsletter email]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control0-]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control0-]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control1-Service]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control1-Service]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control3-Search documents]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control3-Search documents]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[<p id=\"target\" style=\"color:black;background:white\">Text</p>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_text_packet_contrast_uses_established_background_not_parent_text_color[<p id=\"target\" style=\"color:black;background:white\">Text</p>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[markup1]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_text_packet_contrast_uses_established_background_not_parent_text_color[markup1]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[markup2]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_text_packet_contrast_uses_established_background_not_parent_text_color[markup2]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style=\"filter:opacity(.2)\"><p id=\"target\" style=\"color:black;background:white\">Text</p></div>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style=\"filter:opacity(.2)\"><p id=\"target\" style=\"color:black;background:white\">Text</p></div>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style=\"opacity:.2\"><p id=\"target\" style=\"color:black;background:white\">Text</p></div>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style=\"opacity:.2\"><p id=\"target\" style=\"color:black;background:white\">Text</p></div>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:black\">Unknown canvas</p>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:black\">Unknown canvas</p>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:black;background:rgba(255,255,255,.5)\">Text</p>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:black;background:rgba(255,255,255,.5)\">Text</p>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:rgba(255,255,255,.05);background:black\">DO GOOD</p>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:rgba(255,255,255,.05);background:black\">DO GOOD</p>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:white;background:linear-gradient(black,white)\">Text</p>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:white;background:linear-gradient(black,white)\">Text</p>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[markup6]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[markup6]"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_ambiguous_crop_does_not_focus_or_capture_first_match",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_ambiguous_crop_does_not_focus_or_capture_first_match"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_ambiguous_enrichment_preserves_failure_occurrence_and_original_evidence",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_ambiguous_enrichment_preserves_failure_occurrence_and_original_evidence"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_computed_collector_rejects_multiple_matches_without_first_node_context",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_computed_collector_rejects_multiple_matches_without_first_node_context"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_exact_unique_selector_still_collects_intended_second_target",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_exact_unique_selector_still_collects_intended_second_target"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_selector_becoming_ambiguous_during_capture_discards_context_and_pixels",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_selector_becoming_ambiguous_during_capture_discards_context_and_pixels"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[#missing-0-selector_not_found]",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[#missing-0-selector_not_found]"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[.target-2-ambiguous_selector]",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[.target-2-ambiguous_selector]"
+    },
+    {
+      "node_id": "tests/test_golden_fixtures.py::test_fixture_blank_pdf_viewer",
+      "classname": "tests.test_golden_fixtures",
+      "name": "test_fixture_blank_pdf_viewer"
+    },
+    {
+      "node_id": "tests/test_golden_fixtures.py::test_fixture_carousel_arrows",
+      "classname": "tests.test_golden_fixtures",
+      "name": "test_fixture_carousel_arrows"
+    },
+    {
+      "node_id": "tests/test_golden_fixtures.py::test_fixture_contrast_gold_link",
+      "classname": "tests.test_golden_fixtures",
+      "name": "test_fixture_contrast_gold_link"
+    },
+    {
+      "node_id": "tests/test_golden_fixtures.py::test_fixture_duplicate_titles",
+      "classname": "tests.test_golden_fixtures",
+      "name": "test_fixture_duplicate_titles"
+    },
+    {
+      "node_id": "tests/test_golden_fixtures.py::test_fixture_iframe_no_focus_style",
+      "classname": "tests.test_golden_fixtures",
+      "name": "test_fixture_iframe_no_focus_style"
+    },
+    {
+      "node_id": "tests/test_golden_fixtures.py::test_fixture_lang_mismatch_tiny_text",
+      "classname": "tests.test_golden_fixtures",
+      "name": "test_fixture_lang_mismatch_tiny_text"
+    },
+    {
+      "node_id": "tests/test_golden_fixtures.py::test_fixture_lang_real_mismatch",
+      "classname": "tests.test_golden_fixtures",
+      "name": "test_fixture_lang_real_mismatch"
+    },
+    {
+      "node_id": "tests/test_golden_fixtures.py::test_fixture_true_keyboard_trap",
+      "classname": "tests.test_golden_fixtures",
+      "name": "test_fixture_true_keyboard_trap"
+    },
+    {
+      "node_id": "tests/test_image_pipeline_and_ai_cache.py::test_images_of_text_capture_and_countable_report_summary",
+      "classname": "tests.test_image_pipeline_and_ai_cache",
+      "name": "test_images_of_text_capture_and_countable_report_summary"
+    },
+    {
+      "node_id": "tests/test_image_pipeline_and_ai_cache.py::test_logo_alt_check_captures_pixels_and_receives_ai_verdict",
+      "classname": "tests.test_image_pipeline_and_ai_cache",
+      "name": "test_logo_alt_check_captures_pixels_and_receives_ai_verdict"
+    },
+    {
+      "node_id": "tests/test_image_pipeline_and_ai_cache.py::test_multi_method_real_pixel_capture_and_phash",
+      "classname": "tests.test_image_pipeline_and_ai_cache",
+      "name": "test_multi_method_real_pixel_capture_and_phash"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_99_percent_overlay_is_partial_and_not_entire_obstruction",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_99_percent_overlay_is_partial_and_not_entire_obstruction"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_animated_focus_state_is_explicitly_uncertain",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_animated_focus_state_is_explicitly_uncertain"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_empty_frame_surface_gets_baseline_and_ignores_previous_outline_disappearing",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_empty_frame_surface_gets_baseline_and_ignores_previous_outline_disappearing"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_empty_page_cannot_get_focus_visibility_or_obstruction_pass",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_empty_page_cannot_get_focus_visibility_or_obstruction_pass"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_entire_opaque_rectangular_overlay_is_obstruction",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_entire_opaque_rectangular_overlay_is_obstruction"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_focus_inside_populated_frame_does_not_blame_its_outer_boundary",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_focus_inside_populated_frame_does_not_blame_its_outer_boundary"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_focus_pseudo_element_indicator_is_observed",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_focus_pseudo_element_indicator_is_observed"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_focus_screenshot_sampling_limit_is_disclosed_and_not_generalized_to_unvisited_states",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_focus_screenshot_sampling_limit_is_disclosed_and_not_generalized_to_unvisited_states"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[.group:focus-within .indicator{outline:3px solid blue}-<div class=\"group\"><button id=\"target\">Open</button><span class=\"indicator\">Selected</span></div>-sibling_context]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_focus_within_context_cues_are_observed[.group:focus-within .indicator{outline:3px solid blue}-<div class=\"group\"><button id=\"target\">Open</button><span class=\"indicator\">Selected</span></div>-sibling_context]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[.group:focus-within{outline:3px solid blue}-<div class=\"group\"><button id=\"target\">Open</button></div>-ancestor]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_focus_within_context_cues_are_observed[.group:focus-within{outline:3px solid blue}-<div class=\"group\"><button id=\"target\">Open</button></div>-ancestor]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[button:focus span{outline:3px solid blue}-<button id=\"target\"><span>Open</span></button>-descendant]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_focus_within_context_cues_are_observed[button:focus span{outline:3px solid blue}-<button id=\"target\"><span>Open</span></button>-descendant]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_inspection_never_blurs_or_refocuses_application_control",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_inspection_never_blurs_or_refocuses_application_control"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_missing_focus_indicator_has_bounded_before_after_evidence_without_activating",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_missing_focus_indicator_has_bounded_before_after_evidence_without_activating"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_nontransparent_outline_matching_background_cannot_get_false_pass",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_nontransparent_outline_matching_background_cannot_get_false_pass"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{border:3px solid blue}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_nontransparent_painted_cues_are_observed[button:focus-visible{border:3px solid blue}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{box-shadow:0 0 0 3px blue}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_nontransparent_painted_cues_are_observed[button:focus-visible{box-shadow:0 0 0 3px blue}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{outline:3px solid blue}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_nontransparent_painted_cues_are_observed[button:focus-visible{outline:3px solid blue}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_partial_coverage_is_informational_in_aa_result",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_partial_coverage_is_informational_in_aa_result"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_repeated_hrefs_and_names_keep_exact_unique_focus_selectors",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_repeated_hrefs_and_names_keep_exact_unique_focus_selectors"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{background:rgba(255,0,0,0)}button{background:transparent}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_transparent_computed_changes_are_not_visible_indicators[button:focus{background:rgba(255,0,0,0)}button{background:transparent}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{box-shadow:0 0 0 4px rgba(255,0,0,0)}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_transparent_computed_changes_are_not_visible_indicators[button:focus{box-shadow:0 0 0 4px rgba(255,0,0,0)}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid color(srgb 0 0 1 / 0)}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid color(srgb 0 0 1 / 0)}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid rgba(0,0,255,0)}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid rgba(0,0,255,0)}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid transparent}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid transparent}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_unavailable_focus_screenshots_require_review",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_unavailable_focus_screenshots_require_review"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[background:rgba(255,255,255,.5)]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_unsupported_full_overlay_appearance_is_review_not_failure[background:rgba(255,255,255,.5)]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[border-radius:20px]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_unsupported_full_overlay_appearance_is_review_not_failure[border-radius:20px]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[opacity:.5]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_unsupported_full_overlay_appearance_is_review_not_failure[opacity:.5]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[pointer-events:none]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_unsupported_full_overlay_appearance_is_review_not_failure[pointer-events:none]"
+    },
+    {
+      "node_id": "tests/test_pdf_and_template_clustering.py::test_16_viewer_pages_produce_16_pdf_rows",
+      "classname": "tests.test_pdf_and_template_clustering",
+      "name": "test_16_viewer_pages_produce_16_pdf_rows"
+    },
+    {
+      "node_id": "tests/test_pdf_and_template_clustering.py::test_hindi_pdf_detected_and_flags_language_of_parts",
+      "classname": "tests.test_pdf_and_template_clustering",
+      "name": "test_hindi_pdf_detected_and_flags_language_of_parts"
+    },
+    {
+      "node_id": "tests/test_pdf_and_template_clustering.py::test_multi_viewer_scan_reports_one_template_finding_with_16_urls",
+      "classname": "tests.test_pdf_and_template_clustering",
+      "name": "test_multi_viewer_scan_reports_one_template_finding_with_16_urls"
+    },
+    {
+      "node_id": "tests/test_pdf_and_template_clustering.py::test_tagged_titled_accessible_pdf_passes",
+      "classname": "tests.test_pdf_and_template_clustering",
+      "name": "test_tagged_titled_accessible_pdf_passes"
+    },
+    {
+      "node_id": "tests/test_remediation_preview_isolation.py::test_each_finding_uses_original_snapshot_without_scripts_or_network",
+      "classname": "tests.test_remediation_preview_isolation",
+      "name": "test_each_finding_uses_original_snapshot_without_scripts_or_network"
+    },
+    {
+      "node_id": "tests/test_remediation_preview_isolation.py::test_missing_or_ambiguous_selector_never_patches_another_control[#missing]",
+      "classname": "tests.test_remediation_preview_isolation",
+      "name": "test_missing_or_ambiguous_selector_never_patches_another_control[#missing]"
+    },
+    {
+      "node_id": "tests/test_remediation_preview_isolation.py::test_missing_or_ambiguous_selector_never_patches_another_control[.shared]",
+      "classname": "tests.test_remediation_preview_isolation",
+      "name": "test_missing_or_ambiguous_selector_never_patches_another_control[.shared]"
+    },
+    {
+      "node_id": "tests/test_remediation_preview_isolation.py::test_missing_or_ambiguous_selector_never_patches_another_control[[]",
+      "classname": "tests.test_remediation_preview_isolation",
+      "name": "test_missing_or_ambiguous_selector_never_patches_another_control[[]"
+    },
+    {
+      "node_id": "tests/test_remediation_preview_isolation.py::test_missing_or_ambiguous_selector_never_patches_another_control[]",
+      "classname": "tests.test_remediation_preview_isolation",
+      "name": "test_missing_or_ambiguous_selector_never_patches_another_control[]"
+    },
+    {
+      "node_id": "tests/test_remediation_preview_isolation.py::test_missing_snapshot_retains_advice_without_live_navigation",
+      "classname": "tests.test_remediation_preview_isolation",
+      "name": "test_missing_snapshot_retains_advice_without_live_navigation"
+    },
+    {
+      "node_id": "tests/test_remediation_preview_isolation.py::test_preview_exception_preserves_advice_and_continues",
+      "classname": "tests.test_remediation_preview_isolation",
+      "name": "test_preview_exception_preserves_advice_and_continues"
+    },
+    {
+      "node_id": "tests/test_render_quality.py::test_assess_render_quality_blank_pdf_viewer",
+      "classname": "tests.test_render_quality",
+      "name": "test_assess_render_quality_blank_pdf_viewer"
+    },
+    {
+      "node_id": "tests/test_render_quality.py::test_assess_render_quality_normal_page",
+      "classname": "tests.test_render_quality",
+      "name": "test_assess_render_quality_normal_page"
+    },
+    {
+      "node_id": "tests/test_render_quality.py::test_blank_screenshot_replaced_with_note_in_evidence",
+      "classname": "tests.test_render_quality",
+      "name": "test_blank_screenshot_replaced_with_note_in_evidence"
+    },
+    {
+      "node_id": "tests/test_render_quality.py::test_pixel_analysis_on_content_page",
+      "classname": "tests.test_render_quality",
+      "name": "test_pixel_analysis_on_content_page"
+    },
+    {
+      "node_id": "tests/test_render_quality.py::test_pixel_analysis_on_synthetic_white_png",
+      "classname": "tests.test_render_quality",
+      "name": "test_pixel_analysis_on_synthetic_white_png"
+    },
+    {
+      "node_id": "tests/test_render_quality.py::test_scan_blank_pdf_viewer_yields_iframe_focus_finding",
+      "classname": "tests.test_render_quality",
+      "name": "test_scan_blank_pdf_viewer_yields_iframe_focus_finding"
+    },
+    {
+      "node_id": "tests/test_report_invariants.py::test_cross_page_findings_evidence_is_page_level_never_label",
+      "classname": "tests.test_report_invariants",
+      "name": "test_cross_page_findings_evidence_is_page_level_never_label"
+    },
+    {
+      "node_id": "tests/test_report_invariants.py::test_duplicate_titles_matrix_review",
+      "classname": "tests.test_report_invariants",
+      "name": "test_duplicate_titles_matrix_review"
+    },
+    {
+      "node_id": "tests/test_report_invariants.py::test_empty_name_button_matrix_412_fail",
+      "classname": "tests.test_report_invariants",
+      "name": "test_empty_name_button_matrix_412_fail"
+    },
+    {
+      "node_id": "tests/test_report_invariants.py::test_no_ai_mode_suppression",
+      "classname": "tests.test_report_invariants",
+      "name": "test_no_ai_mode_suppression"
+    },
+    {
+      "node_id": "tests/test_report_invariants.py::test_remediation_carousel_arrows_icon_inference",
+      "classname": "tests.test_report_invariants",
+      "name": "test_remediation_carousel_arrows_icon_inference"
+    },
+    {
+      "node_id": "tests/test_report_invariants.py::test_remediation_contrast_gold_link",
+      "classname": "tests.test_report_invariants",
+      "name": "test_remediation_contrast_gold_link"
+    },
+    {
+      "node_id": "tests/test_report_invariants.py::test_scan_contrast_gold_link_summary_matches_details",
+      "classname": "tests.test_report_invariants",
+      "name": "test_scan_contrast_gold_link_summary_matches_details"
+    },
+    {
+      "node_id": "tests/test_report_invariants.py::test_scan_invariant_executive_summary_counts",
+      "classname": "tests.test_report_invariants",
+      "name": "test_scan_invariant_executive_summary_counts"
+    },
+    {
+      "node_id": "tests/test_report_invariants.py::test_scan_invariant_no_placeholder_remediations",
+      "classname": "tests.test_report_invariants",
+      "name": "test_scan_invariant_no_placeholder_remediations"
+    },
+    {
+      "node_id": "tests/test_report_invariants.py::test_scan_invariant_no_query_strings",
+      "classname": "tests.test_report_invariants",
+      "name": "test_scan_invariant_no_query_strings"
+    },
+    {
+      "node_id": "tests/test_report_invariants.py::test_scan_invariant_screenshots_exist_and_non_blank",
+      "classname": "tests.test_report_invariants",
+      "name": "test_scan_invariant_screenshots_exist_and_non_blank"
+    },
+    {
+      "node_id": "tests/test_report_invariants.py::test_secret_scanner_regex_on_artifacts",
+      "classname": "tests.test_report_invariants",
+      "name": "test_secret_scanner_regex_on_artifacts"
+    },
+    {
+      "node_id": "tests/test_report_invariants.py::test_two_consecutive_scans_produce_identical_ids_and_order",
+      "classname": "tests.test_report_invariants",
+      "name": "test_two_consecutive_scans_produce_identical_ids_and_order"
+    },
+    {
+      "node_id": "tests/test_rule_remediation_templates.py::test_playwright_validation_of_the_six_scan84_fixes",
+      "classname": "tests.test_rule_remediation_templates",
+      "name": "test_playwright_validation_of_the_six_scan84_fixes"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_candidates_must_be_early_in_keyboard_order",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_candidates_must_be_early_in_keyboard_order"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[banner-is-not-content]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[banner-is-not-content]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[content-id-target]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[content-id-target]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[disabled-controls-do-not-hide-early-skip]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[disabled-controls-do-not-hide-early-skip]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[focus-is-actually-checked]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[focus-is-actually-checked]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[heading-alternative-needs-review]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[heading-alternative-needs-review]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[hidden-link]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[hidden-link]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[hidden-until-focused]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[hidden-until-focused]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[main-alternative-needs-review]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[main-alternative-needs-review]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[measured-no-repeated-blocks]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[measured-no-repeated-blocks]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[missing-target]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[missing-target]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[navigation-is-not-content]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[navigation-is-not-content]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[negative-tabindex]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[negative-tabindex]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[unrelated-menu-is-not-skip]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[unrelated-menu-is-not-skip]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[valid-main-target]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[valid-main-target]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[valid-skip-after-broken-skip]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[valid-skip-after-broken-skip]"
+    },
+    {
+      "node_id": "tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[valid-skip-after-unrelated-fragment]",
+      "classname": "tests.test_skip_link_browser",
+      "name": "test_skip_link_checks_agree_on_real_observed_candidates[valid-skip-after-unrelated-fragment]"
+    },
+    {
+      "node_id": "tests/test_synthetic_site_fixtures.py::test_generic_checks_run_on_unrelated_synthetic_site_fixtures",
+      "classname": "tests.test_synthetic_site_fixtures",
+      "name": "test_generic_checks_run_on_unrelated_synthetic_site_fixtures"
+    }
+  ],
+  "by_file": {
+    "tests/test_accessible_name_regressions.py": 51,
+    "tests/test_ai_scan_cache_hit_ratio.py": 1,
+    "tests/test_axe_and_evidence.py": 1,
+    "tests/test_button_icon_and_verification.py": 4,
+    "tests/test_contextual_contrast_browser.py": 18,
+    "tests/test_custom_checks.py": 4,
+    "tests/test_discovery.py": 2,
+    "tests/test_element_rubric_and_unique_selectors.py": 1,
+    "tests/test_evidence_capture_obstruction.py": 6,
+    "tests/test_evidence_packet_name_and_contrast.py": 21,
+    "tests/test_evidence_selector_uniqueness.py": 7,
+    "tests/test_golden_fixtures.py": 8,
+    "tests/test_image_pipeline_and_ai_cache.py": 3,
+    "tests/test_keyboard_focus_regressions.py": 29,
+    "tests/test_pdf_and_template_clustering.py": 4,
+    "tests/test_remediation_preview_isolation.py": 7,
+    "tests/test_render_quality.py": 6,
+    "tests/test_report_invariants.py": 13,
+    "tests/test_rule_remediation_templates.py": 1,
+    "tests/test_skip_link_browser.py": 17,
+    "tests/test_synthetic_site_fixtures.py": 1
+  },
+  "new_browser_candidate_count": 132,
+  "new_browser_node_ids": [
+    "tests/test_accessible_name_regressions.py::test_bad_idrefs_are_diagnostics_even_with_usable_fallback[-empty_aria_labelledby-Save]",
+    "tests/test_accessible_name_regressions.py::test_bad_idrefs_are_diagnostics_even_with_usable_fallback[missing-invalid_name_reference:missing-Save]",
+    "tests/test_accessible_name_regressions.py::test_bad_idrefs_are_diagnostics_even_with_usable_fallback[name name-duplicate_name_reference-Save Save]",
+    "tests/test_accessible_name_regressions.py::test_duplicate_ids_and_self_reference_are_kept_as_diagnostics",
+    "tests/test_accessible_name_regressions.py::test_duplicate_preexisting_name_indices_do_not_create_ambiguous_selectors",
+    "tests/test_accessible_name_regressions.py::test_empty_valid_reference_does_not_invent_name_from_attribute_presence",
+    "tests/test_accessible_name_regressions.py::test_form_evidence_targets_actual_unlabelled_control_after_named_newsletter",
+    "tests/test_accessible_name_regressions.py::test_hover_and_keyboard_focus_cues_are_checked_without_dispatching_handlers",
+    "tests/test_accessible_name_regressions.py::test_hover_only_cue_retains_review_for_missing_keyboard_focus_evidence",
+    "tests/test_accessible_name_regressions.py::test_image_only_named_links_and_repeated_descriptive_links_are_not_missing_names",
+    "tests/test_accessible_name_regressions.py::test_labelled_select_compares_label_to_name_not_selected_option",
+    "tests/test_accessible_name_regressions.py::test_legend_is_recorded_as_instructions_without_inventing_option_labels",
+    "tests/test_accessible_name_regressions.py::test_link_descendant_underline_is_rendered_non_color_cue",
+    "tests/test_accessible_name_regressions.py::test_named_interactive_parent_prevents_empty_alt_false_failure[aria-label=\"Home\"]",
+    "tests/test_accessible_name_regressions.py::test_named_interactive_parent_prevents_empty_alt_false_failure[aria-labelledby=\"home\"]",
+    "tests/test_accessible_name_regressions.py::test_native_action_input_names_are_checked_in_collector",
+    "tests/test_accessible_name_regressions.py::test_native_value_text_is_not_invented_as_visible_label[<input id=\"target\" aria-label=\"Your name\" value=\"Current entered value\">]",
+    "tests/test_accessible_name_regressions.py::test_native_value_text_is_not_invented_as_visible_label[<textarea id=\"target\" aria-label=\"Your message\">A current draft value</textarea>]",
+    "tests/test_accessible_name_regressions.py::test_native_value_text_is_not_invented_as_visible_label[control0]",
+    "tests/test_accessible_name_regressions.py::test_nested_interactive_controls_are_separate_structure_review",
+    "tests/test_accessible_name_regressions.py::test_partial_descendant_underline_does_not_overclaim_entire_link_distinction",
+    "tests/test_accessible_name_regressions.py::test_programmatic_name_alone_does_not_prove_visible_instructions[aria-label=\"Email\"]",
+    "tests/test_accessible_name_regressions.py::test_programmatic_name_alone_does_not_prove_visible_instructions[placeholder=\"Email\"]",
+    "tests/test_accessible_name_regressions.py::test_programmatic_name_alone_does_not_prove_visible_instructions[title=\"Email\"]",
+    "tests/test_accessible_name_regressions.py::test_select_visible_label_excludes_every_option_from_2_5_3_advice[False]",
+    "tests/test_accessible_name_regressions.py::test_select_visible_label_excludes_every_option_from_2_5_3_advice[True]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<a id=\"target\" href=\"#\"><svg><title>Search</title></svg></a>-Search]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<button id=\"target\"><img alt=\"Save\"><img alt=\"document\"></button>-Save document]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<button id=\"target\"><span style=\"display:none\">Wrong</span>Save</button>-Save]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<button id=\"target\"><span style=\"position:absolute;clip-path:inset(50%)\">Save</span></button>-Save]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<div id=\"target\" role=\"button\"><img alt=\"Open menu\"></div>-Open menu]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" aria-label=\"Email address for newsletter\">-Email address for newsletter]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" placeholder=\"Search documents\">-Search documents]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" title=\"Search documents\">-Search documents]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"image\" alt=\"Search\">-Search]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"reset\">-Reset]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"submit\" value=\"Send message\">-Send message]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<label for=\"target\">Email address</label><input id=\"target\">-Email address]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<label for=\"target\">First</label><label for=\"target\">Second</label><input id=\"target\">-First Second]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<label>Email address<input id=\"target\"></label>-Email address]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[html4-Hidden reference]",
+    "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[html5-First Second]",
+    "tests/test_accessible_name_regressions.py::test_supplemental_hidden_button_text_is_not_required_in_visible_label",
+    "tests/test_accessible_name_regressions.py::test_unnamed_interactive_image_records_same_missing_name_root_cause",
+    "tests/test_accessible_name_regressions.py::test_unnamed_native_input_button_is_correctly_attributed_to_4_1_2",
+    "tests/test_accessible_name_regressions.py::test_unresolved_idref_with_fallback_is_reviewed_instead_of_false_pass",
+    "tests/test_accessible_name_regressions.py::test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span aria-hidden=\"true\">Save</span>]",
+    "tests/test_accessible_name_regressions.py::test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span style=\"clip-path:inset(0 round 4px)\">Save</span>]",
+    "tests/test_accessible_name_regressions.py::test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span style=\"color:transparent\"><span style=\"color:black\">Save</span></span>]",
+    "tests/test_accessible_name_regressions.py::test_visible_native_label_pass_is_scoped_and_label_in_name_uses_shared_name",
+    "tests/test_accessible_name_regressions.py::test_visually_hidden_name_does_not_prove_visible_form_instructions",
+    "tests/test_contextual_contrast_browser.py::test_gradient_background_is_review_without_fabricated_ratio",
+    "tests/test_contextual_contrast_browser.py::test_low_contrast_direct_text_is_retained_alongside_good_descendant_text",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#767676-PASS-4.5]",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#777-FAIL-4.5]",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.5px-700-#888-FAIL-4.5]",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-600-#888-FAIL-4.5]",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-700-#888-PASS-3]",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[23.9px-400-#888-FAIL-4.5]",
+    "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[24px-400-#888-PASS-3]",
+    "tests/test_contextual_contrast_browser.py::test_natively_disabled_components_are_exempt_from_text_contrast_failure[<button disabled style=\"color:#aaa;background:white\">Inactive control</button>]",
+    "tests/test_contextual_contrast_browser.py::test_natively_disabled_components_are_exempt_from_text_contrast_failure[<fieldset disabled><button style=\"color:#aaa;background:white\">Inactive control</button></fieldset>]",
+    "tests/test_contextual_contrast_browser.py::test_no_known_opaque_background_does_not_invent_white",
+    "tests/test_contextual_contrast_browser.py::test_opaque_inner_background_hides_outer_gradient_for_text_contrast",
+    "tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[filter:opacity(.2)]",
+    "tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[mix-blend-mode:multiply]",
+    "tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[opacity:.2]",
+    "tests/test_contextual_contrast_browser.py::test_translucent_foreground_requires_rendered_measurement",
+    "tests/test_contextual_contrast_browser.py::test_transparent_inner_background_can_use_confirmed_opaque_ancestor",
+    "tests/test_evidence_capture_obstruction.py::test_enrichment_retains_dom_failure_and_original_evidence_when_crop_obstructed",
+    "tests/test_evidence_capture_obstruction.py::test_hidden_target_does_not_use_visible_parent_pixels",
+    "tests/test_evidence_capture_obstruction.py::test_overlay_is_not_promoted_to_target_evidence",
+    "tests/test_evidence_capture_obstruction.py::test_scrolled_target_crop_matches_target_pixels",
+    "tests/test_evidence_capture_obstruction.py::test_unobstructed_packet_has_qualified_target_crop",
+    "tests/test_evidence_capture_obstruction.py::test_wide_target_is_not_silently_cut_at_eight_hundred_pixels",
+    "tests/test_evidence_packet_name_and_contrast.py::test_link_distinction_ratio_stays_relative_to_surrounding_text",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_contrast_is_not_rounded_up_at_aa_threshold",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_parent_name_uses_labelledby_precedence_over_aria_label",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[False]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[True]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<button id=\"target\"><img alt=\"Save\"><img alt=\"document\"></button>-Save document]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<input id=\"target\" value=\"Entered value\">-]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<label for=\"target\">Email</label><input id=\"target\" aria-label=\"Newsletter email\">-Newsletter email]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control0-]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control1-Service]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control3-Search documents]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[<p id=\"target\" style=\"color:black;background:white\">Text</p>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[markup1]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[markup2]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style=\"filter:opacity(.2)\"><p id=\"target\" style=\"color:black;background:white\">Text</p></div>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style=\"opacity:.2\"><p id=\"target\" style=\"color:black;background:white\">Text</p></div>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:black\">Unknown canvas</p>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:black;background:rgba(255,255,255,.5)\">Text</p>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:rgba(255,255,255,.05);background:black\">DO GOOD</p>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:white;background:linear-gradient(black,white)\">Text</p>]",
+    "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[markup6]",
+    "tests/test_evidence_selector_uniqueness.py::test_ambiguous_crop_does_not_focus_or_capture_first_match",
+    "tests/test_evidence_selector_uniqueness.py::test_ambiguous_enrichment_preserves_failure_occurrence_and_original_evidence",
+    "tests/test_evidence_selector_uniqueness.py::test_computed_collector_rejects_multiple_matches_without_first_node_context",
+    "tests/test_evidence_selector_uniqueness.py::test_exact_unique_selector_still_collects_intended_second_target",
+    "tests/test_evidence_selector_uniqueness.py::test_selector_becoming_ambiguous_during_capture_discards_context_and_pixels",
+    "tests/test_evidence_selector_uniqueness.py::test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[#missing-0-selector_not_found]",
+    "tests/test_evidence_selector_uniqueness.py::test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[.target-2-ambiguous_selector]",
+    "tests/test_keyboard_focus_regressions.py::test_99_percent_overlay_is_partial_and_not_entire_obstruction",
+    "tests/test_keyboard_focus_regressions.py::test_animated_focus_state_is_explicitly_uncertain",
+    "tests/test_keyboard_focus_regressions.py::test_empty_frame_surface_gets_baseline_and_ignores_previous_outline_disappearing",
+    "tests/test_keyboard_focus_regressions.py::test_empty_page_cannot_get_focus_visibility_or_obstruction_pass",
+    "tests/test_keyboard_focus_regressions.py::test_entire_opaque_rectangular_overlay_is_obstruction",
+    "tests/test_keyboard_focus_regressions.py::test_focus_inside_populated_frame_does_not_blame_its_outer_boundary",
+    "tests/test_keyboard_focus_regressions.py::test_focus_pseudo_element_indicator_is_observed",
+    "tests/test_keyboard_focus_regressions.py::test_focus_screenshot_sampling_limit_is_disclosed_and_not_generalized_to_unvisited_states",
+    "tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[.group:focus-within .indicator{outline:3px solid blue}-<div class=\"group\"><button id=\"target\">Open</button><span class=\"indicator\">Selected</span></div>-sibling_context]",
+    "tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[.group:focus-within{outline:3px solid blue}-<div class=\"group\"><button id=\"target\">Open</button></div>-ancestor]",
+    "tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[button:focus span{outline:3px solid blue}-<button id=\"target\"><span>Open</span></button>-descendant]",
+    "tests/test_keyboard_focus_regressions.py::test_inspection_never_blurs_or_refocuses_application_control",
+    "tests/test_keyboard_focus_regressions.py::test_missing_focus_indicator_has_bounded_before_after_evidence_without_activating",
+    "tests/test_keyboard_focus_regressions.py::test_nontransparent_outline_matching_background_cannot_get_false_pass",
+    "tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{border:3px solid blue}]",
+    "tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{box-shadow:0 0 0 3px blue}]",
+    "tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{outline:3px solid blue}]",
+    "tests/test_keyboard_focus_regressions.py::test_partial_coverage_is_informational_in_aa_result",
+    "tests/test_keyboard_focus_regressions.py::test_repeated_hrefs_and_names_keep_exact_unique_focus_selectors",
+    "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{background:rgba(255,0,0,0)}button{background:transparent}]",
+    "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{box-shadow:0 0 0 4px rgba(255,0,0,0)}]",
+    "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid color(srgb 0 0 1 / 0)}]",
+    "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid rgba(0,0,255,0)}]",
+    "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid transparent}]",
+    "tests/test_keyboard_focus_regressions.py::test_unavailable_focus_screenshots_require_review",
+    "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[background:rgba(255,255,255,.5)]",
+    "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[border-radius:20px]",
+    "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[opacity:.5]",
+    "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[pointer-events:none]"
+  ],
+  "new_browser_by_file": {
+    "tests/test_accessible_name_regressions.py": 51,
+    "tests/test_contextual_contrast_browser.py": 18,
+    "tests/test_evidence_capture_obstruction.py": 6,
+    "tests/test_evidence_packet_name_and_contrast.py": 21,
+    "tests/test_evidence_selector_uniqueness.py": 7,
+    "tests/test_keyboard_focus_regressions.py": 29
+  },
+  "known_optional_browser_skips_in_initial_junit": [
+    "tests/test_element_rubric_and_unique_selectors.py::test_unique_selector_generation_resolves_to_exactly_one_element",
+    "tests/test_rule_remediation_templates.py::test_playwright_validation_of_the_six_scan84_fixes"
+  ],
+  "explicitly_excluded_mock_context_modules": [
+    "tests/test_cli_automation.py",
+    "tests/test_crawl_ledger.py",
+    "tests/test_resume_cross_page_shapes.py",
+    "tests/test_scan_automation_pipeline.py"
+  ],
+  "other_exclusions": "Mocked AI/transport, SQLite lifecycle/register, CLI contracts and image/color arithmetic cases are not browser integration. The accessible-name DOM fallback MagicMock case is excluded. AI-enabled browser fixture scans use mocked model outputs and do not establish real-model accuracy.",
+  "final_count_method": {
+    "executed": "Intersect junit_keys with final JUnit testcase (classname,name), excluding skipped. Report failures/errors separately; collection count is not execution count.",
+    "passed": "Same intersection, excluding skipped, failure and error.",
+    "new_executed": "Apply the same final-JUnit intersection to new_browser_node_ids.",
+    "provisional_if_all_remaining_pass_and_same_skips": 203,
+    "final_junit_authoritative": "This is a collection/classification manifest, not evidence of execution or success. Final passed/executed/skipped/failure counts must be intersected with the final full-run JUnit."
+  },
+  "baseline_comparison_at_inventory_time": {
+    "baseline_cases": 571,
+    "unchanged_exact_ids": 567,
+    "new_node_ids_including_renames": 287,
+    "removed_or_renamed_keys": [
+      [
+        "tests.test_evidence_preflight_and_vision",
+        "test_image_confidence_is_required_in_model_output"
+      ],
+      [
+        "tests.test_image_pipeline_and_ai_cache",
+        "test_confidence_calibration_no_verdict_shows_1_00"
+      ],
+      [
+        "tests.test_image_pipeline_and_ai_cache",
+        "test_image_cache_key_uses_stable_task_context_not_model_or_page_text"
+      ],
+      [
+        "tests.test_image_pipeline_and_ai_cache",
+        "test_prompt_version_bumped_to_v3"
+      ]
+    ]
+  },
+  "expected_assertion_review": {
+    "assessment": "No unjustified expected-label weakening identified in tracked test diff.",
+    "intentional_contract_updates": [
+      "Canonical FALSE_POSITIVE initialization replaces advisory legacy disposition fixtures.",
+      "Sandbox preview PASS now requires canonical NOT_VERIFIED/SUGGESTED, retaining preview PASS assertion.",
+      "PDF assertions distinguish actual host references, redacted display paths and distinct document count.",
+      "Context-sensitive cache keys, grouped reuse accounting, prompt v4 and structured AI schema fixtures match the new contracts.",
+      "Logo-like text and skip-link names no longer suffice for deterministic AI dismissal; uncertain code triage remains None."
+    ],
+    "golden_or_fixture_data_files_changed": false,
+    "caveat": "Mock golden end-to-end scores are contract-test results, not empirical model accuracy. Legacy contrast template test explicitly opts into zero safety margin; new configurable-margin regression separately enforces a safer ratio.",
+    "golden_or_fixture_data_changed_paths": [],
+    "late_regression_review": "New selector cases preserve detector FAIL, occurrence rows, original evidence and exact intended target control; ambiguous selectors explicitly refuse context/pixel substitution. Network/CSV cases add safety assertions. No weakening of golden expected labels was identified.",
+    "latest_packet_regression_review": "New assertions require shared browser names, conservative unknown compositing, the correct rule-specific contrast pair, unrounded thresholds, and explicit bounded-excerpt metadata without altering source options. Select preservation cases prohibit destructive choices/behavior replacement. No golden labels changed."
+  },
+  "final_refresh_additions": {
+    "additional_naming_browser_cases": 12,
+    "capture_module": "tests/test_evidence_capture_obstruction.py",
+    "capture_browser_cases": 6,
+    "mocked_fallback_excluded": "tests/test_accessible_name_regressions.py::test_dom_fallback_is_explicit_and_keeps_invalid_reference_diagnostics",
+    "capture_classification": "All six cases use the actual Chromium page fixture with local set_content: obstruction rejection, original failure/evidence preservation, qualified unobstructed crop, scrolled target pixels, hidden target rejection, and full wide-target crop.",
+    "mock_capture_module_excluded": "tests/test_evidence_capture.py",
+    "missing_prior_browser_candidates": []
+  },
+  "new_browser_junit_keys": [
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_bad_idrefs_are_diagnostics_even_with_usable_fallback[-empty_aria_labelledby-Save]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_bad_idrefs_are_diagnostics_even_with_usable_fallback[-empty_aria_labelledby-Save]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_bad_idrefs_are_diagnostics_even_with_usable_fallback[missing-invalid_name_reference:missing-Save]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_bad_idrefs_are_diagnostics_even_with_usable_fallback[missing-invalid_name_reference:missing-Save]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_bad_idrefs_are_diagnostics_even_with_usable_fallback[name name-duplicate_name_reference-Save Save]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_bad_idrefs_are_diagnostics_even_with_usable_fallback[name name-duplicate_name_reference-Save Save]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_duplicate_ids_and_self_reference_are_kept_as_diagnostics",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_duplicate_ids_and_self_reference_are_kept_as_diagnostics"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_duplicate_preexisting_name_indices_do_not_create_ambiguous_selectors",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_duplicate_preexisting_name_indices_do_not_create_ambiguous_selectors"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_empty_valid_reference_does_not_invent_name_from_attribute_presence",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_empty_valid_reference_does_not_invent_name_from_attribute_presence"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_form_evidence_targets_actual_unlabelled_control_after_named_newsletter",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_form_evidence_targets_actual_unlabelled_control_after_named_newsletter"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_hover_and_keyboard_focus_cues_are_checked_without_dispatching_handlers",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_hover_and_keyboard_focus_cues_are_checked_without_dispatching_handlers"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_hover_only_cue_retains_review_for_missing_keyboard_focus_evidence",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_hover_only_cue_retains_review_for_missing_keyboard_focus_evidence"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_image_only_named_links_and_repeated_descriptive_links_are_not_missing_names",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_image_only_named_links_and_repeated_descriptive_links_are_not_missing_names"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_labelled_select_compares_label_to_name_not_selected_option",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_labelled_select_compares_label_to_name_not_selected_option"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_legend_is_recorded_as_instructions_without_inventing_option_labels",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_legend_is_recorded_as_instructions_without_inventing_option_labels"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_link_descendant_underline_is_rendered_non_color_cue",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_link_descendant_underline_is_rendered_non_color_cue"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_named_interactive_parent_prevents_empty_alt_false_failure[aria-label=\"Home\"]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_named_interactive_parent_prevents_empty_alt_false_failure[aria-label=\"Home\"]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_named_interactive_parent_prevents_empty_alt_false_failure[aria-labelledby=\"home\"]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_named_interactive_parent_prevents_empty_alt_false_failure[aria-labelledby=\"home\"]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_native_action_input_names_are_checked_in_collector",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_native_action_input_names_are_checked_in_collector"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_native_value_text_is_not_invented_as_visible_label[<input id=\"target\" aria-label=\"Your name\" value=\"Current entered value\">]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_native_value_text_is_not_invented_as_visible_label[<input id=\"target\" aria-label=\"Your name\" value=\"Current entered value\">]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_native_value_text_is_not_invented_as_visible_label[<textarea id=\"target\" aria-label=\"Your message\">A current draft value</textarea>]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_native_value_text_is_not_invented_as_visible_label[<textarea id=\"target\" aria-label=\"Your message\">A current draft value</textarea>]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_native_value_text_is_not_invented_as_visible_label[control0]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_native_value_text_is_not_invented_as_visible_label[control0]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_nested_interactive_controls_are_separate_structure_review",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_nested_interactive_controls_are_separate_structure_review"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_partial_descendant_underline_does_not_overclaim_entire_link_distinction",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_partial_descendant_underline_does_not_overclaim_entire_link_distinction"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_programmatic_name_alone_does_not_prove_visible_instructions[aria-label=\"Email\"]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_programmatic_name_alone_does_not_prove_visible_instructions[aria-label=\"Email\"]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_programmatic_name_alone_does_not_prove_visible_instructions[placeholder=\"Email\"]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_programmatic_name_alone_does_not_prove_visible_instructions[placeholder=\"Email\"]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_programmatic_name_alone_does_not_prove_visible_instructions[title=\"Email\"]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_programmatic_name_alone_does_not_prove_visible_instructions[title=\"Email\"]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_select_visible_label_excludes_every_option_from_2_5_3_advice[False]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_select_visible_label_excludes_every_option_from_2_5_3_advice[False]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_select_visible_label_excludes_every_option_from_2_5_3_advice[True]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_select_visible_label_excludes_every_option_from_2_5_3_advice[True]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<a id=\"target\" href=\"#\"><svg><title>Search</title></svg></a>-Search]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<a id=\"target\" href=\"#\"><svg><title>Search</title></svg></a>-Search]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<button id=\"target\"><img alt=\"Save\"><img alt=\"document\"></button>-Save document]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<button id=\"target\"><img alt=\"Save\"><img alt=\"document\"></button>-Save document]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<button id=\"target\"><span style=\"display:none\">Wrong</span>Save</button>-Save]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<button id=\"target\"><span style=\"display:none\">Wrong</span>Save</button>-Save]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<button id=\"target\"><span style=\"position:absolute;clip-path:inset(50%)\">Save</span></button>-Save]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<button id=\"target\"><span style=\"position:absolute;clip-path:inset(50%)\">Save</span></button>-Save]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<div id=\"target\" role=\"button\"><img alt=\"Open menu\"></div>-Open menu]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<div id=\"target\" role=\"button\"><img alt=\"Open menu\"></div>-Open menu]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" aria-label=\"Email address for newsletter\">-Email address for newsletter]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<input id=\"target\" aria-label=\"Email address for newsletter\">-Email address for newsletter]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" placeholder=\"Search documents\">-Search documents]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<input id=\"target\" placeholder=\"Search documents\">-Search documents]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" title=\"Search documents\">-Search documents]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<input id=\"target\" title=\"Search documents\">-Search documents]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"image\" alt=\"Search\">-Search]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"image\" alt=\"Search\">-Search]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"reset\">-Reset]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"reset\">-Reset]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"submit\" value=\"Send message\">-Send message]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<input id=\"target\" type=\"submit\" value=\"Send message\">-Send message]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<label for=\"target\">Email address</label><input id=\"target\">-Email address]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<label for=\"target\">Email address</label><input id=\"target\">-Email address]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<label for=\"target\">First</label><label for=\"target\">Second</label><input id=\"target\">-First Second]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<label for=\"target\">First</label><label for=\"target\">Second</label><input id=\"target\">-First Second]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[<label>Email address<input id=\"target\"></label>-Email address]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[<label>Email address<input id=\"target\"></label>-Email address]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[html4-Hidden reference]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[html4-Hidden reference]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_shared_names_confirmed_by_browser[html5-First Second]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_shared_names_confirmed_by_browser[html5-First Second]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_supplemental_hidden_button_text_is_not_required_in_visible_label",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_supplemental_hidden_button_text_is_not_required_in_visible_label"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_unnamed_interactive_image_records_same_missing_name_root_cause",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_unnamed_interactive_image_records_same_missing_name_root_cause"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_unnamed_native_input_button_is_correctly_attributed_to_4_1_2",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_unnamed_native_input_button_is_correctly_attributed_to_4_1_2"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_unresolved_idref_with_fallback_is_reviewed_instead_of_false_pass",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_unresolved_idref_with_fallback_is_reviewed_instead_of_false_pass"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span aria-hidden=\"true\">Save</span>]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span aria-hidden=\"true\">Save</span>]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span style=\"clip-path:inset(0 round 4px)\">Save</span>]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span style=\"clip-path:inset(0 round 4px)\">Save</span>]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span style=\"color:transparent\"><span style=\"color:black\">Save</span></span>]",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[<span style=\"color:transparent\"><span style=\"color:black\">Save</span></span>]"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_visible_native_label_pass_is_scoped_and_label_in_name_uses_shared_name",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_visible_native_label_pass_is_scoped_and_label_in_name_uses_shared_name"
+    },
+    {
+      "node_id": "tests/test_accessible_name_regressions.py::test_visually_hidden_name_does_not_prove_visible_form_instructions",
+      "classname": "tests.test_accessible_name_regressions",
+      "name": "test_visually_hidden_name_does_not_prove_visible_form_instructions"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_gradient_background_is_review_without_fabricated_ratio",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_gradient_background_is_review_without_fabricated_ratio"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_low_contrast_direct_text_is_retained_alongside_good_descendant_text",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_low_contrast_direct_text_is_retained_alongside_good_descendant_text"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#767676-PASS-4.5]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#767676-PASS-4.5]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#777-FAIL-4.5]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#777-FAIL-4.5]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.5px-700-#888-FAIL-4.5]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[18.5px-700-#888-FAIL-4.5]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-600-#888-FAIL-4.5]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-600-#888-FAIL-4.5]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-700-#888-PASS-3]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-700-#888-PASS-3]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[23.9px-400-#888-FAIL-4.5]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[23.9px-400-#888-FAIL-4.5]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[24px-400-#888-PASS-3]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_measured_thresholds_do_not_round_4_478_up_to_pass[24px-400-#888-PASS-3]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_natively_disabled_components_are_exempt_from_text_contrast_failure[<button disabled style=\"color:#aaa;background:white\">Inactive control</button>]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_natively_disabled_components_are_exempt_from_text_contrast_failure[<button disabled style=\"color:#aaa;background:white\">Inactive control</button>]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_natively_disabled_components_are_exempt_from_text_contrast_failure[<fieldset disabled><button style=\"color:#aaa;background:white\">Inactive control</button></fieldset>]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_natively_disabled_components_are_exempt_from_text_contrast_failure[<fieldset disabled><button style=\"color:#aaa;background:white\">Inactive control</button></fieldset>]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_no_known_opaque_background_does_not_invent_white",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_no_known_opaque_background_does_not_invent_white"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_opaque_inner_background_hides_outer_gradient_for_text_contrast",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_opaque_inner_background_hides_outer_gradient_for_text_contrast"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[filter:opacity(.2)]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_outer_compositing_prevents_false_pass_with_opaque_inner_background[filter:opacity(.2)]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[mix-blend-mode:multiply]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_outer_compositing_prevents_false_pass_with_opaque_inner_background[mix-blend-mode:multiply]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[opacity:.2]",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_outer_compositing_prevents_false_pass_with_opaque_inner_background[opacity:.2]"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_translucent_foreground_requires_rendered_measurement",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_translucent_foreground_requires_rendered_measurement"
+    },
+    {
+      "node_id": "tests/test_contextual_contrast_browser.py::test_transparent_inner_background_can_use_confirmed_opaque_ancestor",
+      "classname": "tests.test_contextual_contrast_browser",
+      "name": "test_transparent_inner_background_can_use_confirmed_opaque_ancestor"
+    },
+    {
+      "node_id": "tests/test_evidence_capture_obstruction.py::test_enrichment_retains_dom_failure_and_original_evidence_when_crop_obstructed",
+      "classname": "tests.test_evidence_capture_obstruction",
+      "name": "test_enrichment_retains_dom_failure_and_original_evidence_when_crop_obstructed"
+    },
+    {
+      "node_id": "tests/test_evidence_capture_obstruction.py::test_hidden_target_does_not_use_visible_parent_pixels",
+      "classname": "tests.test_evidence_capture_obstruction",
+      "name": "test_hidden_target_does_not_use_visible_parent_pixels"
+    },
+    {
+      "node_id": "tests/test_evidence_capture_obstruction.py::test_overlay_is_not_promoted_to_target_evidence",
+      "classname": "tests.test_evidence_capture_obstruction",
+      "name": "test_overlay_is_not_promoted_to_target_evidence"
+    },
+    {
+      "node_id": "tests/test_evidence_capture_obstruction.py::test_scrolled_target_crop_matches_target_pixels",
+      "classname": "tests.test_evidence_capture_obstruction",
+      "name": "test_scrolled_target_crop_matches_target_pixels"
+    },
+    {
+      "node_id": "tests/test_evidence_capture_obstruction.py::test_unobstructed_packet_has_qualified_target_crop",
+      "classname": "tests.test_evidence_capture_obstruction",
+      "name": "test_unobstructed_packet_has_qualified_target_crop"
+    },
+    {
+      "node_id": "tests/test_evidence_capture_obstruction.py::test_wide_target_is_not_silently_cut_at_eight_hundred_pixels",
+      "classname": "tests.test_evidence_capture_obstruction",
+      "name": "test_wide_target_is_not_silently_cut_at_eight_hundred_pixels"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_link_distinction_ratio_stays_relative_to_surrounding_text",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_link_distinction_ratio_stays_relative_to_surrounding_text"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_contrast_is_not_rounded_up_at_aa_threshold",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_contrast_is_not_rounded_up_at_aa_threshold"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_parent_name_uses_labelledby_precedence_over_aria_label",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_parent_name_uses_labelledby_precedence_over_aria_label"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[False]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[False]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[True]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[True]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<button id=\"target\"><img alt=\"Save\"><img alt=\"document\"></button>-Save document]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<button id=\"target\"><img alt=\"Save\"><img alt=\"document\"></button>-Save document]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<input id=\"target\" value=\"Entered value\">-]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<input id=\"target\" value=\"Entered value\">-]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<label for=\"target\">Email</label><input id=\"target\" aria-label=\"Newsletter email\">-Newsletter email]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<label for=\"target\">Email</label><input id=\"target\" aria-label=\"Newsletter email\">-Newsletter email]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control0-]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control0-]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control1-Service]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control1-Service]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control3-Search documents]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control3-Search documents]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[<p id=\"target\" style=\"color:black;background:white\">Text</p>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_text_packet_contrast_uses_established_background_not_parent_text_color[<p id=\"target\" style=\"color:black;background:white\">Text</p>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[markup1]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_text_packet_contrast_uses_established_background_not_parent_text_color[markup1]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[markup2]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_text_packet_contrast_uses_established_background_not_parent_text_color[markup2]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style=\"filter:opacity(.2)\"><p id=\"target\" style=\"color:black;background:white\">Text</p></div>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style=\"filter:opacity(.2)\"><p id=\"target\" style=\"color:black;background:white\">Text</p></div>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style=\"opacity:.2\"><p id=\"target\" style=\"color:black;background:white\">Text</p></div>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style=\"opacity:.2\"><p id=\"target\" style=\"color:black;background:white\">Text</p></div>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:black\">Unknown canvas</p>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:black\">Unknown canvas</p>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:black;background:rgba(255,255,255,.5)\">Text</p>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:black;background:rgba(255,255,255,.5)\">Text</p>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:rgba(255,255,255,.05);background:black\">DO GOOD</p>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:rgba(255,255,255,.05);background:black\">DO GOOD</p>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:white;background:linear-gradient(black,white)\">Text</p>]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id=\"target\" style=\"color:white;background:linear-gradient(black,white)\">Text</p>]"
+    },
+    {
+      "node_id": "tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[markup6]",
+      "classname": "tests.test_evidence_packet_name_and_contrast",
+      "name": "test_uncertain_compositing_never_becomes_fabricated_packet_contrast[markup6]"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_ambiguous_crop_does_not_focus_or_capture_first_match",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_ambiguous_crop_does_not_focus_or_capture_first_match"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_ambiguous_enrichment_preserves_failure_occurrence_and_original_evidence",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_ambiguous_enrichment_preserves_failure_occurrence_and_original_evidence"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_computed_collector_rejects_multiple_matches_without_first_node_context",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_computed_collector_rejects_multiple_matches_without_first_node_context"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_exact_unique_selector_still_collects_intended_second_target",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_exact_unique_selector_still_collects_intended_second_target"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_selector_becoming_ambiguous_during_capture_discards_context_and_pixels",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_selector_becoming_ambiguous_during_capture_discards_context_and_pixels"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[#missing-0-selector_not_found]",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[#missing-0-selector_not_found]"
+    },
+    {
+      "node_id": "tests/test_evidence_selector_uniqueness.py::test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[.target-2-ambiguous_selector]",
+      "classname": "tests.test_evidence_selector_uniqueness",
+      "name": "test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[.target-2-ambiguous_selector]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_99_percent_overlay_is_partial_and_not_entire_obstruction",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_99_percent_overlay_is_partial_and_not_entire_obstruction"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_animated_focus_state_is_explicitly_uncertain",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_animated_focus_state_is_explicitly_uncertain"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_empty_frame_surface_gets_baseline_and_ignores_previous_outline_disappearing",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_empty_frame_surface_gets_baseline_and_ignores_previous_outline_disappearing"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_empty_page_cannot_get_focus_visibility_or_obstruction_pass",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_empty_page_cannot_get_focus_visibility_or_obstruction_pass"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_entire_opaque_rectangular_overlay_is_obstruction",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_entire_opaque_rectangular_overlay_is_obstruction"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_focus_inside_populated_frame_does_not_blame_its_outer_boundary",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_focus_inside_populated_frame_does_not_blame_its_outer_boundary"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_focus_pseudo_element_indicator_is_observed",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_focus_pseudo_element_indicator_is_observed"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_focus_screenshot_sampling_limit_is_disclosed_and_not_generalized_to_unvisited_states",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_focus_screenshot_sampling_limit_is_disclosed_and_not_generalized_to_unvisited_states"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[.group:focus-within .indicator{outline:3px solid blue}-<div class=\"group\"><button id=\"target\">Open</button><span class=\"indicator\">Selected</span></div>-sibling_context]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_focus_within_context_cues_are_observed[.group:focus-within .indicator{outline:3px solid blue}-<div class=\"group\"><button id=\"target\">Open</button><span class=\"indicator\">Selected</span></div>-sibling_context]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[.group:focus-within{outline:3px solid blue}-<div class=\"group\"><button id=\"target\">Open</button></div>-ancestor]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_focus_within_context_cues_are_observed[.group:focus-within{outline:3px solid blue}-<div class=\"group\"><button id=\"target\">Open</button></div>-ancestor]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[button:focus span{outline:3px solid blue}-<button id=\"target\"><span>Open</span></button>-descendant]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_focus_within_context_cues_are_observed[button:focus span{outline:3px solid blue}-<button id=\"target\"><span>Open</span></button>-descendant]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_inspection_never_blurs_or_refocuses_application_control",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_inspection_never_blurs_or_refocuses_application_control"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_missing_focus_indicator_has_bounded_before_after_evidence_without_activating",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_missing_focus_indicator_has_bounded_before_after_evidence_without_activating"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_nontransparent_outline_matching_background_cannot_get_false_pass",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_nontransparent_outline_matching_background_cannot_get_false_pass"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{border:3px solid blue}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_nontransparent_painted_cues_are_observed[button:focus-visible{border:3px solid blue}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{box-shadow:0 0 0 3px blue}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_nontransparent_painted_cues_are_observed[button:focus-visible{box-shadow:0 0 0 3px blue}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{outline:3px solid blue}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_nontransparent_painted_cues_are_observed[button:focus-visible{outline:3px solid blue}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_partial_coverage_is_informational_in_aa_result",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_partial_coverage_is_informational_in_aa_result"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_repeated_hrefs_and_names_keep_exact_unique_focus_selectors",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_repeated_hrefs_and_names_keep_exact_unique_focus_selectors"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{background:rgba(255,0,0,0)}button{background:transparent}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_transparent_computed_changes_are_not_visible_indicators[button:focus{background:rgba(255,0,0,0)}button{background:transparent}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{box-shadow:0 0 0 4px rgba(255,0,0,0)}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_transparent_computed_changes_are_not_visible_indicators[button:focus{box-shadow:0 0 0 4px rgba(255,0,0,0)}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid color(srgb 0 0 1 / 0)}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid color(srgb 0 0 1 / 0)}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid rgba(0,0,255,0)}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid rgba(0,0,255,0)}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid transparent}]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid transparent}]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_unavailable_focus_screenshots_require_review",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_unavailable_focus_screenshots_require_review"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[background:rgba(255,255,255,.5)]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_unsupported_full_overlay_appearance_is_review_not_failure[background:rgba(255,255,255,.5)]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[border-radius:20px]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_unsupported_full_overlay_appearance_is_review_not_failure[border-radius:20px]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[opacity:.5]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_unsupported_full_overlay_appearance_is_review_not_failure[opacity:.5]"
+    },
+    {
+      "node_id": "tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[pointer-events:none]",
+      "classname": "tests.test_keyboard_focus_regressions",
+      "name": "test_unsupported_full_overlay_appearance_is_review_not_failure[pointer-events:none]"
+    }
+  ],
+  "latest_freeze_additions": {
+    "packet_module": "tests/test_evidence_packet_name_and_contrast.py",
+    "packet_cases": 25,
+    "packet_browser_cases": 21,
+    "packet_unit_cases": 4,
+    "packet_unit_node_ids_excluded": [
+      "tests/test_evidence_packet_name_and_contrast.py::test_color_helper_does_not_discard_alpha[#ffffff0d]",
+      "tests/test_evidence_packet_name_and_contrast.py::test_color_helper_does_not_discard_alpha[rgb(255 255 255 / 5%)]",
+      "tests/test_evidence_packet_name_and_contrast.py::test_color_helper_does_not_discard_alpha[rgba(255,255,255,.05)]",
+      "tests/test_evidence_packet_name_and_contrast.py::test_reconstructed_text_packet_does_not_use_parent_text_as_background"
+    ],
+    "packet_classification": "21 cases use actual local Chromium for shared target/parent accessible names, conservative text/background versus link/neighbor contrast, unrounded ratios, and two bounded HTML-excerpt boundary cases. Three alpha-color helper cases and one reconstructed packet case are unit only.",
+    "select_preservation_module": "tests/test_remediation_select_preservation.py",
+    "select_preservation_cases": 9,
+    "select_preservation_classification": "Nine pure unit cases; no Chromium.",
+    "visible_label_guidance_classification": "Rule-remediation visible-label guidance is unit only.",
+    "source_and_tests_unchanged_during_collection": true,
+    "missing_prior_browser_candidates": []
+  },
+  "previous_inventory_archive": "output\\engineering-upgrade-2026-11-11\\browser-integration-inventory-819.json",
+  "previous_freeze_additions": {
+    "selector_module": "tests/test_evidence_selector_uniqueness.py",
+    "selector_browser_cases": 7,
+    "selector_classification": "All seven cases use actual local Chromium page fixture; mocked screenshot calls still exercise live DOM selector resolution, focus, evidence and SQLite persistence.",
+    "excluded_network_module": "tests/test_evidence_network_safety.py",
+    "network_cases": 10,
+    "network_classification": "Transport mocks/local PIL only; no Chromium.",
+    "csv_classification": "CSV formula-cell serialization tests do not use Chromium.",
+    "source_and_tests_unchanged_during_collection": true,
+    "missing_prior_browser_candidates": []
+  }
+}

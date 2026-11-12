@@ -11,6 +11,7 @@ from xml.etree import ElementTree
 from ..config import AppConfig
 from ..safety import SafetyError, validate_url
 from .browser import chromium_context, load_page
+from .safe_fetch import fetch_bytes
 
 _NON_HTML_EXTENSIONS = {
     ".pdf",
@@ -70,25 +71,25 @@ def _same_domain(url: str, seed_host: str) -> bool:
     return base_host == base_seed or hostname.endswith(f".{base_seed}")
 
 
-def _sitemap_urls(page: object, base_url: str) -> list[str]:
+def _sitemap_urls(
+    page: object, base_url: str, authorized: set[str] | None = None,
+) -> list[str]:
     """Read sitemap URLs from the site's conventional sitemap endpoint."""
-    request = getattr(page, "request", None)
-    if request is None:
-        return []
     sitemap_url = urljoin(base_url, "/sitemap.xml")
     try:
-        response = request.get(sitemap_url)
+        response = fetch_bytes(
+            sitemap_url, authorized or {urlparse(base_url).hostname or ""},
+            max_bytes=2 * 1024 * 1024, timeout_seconds=10, page=page,
+        )
     except Exception as exc:
         LOGGER.warning(
             "Sitemap fetch failed for %s; continuing with page-link discovery: %s",
             sitemap_url,
-            exc,
+            type(exc).__name__,
         )
         return []
-    if not response or not response.ok:
-        return []
     try:
-        root = ElementTree.fromstring(response.text())
+        root = ElementTree.fromstring(response.content)
     except ElementTree.ParseError:
         return []
     return [
@@ -117,16 +118,37 @@ def discover(
     queue: deque[tuple[str, int]] = deque()
     discovered_all: set[str] = set(seeds)
     blocked_map: dict[str, str] = {}
+    ledger: dict[str, dict] = {}
+    sitemap_cache: dict[str, list[str]] = {}
+
+    def record(
+        url: str, state: str, reason: str, *, referrer: str | None = None, **details,
+    ) -> None:
+        item = ledger.setdefault(url, {"url": url, "referrers": [],
+                                       "duplicate_references": 0, "loaded": False})
+        category = state
+        if state.startswith("SKIPPED_") or state == "OUT_OF_SCOPE":
+            state = "SKIPPED"
+        item.update(state=state, category=category, reason=reason, **details)
+        if referrer and referrer not in item["referrers"]:
+            item["referrers"].append(referrer)
 
     for url in seeds:
         if url not in queued:
             queued.add(url)
             queue.append((url, 0))
+            record(url, "QUEUED", "Seed URL queued for discovery")
 
     startup_started = perf_counter()
     with chromium_context(config) as context:
         _record_operation(timings, "crawler", "browser_context_startup", "", startup_started)
         while queue and len(found) < config.max_pages_per_site:
+            if (config.total_budget_seconds is not None
+                    and perf_counter() - startup_started >= config.total_budget_seconds):
+                for pending_url, _pending_depth in queue:
+                    record(pending_url, "SKIPPED_BUDGET", "Crawl time budget exhausted")
+                queue.clear()
+                break
             url, depth = queue.popleft()
             if url in found:
                 continue
@@ -148,20 +170,20 @@ def discover(
                 elif "500" in err_str or "502" in err_str or "503" in err_str:
                     blocked_map[url] = "Server error (5xx)"
                 else:
-                    blocked_map[url] = f"Error: {exc}"
+                    blocked_map[url] = f"Navigation failed: {type(exc).__name__}"
+                record(url, "FAILED", blocked_map[url])
                 continue
             final_url = normalize_url(page.url)
             resp_status = getattr(page, "last_response_status", 200)
+            discovered_all.add(final_url)
             try:
                 validate_url(final_url, authorized)
             except SafetyError as exc:
                 blocked_map[final_url] = f"Safety error: {exc}"
+                record(url, "BLOCKED", "Redirect destination failed authorization or safety",
+                       final_url=final_url)
                 page.close()
                 continue
-
-            if final_url not in found:
-                found.append(final_url)
-                discovered_all.add(final_url)
 
             if isinstance(resp_status, int) and resp_status >= 400:
                 if resp_status in (401, 403):
@@ -172,16 +194,33 @@ def discover(
                     blocked_map[final_url] = f"Server error ({resp_status})"
                 else:
                     blocked_map[final_url] = f"HTTP error {resp_status}"
+                record(final_url, "FAILED", blocked_map[final_url],
+                       http_status=resp_status, loaded=True)
+                if final_url != url:
+                    record(url, "REDIRECTED", "Redirected to a failed URL", final_url=final_url,
+                           http_status=resp_status)
                 page.close()
                 continue
-
-            if len(found) >= config.max_pages_per_site or depth >= config.max_depth:
+            if final_url != url:
+                record(url, "REDIRECTED", "Redirected during discovery", final_url=final_url,
+                       http_status=resp_status)
+            if final_url in found:
+                if final_url != url:
+                    record(url, "DUPLICATE", "Redirect target was already loaded",
+                           final_url=final_url, http_status=resp_status)
                 page.close()
                 continue
+            found.append(final_url)
+            record(final_url, "DISCOVERED", "Loaded for discovery; accessibility checks pending",
+                   loaded=True, http_status=resp_status)
 
             seed_host = urlparse(final_url).hostname or ""
             sitemap_started = perf_counter()
-            candidates = _sitemap_urls(page, final_url)
+            parsed_final = urlparse(final_url)
+            origin = f"{parsed_final.scheme}://{parsed_final.netloc}"
+            if origin not in sitemap_cache:
+                sitemap_cache[origin] = _sitemap_urls(page, final_url, authorized)
+            candidates = list(sitemap_cache[origin])
             _record_operation(timings, "crawler", "sitemap_fetch_parse", final_url, sitemap_started)
             try:
                 links_started = perf_counter()
@@ -236,28 +275,59 @@ def discover(
                 page.close()
 
             for candidate in sorted(candidates):
-                normalized = normalize_url(urldefrag(candidate)[0])
-                if (
-                    normalized not in queued
-                    and _same_domain(normalized, seed_host)
-                    and is_http_url(normalized)
-                ):
+                try:
+                    normalized = normalize_url(urldefrag(candidate)[0])
+                except ValueError:
+                    record(candidate, "BLOCKED", "Invalid URL", referrer=final_url)
+                    continue
+                if normalized in ledger:
+                    ledger[normalized]["duplicate_references"] += 1
+                    refs = ledger[normalized]["referrers"]
+                    if final_url not in refs:
+                        refs.append(final_url)
+                    if not (ledger[normalized]["category"] == "SKIPPED_DEPTH"
+                            and depth < config.max_depth):
+                        continue
+                if not is_http_url(normalized):
+                    record(normalized, "SKIPPED_NON_HTTP", "URL is not HTTP or HTTPS",
+                           referrer=final_url)
+                    continue
+                if not _same_domain(normalized, seed_host):
+                    record(normalized, "OUT_OF_SCOPE", "Outside seed domain", referrer=final_url)
+                    continue
+                if normalized not in queued:
                     discovered_all.add(normalized)
                     if Path(urlparse(normalized).path).suffix.lower() in _NON_HTML_EXTENSIONS:
+                        record(normalized, "SKIPPED_NON_HTML", "Resource is not an HTML page",
+                               referrer=final_url)
                         continue
                     try:
                         validate_url(normalized, authorized)
                     except SafetyError as exc:
                         blocked_map[normalized] = f"Blocked by safety check: {exc}"
+                        record(normalized, "BLOCKED", "Authorization or safety check failed",
+                               referrer=final_url)
+                        continue
+                    if depth >= config.max_depth:
+                        record(normalized, "SKIPPED_DEPTH", "Maximum crawl depth reached",
+                               referrer=final_url)
+                        continue
+                    if len(found) >= config.max_pages_per_site:
+                        record(normalized, "SKIPPED_LIMIT", "Maximum page count reached",
+                               referrer=final_url)
                         continue
                     queued.add(normalized)
                     queue.append((normalized, depth + 1))
+                    record(normalized, "QUEUED", "Discovered link queued", referrer=final_url)
             delay = max(0.0, config.page_delay_seconds)
             delay_started = perf_counter()
             sleep(delay)
             _record_operation(timings, "crawler", "rate_limit_delay", final_url, delay_started)
 
+    for url, _depth in queue:
+        record(url, "SKIPPED_LIMIT", "Maximum page count reached before loading")
     if timings is not None:
+        timings.crawl_ledger = list(ledger.values())  # type: ignore[attr-defined]
         timings.discovered_urls = sorted(discovered_all)  # type: ignore[attr-defined]
         timings.blocked_urls = blocked_map  # type: ignore[attr-defined]
         timings.discovered_count = len(discovered_all)  # type: ignore[attr-defined]

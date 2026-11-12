@@ -1,0 +1,23 @@
+{
+  "database_exists": true,
+  "latest_scans": [
+    {
+      "id": 4,
+      "created_at": "2026-11-09 21:51:57",
+      "status": "completed",
+      "runtime_seconds": 0.4150569000048563
+    },
+    {
+      "id": 3,
+      "created_at": "2026-11-09 21:46:53",
+      "status": "completed",
+      "runtime_seconds": 1.9021846999967238
+    },
+    {
+      "id": 2,
+      "created_at": "2026-11-09 21:40:31",
+      "status": "completed",
+      "runtime_seconds": 0.75179229999776
+    }
+  ]
+}

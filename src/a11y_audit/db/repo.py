@@ -2,7 +2,14 @@
 
 import json
 import sqlite3
+from datetime import UTC, datetime
 from typing import Any
+
+from a11y_audit.decision.lifecycle import (
+    get_finding_lifecycle,
+    legacy_finding_status,
+    validate_finding_lifecycle,
+)
 
 
 def create_scan(conn: sqlite3.Connection, urls: list[str], config: dict, output_dir: str) -> int:
@@ -155,9 +162,29 @@ def add_finding(
     occurrence_id: str | None = None,
     in_scope: bool = True,
     journeys: list[str] | str | None = None,
+    finding_status: str | None = None,
+    remediation_status: str | None = None,
+    verification_status: str = "NOT_VERIFIED",
+    record_occurrence: bool = True,
 ) -> int:
-    """Insert a finding and return its ID."""
+    """Insert an observation with independent canonical lifecycle fields.
+
+    ``status`` remains a compatibility input. New callers use ``finding_status``;
+    implementation and repair must subsequently go through transition_finding.
+    """
     journeys_str = journeys if isinstance(journeys, str) else json.dumps(journeys or [])
+    lifecycle = get_finding_lifecycle(
+        {
+            "finding_status": finding_status or legacy_finding_status(status),
+            "remediation_status": remediation_status,
+            "verification_status": verification_status,
+            "recommendation": recommendation,
+            "lifecycle_updated_at": datetime.now(UTC).isoformat(),
+        }
+    )
+    validate_finding_lifecycle(lifecycle)
+    if lifecycle["remediation_status"] in {"IMPLEMENTED", "VERIFIED"}:
+        raise ValueError("New findings cannot claim implementation without a lifecycle transition")
     cursor = conn.execute(
         "INSERT INTO findings "
         "(public_id, occurrence_id, check_result_id, fingerprint, component_id, template_id, "
@@ -167,8 +194,9 @@ def add_finding(
         "observed_condition, reproduction_steps, remediation_verification, "
         "affected_urls, source, model_name, prompt_version, confidence, "
         "cluster_key, quality_gate_passed, triage_verdict, triage_confidence, "
-        "triage_reason, in_scope, journeys) VALUES "
-        f"({', '.join('?' for _ in range(36))})",
+        "triage_reason, in_scope, journeys, finding_status, remediation_status, "
+        "verification_status, lifecycle_updated_at) VALUES "
+        f"({', '.join('?' for _ in range(40))})",
         (
             public_id,
             occurrence_id,
@@ -181,7 +209,7 @@ def add_finding(
             severity,
             priority,
             impact,
-            status,
+            lifecycle["finding_status"] if finding_status else status,
             rule_engine,
             rule_id,
             title,
@@ -206,8 +234,28 @@ def add_finding(
             triage_reason,
             int(in_scope),
             journeys_str,
+            lifecycle["finding_status"],
+            lifecycle["remediation_status"],
+            lifecycle["verification_status"],
+            lifecycle["lifecycle_updated_at"],
         ),
     )
+    conn.execute(
+        "INSERT INTO finding_lifecycle_events "
+        "(finding_id, current_state, actor, reason) VALUES (?, ?, ?, ?)",
+        (cursor.lastrowid, json.dumps(lifecycle), source, "Finding recorded"),
+    )
+    from a11y_audit.decision.occurrences import record_finding_occurrences
+
+    if record_occurrence:
+        record_finding_occurrences(
+            conn,
+            cursor.lastrowid,
+            check_result_id=check_result_id,
+            scan_check_result_id=scan_check_result_id,
+            selector=selector or "",
+            html=dom_snippet or "",
+        )
     conn.commit()
     return cursor.lastrowid
 

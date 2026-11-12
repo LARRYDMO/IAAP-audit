@@ -10,27 +10,92 @@ import contextlib
 import hashlib
 import json
 import logging
+import math
 import re
 import sqlite3
+from html.parser import HTMLParser
 from typing import TYPE_CHECKING, Any
 
-from ..ai.schemas import ComputedProperties, EvidencePacket
+from ..checks.accessible_name import evaluate_with_names
 from .image import is_sufficient_image_crop, resize_image_crop
 
 if TYPE_CHECKING:
     from playwright.sync_api import Page
 
+    from ..ai.schemas import EvidencePacket
+
 LOGGER = logging.getLogger(__name__)
 
 
+def _packet_html_excerpt(html: str) -> str:
+    """Keep tag/attribute boundaries and identify shortened HTML as evidence only."""
+    if len(html) <= 600:
+        return html
+    line_offsets = [0, *(match.end() for match in re.finditer("\n", html))]
+    boundaries: list[int] = []
+
+    class TagBoundaries(HTMLParser):
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            line, column = self.getpos()
+            boundaries.append(line_offsets[line - 1] + column + len(self.get_starttag_text()))
+
+        def handle_endtag(self, tag: str) -> None:
+            line, column = self.getpos()
+            start = line_offsets[line - 1] + column
+            boundaries.append(html.find(">", start) + 1)
+
+    TagBoundaries(convert_charrefs=False).feed(html)
+    complete = [boundary for boundary in boundaries if boundary <= 600]
+    # A long first tag may exceed the budget, but never cut an attribute in half.
+    boundary = max(complete) if complete else min(boundaries, default=0)
+    excerpt = html[:boundary]
+    return (
+        excerpt + "\n<!-- Evidence excerpt: truncated at a tag boundary; "
+        "not replacement markup. -->"
+    )
+
+
+def __getattr__(name: str) -> Any:
+    """Preserve historical schema exports without eagerly importing the AI package."""
+    if name in {"ComputedProperties", "EvidencePacket"}:
+        from ..ai import schemas
+
+        return getattr(schemas, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 def parse_rgb(color_str: str) -> tuple[float, float, float] | None:
-    """Parse rgb(...) or rgba(...) or hex string into normalized (0..1) RGB components."""
+    """Parse opaque RGB/hex colors; transparency needs established compositing."""
     if not color_str:
         return None
-    m = re.search(r"rgba?\((\d+),\s*(\d+),\s*(\d+)", color_str)
+    color_str = color_str.strip()
+    m = re.fullmatch(r"rgba?\(([^)]+)\)", color_str, flags=re.IGNORECASE)
     if m:
-        return (int(m.group(1)) / 255.0, int(m.group(2)) / 255.0, int(m.group(3)) / 255.0)
-    hex_m = re.search(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})", color_str)
+        value = m.group(1)
+        if "," in value:
+            parts = [part.strip() for part in value.split(",")]
+            channels, alpha = parts[:3], parts[3:]
+        else:
+            parts = value.split("/")
+            channels, alpha = parts[0].split(), parts[1:]
+        if len(channels) != 3 or len(alpha) > 1:
+            return None
+        try:
+            if alpha:
+                a = alpha[0].strip()
+                opacity = float(a[:-1]) / 100 if a.endswith("%") else float(a)
+                if opacity != 1:
+                    return None
+            rgb = tuple(
+                float(channel[:-1]) / 100 if channel.endswith("%")
+                else float(channel) / 255 for channel in channels
+            )
+            if not all(math.isfinite(channel) and 0 <= channel <= 1 for channel in rgb):
+                return None
+            return rgb
+        except ValueError:
+            return None
+    hex_m = re.fullmatch(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})", color_str)
     if hex_m:
         h = hex_m.group(1)
         if len(h) == 3:
@@ -43,7 +108,7 @@ def relative_luminance(rgb: tuple[float, float, float]) -> float:
     """Calculate relative luminance per WCAG 2.1 formula."""
 
     def channel(v: float) -> float:
-        return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
 
     r, g, b = (channel(c) for c in rgb)
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
@@ -59,7 +124,7 @@ def calculate_contrast_ratio(color1: str, color2: str) -> float | None:
     l2 = relative_luminance(rgb2)
     lighter = max(l1, l2)
     darker = min(l1, l2)
-    return round((lighter + 0.05) / (darker + 0.05), 2)
+    return (lighter + 0.05) / (darker + 0.05)
 
 
 def validate_evidence_preflight(
@@ -75,6 +140,10 @@ def validate_evidence_preflight(
     call the model; log evidence_incomplete with the missing field names.
     """
     missing: list[str] = []
+    if packet.screenshot_capture.get("reason_code") in {
+        "ambiguous_selector", "selector_not_found", "selector_resolution_unavailable",
+    }:
+        missing.append("unique_target_selector")
 
     # 1. target_html: non-null, non-empty, and not a dummy placeholder
     html = (packet.target_html or "").strip()
@@ -122,12 +191,44 @@ def validate_evidence_preflight(
 
 
 COMPUTED_EVAL_SCRIPT = """(selector) => {
-  const el = document.querySelector(selector);
-  if (!el) return null;
+  const targets = document.querySelectorAll(selector);
+  if (targets.length !== 1) return {target_resolution: {
+    usable: false, status: 'unavailable', method: 'selector_uniqueness',
+    selector_match_count: targets.length,
+    reason_code: targets.length > 1 ? 'ambiguous_selector' : 'selector_not_found',
+    reason: `Selector matched ${targets.length} elements; exactly one target is required`
+  }};
+  const el = targets[0];
 
   const style = getComputedStyle(el);
   const parent = el.parentElement;
   const parentStyle = parent ? getComputedStyle(parent) : style;
+  const nameInfo = typeof a11yName === 'function' ? a11yName(el) : null;
+
+  // Match the deterministic contrast check's conservative compositing policy.
+  // A parent's text color is not the background behind the target's text.
+  let contrastLimitation = '';
+  for (let node = el; node; node = node.parentElement) {
+    const s = getComputedStyle(node);
+    if (parseFloat(s.opacity) < 1 || s.filter !== 'none' || s.mixBlendMode !== 'normal')
+      contrastLimitation = 'Opacity, filtering or blending requires rendered pixel measurement.';
+  }
+  let backgroundColor = '';
+  for (let node = el; node; node = node.parentElement) {
+    const s = getComputedStyle(node);
+    if (s.backgroundImage !== 'none') {
+      contrastLimitation ||= 'Image/gradient background requires contextual measurement.';
+      break;
+    }
+    const clear = s.backgroundColor === 'transparent' ||
+      /^rgba\\([^)]*,\\s*0\\)$/.test(s.backgroundColor);
+    if (!clear) {
+      backgroundColor = s.backgroundColor;
+      break;
+    }
+  }
+  if (!backgroundColor)
+    contrastLimitation ||= 'No opaque background could be established.';
 
   // Ancestor chain
   const ancestors = [];
@@ -192,23 +293,10 @@ COMPUTED_EVAL_SCRIPT = """(selector) => {
   // Parent link/button name
   let parentLinkBtnName = '';
   const parentLinkBtn = el.parentElement ? el.parentElement.closest('a, button') : null;
+  const parentNameInfo = parentLinkBtn && typeof a11yName === 'function'
+    ? a11yName(parentLinkBtn) : null;
   if (parentLinkBtn) {
-    const labelledBy = (parentLinkBtn.getAttribute('aria-labelledby') || '')
-      .split(/\\s+/)
-      .filter(Boolean)
-      .map(id => document.getElementById(id))
-      .filter(Boolean)
-      .map(label => (label.innerText || label.textContent || '').trim())
-      .filter(Boolean)
-      .join(' ');
-    parentLinkBtnName = (
-      parentLinkBtn.getAttribute('aria-label') ||
-      labelledBy ||
-      parentLinkBtn.getAttribute('title') ||
-      parentLinkBtn.innerText ||
-      parentLinkBtn.textContent ||
-      ''
-    ).trim().slice(0, 100);
+    parentLinkBtnName = parentNameInfo ? parentNameInfo.name : '';
   }
 
   // src filename
@@ -242,17 +330,9 @@ COMPUTED_EVAL_SCRIPT = """(selector) => {
   const pText = parent ? (parent.textContent || '').trim().replace(/\\s+/g, ' ') : '';
   const surrounding = pText.slice(0, 200);
 
-  // Accessible name
-  const nameCandidate = (
-    el.getAttribute('aria-label') ||
-    el.getAttribute('title') ||
-    el.innerText ||
-    el.textContent ||
-    ''
-  );
-  const accName = nameCandidate.trim().slice(0, 100);
-
   return {
+    nameInfo,
+    parentNameInfo,
     ancestor_chain: ancestors,
     surrounding_text: surrounding,
     alt_text: altText,
@@ -260,11 +340,13 @@ COMPUTED_EVAL_SCRIPT = """(selector) => {
     nearest_heading: nearestHeading,
     link_parent: parentLinkBtnName,
     computed: {
-      accessible_name: accName,
+      accessible_name: nameInfo ? nameInfo.name : '',
       role: el.getAttribute('role') || el.tagName.toLowerCase(),
       text_decoration: style.textDecorationLine || style.textDecoration || 'none',
       color: style.color || '',
       parent_text_color: parentStyle.color || '',
+      background_color: backgroundColor,
+      contrast_measurement_limitation: contrastLimitation,
       in_nav: inNav,
       in_footer: inFooter,
       in_text_block: inTextBlock,
@@ -278,7 +360,7 @@ COMPUTED_EVAL_SCRIPT = """(selector) => {
       aria_label: ariaLabel,
       nearest_heading: nearestHeading
     },
-    target_html: el.outerHTML.slice(0, 600)
+    target_html: el.outerHTML
   };
 }"""
 
@@ -292,18 +374,13 @@ def compute_image_context_hash(
 ) -> str:
     """Generate deterministic SHA-256 hash for image contextual metadata."""
     def stable(value: str) -> str:
-        value = re.sub(r"https?://[^\s'\"<>]+", "", value, flags=re.IGNORECASE)
-        value = re.sub(
-            r"\b(?:scan[_ -]?id|element[_ -]?index|index|timestamp)[=: -]*"
-            r"[A-Za-z0-9_.:-]+",
-            "",
-            value,
-            flags=re.IGNORECASE,
-        )
         return re.sub(r"\s+", " ", value).strip()
 
-    del nearest_heading, surrounding_text
-    clean_ctx = ":".join(stable(value) for value in (alt_text, aria_label, link_parent))
+    clean_ctx = json.dumps([
+        stable(value) for value in (
+            alt_text, aria_label, nearest_heading, link_parent, surrounding_text
+        )
+    ], ensure_ascii=False)
     return hashlib.sha256(clean_ctx.encode("utf-8")).hexdigest()[:16]
 
 
@@ -326,6 +403,8 @@ def capture_padded_screenshot_b64(
     page: Page,
     selector: str,
     padding: int = 40,
+    *,
+    capture_metadata: dict[str, Any] | None = None,
 ) -> str | None:
     """Capture a screenshot crop of a targeted element expanded by padding pixels.
 
@@ -334,20 +413,29 @@ def capture_padded_screenshot_b64(
     2. Attempting a padded viewport clip around the element's bounding box.
     3. Falling back to locator.screenshot() directly.
     4. Falling back to focusing the locator (for hidden skip links/accessible controls).
-    5. Falling back to parent locator screenshot.
+    Target bounds and sampled hit tests must qualify before and after capture.
+    Parent crops cannot substitute for an unavailable target.
     Page-level findings without a specific target do not receive a screenshot.
     A page crop would misleadingly suggest that the entire page is the affected area.
     """
+    metadata = capture_metadata if capture_metadata is not None else {}
+    metadata.update(status="unavailable", reason="No qualified target crop captured")
     sel = (selector or "").strip()
     if not sel or sel in {"element", "none", "None", "body", "html", ":root", "*"}:
         return None
 
-    from .capture import apply_evidence_redaction
+    from .capture import (
+        TargetCaptureUnavailable,
+        apply_evidence_redaction,
+        require_target_capture,
+        require_unique_target,
+    )
 
     apply_evidence_redaction(page)
 
     try:
-        locator = page.locator(sel).first
+        locator = page.locator(sel)
+        require_unique_target(locator)
         if not locator.is_visible():
             with contextlib.suppress(Exception):
                 locator.focus(timeout=200)
@@ -355,20 +443,15 @@ def capture_padded_screenshot_b64(
         if locator.is_visible():
             with contextlib.suppress(Exception):
                 locator.scroll_into_view_if_needed(timeout=500)
+            metadata.update(require_target_capture(locator))
             try:
                 box = locator.bounding_box(timeout=500)
                 if box and box["width"] > 0 and box["height"] > 0:
                     viewport = page.viewport_size or {"width": 1280, "height": 720}
                     clip_x = max(0.0, box["x"] - padding)
                     clip_y = max(0.0, box["y"] - padding)
-                    max_dim = 800.0
-                    clip_w = min(max_dim, box["width"] + (padding * 2))
-                    clip_h = min(max_dim, box["height"] + (padding * 2))
-
-                    if clip_x + clip_w > viewport["width"]:
-                        clip_w = max(10.0, viewport["width"] - clip_x)
-                    if clip_y + clip_h > viewport["height"]:
-                        clip_h = max(10.0, viewport["height"] - clip_y)
+                    clip_w = min(viewport["width"], box["x"] + box["width"] + padding) - clip_x
+                    clip_h = min(viewport["height"], box["y"] + box["height"] + padding) - clip_y
 
                     if (
                         clip_w > 0
@@ -383,32 +466,35 @@ def capture_padded_screenshot_b64(
                             "height": float(clip_h),
                         }
                         png_bytes = page.screenshot(clip=clip_rect)
+                        metadata.update(require_target_capture(locator))
                         if png_bytes and len(png_bytes) > 0:
                             b64_crop, _, _ = resize_image_crop(png_bytes, max_longest_side=1024)
+                            metadata.update(
+                                status="captured", capture_method="padded_viewport_clip",
+                            )
                             return b64_crop
+            except TargetCaptureUnavailable:
+                raise
             except Exception:
                 pass
 
             try:
                 png_bytes = locator.screenshot(timeout=500)
+                metadata.update(require_target_capture(locator))
                 if png_bytes and len(png_bytes) > 0:
                     b64_crop, _, _ = resize_image_crop(png_bytes, max_longest_side=1024)
+                    metadata.update(status="captured", capture_method="locator.screenshot")
                     return b64_crop
+            except TargetCaptureUnavailable:
+                raise
             except Exception:
                 pass
 
-        try:
-            parent_loc = locator.locator("xpath=..")
-            if parent_loc.is_visible():
-                png_bytes = parent_loc.screenshot(timeout=500)
-                if png_bytes and len(png_bytes) > 0:
-                    b64_crop, _, _ = resize_image_crop(png_bytes, max_longest_side=1024)
-                    return b64_crop
-        except Exception:
-            pass
-
         return None
 
+    except TargetCaptureUnavailable as exc:
+        metadata.update(exc.assessment, status="unavailable")
+        return None
     except Exception as exc:
         LOGGER.debug("Padded screenshot capture failed for %s: %s", selector, exc)
         return None
@@ -423,17 +509,44 @@ def build_evidence_packet(
     fallback_html: str = "",
 ) -> EvidencePacket:
     """Build a complete EvidencePacket for an element on a live Playwright page."""
+    from ..ai.schemas import ComputedProperties, EvidencePacket
+
     data: dict[str, Any] | None = None
     with contextlib.suppress(Exception):
-        data = page.evaluate(COMPUTED_EVAL_SCRIPT, selector)
+        data = evaluate_with_names(
+            page, "() => { return (" + COMPUTED_EVAL_SCRIPT + ")(" + json.dumps(selector) + "); }",
+        )
 
-    crop_b64 = capture_padded_screenshot_b64(page, selector, padding=40)
+    screenshot_capture: dict[str, Any] = {}
+    target_resolution = data.get("target_resolution") if isinstance(data, dict) else None
+    if isinstance(target_resolution, dict) and target_resolution.get("status") == "unavailable":
+        screenshot_capture.update(target_resolution)
+        crop_b64 = None
+        data = None
+    else:
+        crop_b64 = capture_padded_screenshot_b64(
+            page, selector, padding=40, capture_metadata=screenshot_capture,
+        )
+        if screenshot_capture.get("reason_code") in {
+            "ambiguous_selector", "selector_not_found", "selector_resolution_unavailable",
+        }:
+            # A selector can become ambiguous after context extraction. Preserve
+            # the detector's supplied snippet, but do not attribute live context
+            # from a formerly unique or arbitrary first node to that occurrence.
+            data = None
 
     if data:
         computed_dict = data.get("computed", {})
         color = computed_dict.get("color", "")
         p_color = computed_dict.get("parent_text_color", "")
-        cr_ratio = calculate_contrast_ratio(color, p_color)
+        background = computed_dict.get("background_color", "")
+        contrast_limited = computed_dict.get("contrast_measurement_limitation")
+        cr_ratio = None
+        if not contrast_limited and parse_rgb(background) is not None:
+            comparison_color = (
+                p_color if rule in {"color-alone", "link-in-text-block"} else background
+            )
+            cr_ratio = calculate_contrast_ratio(color, comparison_color)
         is_nav_or_footer = bool(computed_dict.get("is_inside_nav_or_footer", False))
         in_nav = bool(computed_dict.get("in_nav") or is_nav_or_footer)
         in_footer = bool(computed_dict.get("in_footer", False))
@@ -441,11 +554,13 @@ def build_evidence_packet(
         in_text = bool(
             computed_dict.get("in_text_block") or computed_dict.get("is_inside_text_block", False)
         )
-        parent_link = str(computed_dict.get("parent_link_button_name", ""))
+        parent_link = str(data.get(
+            "parentAccessibleName", computed_dict.get("parent_link_button_name", ""),
+        ))
         src_file = str(computed_dict.get("src_filename", ""))
 
         computed = ComputedProperties(
-            accessible_name=computed_dict.get("accessible_name", ""),
+            accessible_name=data.get("accessibleName", computed_dict.get("accessible_name", "")),
             role=computed_dict.get("role", ""),
             text_decoration=computed_dict.get("text_decoration", "none"),
             color=color,
@@ -466,11 +581,12 @@ def build_evidence_packet(
             wcag=wcag,
             rule=rule,
             page_url=page.url,
-            target_html=data.get("target_html") or fallback_html,
+            target_html=_packet_html_excerpt(data.get("target_html") or fallback_html),
             ancestor_chain=data.get("ancestor_chain", []),
             surrounding_text=data.get("surrounding_text", ""),
             computed=computed,
             screenshot_crop_b64=crop_b64,
+            screenshot_capture=screenshot_capture,
         )
 
     # Fallback when element is not present or headless error
@@ -479,11 +595,12 @@ def build_evidence_packet(
         wcag=wcag,
         rule=rule,
         page_url=page.url,
-        target_html=fallback_html,
+        target_html=_packet_html_excerpt(fallback_html),
         ancestor_chain=[],
         surrounding_text="",
         computed=ComputedProperties(),
         screenshot_crop_b64=crop_b64,
+        screenshot_capture=screenshot_capture,
     )
 
 
@@ -538,6 +655,7 @@ def enrich_page_findings_evidence(
                 except Exception:
                     detail = {}
             detail["evidence_packet"] = packet.model_dump()
+            detail["screenshot_capture"] = packet.screenshot_capture
             if packet.screenshot_crop_b64:
                 detail["screenshot_crop_b64"] = packet.screenshot_crop_b64
                 from ..db import repo
@@ -548,6 +666,18 @@ def enrich_page_findings_evidence(
                     page_id=page_id,
                     evidence_type="screenshot_crop",
                     content=f"data:image/png;base64,{packet.screenshot_crop_b64}",
+                )
+            elif packet.screenshot_capture.get("status") == "unavailable":
+                if detail.get("screenshot_crop_b64"):
+                    detail["prior_screenshot_crop_b64"] = detail["screenshot_crop_b64"]
+                detail["screenshot_crop_b64"] = None
+                detail["capture_failure_reason"] = packet.screenshot_capture.get("reason")
+                from ..db import repo
+
+                repo.add_evidence(
+                    conn, finding_id=f_id, page_id=page_id,
+                    evidence_type="target_capture_unavailable",
+                    content=json.dumps(packet.screenshot_capture),
                 )
             conn.execute(
                 "UPDATE check_results SET detail = ? "
@@ -715,6 +845,8 @@ def finding_to_evidence_packet(
     page: Page | None = None,
 ) -> EvidencePacket:
     """Convert an existing finding record into an EvidencePacket for triage."""
+    from ..ai.schemas import ComputedProperties, EvidencePacket
+
     f_id = str(finding.get("public_id") or finding.get("id") or "FINDING-UNKNOWN")
     wcag = str(finding.get("wcag_criterion") or finding.get("criterion") or "")
     rule = str(finding.get("rule_id") or "")
@@ -790,8 +922,16 @@ def finding_to_evidence_packet(
             landmark_context = "navigation"
 
     cr_ratio = comp_dict.get("contrast_ratio")
-    if cr_ratio is None and color and p_color:
-        cr_ratio = calculate_contrast_ratio(color, p_color)
+    if cr_ratio is None:
+        # Keep the two contrast questions distinct. Surrounding text is relevant
+        # to link distinction; a parent's text color cannot establish the actual
+        # background for text-legibility evidence reconstructed without a page.
+        comparison_color = (
+            p_color if rule in {"color-alone", "link-in-text-block"}
+            else str(comp_dict.get("background_color") or detail.get("bg_color") or "")
+        )
+        if color and comparison_color:
+            cr_ratio = calculate_contrast_ratio(color, comparison_color)
 
     computed = ComputedProperties(
         accessible_name=acc_name,
@@ -820,7 +960,12 @@ def finding_to_evidence_packet(
         or detail.get("screenshot_crop")
         or detail.get("screenshot")
     )
-    if not crop_b64:
+    screenshot_capture = (
+        stored_packet.get("screenshot_capture", {}) if isinstance(stored_packet, dict) else {}
+    ) or detail.get("screenshot_capture", {})
+    if screenshot_capture.get("status") == "unavailable":
+        crop_b64 = None
+    elif not crop_b64:
         crop_b64 = (
             "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk"
             "+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
@@ -831,9 +976,10 @@ def finding_to_evidence_packet(
         wcag=wcag,
         rule=rule,
         page_url=url,
-        target_html=snippet or f"<{role or 'div'} class='{selector}'>",
+        target_html=_packet_html_excerpt(snippet or f"<{role or 'div'} class='{selector}'>"),
         ancestor_chain=ancestors,
         surrounding_text=str(detail.get("surrounding_text") or detail.get("text") or ""),
         computed=computed,
         screenshot_crop_b64=crop_b64,
+        screenshot_capture=screenshot_capture,
     )

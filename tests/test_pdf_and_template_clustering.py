@@ -15,6 +15,7 @@ from a11y_audit import safety
 from a11y_audit.checks.pdf_checker import (
     audit_pdf,
     check_embedded_viewer,
+    load_pdf_finding_scope,
 )
 from a11y_audit.config import AppConfig
 from a11y_audit.crawler.clustering import cluster_by_skeleton, cluster_discovered_urls
@@ -73,8 +74,7 @@ def test_tagged_titled_accessible_pdf_passes() -> None:
             "<html><head><title>Accessible Doc</title></head><body>"
             "<h1>Accessible Document Heading</h1>"
             "<p>"
-            + "This is an accessible English PDF with plenty of words to satisfy thresholds. "
-            * 6
+            + "This is an accessible English PDF with plenty of words to satisfy thresholds. " * 6
             + "</p></body></html>"
         )
         raw_pdf = page.pdf()
@@ -92,11 +92,7 @@ def test_tagged_titled_accessible_pdf_passes() -> None:
             pypdf.generic.NameObject("/StructTreeRoot"): pypdf.generic.DictionaryObject(
                 {
                     pypdf.generic.NameObject("/K"): pypdf.generic.DictionaryObject(
-                        {
-                            pypdf.generic.NameObject("/S"): pypdf.generic.NameObject(
-                                "/Document"
-                            )
-                        }
+                        {pypdf.generic.NameObject("/S"): pypdf.generic.NameObject("/Document")}
                     )
                 }
             ),
@@ -229,6 +225,7 @@ class MultiViewerHandler(http.server.BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.path.startswith("/policy-viewer"):
             import urllib.parse
+
             parsed_url = urllib.parse.urlparse(self.path)
             qs = urllib.parse.parse_qs(parsed_url.query)
             doc_id = qs.get("id", ["1"])[0]
@@ -294,7 +291,7 @@ def multi_viewer_server() -> tuple[str, int]:
 def test_multi_viewer_scan_reports_one_template_finding_with_16_urls(
     multi_viewer_server: tuple[str, int], tmp_path: Path
 ) -> None:
-    """Scan of 16 multi-viewer fixture URLs reports one template finding with 'affects 16 URLs'."""
+    """Sixteen observed viewer references share one PDF and one redacted display path."""
     host, port = multi_viewer_server
     urls = [f"http://{host}:{port}/policy-viewer?id={i}" for i in range(1, 17)]
     authorized = {host, f"{host}:{port}"}
@@ -334,7 +331,7 @@ def test_multi_viewer_scan_reports_one_template_finding_with_16_urls(
     assert main_cluster["cluster_size"] == 16
     assert main_cluster["sampled_count"] <= 3
 
-    # 3. Verify Findings on the template have occurrence_count = 16 and "affects 16 URLs"
+    # 3. Count measured page references independently of redacted display URLs.
     f_rows = conn.execute(
         "SELECT * FROM findings WHERE rule_id = 'pdf-tagged'",
     ).fetchall()
@@ -343,8 +340,20 @@ def test_multi_viewer_scan_reports_one_template_finding_with_16_urls(
     f = f_rows[0]
     assert f["occurrence_count"] == 16
     aff_urls = json.loads(f["affected_urls"])
-    assert len(aff_urls) == 16
-    assert "affects 16 URLs" in (f["description"] or "")
+    assert len(aff_urls) == 1
+    scope = load_pdf_finding_scope(conn, result.scan_id, "pdf-tagged")
+    assert scope["document_count"] == 1
+    assert scope["host_reference_count"] == len(scope["host_page_ids"]) == 16
+    assert len(scope["display_host_urls"]) == 1
+    assert (
+        len(
+            conn.execute(
+                "SELECT DISTINCT page_id FROM finding_occurrences WHERE finding_id = ?",
+                (f["id"],),
+            ).fetchall()
+        )
+        == 16
+    )
 
     cr_rows = conn.execute(
         "SELECT * FROM check_results WHERE rule_id = 'pdf-viewer-controls-obscured'",
@@ -362,8 +371,10 @@ def test_multi_viewer_scan_reports_one_template_finding_with_16_urls(
 
     # 5. Render HTML report and verify coverage and template banners
     html = render_report_html(conn, result.scan_id)
-    assert f"{cov_row['discovered_count']} discovered" in html
-    assert "affects 16 URLs" in html
+    assert "Loaded for discovery / sampled for checks:" in html
+    assert f"{cov_row['discovered_count']} / {cov_row['sampled_count']} pages;" in html
+    assert "URL candidate dispositions appear in the ledger below" in html
+    assert "16 host references" in html
     assert "Document accessibility" in html
     assert "PDF Document Viewer" in html or "policy.pdf" in html or "sample.pdf" in html
 
@@ -397,6 +408,10 @@ def test_16_viewer_pages_produce_16_pdf_rows(
         "SELECT * FROM document_audits WHERE scan_id = ? ORDER BY id", (result.scan_id,)
     ).fetchall()
     assert len(doc_rows) == 16, f"Expected 16 distinct PDF rows, got {len(doc_rows)}"
+    scope = load_pdf_finding_scope(conn, result.scan_id, "pdf-lang")
+    assert scope["document_count"] == 16
+    assert scope["host_reference_count"] == len(scope["host_page_ids"]) == 16
+    assert len(scope["display_host_urls"]) == 1
 
     # 2. Every untagged/missing title PDF has status FAIL
     for r in doc_rows:
@@ -421,4 +436,4 @@ def test_16_viewer_pages_produce_16_pdf_rows(
     for i in range(1, 17):
         assert f"policy_{i}.pdf" in html
     assert "Pages with text:" in html
-    assert "16 documents, 1 host pages" in html
+    assert "16 documents, 16 host references" in html

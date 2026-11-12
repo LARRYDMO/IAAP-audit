@@ -1,0 +1,48 @@
+{
+  "checks": {
+    "scan_completed": true,
+    "criteria_55_unique": true,
+    "criterion_outcomes_55": true,
+    "criterion_execution_55": true,
+    "crawl_totals_reconcile": true,
+    "only_final_url_states": true,
+    "every_uninspected_url_has_reason": true,
+    "image_totals_reconcile": true,
+    "finding_states_match_database": true,
+    "no_source_repairs_claimed": true,
+    "no_exported_windows_paths_or_auth_headers": true,
+    "provider_attempt_count_matches_records": true,
+    "provider_success_and_failure_reconcile": true,
+    "provider_latency_excludes_blocked_and_cache": true,
+    "ai_stage_wall_time_is_reported": true,
+    "native_select_options_not_used_as_visible_label": true,
+    "select_packet_names_not_option_text": true,
+    "contrast_packet_does_not_contradict_measurement": true,
+    "visible_form_label_advice": true,
+    "select_remediation_preserves_control_or_requires_manual": true,
+    "pdf_has_structure_tree": true,
+    "pdf_marked": true,
+    "pdf_every_page_has_text": true,
+    "pdf_contains_required_report_sections": true
+  },
+  "pdf": {
+    "pages": 30,
+    "language": "en",
+    "outline_entries": 2,
+    "section_pages": {
+      "WCAG Coverage & Manual Review Queue": [
+        3
+      ],
+      "Section A: In-Scope Findings Grouped by Journey": [
+        6
+      ],
+      "Complete WCAG 2.2 Level A/AA Coverage Matrix": [
+        27
+      ],
+      "Document accessibility": [
+        26
+      ]
+    },
+    "disclosure": "Tags and outline do not establish PDF/UA conformance."
+  }
+}

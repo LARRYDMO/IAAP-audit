@@ -1,0 +1,12 @@
+[
+  {
+    "check": "baseline-ruff",
+    "exit_code": 1,
+    "seconds": 1.08
+  },
+  {
+    "check": "baseline-tests",
+    "exit_code": 0,
+    "seconds": 433.97
+  }
+]

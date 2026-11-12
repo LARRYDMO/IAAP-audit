@@ -22,6 +22,7 @@ class FixtureHandler(BaseHTTPRequestHandler):
         "/one": '<a href="/">home</a>',
         "/two": '<a href="/three">three</a>',
         "/three": "<p>done</p>",
+        "/items": "<p>Query-paginated items</p>",
         "/sitemap.xml": (
             '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
             "<url><loc>http://localhost:{port}/three</loc></url></urlset>"
@@ -92,11 +93,12 @@ def test_discovery_keeps_redirect_query_and_deduplicates_repeated_links(fixture_
     assert urls.count(fixture_server.rstrip("/") + "/items?page=2") == 1
 
 
-def test_sitemap_network_failure_does_not_abort_discovery(caplog):
+def test_sitemap_network_failure_does_not_abort_discovery(caplog, monkeypatch):
     """A transient sitemap failure falls back to normal page-link discovery."""
-    def fail(_url: str) -> None:
+    def fail(*args, **kwargs) -> None:
         raise RuntimeError("APIRequestContext.get: socket hang up")
 
+    monkeypatch.setattr("a11y_audit.crawler.discovery.fetch_bytes", fail)
     page = SimpleNamespace(request=SimpleNamespace(get=fail))
     with caplog.at_level("WARNING"):
         assert _sitemap_urls(page, "https://www.neo.group/") == []

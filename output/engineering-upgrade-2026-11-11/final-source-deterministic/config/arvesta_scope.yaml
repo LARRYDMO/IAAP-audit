@@ -1,0 +1,29 @@
+journeys:
+  - name: "Read policies and disclosures"
+    priority: "critical"
+    url_patterns:
+      - "*policy-viewer*key=policies*"
+    selectors:
+      - ".policy-content"
+    documents:
+      - "*policy*"
+      - "*fair-practice*"
+      - "*customer-awareness*"
+  - name: "Grievance redressal"
+    priority: "critical"
+    url_patterns:
+      - "*ombudsman*"
+      - "*grievance*"
+    selectors:
+      - ".grievance-form"
+    documents:
+      - "*ombudsman*"
+      - "*grievance*"
+  - name: "Financial reporting and disclosures"
+    priority: "normal"
+    url_patterns:
+      - "*financial-reports*"
+    selectors:
+      - ".financial-reports"
+    documents:
+      - "*liquidity-risk*"

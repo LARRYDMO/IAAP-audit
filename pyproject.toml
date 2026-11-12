@@ -13,17 +13,17 @@ dependencies = [
     "typer>=0.9",
     "pyyaml>=6.0",
     "pydantic>=2.0",
-    "playwright>=1.40",
+    "playwright>=1.42",  # Tagged PDF and document outline export
     "jinja2>=3.1",
     "langdetect>=1.0.9",  # For SC 3.1.1 Language of Page & SC 3.1.2 Language of Parts detection
     "pillow>=10.0",  # For image crop resizing, perceptual hashing (pHash), and vision preflight
+    "pypdf>=5.0",  # Runtime PDF inspection and generated-report validation
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
-    "pypdf>=5.0",  # Used to parse and verify generated PDF report text in tests and grep validation
 ]
 
 [project.scripts]
@@ -41,6 +41,7 @@ pythonpath = ["src"]
 target-version = "py311"
 src = ["src", "tests"]
 line-length = 100
+extend-exclude = ["output", ".cache"]  # Generated audits and downloaded runtime artifacts
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

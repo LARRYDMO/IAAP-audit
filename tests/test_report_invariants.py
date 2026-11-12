@@ -1199,8 +1199,10 @@ def test_remediation_contrast_gold_link(local_server: int, tmp_path: Path) -> No
         # Scoped selector must not be bare tag 'a' or 'label'
         sel = f.get("selector") or ""
         assert sel not in {"a", "label", "button", "body"}
-        # Verified status
-        assert f.get("verification_status") in {"VERIFIED", "Verification passed"}
+        # A passing sandbox preview cannot verify an unimplemented source repair.
+        assert f.get("verification_status") == "NOT_VERIFIED"
+        assert f.get("remediation_status") == "SUGGESTED"
+        assert f["preview_verification"]["status"] == "PASS"
 
 
 def test_remediation_carousel_arrows_icon_inference(local_server: int, tmp_path: Path) -> None:
@@ -1231,7 +1233,9 @@ def test_remediation_carousel_arrows_icon_inference(local_server: int, tmp_path:
     assert "Previous" in recs or "Next" in recs
     assert "confirm intent" in recs
     for f in btn_findings:
-        assert f.get("verification_status") in {"VERIFIED", "Verification passed"}
+        assert f.get("verification_status") == "NOT_VERIFIED"
+        assert f.get("remediation_status") == "SUGGESTED"
+        assert f["preview_verification"]["status"] == "PASS"
         after = f.get("after_code") or ""
         if after:
             assert 'aria-hidden="true"' in after

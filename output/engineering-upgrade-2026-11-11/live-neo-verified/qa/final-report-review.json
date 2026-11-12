@@ -1,0 +1,123 @@
+{
+  "review_date": "2026-11-12",
+  "reviewer": "independent saved-artifact review",
+  "status": "layout_pass_with_documented_presentation_and_targeting_limitations",
+  "scope": {
+    "report_pdf": "../report.pdf",
+    "report_json": "../report.json",
+    "canonical_database": "../audit.db",
+    "pdf_page_count": 30,
+    "full_resolution_pages_visually_reviewed": [3, 5, 6, 12, 26, 27, 30],
+    "render_paths": "pages/page-NNN.png",
+    "method": "Viewed the requested native-rendered PNGs at original resolution; cross-checked saved report fields and read-only canonical SQLite records.",
+    "source_or_pdf_changes": false,
+    "website_browser_or_model_calls": false,
+    "limits": "This is a sampled layout/content QA review, not a screen-reader, reading-order, PDF/UA or complete PDF accessibility validation. The parent owns the separate all-page contact-sheet review."
+  },
+  "visual_assessment": {
+    "blocking_overlap_or_clipping_observed": false,
+    "summary": "The seven inspected pages have readable text, tables, code blocks and evidence thumbnails. Dense tables fit their columns. Finding cards continue across pages without observed loss of content.",
+    "pages": [
+      {
+        "page": 3,
+        "observation": "AI sent attempts, failed sent attempts, blocked requests and cache hits are distinguished. Coverage and sample limitations are visible. Counts and chart labels fit."
+      },
+      {
+        "page": 5,
+        "observation": "Manual review table is dense but readable. Focus visibility is correctly described under SC 2.4.7; SC 2.4.13 contrast/area is explicitly AAA advisory. Minor joined-word copy defects remain, including text)across, obscurefocused and hiddenbehind."
+      },
+      {
+        "page": 6,
+        "observation": "Review-table continuation and the start of the findings section are legible. The select card has a visible associated-label recommendation and continues to the next page. The consistent-help review row labels its scope as one occurrence across one page, despite the canonical cross-page finding covering ten URLs."
+      },
+      {
+        "page": 12,
+        "observation": "The link card, occurrence table and CSS snippet are readable. The evidence thumbnail shows the email link and surrounding paragraph. Its zero-match preview limitation is printed explicitly; the proposed selector mismatch remains unresolved."
+      },
+      {
+        "page": 26,
+        "observation": "The select card requires a visible label/instructions, explicitly rejects aria-label alone as sufficient visible guidance, and shows NEEDS_REVIEW browser preview with canonical NOT_VERIFIED. No replacement code is offered. The select thumbnail is relevant; nearby inputs are redacted. Appendix/document sections remain readable."
+      },
+      {
+        "page": 27,
+        "observation": "Coverage capability, execution, outcome and manual-review columns are separated and readable. Partial capability and required human review remain visible even where an automated outcome is PASS."
+      },
+      {
+        "page": 30,
+        "observation": "URL disposition rows and the complete ten sampled URLs fit without observed overflow. The report states that only the first twenty URL records are printed and points to the complete companion inventory."
+      }
+    ]
+  },
+  "confirmed_saved_facts": {
+    "pages_inspected": 10,
+    "rule_root_issue_count": 5,
+    "canonical_finding_states": {"OPEN": 4, "NEEDS_REVIEW": 1},
+    "canonical_verification_states": {"NOT_VERIFIED": 5},
+    "select_packet_accessible_name": "",
+    "select_packet_html": "Truncated only at a complete tag boundary and explicitly marked as an evidence excerpt, not replacement markup.",
+    "do_good_packet_contrast_ratio": null,
+    "do_good_crop_status": "unavailable",
+    "do_good_blocked_hit_test_samples": "9/9",
+    "do_good_original_deterministic_contrast_ratio": 1.08,
+    "ai_sent_attempts": 4,
+    "ai_failed_sent_attempts": 1,
+    "ai_blocked_before_request": 116,
+    "ai_cache_hits": 0,
+    "ai_source_repairs": 0,
+    "count_interpretation": "The five rule-root issues are separate obligations. The same select has overlapping 4.1.2 naming and 3.3.2 visible-label obligations; this is not a claim of five separate affected controls or five independent repairs."
+  },
+  "safe_manual_select_mode": {
+    "finding_id": "A11Y-2dd7c23bca",
+    "rule": "select-name",
+    "report_after_code_length": 0,
+    "database_after_code_length": 0,
+    "preview_status": "NEEDS_REVIEW",
+    "preview_verification_status": "NOT_VERIFIABLE",
+    "verified_by_rescan": false,
+    "applied_patch": "",
+    "canonical_verification_status": "NOT_VERIFIED",
+    "canonical_original_dom_length": 768,
+    "canonical_original_option_count": 5,
+    "canonical_original_option_values": ["", "wealth-management", "family-office", "invest-products", "others"],
+    "database_before_code_length": 81,
+    "database_before_code_option_count": 0,
+    "report_before_code_length": 361,
+    "report_before_code_option_count": 2,
+    "report_dom_excerpt_length": 369,
+    "interpretation": "No replacement markup is offered. Empty after_code is a safe manual recommendation, not dropped options. The full original DOM and all five options remain in the canonical finding. Displayed before-code/DOM fields are excerpts and must not be treated as complete replacement markup. A replacement-option preservation assertion is not applicable in this manual mode; any future nonempty select replacement must preserve all canonical options."
+  },
+  "remaining_limitations": [
+    {
+      "id": "selector-targeting",
+      "severity": "medium",
+      "finding_id": "A11Y-ef788b5351",
+      "observed_pdf_pages": [7, 8, 12],
+      "packet_target_href": "mailto:hello@neo.group",
+      "exported_selector_and_css": "a[href=\"hello@neo.group\"]",
+      "issue": "The exported CSS selector omits the mailto scheme and will not match the link in the saved packet DOM.",
+      "safety_qualification": "The temporary browser preview explicitly records zero matches and INCONCLUSIVE; canonical verification remains NOT_VERIFIED.",
+      "required_manual_followup": "Locate the actual link and use an exact matching selector before implementing or verifying the recommendation."
+    },
+    {
+      "id": "cross-page-guidance-and-scope",
+      "severity": "medium",
+      "finding_id": "A11Y-5fa17454d6",
+      "pdf_review_queue_page": 6,
+      "pdf_card_pages": [9],
+      "canonical_affected_url_count": 10,
+      "issue": "The card reproduction says Navigate to 'Cross-page' and gives generic element guidance instead of actionable multi-page comparison steps. The review queue presents the scan-level record as one occurrence across one page, which understates its actual ten-URL scope.",
+      "safety_qualification": "The canonical finding remains NEEDS_REVIEW, and the actual ten affected URLs/page evidence are preserved.",
+      "required_manual_followup": "Compare help-mechanism placement/order on the ten listed URLs and distinguish scan-level execution count from affected page count."
+    },
+    {
+      "id": "crop-reason-disclosure",
+      "severity": "medium",
+      "finding_id": "A11Y-dfd6475a1d",
+      "pdf_card_pages": [8, 9],
+      "issue": "The report no longer shows an obstructing overlay as target pixels, but the per-card reason for the unavailable target crop is preserved in JSON rather than printed beside the PDF card's DOM-only evidence.",
+      "safety_qualification": "Both element and padded target captures are explicitly unavailable in stored evidence because all nine sampled hit-test points were blocked. The temporary contrast preview PASS is labelled browser-only and does not change canonical NOT_VERIFIED.",
+      "required_manual_followup": "Inspect the recorded default-state obstruction and confirm the target's content role/rendered contrast in an appropriate unobstructed state before accepting a repair."
+    }
+  ],
+  "release_interpretation": "The inspected pages are visually usable as automated pre-audit evidence. The documented targeting and presentation limitations remain manual follow-up items. This review does not certify WCAG conformance or PDF accessibility, and does not claim any website source was repaired."
+}

@@ -10,8 +10,9 @@ from a11y_audit.ai.call_wrapper import AICallResult, AICallWrapper
 from a11y_audit.ai.schemas import (
     ComputedProperties,
     EvidencePacket,
+    ImageAnalysisVerdict,
     ImagePurposeDecision,
-    TriageResult,
+    TriageAssessment,
 )
 from a11y_audit.ai.triage import can_code_triage, triage_finding
 from a11y_audit.config import AppConfig
@@ -62,38 +63,46 @@ class _MockGoldenCaller(AICallWrapper):
         matched_item = None
         for item_id, item in self.item_map.items():
             if item_id in user_text or (
-                schema_cls is ImagePurposeDecision and item["target_html"] in user_text
+                schema_cls in {ImagePurposeDecision, ImageAnalysisVerdict}
+                and item["target_html"] in user_text
             ):
                 matched_item = item
                 break
 
         if matched_item:
-            if schema_cls is ImagePurposeDecision:
-                res = ImagePurposeDecision(
-                    classification="informative",
+            if schema_cls in {ImagePurposeDecision, ImageAnalysisVerdict}:
+                res = schema_cls(
+                    **({"classification": "informative"} if schema_cls is ImagePurposeDecision
+                       else {"verdict": "informative"}),
                     confidence=0.92,
-                    reason=f"Pixels and context support: {matched_item['description']}",
+                    reason=f"Synthetic mock contract response: {matched_item['description']}",
                 )
             else:
-                res = TriageResult(
-                    verdict=matched_item["expected_verdict"],
+                res = TriageAssessment(
+                    verdict={
+                        "confirmed": "CONFIRMED",
+                        "likely_false_positive": "LIKELY_FALSE_POSITIVE",
+                        "needs_human": "NEEDS_MANUAL_REVIEW",
+                    }[matched_item["expected_verdict"]],
                     confidence=0.92,
-                    reason=f"Evaluation against ground truth: {matched_item['description']}",
-                    missing_evidence=None,
-                    suggested_severity=matched_item.get("expected_severity"),
+                    reasoning=f"Synthetic mock contract response: {matched_item['description']}",
+                    evidence_used=["target_html", "computed", "surrounding_text"],
+                    manual_review_required=matched_item["expected_verdict"] == "needs_human",
+                    wcag_relevance=matched_item["wcag"],
                 )
         else:
-            if schema_cls is ImagePurposeDecision:
-                res = ImagePurposeDecision(
-                    classification="needs_human",
+            if schema_cls in {ImagePurposeDecision, ImageAnalysisVerdict}:
+                res = schema_cls(
+                    **({"classification": "needs_human"} if schema_cls is ImagePurposeDecision
+                       else {"verdict": "unknown"}),
                     confidence=0.0,
                     reason="Unmatched evaluation item",
                 )
             else:
-                res = TriageResult(
-                    verdict="needs_human",
-                    confidence=0.0,
-                    reason="Unmatched evaluation item",
+                res = TriageAssessment(
+                    verdict="NEEDS_MANUAL_REVIEW", confidence=0.0,
+                    reasoning="Unmatched evaluation item", evidence_used=[],
+                    manual_review_required=True, wcag_relevance="Unknown",
                 )
 
         return AICallResult(
@@ -104,7 +113,7 @@ class _MockGoldenCaller(AICallWrapper):
             confidence=res.confidence,
             created_at="2026-10-24T12:00:00Z",
             latency_seconds=0.05,
-            raw_output="{}",
+            raw_output=res.model_dump_json(),
             cached=False,
         )
 
@@ -206,10 +215,8 @@ def test_golden_dataset_code_triage_accuracy():
         computed=ComputedProperties(**neo_item["computed"]),
     )
     triage = can_code_triage(packet)
-    assert triage is not None
-    assert triage.verdict == "likely_false_positive"
-    assert triage.source == "code-rule"
-    assert triage.confidence is None
+    # A logo-like name alone cannot establish that supplied alt accurately describes pixels.
+    assert triage is None
 
     # Nav link (GOLDEN-002)
     nav_item = next(i for i in items if i["id"] == "GOLDEN-002")
@@ -240,8 +247,8 @@ def test_golden_dataset_code_triage_accuracy():
         computed=ComputedProperties(**skip_item["computed"]),
     )
     skip_triage = can_code_triage(skip_packet)
-    assert skip_triage is not None
-    assert skip_triage.verdict == "likely_false_positive"
+    # Skip-link naming does not prove actual keyboard reachability or focused visibility.
+    assert skip_triage is None
 
 
 def test_golden_dataset_end_to_end_evaluation_and_resolution_rate():

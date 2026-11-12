@@ -16,6 +16,7 @@ import logging
 import sqlite3
 from typing import Any
 
+from .lifecycle import get_finding_lifecycle, transition_finding
 from .status import VerificationState
 
 LOGGER = logging.getLogger(__name__)
@@ -62,8 +63,7 @@ def evaluate_finding_verification(
         current_failures_by_key.get((rule_id, selector)),
     )
     still_failing = any(
-        failure is not None
-        and str(failure.get("url") or failure.get("page_url") or url) == url
+        failure is not None and str(failure.get("url") or failure.get("page_url") or url) == url
         for failure in matching_failures
     )
 
@@ -148,31 +148,32 @@ def recheck_prior_scan_findings(
     # skipped and error outcomes prevent a success claim even beside a PASS row.
     execution_rows = conn.execute(
         """
-        SELECT p.url, cr.rule_id, cr.result FROM check_results cr
+        SELECT cr.id, p.url, cr.rule_id, cr.result FROM check_results cr
         JOIN pages p ON cr.page_id = p.id
         WHERE p.scan_id = ?
         """,
         (current_scan_id,),
     ).fetchall()
     successful_checks: set[tuple[str, str]] = set()
+    successful_check_ids: dict[tuple[str, str], list[int]] = {}
     errors_by_page: dict[str, dict[str, bool]] = {}
     for row in execution_rows:
         result = str(row["result"]).upper()
         if result in {"PASS", "NOT_APPLICABLE"}:
             successful_checks.add((row["url"], row["rule_id"]))
+            if result == "PASS":
+                successful_check_ids.setdefault((row["url"], row["rule_id"]), []).append(row["id"])
         elif result != "FAIL":
             errors_by_page.setdefault(row["url"], {})[row["rule_id"]] = True
 
     # 5. Fetch open prior findings
     prior_findings = conn.execute(
         """
-        SELECT f.id, COALESCE(NULLIF(f.rule_id, ''), cr.rule_id) AS rule_id,
-               f.fingerprint, f.selector, f.status, f.recommendation,
-               f.remediation_verification, p.url
+        SELECT f.*, COALESCE(NULLIF(f.rule_id, ''), cr.rule_id) AS verification_rule_id, p.url
         FROM findings f
         JOIN check_results cr ON f.check_result_id = cr.id
         JOIN pages p ON cr.page_id = p.id
-        WHERE p.scan_id = ? AND f.status = 'OPEN'
+        WHERE p.scan_id = ? AND f.finding_status NOT IN ('FALSE_POSITIVE', 'RESOLVED')
         """,
         (prior_scan_id,),
     ).fetchall()
@@ -180,6 +181,7 @@ def recheck_prior_scan_findings(
     stats = {"rechecked": 0, "passed": 0, "failed": 0, "inconclusive": 0}
     for pf in prior_findings:
         p_dict = dict(pf)
+        p_dict["rule_id"] = p_dict.pop("verification_rule_id")
         status, details = evaluate_finding_verification(
             prior_finding=p_dict,
             tested_pages=current_pages,
@@ -208,6 +210,44 @@ def recheck_prior_scan_findings(
         existing_verif["verification_status"] = status
         existing_verif["details"] = details
         existing_verif["rechecked_in_scan_id"] = current_scan_id
+        check_ids = successful_check_ids.get((p_dict["url"], p_dict["rule_id"]), [])
+        conn.execute(
+            "INSERT INTO finding_verification_observations "
+            "(finding_id, scan_id, outcome, details, check_ids) VALUES (?, ?, ?, ?, ?)",
+            (p_dict["id"], current_scan_id, status, details, json.dumps(check_ids)),
+        )
+        # An observed disappearance is not proof that a suggested source change
+        # was implemented. Promote only explicit implementations with fresh PASS
+        # evidence; retain inconclusive/failed observations and original evidence.
+        if get_finding_lifecycle(p_dict)["remediation_status"] == "IMPLEMENTED":
+            canonical = {
+                VerificationState.VERIFICATION_FAILED.value: "FAILED",
+                VerificationState.VERIFICATION_INCONCLUSIVE.value: "MANUAL_REVIEW_REQUIRED",
+            }.get(status, "PASSED" if check_ids else "MANUAL_REVIEW_REQUIRED")
+            try:
+                transition_finding(
+                    conn,
+                    p_dict["id"],
+                    verification_status=canonical,
+                    actor="scan_verification",
+                    reason=details,
+                    verified_scan_id=current_scan_id,
+                    verification_check_ids=check_ids,
+                    commit=False,
+                )
+            except ValueError as exc:
+                # An old/running scan or mixed execution cannot verify repair.
+                # Preserve the observed legacy outcome and record the limitation.
+                LOGGER.info("Canonical verification was not established: %s", exc)
+                transition_finding(
+                    conn,
+                    p_dict["id"],
+                    verification_status="MANUAL_REVIEW_REQUIRED",
+                    actor="scan_verification",
+                    reason="Fresh successful verification was not established.",
+                    verified_scan_id=current_scan_id,
+                    commit=False,
+                )
 
         # Update prior finding with verification result
         conn.execute(

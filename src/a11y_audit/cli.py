@@ -6,6 +6,8 @@ from pathlib import Path
 import typer
 
 from . import config as cfg
+from .lifecycle_cli import app as lifecycle_app
+from .manual_cli import app as register_app
 from .safety import is_domain_authorized, load_authorized_domains
 from .scan import run_scan
 from .url_utils import sanitize_text, sanitize_url
@@ -15,6 +17,8 @@ app = typer.Typer(
     help="Automated accessibility pre-audit tool (WCAG 2.2).",
     no_args_is_help=True,
 )
+app.add_typer(register_app, name="register")
+app.add_typer(lifecycle_app, name="finding-state")
 
 
 @app.callback()

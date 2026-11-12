@@ -12,7 +12,6 @@ import logging
 import sqlite3
 import struct
 import urllib.parse
-import urllib.request
 import zlib
 from collections import Counter
 from dataclasses import dataclass, field
@@ -276,6 +275,10 @@ def try_fetch_pdf_bytes(
     pdf_url: str,
     output_dir: Path | str,
     page_id: int | None = None,
+    *,
+    authorized: set[str] | None = None,
+    max_bytes: int = 50 * 1024 * 1024,
+    timeout_seconds: float = 10.0,
 ) -> Path | None:
     """Fetch PDF bytes directly from the server to prepare for downstream PDF checks.
 
@@ -284,38 +287,32 @@ def try_fetch_pdf_bytes(
     if not pdf_url:
         return None
 
+    from .safe_fetch import FetchError, fetch_bytes
+
+    page_url = str(getattr(page, "url", "") or "")
+    page_host = urllib.parse.urlparse(page_url).hostname
+    allowed = authorized if authorized is not None else ({page_host} if page_host else set())
+    target_url = urllib.parse.urljoin(page_url, pdf_url)
+
     save_dir = Path(output_dir) / "embedded_documents"
     save_dir.mkdir(parents=True, exist_ok=True)
     slug = f"page_{page_id or 0}_embedded.pdf" if page_id else "embedded.pdf"
     dest_path = save_dir / slug
 
     try:
-        response = page.request.get(pdf_url, timeout=10_000)
-        if response.ok:
-            data = response.body()
-            if data.startswith(b"%PDF"):
-                dest_path.write_bytes(data)
-                LOGGER.info(
-                    "Successfully fetched %d bytes of embedded PDF at %s",
-                    len(data),
-                    dest_path,
-                )
-                return dest_path
-    except Exception as exc:
-        LOGGER.debug("Direct Playwright PDF fetch failed for %s: %s", pdf_url, exc)
-
-    try:
-        req = urllib.request.Request(
-            pdf_url,
-            headers={"User-Agent": "a11y-audit/0.1.0 (PDF Fetcher)"},
+        fetched = fetch_bytes(
+            target_url, allowed, max_bytes=max_bytes, timeout_seconds=timeout_seconds, page=page,
         )
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            data = resp.read()
-            if data.startswith(b"%PDF"):
-                dest_path.write_bytes(data)
-                return dest_path
-    except Exception as exc:
-        LOGGER.debug("Standard urllib PDF fetch failed for %s: %s", pdf_url, exc)
+        if fetched.content_type not in {
+            "", "application/pdf", "application/octet-stream", "binary/octet-stream",
+        } or not fetched.content.startswith(b"%PDF-"):
+            raise FetchError("response is not a PDF document")
+        dest_path.write_bytes(fetched.content)
+        return dest_path
+    except (FetchError, OSError, ValueError):
+        LOGGER.debug(
+            "Embedded PDF fetch unavailable: unsafe, invalid, or bounded transport failure"
+        )
 
     return None
 

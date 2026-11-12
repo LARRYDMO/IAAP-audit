@@ -14,13 +14,25 @@ from a11y_audit.remediation.templates import (
 )
 
 
+def test_form_label_remediation_requires_visible_instructions():
+    fix = generate_rule_fix(
+        rule_id="form-field-multiple-labels", selector="#service",
+        dom_snippet='<select id="service"><option>Wealth Management</option></select>',
+        detail={},
+    )
+    advice = fix.recommended_change.lower()
+    assert "visible" in advice and "<label>" in advice
+    assert "aria-label alone does not" in advice
+    assert "or provide an aria-label" not in advice
+
+
 def test_focus_visible_template_bans_autofocus():
     """Focus-visible fix must never suggest autofocus and must provide :focus-visible outline."""
     fix = generate_rule_fix(
         rule_id="focus-visible",
         selector="input",
         dom_snippet='<input type="email" name="email" placeholder="Enter your email">',
-        detail={},
+        detail={"element_bg": "#ffffff", "page_bg": "#ffffff"},
     )
     assert "autofocus" not in fix.recommended_change.lower()
     assert "autofocus" not in fix.after_code.lower()
@@ -110,6 +122,7 @@ def test_contrast_fix_uses_computed_passing_color_and_shows_ratio():
 
     snippet = '<h2 class="dogood">DO GOOD</h2>'
     detail = {
+        "contrast_safety_margin": 0.0,
         "nodes": [
             {
                 "any": [

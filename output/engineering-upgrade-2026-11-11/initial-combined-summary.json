@@ -1,0 +1,46 @@
+[
+  {
+    "check": "final-pipeline",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "scripts/check_project.py"
+    ],
+    "exit_code": 1,
+    "seconds": 610.92
+  },
+  {
+    "check": "dependency-check",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pip",
+      "check"
+    ],
+    "exit_code": 1,
+    "seconds": 0.71
+  },
+  {
+    "check": "compile-check",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "-m",
+      "compileall",
+      "-q",
+      "src",
+      "scripts",
+      "tool"
+    ],
+    "exit_code": 0,
+    "seconds": 0.56
+  },
+  {
+    "check": "patch-check",
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "seconds": 1.93
+  }
+]

@@ -1,0 +1,3284 @@
+{
+  "crawl_seconds": 104.26,
+  "browser_init_seconds": 0.54,
+  "axe_core_seconds": 20.82,
+  "custom_heuristics_seconds": 212.3,
+  "evidence_capture_seconds": 22.95,
+  "ai_init_seconds": 0.0,
+  "ai_inference_seconds": 112.8,
+  "aggregation_dedup_seconds": 3.84,
+  "recommendation_seconds": 10.73,
+  "report_generation_seconds": 130.21,
+  "report_html_seconds": 58.27,
+  "report_pdf_seconds": 9.15,
+  "report_json_seconds": 46.31,
+  "database_commit_seconds": 11.71,
+  "page_navigation_seconds": 61.72,
+  "screenshot_seconds": 15.45,
+  "total_seconds": 700.04,
+  "ai_call_count": 4,
+  "ai_cache_lookups": 119,
+  "ai_cache_hits": 0,
+  "ai_cache_misses": 119,
+  "ai_requests_sent": 4,
+  "ai_successful_responses": 3,
+  "ai_total_prompts": 119,
+  "ai_timeouts": 1,
+  "ai_retries": 0,
+  "ai_failures": 116,
+  "ai_model_latency_seconds": 79.85,
+  "ai_suggestions_generated": 2,
+  "ai_suggestions_displayed": 2,
+  "page_durations": [
+    {
+      "page_url": "https://www.neo.group/",
+      "page_id": 1,
+      "navigation_seconds": 10.019,
+      "total_seconds": 42.27
+    },
+    {
+      "page_url": "https://www.neo.group/about-us",
+      "page_id": 2,
+      "navigation_seconds": 5.515,
+      "total_seconds": 43.044
+    },
+    {
+      "page_url": "https://www.neo.group/asset-management",
+      "page_id": 3,
+      "navigation_seconds": 11.387,
+      "total_seconds": 45.114
+    },
+    {
+      "page_url": "https://www.neo.group/awards",
+      "page_id": 4,
+      "navigation_seconds": 5.661,
+      "total_seconds": 33.324
+    },
+    {
+      "page_url": "https://www.neo.group/careers",
+      "page_id": 5,
+      "navigation_seconds": 5.608,
+      "total_seconds": 31.863
+    },
+    {
+      "page_url": "https://www.neo.group/coming-soon",
+      "page_id": 6,
+      "navigation_seconds": 3.039,
+      "total_seconds": 15.346
+    },
+    {
+      "page_url": "https://www.neo.group/contact-us",
+      "page_id": 7,
+      "navigation_seconds": 5.129,
+      "total_seconds": 34.915
+    },
+    {
+      "page_url": "https://www.neo.group/disclaimers",
+      "page_id": 8,
+      "navigation_seconds": 5.355,
+      "total_seconds": 32.612
+    },
+    {
+      "page_url": "https://www.neo.group/in-the-news",
+      "page_id": 9,
+      "navigation_seconds": 4.06,
+      "total_seconds": 26.859
+    },
+    {
+      "page_url": "https://www.neo.group/neomi",
+      "page_id": 10,
+      "navigation_seconds": 5.952,
+      "total_seconds": 26.98
+    }
+  ],
+  "operation_durations": [
+    {
+      "stage": "crawler",
+      "operation": "browser_context_startup",
+      "page_url": "",
+      "seconds": 0.8265
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/",
+      "seconds": 9.3239
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.8034
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "https://www.neo.group/",
+      "seconds": 6.1824
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "https://www.neo.group/",
+      "seconds": 1.0006
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 4.1736
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 4.429
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 1.0003
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 8.5601
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 5.4142
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 1.0004
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 3.5879
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 3.2541
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 1.0002
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 4.2666
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 4.7395
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 1.0003
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 1.9699
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 3.1513
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 1.0007
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 8.7834
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 3.1425
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 1.0005
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 4.3759
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 3.4985
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 1.0003
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 1.6578
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 3.1682
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 1.0005
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 4.2886
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 3.0734
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 1.0003
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/",
+      "seconds": 9.918
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/",
+      "seconds": 1.4815
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0192
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0345
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/",
+      "seconds": 6.1131
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0472
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.3858
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.004
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0147
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0049
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.007
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0066
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0546
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.01
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0122
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.2395
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0079
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/",
+      "seconds": 1.0702
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.3167
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0093
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/",
+      "seconds": 12.1214
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0176
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.4543
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/",
+      "seconds": 2.5294
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/",
+      "seconds": 1.7105
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0102
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0161
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0141
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/",
+      "seconds": 2.6031
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 5.1611
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 2.6501
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0577
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.1093
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 6.4904
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0723
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.4702
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0149
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.009
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0091
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.011
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0095
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.085
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0137
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0089
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.1305
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0084
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 11.3468
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.2433
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 11.642
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0075
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.113
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.1238
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.009
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0033
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.006
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 0.0069
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/about-us",
+      "seconds": 1.3752
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 11.093
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 2.4368
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.3818
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.1875
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 7.3149
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.2136
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.8565
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0089
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0056
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0057
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0095
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.014
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.098
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0142
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0166
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.3142
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0185
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 1.5569
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.3408
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0054
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 13.4416
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0098
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.332
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.5764
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0283
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0167
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0175
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 0.0163
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/asset-management",
+      "seconds": 3.9145
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 5.491
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 3.7773
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0362
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0401
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 3.9951
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0354
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.1631
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0042
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0033
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0033
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0049
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0097
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0426
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0113
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0106
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.2762
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0058
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 2.3998
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.6255
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 10.9298
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0202
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.4052
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0896
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0105
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.0051
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.3573
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 0.1173
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/awards",
+      "seconds": 2.5508
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 5.3689
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 1.0318
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.016
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.033
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 5.1829
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0496
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.197
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0046
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0055
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0083
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0119
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0065
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0432
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0148
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0126
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.1799
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0088
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 3.8998
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.1214
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0057
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 12.1094
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0361
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.6445
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0785
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0149
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0079
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0092
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 0.0051
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/careers",
+      "seconds": 1.6676
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 2.7597
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 1.3807
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0248
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0401
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 2.5384
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0376
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.2644
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.014
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0127
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0086
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0193
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0103
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.058
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0103
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0163
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.1406
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0086
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.4617
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.3427
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0079
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 4.8965
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0073
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0936
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0333
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0123
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0038
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0048
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.0055
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/coming-soon",
+      "seconds": 0.9377
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 4.9287
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 2.1666
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0205
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0297
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 5.9714
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.1656
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.2894
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0034
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0031
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0056
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0049
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0538
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0135
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0214
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.1898
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0213
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 4.0842
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.3109
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0101
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 9.3252
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.014
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.2569
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0854
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0119
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0041
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0504
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 0.0046
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/contact-us",
+      "seconds": 4.3068
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 5.0967
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 2.0332
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0188
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0325
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 4.2581
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0396
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.3088
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0182
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0074
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0116
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0151
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0094
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.1197
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.009
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0084
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.1045
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.007
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 6.2041
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.5588
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0144
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 10.1386
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.007
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.1275
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0878
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0081
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0026
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0043
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 0.0061
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/disclaimers",
+      "seconds": 2.2508
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 3.7472
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 2.1758
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0217
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.045
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 5.3112
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.1443
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.5046
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0131
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0231
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0165
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.019
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0207
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.1454
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0222
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0123
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.1378
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0093
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.6726
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.353
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0055
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 10.8565
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0258
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.2213
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.1425
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0108
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0232
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 0.0047
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/in-the-news",
+      "seconds": 1.3778
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 5.5386
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 1.6841
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0276
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0356
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 2.7133
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0446
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.1576
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0032
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0027
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0031
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0054
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0043
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0337
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0065
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0065
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.1047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0044
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 4.9043
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.2242
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0111
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 8.4468
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0107
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.1518
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0622
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0188
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0084
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0161
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 0.0076
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/neomi",
+      "seconds": 1.8813
+    }
+  ],
+  "ai_request_telemetry": [
+    {
+      "task_name": "triage_finding",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "triage-v3",
+      "latency_seconds": 42.668,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "COMPLETED",
+      "request_sent": true
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 16.561,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "COMPLETED",
+      "request_sent": true
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 16.635,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "COMPLETED",
+      "request_sent": true
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 3.923,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": true
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.001,
+      "cache_hit": false,
+      "retried": true,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.03,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.001,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.001,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.001,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.001,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.001,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.001,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.001,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "gemma4:e2b-it-qat",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "recommendation",
+      "model": "qwen2.5:7b",
+      "prompt_version": "remediation-v2",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "recommendation",
+      "model": "qwen2.5:7b",
+      "prompt_version": "remediation-v2",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "recommendation",
+      "model": "qwen2.5:7b",
+      "prompt_version": "remediation-v2",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "recommendation",
+      "model": "qwen2.5:7b",
+      "prompt_version": "remediation-v2",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    }
+  ]
+}

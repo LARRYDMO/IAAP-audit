@@ -1,0 +1,223 @@
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m ruff check .
+All checks passed!
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m pytest -q
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 27%]
+....................................................s............F..F... [ 37%]
+........................................................................ [ 46%]
+...............s........................................................ [ 55%]
+........................................s............................... [ 65%]
+.....s.s......................s..............................F.......... [ 74%]
+...........................s............................................ [ 83%]
+........................................................................ [ 93%]
+.......s............................................                     [100%]
+================================== FAILURES ===================================
+______________ test_image_confidence_is_required_in_model_output ______________
+
+    def test_image_confidence_is_required_in_model_output():
+        """Missing model confidence cannot inherit a fabricated high default."""
+        from pydantic import ValidationError
+    
+        from a11y_audit.ai.schemas import ImagePurposeDecision
+    
+        try:
+            ImagePurposeDecision(classification="informative", reason="A chart")
+        except ValidationError:
+            pass
+        else:
+>           raise AssertionError("Image purpose schema accepted a missing confidence")
+E           AssertionError: Image purpose schema accepted a missing confidence
+
+tests\test_evidence_preflight_and_vision.py:140: AssertionError
+___________________ test_no_needs_human_at_0_50_confidence ____________________
+
+    def test_no_needs_human_at_0_50_confidence():
+        """Parse failures or incomplete evidence must never produce confidence 0.50."""
+        caller = MagicMock(spec=AICallWrapper)
+        caller.model = "qwen2.5:7b"
+        caller.config = AppConfig()
+    
+        # Simulate model returning needs_human with 0.50
+        mock_res = MagicMock()
+        mock_res.data.verdict = "needs_human"
+        mock_res.data.confidence = 0.50
+        mock_res.data.reason = "Unclear context"
+        mock_res.data.missing_evidence = None
+        mock_res.data.suggested_severity = None
+        caller.ask.return_value = mock_res
+    
+        complete_packet = EvidencePacket(
+            finding_id="F-TEST-3",
+            wcag="1.4.1",
+            rule="color-alone",
+            page_url="https://example.test",
+            target_html="<p>Read the <a href='#'>guide</a> here.</p>",
+            ancestor_chain=["body", "main", "p"],
+            surrounding_text="Read the guide here.",
+            computed=ComputedProperties(
+                accessible_name="guide",
+                role="a",
+                text_decoration="none",
+                color="rgb(0, 0, 255)",
+                parent_text_color="rgb(0, 0, 0)",
+                landmark_context="main",
+                is_inside_text_block=True,
+                is_inside_nav_or_footer=False,
+                contrast_ratio=2.2,
+            ),
+        )
+    
+        result = triage_finding(caller, complete_packet)
+        # Confidence must be coerced to 0.0, never 0.50
+>       assert result.verdict == "needs_human"
+E       AssertionError: assert <MagicMock name='mock.ask().data.to_legacy().verdict' id='2227022939680'> == 'needs_human'
+E        +  where <MagicMock name='mock.ask().data.to_legacy().verdict' id='2227022939680'> = <MagicMock name='mock.ask().data.to_legacy()' id='2226950146288'>.verdict
+
+tests\test_evidence_preflight_and_vision.py:230: AssertionError
+______ test_report_header_and_summary_contains_ai_and_criterion_metrics _______
+
+tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-173/test_report_header_and_summary0')
+
+    def test_report_header_and_summary_contains_ai_and_criterion_metrics(tmp_path: Path):
+        """Report header and executive summary must display AI stats and criterion pass rates."""
+        conn: sqlite3.Connection = init_db(tmp_path / "header_summary_test.db")
+        scan_id = create_scan(
+            conn,
+            ["https://example.test"],
+            {"target_criteria": ["1.1.1", "1.4.3", "2.1.1"]},
+            str(tmp_path),
+        )
+        # Set runtime in scans table
+        conn.execute(
+            "UPDATE scans SET runtime_seconds = 42.50 WHERE id = ?",
+            (scan_id,),
+        )
+        page_id = create_page(conn, scan_id, "https://example.test")
+    
+        # Check 1: 1.1.1 PASS
+        add_check_result(conn, page_id, "image-alt", "PASS", 1.0, "{}", "1.1.1")
+    
+        # Check 2: 1.4.3 FAIL with finding
+        cr_fail = add_check_result(
+            conn,
+            page_id,
+            "color-alone",
+            "FAIL",
+            1.0,
+            json.dumps({"description": "Link distinguished only by color"}),
+            "1.4.3",
+        )
+        f1 = add_finding(
+            conn,
+            "fp1",
+            "Link distinguished only by color",
+            check_result_id=cr_fail,
+            severity="HIGH",
+            wcag_criterion="1.4.3",
+            rule_id="color-alone",
+            public_id="A11Y-2026-000001",
+            source="ai-triage",
+        )
+        # Triaged as false positive
+        conn.execute(
+            """
+            UPDATE findings
+            SET status = 'LIKELY_FALSE_POSITIVE', triage_verdict = 'likely_false_positive',
+                triage_confidence = 0.95, triage_reason = 'Surrounded by underline'
+            WHERE id = ?
+            """,
+            (f1,),
+        )
+        transition_finding(
+            conn,
+            f1,
+            finding_status="FALSE_POSITIVE",
+            actor="ai-triage",
+            reason="Surrounded by underline",
+        )
+    
+        # Check 3: 2.1.1 FAIL with finding triaged as confirmed
+        cr_fail2 = add_check_result(conn, page_id, "keyboard-reachable", "FAIL", 1.0, "{}", "2.1.1")
+        f2 = add_finding(
+            conn,
+            "fp2",
+            "Control not reachable by keyboard",
+            check_result_id=cr_fail2,
+            severity="CRITICAL",
+            wcag_criterion="2.1.1",
+            rule_id="keyboard-reachable",
+            public_id="A11Y-2026-000002",
+            source="ai-triage",
+        )
+        conn.execute(
+            """
+            UPDATE findings
+            SET triage_verdict = 'confirmed', triage_confidence = 0.90
+            WHERE id = ?
+            """,
+            (f2,),
+        )
+    
+        # Record AI runs: 2 model calls, 1 cache hit, 1 ai_error
+        conn.execute(
+            """
+            INSERT INTO ai_runs (
+                scan_id, analyzer, rule_id, model_name, prompt_version,
+                raw_model_output, parsed_decision, confidence, final_state,
+                cache_hit, malformed, latency_seconds
+            ) VALUES
+            (?, 'triage', 'color-alone', 'qwen2.5:7b', 'v1', '{}', '{}', 0.95, 'COMPLETED', 0, 0, 1.2),
+            (?, 'triage', 'keyboard-reachable', 'qwen2.5:7b',
+             'v1', '{}', '{}', 0.90, 'COMPLETED', 0, 0, 1.4),
+            (?, 'triage', 'color-alone', 'qwen2.5:7b', 'v1', '{}', '{}', 0.95, 'COMPLETED', 1, 0, 0.0),
+            (?, 'triage', 'bad-syntax', 'qwen2.5:7b', 'v1', 'err', '{}', 0.0, 'ERROR', 0, 1, 0.5)
+            """,
+            (scan_id, scan_id, scan_id, scan_id),
+        )
+        conn.commit()
+    
+        rendered = render_report_html(
+            conn,
+            scan_id,
+            timings={"total_seconds": 42.50, "ai_call_count": 3},
+        )
+    
+        # 1. AI Resolution Rate: (1 confirmed + 1 false_positive) / 2 heuristic findings = 100.0%
+        assert "Resolution rate:" in rendered or "AI Resolution Rate:" in rendered
+        assert "100.0%" in rendered or "(2/2)" in rendered
+    
+        # 2. AI calls and cache hits
+        assert "AI calls:" in rendered or "AI Calls:" in rendered
+        assert "Cache hits:" in rendered or "Cache Hits:" in rendered
+    
+        # 3. Total runtime
+        assert "Total Runtime:" in rendered or "Runtime:" in rendered
+        assert "42.50s" in rendered or "42.5s" in rendered
+    
+        # 4. ai_error count
+>       assert "AI errors:" in rendered or "AI Errors:" in rendered or "ai_error" in rendered
+E       assert ('AI errors:' in '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>WCAG 2.2 AA Automated Pre-Audit Report<...ttps://example.test/</code></li>\n          \n        </ol>\n      </div>\n    </section>\n  </main>\n</body>\n</html>' or 'AI Errors:' in '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>WCAG 2.2 AA Automated Pre-Audit Report<...ttps://example.test/</code></li>\n          \n        </ol>\n      </div>\n    </section>\n  </main>\n</body>\n</html>' or 'ai_error' in '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>WCAG 2.2 AA Automated Pre-Audit Report<...ttps://example.test/</code></li>\n          \n        </ol>\n      </div>\n    </section>\n  </main>\n</body>\n</html>')
+
+tests\test_report_header_and_summary.py:132: AssertionError
+============================ slowest 15 durations =============================
+60.44s call     tests/test_pdf_and_template_clustering.py::test_16_viewer_pages_produce_16_pdf_rows
+36.64s call     tests/test_pdf_and_template_clustering.py::test_multi_viewer_scan_reports_one_template_finding_with_16_urls
+29.13s call     tests/test_report_invariants.py::test_secret_scanner_regex_on_artifacts
+17.52s call     tests/test_ai_scan_cache_hit_ratio.py::test_ai_scan_twice_cache_hit_ratio_greater_than_80
+17.01s call     tests/test_report_invariants.py::test_two_consecutive_scans_produce_identical_ids_and_order
+14.02s call     tests/test_report_invariants.py::test_no_ai_mode_suppression
+13.00s call     tests/test_report_invariants.py::test_duplicate_titles_matrix_review
+12.81s call     tests/test_report_invariants.py::test_cross_page_findings_evidence_is_page_level_never_label
+12.64s call     tests/test_golden_fixtures.py::test_fixture_duplicate_titles
+12.59s call     tests/test_button_icon_and_verification.py::test_duplicate_titles_proposes_table
+9.43s call     tests/test_discovery.py::test_discovery_keeps_redirect_query_and_deduplicates_repeated_links
+9.25s call     tests/test_scan_automation_pipeline.py::test_offline_scan_exports_issue_logs_and_survives_cleanup[True]
+8.95s call     tests/test_golden_fixtures.py::test_fixture_contrast_gold_link
+8.89s call     tests/test_report_invariants.py::test_remediation_contrast_gold_link
+8.85s call     tests/test_report_invariants.py::test_remediation_carousel_arrows_icon_inference
+=========================== short test summary info ===========================
+FAILED tests/test_evidence_preflight_and_vision.py::test_image_confidence_is_required_in_model_output
+FAILED tests/test_evidence_preflight_and_vision.py::test_no_needs_human_at_0_50_confidence
+FAILED tests/test_report_header_and_summary.py::test_report_header_and_summary_contains_ai_and_criterion_metrics
+3 failed, 761 passed, 8 skipped in 553.49s (0:09:13)

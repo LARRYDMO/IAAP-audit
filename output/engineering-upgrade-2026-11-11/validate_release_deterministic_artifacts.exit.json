@@ -1,0 +1,5 @@
+{
+  "script": "validate_release_deterministic_artifacts.py",
+  "exit_code": 0,
+  "seconds": 4.41
+}

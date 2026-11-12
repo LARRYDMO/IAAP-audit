@@ -1,5 +1,20 @@
 # Project Handoff — Accessibility Pre-Audit Tool
 
+## Current accuracy upgrade — 2026-11-11
+
+The user's `README_New.md` authorizes implementation, testing and documentation;
+it supersedes older plan-only or test-only working restrictions. See
+[`docs/ACCURACY_UPGRADE_2026-11-11.md`](docs/ACCURACY_UPGRADE_2026-11-11.md)
+and [`ISSUE_FIX_LOG.md`](ISSUE_FIX_LOG.md) for the current assessment and evidence.
+Historical status claims below remain dated historical information.
+
+Completed validation on 2026-11-12: 877 passed, 8 optional-artifact skips and
+zero failures; all project checks passed. Fresh deterministic and ten-page
+Ollama-assisted runs share the final tested Python/template snapshot. Current
+local testing used `qwen2.5:7b` and `gemma4:e2b-it-qat`; model-availability claims
+in the older sections below are historical. Release assessment: controlled
+pilot with auditor review, subject to the dossier's remaining limitations.
+
 Put this file in the project root next to AGENTS.md. AGENTS.md holds the coding rules; this file holds the goal, status and working agreements. Status items are based on reports from a previous AI assistant and have NOT all been verified against the code. Verify before relying on them.
 
 For the current automation and reliability update, see

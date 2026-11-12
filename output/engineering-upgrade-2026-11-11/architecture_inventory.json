@@ -1,0 +1,812 @@
+[
+  {
+    "file": "src\\a11y_audit\\__init__.py",
+    "lines": 3,
+    "public_functions": [],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\__main__.py",
+    "lines": 6,
+    "public_functions": [],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\ai\\__init__.py",
+    "lines": 68,
+    "public_functions": [],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\ai\\analyzers.py",
+    "lines": 535,
+    "public_functions": [],
+    "classes": [
+      "Candidate",
+      "AnalysisStats",
+      "AIAnalyzers"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\ai\\call_wrapper.py",
+    "lines": 765,
+    "public_functions": [
+      "compute_input_hash"
+    ],
+    "classes": [
+      "AICallBudgetExceeded",
+      "AICallError",
+      "AICallResult",
+      "AICallWrapper"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\ai\\decorative.py",
+    "lines": 818,
+    "public_functions": [
+      "is_unnamed_image_control",
+      "is_auto_decorative_image",
+      "configured_vision_model",
+      "classify_image_purpose",
+      "classify_review_queue_images",
+      "classify_decorative_vs_content"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\ai\\ground_rules.py",
+    "lines": 21,
+    "public_functions": [
+      "build_system_prompt"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\ai\\manual_review.py",
+    "lines": 137,
+    "public_functions": [
+      "draft_manual_review_item",
+      "log_human_decision",
+      "get_human_decisions"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\ai\\ollama_client.py",
+    "lines": 240,
+    "public_functions": [],
+    "classes": [
+      "OllamaError",
+      "DecisionResponse",
+      "OllamaClient"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\ai\\prompts.py",
+    "lines": 18,
+    "public_functions": [
+      "contextual_decision_prompt"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\ai\\schemas.py",
+    "lines": 237,
+    "public_functions": [],
+    "classes": [
+      "Remediation",
+      "AIDecision",
+      "ComputedProperties",
+      "EvidencePacket",
+      "TriageResult",
+      "KeyboardToolBugAssessment",
+      "DecorativeVsContentDecision",
+      "ImageAnalysisVerdict",
+      "ImagePurposeDecision",
+      "ValidatedFixSuggestion",
+      "AISeverityProposal",
+      "FindingClusterGroup",
+      "ClusterRootCauseResult",
+      "ManualReviewDraft"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\ai\\tool_bug.py",
+    "lines": 197,
+    "public_functions": [
+      "looks_like_tool_bug",
+      "retest_keyboard",
+      "interpret_keyboard_trace",
+      "retest_keyboard_trap_with_trace"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\ai\\triage.py",
+    "lines": 801,
+    "public_functions": [
+      "compute_triage_dedup_hash",
+      "can_code_triage",
+      "triage_finding",
+      "batch_triage_packets",
+      "route_triaged_findings",
+      "retriage_color_alone_items"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\benchmark.py",
+    "lines": 787,
+    "public_functions": [
+      "load_expected_findings",
+      "evaluate_scan_benchmark",
+      "format_benchmark_table",
+      "format_missed_items",
+      "format_baseline_comparison",
+      "load_benchmark_baseline",
+      "save_benchmark_baseline",
+      "compute_category_breakdown",
+      "format_category_changes",
+      "format_page_level_diffs"
+    ],
+    "classes": [
+      "BenchmarkExpectedEntry",
+      "ExpectedFindingsLookup",
+      "PageBenchmarkResult",
+      "BenchmarkSummary"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\checks\\__init__.py",
+    "lines": 3,
+    "public_functions": [],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\checks\\_common.py",
+    "lines": 526,
+    "public_functions": [
+      "truncate_html_at_tag_boundary",
+      "register_finding",
+      "persist_result",
+      "persist_scan_result"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\checks\\axe_runner.py",
+    "lines": 305,
+    "public_functions": [
+      "run_axe",
+      "audit_page"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\checks\\behavioral.py",
+    "lines": 333,
+    "public_functions": [
+      "check_reflow",
+      "check_resize_text",
+      "check_text_spacing",
+      "check_presentation"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\checks\\contrast.py",
+    "lines": 178,
+    "public_functions": [
+      "check_contextual_contrast"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\checks\\cross_page.py",
+    "lines": 428,
+    "public_functions": [
+      "check_skip_link",
+      "check_page_metadata",
+      "check_cross_page"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\checks\\extended.py",
+    "lines": 1652,
+    "public_functions": [
+      "check_media_and_timing",
+      "check_input_and_context",
+      "check_orientation",
+      "check_meaningful_sequence",
+      "check_sensory_characteristics",
+      "check_forms_and_input_assistance",
+      "check_bypass_blocks"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\checks\\keyboard.py",
+    "lines": 1179,
+    "public_functions": [
+      "assert_keyboard_trap_allowed",
+      "check_keyboard",
+      "check_focus_order"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\checks\\pdf_checker.py",
+    "lines": 1563,
+    "public_functions": [
+      "compute_pdf_document_counts",
+      "audit_pdf",
+      "download_and_audit_pdf",
+      "check_embedded_viewer",
+      "audit_page_pdf_documents",
+      "audit_discovered_pdf_documents",
+      "group_pdf_findings"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\checks\\rules.py",
+    "lines": 167,
+    "public_functions": [],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\checks\\semantic.py",
+    "lines": 2648,
+    "public_functions": [
+      "validate_bcp47",
+      "check_alt_text_quality",
+      "check_link_button_clarity",
+      "check_form_error_helpfulness",
+      "check_images_of_text",
+      "check_heading_label_quality",
+      "check_label_in_name",
+      "check_page_language",
+      "check_color_alone",
+      "check_line_height",
+      "check_pseudo_lists",
+      "check_pseudo_headings"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\checks\\target_size.py",
+    "lines": 158,
+    "public_functions": [
+      "check_target_size"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\checks\\wcag22.py",
+    "lines": 317,
+    "public_functions": [
+      "check_accessible_authentication",
+      "check_dragging_movements",
+      "check_redundant_entry"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\cli.py",
+    "lines": 472,
+    "public_functions": [
+      "main",
+      "scan",
+      "diff",
+      "benchmark",
+      "ui",
+      "regenerate_fixes",
+      "retriage_color_alone"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\config.py",
+    "lines": 97,
+    "public_functions": [
+      "parse_ai_env_value",
+      "resolve_ai_enabled",
+      "load_config"
+    ],
+    "classes": [
+      "AppConfig"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\coverage\\__init__.py",
+    "lines": 1,
+    "public_functions": [],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\coverage\\checklist.py",
+    "lines": 88,
+    "public_functions": [
+      "build_checklist",
+      "export_checklist_csv"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\coverage\\matrix.py",
+    "lines": 675,
+    "public_functions": [
+      "load_criteria",
+      "build_matrix",
+      "matrix_counts",
+      "export_matrix_csv"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\crawler\\__init__.py",
+    "lines": 1,
+    "public_functions": [],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\crawler\\browser.py",
+    "lines": 106,
+    "public_functions": [
+      "chromium_context",
+      "load_page"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\crawler\\clustering.py",
+    "lines": 182,
+    "public_functions": [
+      "compute_dom_skeleton_hash",
+      "shared_component_signatures",
+      "cluster_by_skeleton",
+      "normalize_path_pattern",
+      "extract_dom_skeleton",
+      "compute_template_id",
+      "cluster_discovered_urls"
+    ],
+    "classes": [
+      "TemplateCluster"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\crawler\\discovery.py",
+    "lines": 292,
+    "public_functions": [
+      "normalize_url",
+      "discover",
+      "is_http_url"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\crawler\\render_quality.py",
+    "lines": 445,
+    "public_functions": [
+      "analyze_screenshot_pixels",
+      "is_blank_screenshot_bytes",
+      "assess_render_quality",
+      "try_fetch_pdf_bytes",
+      "apply_render_quality_policy"
+    ],
+    "classes": [
+      "RenderQualityState",
+      "RenderQualityAssessment"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\criteria_map.py",
+    "lines": 70,
+    "public_functions": [
+      "load_criteria_map",
+      "get_criteria_for_rule",
+      "get_primary_criterion"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\db\\__init__.py",
+    "lines": 5,
+    "public_functions": [],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\db\\models.py",
+    "lines": 404,
+    "public_functions": [
+      "get_connection",
+      "init_db"
+    ],
+    "classes": [
+      "InstrumentedConnection"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\db\\repo.py",
+    "lines": 316,
+    "public_functions": [
+      "create_scan",
+      "create_page",
+      "update_page_render_quality",
+      "add_check_result",
+      "replace_scan_check_results",
+      "add_scan_check_result",
+      "add_finding",
+      "add_evidence",
+      "add_ai_run",
+      "get_scan",
+      "get_pages_for_scan",
+      "get_findings_for_scan",
+      "replace_criterion_coverage"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\decision\\__init__.py",
+    "lines": 1,
+    "public_functions": [],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\decision\\clustering.py",
+    "lines": 131,
+    "public_functions": [
+      "precluster_in_code",
+      "cluster_findings_by_root_cause",
+      "deduplicate_evidence_rows"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\decision\\engine.py",
+    "lines": 346,
+    "public_functions": [
+      "resolve_decision"
+    ],
+    "classes": [
+      "DecisionInput",
+      "ResolvedDecision",
+      "DecisionEngine"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\decision\\fingerprint.py",
+    "lines": 510,
+    "public_functions": [
+      "normalize_selector",
+      "strip_volatile_classes",
+      "clean_ancestor_landmarks",
+      "component_fingerprint",
+      "normalize_message",
+      "cluster_key",
+      "finding_fingerprint",
+      "generate_stable_finding_id",
+      "share_root_cause",
+      "merge_same_element_duplicates",
+      "extract_element_root_cause_key",
+      "group_findings_by_root_cause"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\decision\\quality_gate.py",
+    "lines": 367,
+    "public_functions": [
+      "is_decorative_punctuation_or_index",
+      "is_decorative_punctuation_or_index_finding",
+      "validate_claim_support",
+      "validate_finding_quality",
+      "regenerate_finding_quality"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\decision\\severity.py",
+    "lines": 168,
+    "public_functions": [
+      "map_engine_impact",
+      "calculate_remediation_priority",
+      "severity_rationale",
+      "calculate_severity"
+    ],
+    "classes": [
+      "SeverityWeights"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\decision\\severity_rubric.py",
+    "lines": 1048,
+    "public_functions": [
+      "get_rule_rubric_factors",
+      "preserve_untruncated_html",
+      "describe_actual_defect",
+      "evaluate_element_rubric",
+      "generate_unique_selector",
+      "evaluate_rule_rubric",
+      "format_rule_priority_table",
+      "propose_severity_factors",
+      "calculate_priority_from_proposal"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\decision\\status.py",
+    "lines": 86,
+    "public_functions": [
+      "normalize_status"
+    ],
+    "classes": [
+      "OutcomeStatusStr",
+      "OutcomeStatus",
+      "RemediationState",
+      "VerificationState"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\decision\\verification.py",
+    "lines": 223,
+    "public_functions": [
+      "evaluate_finding_verification",
+      "recheck_prior_scan_findings"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\evidence\\__init__.py",
+    "lines": 3,
+    "public_functions": [],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\evidence\\capture.py",
+    "lines": 321,
+    "public_functions": [
+      "apply_evidence_redaction",
+      "capture_page"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\evidence\\image.py",
+    "lines": 525,
+    "public_functions": [
+      "is_crop_non_blank",
+      "is_sufficient_image_crop",
+      "decode_image_bytes",
+      "resize_image_crop",
+      "compute_phash",
+      "capture_element_pixels"
+    ],
+    "classes": [
+      "ImageCaptureResult"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\evidence\\packet.py",
+    "lines": 839,
+    "public_functions": [
+      "parse_rgb",
+      "relative_luminance",
+      "calculate_contrast_ratio",
+      "validate_evidence_preflight",
+      "compute_image_context_hash",
+      "compute_image_cache_key",
+      "capture_padded_screenshot_b64",
+      "build_evidence_packet",
+      "enrich_page_findings_evidence",
+      "extract_element_context",
+      "finding_to_evidence_packet"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\pageset.py",
+    "lines": 173,
+    "public_functions": [],
+    "classes": [
+      "PageSet"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\remediation\\__init__.py",
+    "lines": 1,
+    "public_functions": [],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\remediation\\colors.py",
+    "lines": 190,
+    "public_functions": [
+      "parse_color",
+      "relative_luminance",
+      "contrast_ratio",
+      "is_gradient_or_image",
+      "solve_hue_preserving_contrast",
+      "find_focus_outline_color"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\remediation\\framework_detect.py",
+    "lines": 79,
+    "public_functions": [
+      "detect_framework"
+    ],
+    "classes": [
+      "FrameworkDetection"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\remediation\\icon_inference.py",
+    "lines": 151,
+    "public_functions": [
+      "infer_icon_button_name"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\remediation\\selectors.py",
+    "lines": 300,
+    "public_functions": [
+      "css_escape",
+      "is_utility_class",
+      "generate_most_specific_selector"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\remediation\\suggest.py",
+    "lines": 578,
+    "public_functions": [
+      "suggest_finding",
+      "suggest_for_findings"
+    ],
+    "classes": [
+      "RemediationSuggestion",
+      "SuggestionClient",
+      "FindingRecommendation"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\remediation\\templates.py",
+    "lines": 2428,
+    "public_functions": [
+      "clean_fix_text",
+      "resolve_scoped_selector",
+      "compute_contrast_fix",
+      "check_enclosing_control_accessible_name",
+      "derive_image_purpose_with_reliability",
+      "determine_image_purpose",
+      "derive_accessible_link_name",
+      "get_rule_specific_manual_sentence",
+      "generate_rule_fix",
+      "is_advice_compliant",
+      "sanitize_or_generate_fix",
+      "validate_rule_fix_in_playwright",
+      "regenerate_scan_remediations"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\remediation\\validated_fix.py",
+    "lines": 311,
+    "public_functions": [
+      "parse_color",
+      "relative_luminance",
+      "contrast_ratio",
+      "passing_colors",
+      "propose_fix",
+      "validate_fix"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\report\\__init__.py",
+    "lines": 1,
+    "public_functions": [],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\report\\builder.py",
+    "lines": 3542,
+    "public_functions": [
+      "format_check_detail_table",
+      "build_finding_presentation",
+      "build_executive_summary",
+      "build_manual_review_queue",
+      "export_jira_csv",
+      "render_report_html",
+      "validate_pdf_post_render",
+      "export_pdf",
+      "export_docx",
+      "build_report"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\report\\diff.py",
+    "lines": 125,
+    "public_functions": [
+      "diff_scans",
+      "format_diff_report"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\report\\issue_log.py",
+    "lines": 253,
+    "public_functions": [
+      "export_scan_issue_log"
+    ],
+    "classes": []
+  },
+  {
+    "file": "src\\a11y_audit\\safety.py",
+    "lines": 89,
+    "public_functions": [
+      "load_authorized_domains",
+      "is_domain_authorized",
+      "is_safe_ip",
+      "resolve_and_check_host",
+      "is_test_staging_url",
+      "validate_url"
+    ],
+    "classes": [
+      "SafetyError"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\scan.py",
+    "lines": 1335,
+    "public_functions": [
+      "run_scan"
+    ],
+    "classes": [
+      "ScanTimings",
+      "ScanResult",
+      "_NoAIClient"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\scope.py",
+    "lines": 539,
+    "public_functions": [
+      "adjust_priority_for_scope",
+      "is_finding_decorative",
+      "derive_draft_scope",
+      "apply_scope_to_scan"
+    ],
+    "classes": [
+      "Journey",
+      "ScopeProfile"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\ui.py",
+    "lines": 249,
+    "public_functions": [
+      "parse_urls",
+      "launch",
+      "main"
+    ],
+    "classes": [
+      "AuditWindow"
+    ]
+  },
+  {
+    "file": "src\\a11y_audit\\url_utils.py",
+    "lines": 174,
+    "public_functions": [
+      "sanitize_url",
+      "sanitize_html_snippet",
+      "sanitize_text"
+    ],
+    "classes": []
+  }
+]

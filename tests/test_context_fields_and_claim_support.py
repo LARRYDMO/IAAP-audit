@@ -1,8 +1,7 @@
 """Tests for element context fields, claim support validation, and color-alone re-triage."""
 
-import sqlite3
-
 from a11y_audit.ai.triage import can_code_triage, retriage_color_alone_items
+from a11y_audit.db.models import init_db
 from a11y_audit.decision.quality_gate import validate_claim_support, validate_finding_quality
 from a11y_audit.decision.severity_rubric import describe_actual_defect
 from a11y_audit.evidence.packet import extract_element_context, finding_to_evidence_packet
@@ -138,22 +137,8 @@ def test_skip_color_alone_for_nav_footer_card_in_triage():
 def test_retriage_color_alone_items_reporting(tmp_path):
     """Re-triage function processes color-alone items and returns accurate counts."""
     db_file = tmp_path / "test_retriage.db"
-    conn = sqlite3.connect(str(db_file))
-    conn.row_factory = sqlite3.Row
-
-    # Setup schema
-    conn.executescript("""
-        CREATE TABLE pages (id INTEGER PRIMARY KEY, scan_id INTEGER, url TEXT);
-        CREATE TABLE check_results (
-            id INTEGER PRIMARY KEY, page_id INTEGER, rule_id TEXT,
-            result TEXT, criterion TEXT, detail TEXT
-        );
-        CREATE TABLE findings (
-            id INTEGER PRIMARY KEY, check_result_id INTEGER, rule_id TEXT,
-            status TEXT, quality_gate_passed INTEGER, triage_verdict TEXT,
-            triage_confidence REAL, triage_reason TEXT
-        );
-    """)
+    conn = init_db(db_file)
+    conn.execute("INSERT INTO scans (id, urls) VALUES (99, '[\"https://example.test\"]')")
 
     conn.execute("INSERT INTO pages (id, scan_id, url) VALUES (1, 99, 'https://example.test')")
 
@@ -200,11 +185,20 @@ def test_retriage_color_alone_items_reporting(tmp_path):
         )
         conn.execute(
             """
-            INSERT INTO findings (id, check_result_id, rule_id, status)
-            VALUES (?, ?, 'color-alone', 'OPEN')
+            INSERT INTO findings
+                (id, check_result_id, rule_id, status, fingerprint, title, severity)
+            VALUES (?, ?, 'color-alone', 'OPEN', ?, 'Color-alone link', 'HIGH')
             """,
-            (i, i),
+            (i, i, f"color-alone-{i}"),
         )
+    conn.execute(
+        "INSERT INTO findings (id, check_result_id, rule_id, status, finding_status, "
+        "fingerprint, title, severity) VALUES "
+        "(6, 1, 'color-alone', 'CONFIRMED', 'CONFIRMED', 'confirmed', 'Confirmed link', 'HIGH')"
+    )
+    conn.execute(
+        "INSERT INTO evidence (finding_id, evidence_type, content) VALUES (6, 'html', 'observed')"
+    )
     conn.commit()
 
     summary = retriage_color_alone_items(conn, scan_id=99)
@@ -215,13 +209,25 @@ def test_retriage_color_alone_items_reporting(tmp_path):
     assert summary["in_text_block"] == 0
     assert summary["skipped_nav_footer_card"] == 5
     assert summary["confirmed_true_positives"] == 0
+    assert summary["findings_updated"] == 5
 
     # Ensure findings were marked likely_false_positive
     finding = conn.execute(
-        "SELECT status, quality_gate_passed, triage_verdict FROM findings WHERE id = 1"
+        "SELECT status, finding_status, severity, quality_gate_passed, triage_verdict "
+        "FROM findings WHERE id = 1"
     ).fetchone()
-    assert finding["status"] == "LIKELY_FALSE_POSITIVE"
+    assert finding["status"] == finding["finding_status"] == "FALSE_POSITIVE"
+    assert finding["severity"] == "HIGH"
     assert finding["quality_gate_passed"] == 0
     assert finding["triage_verdict"] == "likely_false_positive"
+    assert conn.execute("SELECT COUNT(*) FROM finding_lifecycle_events").fetchone()[0] == 5
+    confirmed = conn.execute("SELECT * FROM findings WHERE id = 6").fetchone()
+    assert confirmed["status"] == confirmed["finding_status"] == "CONFIRMED"
+    assert confirmed["severity"] == "HIGH"
+    assert confirmed["triage_verdict"] is None
+    assert conn.execute("SELECT COUNT(*) FROM evidence WHERE finding_id = 6").fetchone()[0] == 1
+    assert conn.execute(
+        "SELECT COUNT(*) FROM check_results WHERE result = 'FAIL'"
+    ).fetchone()[0] == 5
 
     conn.close()

@@ -64,6 +64,12 @@ def sanitize_url(url: str | None) -> str:
         return re.split(r"[?#]", raw_url)[0]
 
     path = parsed.path or "/"
+    scheme = parsed.scheme.lower() if parsed.scheme else ""
+
+    # Opaque link destinations have no network authority. Preserve their scheme
+    # so redacted HTML and derived CSS selectors still identify the same link.
+    if scheme in {"mailto", "tel"} and not parsed.netloc:
+        return f"{scheme}:{parsed.path}"
 
     # Check for policy-viewer path
     if "policy-viewer" in path.lower():
@@ -111,8 +117,6 @@ def sanitize_url(url: str | None) -> str:
             return file_part
 
     # For standard URLs: strip all query parameters and fragments
-    scheme = parsed.scheme.lower() if parsed.scheme else ""
-
     if scheme and netloc:
         return urlunparse((scheme, netloc, path, "", "", ""))
     return path
@@ -163,7 +167,8 @@ def sanitize_text(text: str | None) -> str:
         full_url = match.group(0)
         return sanitize_url(full_url)
 
-    sanitized = re.sub(r"https?://[^\s\"'<>\\\\]+", _replace_url, text)
+    sanitized = re.sub(r"(?:https?://|mailto:|tel:)[^\s\"'<>\\\\]+", _replace_url, text,
+                       flags=re.IGNORECASE)
     sanitized = re.sub(r"X-Amz-[A-Za-z0-9_-]+=[^\s&\"'>]+", "", sanitized, flags=re.IGNORECASE)
     sanitized = re.sub(
         r"(?i)\b(token|key|signature|access_key|api_key|secret)=[a-zA-Z0-9_\-\.%]+",

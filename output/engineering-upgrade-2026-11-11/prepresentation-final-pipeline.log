@@ -1,0 +1,203 @@
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m ruff check .
+All checks passed!
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m pytest -q
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 25%]
+.......................................................................s [ 33%]
+........................................................................ [ 42%]
+........................................................................ [ 50%]
+..........s............................................................. [ 59%]
+...........................F.......s.................................... [ 67%]
+s.s......................s.............................................. [ 75%]
+.....................................s............................F..... [ 84%]
+........................................................................ [ 92%]
+.................s............................................           [100%]
+================================== FAILURES ===================================
+______ test_multi_viewer_scan_reports_one_template_finding_with_16_urls _______
+
+multi_viewer_server = ('127.0.0.1', 52559)
+tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-196/test_multi_viewer_scan_reports0')
+
+    def test_multi_viewer_scan_reports_one_template_finding_with_16_urls(
+        multi_viewer_server: tuple[str, int], tmp_path: Path
+    ) -> None:
+        """Sixteen observed viewer references share one PDF and one redacted display path."""
+        host, port = multi_viewer_server
+        urls = [f"http://{host}:{port}/policy-viewer?id={i}" for i in range(1, 17)]
+        authorized = {host, f"{host}:{port}"}
+    
+        cfg = AppConfig()
+        cfg.database_path = str(tmp_path / "audit.db")
+        cfg.page_delay_seconds = 0.0
+        cfg.ai_analysis_enabled = False
+    
+        result = run_scan(
+            urls=urls,
+            config=cfg,
+            authorized=authorized,
+            output_dir=tmp_path,
+            no_ai=True,
+        )
+    
+        db_path = tmp_path / "audit.db"
+        conn = sqlite3.connect(str(db_path))
+        conn.row_factory = sqlite3.Row
+    
+        # 1. Verify Crawl Coverage
+        cov_row = conn.execute(
+            "SELECT * FROM crawl_coverage WHERE scan_id = ?", (result.scan_id,)
+        ).fetchone()
+        assert cov_row is not None
+        assert cov_row["discovered_count"] >= 16
+        assert cov_row["sampled_count"] <= 4
+        assert cov_row["skipped_template_count"] >= 13
+    
+        # 2. Verify Template Cluster recorded
+        t_rows = conn.execute(
+            "SELECT * FROM template_clusters WHERE scan_id = ?", (result.scan_id,)
+        ).fetchall()
+        assert len(t_rows) >= 1
+        main_cluster = t_rows[0]
+        assert main_cluster["cluster_size"] == 16
+        assert main_cluster["sampled_count"] <= 3
+    
+        # 3. Count measured page references independently of redacted display URLs.
+        f_rows = conn.execute(
+            "SELECT * FROM findings WHERE rule_id = 'pdf-tagged'",
+        ).fetchall()
+    
+        assert len(f_rows) == 1, f"Expected 1 grouped template finding, got {len(f_rows)}"
+        f = f_rows[0]
+        assert f["occurrence_count"] == 16
+        aff_urls = json.loads(f["affected_urls"])
+        assert len(aff_urls) == 1
+        scope = load_pdf_finding_scope(conn, result.scan_id, "pdf-tagged")
+        assert scope["document_count"] == 1
+        assert scope["host_reference_count"] == len(scope["host_page_ids"]) == 16
+        assert len(scope["display_host_urls"]) == 1
+        assert (
+            len(
+                conn.execute(
+                    "SELECT DISTINCT page_id FROM finding_occurrences WHERE finding_id = ?",
+                    (f["id"],),
+                ).fetchall()
+            )
+            == 16
+        )
+    
+        cr_rows = conn.execute(
+            "SELECT * FROM check_results WHERE rule_id = 'pdf-viewer-controls-obscured'",
+        ).fetchall()
+        assert len(cr_rows) >= 1
+    
+        # 4. Verify Document Audits recorded the PDF evaluation
+        doc_rows = conn.execute(
+            "SELECT * FROM document_audits WHERE scan_id = ?", (result.scan_id,)
+        ).fetchall()
+        assert len(doc_rows) >= 1
+        doc = doc_rows[0]
+        assert doc["is_tagged"] == 0
+        assert doc["has_title"] == 0
+    
+        # 5. Render HTML report and verify coverage and template banners
+        html = render_report_html(conn, result.scan_id)
+>       assert f"{cov_row['discovered_count']} discovered" in html
+E       assert '17 discovered' in '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>WCAG 2.2 AA Automated Pre-Audit Report<...7.0.0.1:52559/viewer</code></li>\n          \n        </ol>\n      </div>\n    </section>\n  </main>\n</body>\n</html>'
+
+tests\test_pdf_and_template_clustering.py:374: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  a11y_audit.crawler.discovery:discovery.py:85 Sitemap fetch failed for http://127.0.0.1:52559/sitemap.xml; continuing with page-link discovery: FetchError
+WARNING  pypdf._reader:_utils.py:530 incorrect startxref pointer(1)
+WARNING  pypdf._reader:_utils.py:535 parsing for Object Streams
+________________ test_report_builder_telemetry_reconciliation _________________
+
+tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-196/test_report_builder_telemetry_0')
+
+    def test_report_builder_telemetry_reconciliation(tmp_path):
+        """Verify report builder accurately reconciles the Scan #183 telemetry metrics.
+    
+        Discrepancy explained: 348 cache lookups = 198 cache misses + 150 cache hits.
+        The 198 cache misses required 250 inference attempts (including 52 retries).
+        """
+        conn = init_db(tmp_path / "telemetry_test.db")
+    
+        # Insert test scan (representing Scan #183)
+        conn.execute(
+            "INSERT INTO scans (id, created_at, urls, status, runtime_seconds) "
+            "VALUES (183, '2026-10-26', 'https://neo.group', 'COMPLETED', 2151.5)"
+        )
+        conn.execute("INSERT INTO pages (id, scan_id, url) VALUES (1, 183, 'https://neo.group')")
+    
+        # Insert 150 cache hits into ai_runs
+        for _ in range(150):
+            conn.execute(
+                """INSERT INTO ai_runs (scan_id, analyzer, rule_id, model_name, cache_hit,
+                                       retried, latency_seconds, final_state)
+                   VALUES (183, 'triage', 'image-alt', 'qwen2.5:7b', 1, 0, 0.0, 'COMPLETED')"""
+            )
+    
+        # Insert 198 cache misses (52 were retried, summing to 1661.3s latency)
+        for i in range(198):
+            retried = 1 if i < 52 else 0
+            conn.execute(
+                """INSERT INTO ai_runs (scan_id, analyzer, rule_id, model_name, cache_hit,
+                                       retried, latency_seconds, final_state)
+                   VALUES (183, 'triage', 'image-alt', 'qwen2.5:7b', 0, ?, ?, 'COMPLETED')""",
+                (retried, 1661.3 / 198),
+            )
+        conn.commit()
+    
+        timings = {
+            "total_seconds": 2151.5,
+            "ai_call_count": 250,
+            "ai_cache_lookups": 348,
+            "ai_cache_hits": 150,
+            "ai_cache_misses": 198,
+            "ai_requests_sent": 250,
+            "ai_successful_responses": 198,
+            "ai_total_retries": 52,
+            "ai_stage_seconds": 1600.0,
+        }
+    
+        report_data = _report_context(conn, 183, findings=[], inconclusive=[], timings=timings)
+    
+        ai_metrics = report_data["ai_metrics"]
+        profile = report_data["scan_metrics"]["ai_request_profile"]
+    
+        # Verify reconciliation
+        assert ai_metrics["cache_lookups"] == 348
+        assert ai_metrics["cache_hits"] == 150
+        assert ai_metrics["cache_misses"] == 198
+        assert ai_metrics["inference_attempts"] == 250
+        assert ai_metrics["retried_requests"] == 52
+        assert ai_metrics["successful_responses"] == 198
+    
+        # Verify evaluation_engines header text on cover
+>       assert (
+            "198 model queries [250 inference attempts incl. 52 retries], 150 cached"
+            in report_data["evaluation_engines"]
+        )
+E       AssertionError: assert '198 model queries [250 inference attempts incl. 52 retries], 150 cached' in 'axe-core 4.10.2 + Custom Heuristics + Local AI Analysis (198 cache misses [250 inference attempts incl. 52 retries], 150 cached)'
+
+tests\test_scan_183_telemetry_and_remediation.py:126: AssertionError
+============================ slowest 15 durations =============================
+59.84s call     tests/test_pdf_and_template_clustering.py::test_16_viewer_pages_produce_16_pdf_rows
+38.87s call     tests/test_pdf_and_template_clustering.py::test_multi_viewer_scan_reports_one_template_finding_with_16_urls
+30.63s call     tests/test_report_invariants.py::test_secret_scanner_regex_on_artifacts
+23.00s call     tests/test_ai_scan_cache_hit_ratio.py::test_ai_scan_twice_cache_hit_ratio_greater_than_80
+17.51s call     tests/test_button_icon_and_verification.py::test_duplicate_titles_proposes_table
+16.94s call     tests/test_report_invariants.py::test_two_consecutive_scans_produce_identical_ids_and_order
+14.67s call     tests/test_report_invariants.py::test_cross_page_findings_evidence_is_page_level_never_label
+13.37s call     tests/test_report_invariants.py::test_no_ai_mode_suppression
+13.34s call     tests/test_report_invariants.py::test_duplicate_titles_matrix_review
+12.82s call     tests/test_golden_fixtures.py::test_fixture_duplicate_titles
+12.15s call     tests/test_button_icon_and_verification.py::test_contrast_fixture_gets_verified
+11.08s call     tests/test_golden_fixtures.py::test_fixture_blank_pdf_viewer
+10.77s call     tests/test_discovery.py::test_discovery_keeps_redirect_query_and_deduplicates_repeated_links
+10.45s call     tests/test_golden_fixtures.py::test_fixture_carousel_arrows
+10.41s call     tests/test_button_icon_and_verification.py::test_button_fixture_gets_previous_next_and_verified
+=========================== short test summary info ===========================
+FAILED tests/test_pdf_and_template_clustering.py::test_multi_viewer_scan_reports_one_template_finding_with_16_urls
+FAILED tests/test_scan_183_telemetry_and_remediation.py::test_report_builder_telemetry_reconciliation
+2 failed, 844 passed, 8 skipped in 635.88s (0:10:35)

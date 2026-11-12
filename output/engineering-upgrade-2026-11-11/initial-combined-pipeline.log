@@ -1,0 +1,545 @@
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m ruff check .
+All checks passed!
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m pytest -q
+........................................................................ [  9%]
+........................F............................................... [ 19%]
+.................................................F...................... [ 29%]
+..........................s............................................. [ 38%]
+FF...........................................................s.......... [ 48%]
+........................................................................ [ 58%]
+...........s....................................s.s..................... [ 67%]
+.s..............F................................F...............F..F.s. [ 77%]
+..................F..................................................FF. [ 87%]
+...F..............................................s..................... [ 96%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+_____________ test_report_renders_false_positives_and_fix_status ______________
+
+tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-152/test_report_renders_false_posi0')
+
+    def test_report_renders_false_positives_and_fix_status(tmp_path):
+        """Report template displays collapsed false positives and verified_by_rescan badges."""
+        db_conn = init_db(tmp_path / "report_test.db")
+        cur = db_conn.cursor()
+        cur.execute(
+            "INSERT INTO scans (urls, config_json, output_dir) VALUES (?, ?, ?)",
+            (json.dumps(["https://example.com"]), "{}", str(tmp_path)),
+        )
+        scan_id = cur.lastrowid
+        cur.execute("INSERT INTO pages (scan_id, url) VALUES (?, ?)", (scan_id, "https://example.com"))
+        page_id = cur.lastrowid
+    
+        cur.execute(
+            "INSERT INTO check_results (page_id, rule_id, result, criterion) VALUES (?, ?, ?, ?)",
+            (page_id, "color-alone", "FAIL", "1.4.1"),
+        )
+        cr_id = cur.lastrowid
+    
+        # Active finding with verified fix
+        cur.execute(
+            """INSERT INTO findings
+               (public_id, check_result_id, fingerprint, title, status,
+                severity, priority, wcag_criterion)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            ("A11Y-01", cr_id, "fp1", "Active finding", "OPEN", "HIGH", "P2", "1.4.1"),
+        )
+    
+        # Triaged false positive finding
+        cur.execute(
+            """INSERT INTO findings
+               (public_id, check_result_id, fingerprint, title, status,
+                severity, priority, wcag_criterion)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            ("A11Y-02", cr_id, "fp2", "Nav link color", "LIKELY_FALSE_POSITIVE", "LOW", "P4", "1.4.1"),
+        )
+        db_conn.commit()
+    
+        rendered = render_report_html(db_conn, scan_id)
+>       assert "Likely false positives" in rendered
+E       assert 'Likely false positives' in '<!doctype html>\n<html lang="en">\n<head>\n  <meta charset="utf-8">\n  <title>WCAG 2.2 AA Automated Pre-Audit Report<...https://example.com/</code></li>\n          \n        </ol>\n      </div>\n    </section>\n  </main>\n</body>\n</html>'
+
+tests\test_ai_layer.py:859: AssertionError
+_________ test_page_findings_still_count_repeated_element_occurrences _________
+
+tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-152/test_page_findings_still_count0')
+
+    def test_page_findings_still_count_repeated_element_occurrences(tmp_path: Path) -> None:
+        """Page-level grouping retains its element count when only one URL is affected."""
+        urls = ["https://example.test/a"]
+        conn, _, page_ids = _create_scan(tmp_path, urls)
+        try:
+            for _ in range(3):
+                persist_result(
+                    conn,
+                    page_ids[0],
+                    rule_id="target-size",
+                    criterion="2.5.8",
+                    result="FAIL",
+                    selector="button.small-target",
+                    detail={"title": "Interactive target too small"},
+                )
+            findings = conn.execute("SELECT affected_urls, occurrence_count FROM findings").fetchall()
+            assert len(findings) == 1
+            assert json.loads(findings[0]["affected_urls"]) == urls
+>           assert findings[0]["occurrence_count"] == 3
+E           assert 1 == 3
+
+tests\test_cross_page_affected_urls.py:172: AssertionError
+________ test_golden_dataset_end_to_end_evaluation_and_resolution_rate ________
+
+    def test_golden_dataset_end_to_end_evaluation_and_resolution_rate():
+        """Evaluate all golden dataset items and report resolution rate >= 80%."""
+        dataset_path = Path(__file__).resolve().parent.parent / "eval" / "golden_dataset.json"
+        items = json.loads(dataset_path.read_text(encoding="utf-8"))
+        mock_caller = _MockGoldenCaller(items)
+    
+        correct_verdicts = 0
+        resolved_count = 0
+        total = len(items)
+    
+        for item in items:
+            packet = EvidencePacket(
+                finding_id=item["id"],
+                wcag=item["wcag"],
+                rule=item["rule"],
+                page_url="https://example.com",
+                target_html=item["target_html"],
+                ancestor_chain=item["ancestor_chain"],
+                surrounding_text=item.get("surrounding_text", ""),
+                computed=ComputedProperties(**item["computed"]),
+                screenshot_crop_b64=png_crop_b64(),
+            )
+            res = triage_finding(mock_caller, packet)
+            if res.verdict == item["expected_verdict"]:
+                correct_verdicts += 1
+            if res.verdict in ("confirmed", "likely_false_positive"):
+                resolved_count += 1
+    
+        accuracy = correct_verdicts / total
+        resolution_rate = resolved_count / total
+    
+>       assert accuracy == 1.0, f"Expected 100% ground-truth agreement, got {accuracy:.1%}"
+E       AssertionError: Expected 100% ground-truth agreement, got 53.3%
+E       assert 0.5333333333333333 == 1.0
+
+tests\test_golden_ai.py:278: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  a11y_audit.ai.triage:triage.py:472 Triage call error for GOLDEN-005: 'TriageResult' object has no attribute 'to_legacy'
+WARNING  a11y_audit.ai.triage:triage.py:472 Triage call error for GOLDEN-007: 'TriageResult' object has no attribute 'to_legacy'
+WARNING  a11y_audit.ai.triage:triage.py:472 Triage call error for GOLDEN-008: 'TriageResult' object has no attribute 'to_legacy'
+WARNING  a11y_audit.ai.triage:triage.py:472 Triage call error for GOLDEN-011: 'TriageResult' object has no attribute 'to_legacy'
+WARNING  a11y_audit.ai.triage:triage.py:435 Vision purpose classification error for GOLDEN-012: 'TriageResult' object has no attribute 'suggested_alt'
+WARNING  a11y_audit.ai.triage:triage.py:472 Triage call error for GOLDEN-012: 'TriageResult' object has no attribute 'to_legacy'
+WARNING  a11y_audit.ai.triage:triage.py:472 Triage call error for GOLDEN-014: 'TriageResult' object has no attribute 'to_legacy'
+WARNING  a11y_audit.ai.triage:triage.py:472 Triage call error for GOLDEN-015: 'TriageResult' object has no attribute 'to_legacy'
+________________________ test_fixture_blank_pdf_viewer ________________________
+
+fixture_server = 53293
+tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-152/test_fixture_blank_pdf_viewer0')
+
+    def test_fixture_blank_pdf_viewer(fixture_server: int, tmp_path: Path) -> None:
+        """blank_pdf_viewer.html should not produce false positive defects."""
+        url = f"http://127.0.0.1:{fixture_server}/blank_pdf_viewer.html"
+        golden_file = GOLDEN_DIR / "blank_pdf_viewer.json"
+        expected = json.loads(golden_file.read_text(encoding="utf-8"))
+    
+        actual = run_fixture_scan([url], tmp_path / "scan.db", tmp_path / "out")
+        if actual != expected:
+>           pytest.fail(format_findings_diff(actual, expected))
+E           Failed: 
+E           --- FINDINGS DIFF SUMMARY ---
+E             Missing expected findings: [('focus-visible', '2.4.7')]
+E           
+E           --- UNIFIED DIFF ---
+E           --- expected_golden.json
+E           +++ actual_scan_findings.json
+E           @@ -1,10 +1,4 @@
+E            [
+E           
+E           -  {
+E           
+E           -    "criterion": "2.4.7",
+E           
+E           -    "outcome": "FAIL",
+E           
+E           -    "rule_id": "focus-visible",
+E           
+E           -    "severity": "MEDIUM"
+E           
+E           -  },
+E           
+E              {
+E           
+E                "criterion": "1.1.1",
+E           
+E                "outcome": "FAIL",
+
+tests\test_golden_fixtures.py:167: Failed
+------------------------------ Captured log call ------------------------------
+WARNING  a11y_audit.crawler.discovery:discovery.py:85 Sitemap fetch failed for http://127.0.0.1:53293/sitemap.xml; continuing with page-link discovery: FetchError
+WARNING  pypdf._reader:_utils.py:530 incorrect startxref pointer(1)
+WARNING  pypdf._reader:_utils.py:535 parsing for Object Streams
+___________ test_scan_blank_pdf_viewer_yields_iframe_focus_finding ____________
+
+render_fixture_server = 52099
+tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-152/test_scan_blank_pdf_viewer_yie0')
+
+    def test_scan_blank_pdf_viewer_yields_iframe_focus_finding(
+        render_fixture_server: int,
+        tmp_path: Path,
+    ) -> None:
+        """Scanning blank_pdf_viewer.html produces an iframe focus indicator finding (P3 per rubric)."""
+        url = f"http://127.0.0.1:{render_fixture_server}/blank_pdf_viewer.html"
+        cfg = load_config()
+        cfg.max_pages_per_site = 1
+        cfg.database_path = str(tmp_path / "pdf_scan.db")
+    
+        scan_res = run_scan(
+            [url],
+            cfg,
+            authorized={"127.0.0.1", "localhost"},
+            output_dir=str(tmp_path / "out"),
+            no_ai=True,
+            clean=True,
+        )
+    
+        conn = sqlite3.connect(cfg.database_path)
+        conn.row_factory = sqlite3.Row
+    
+        # Verify iframe focus indicator defect is produced on the viewer shell with P3
+        findings = conn.execute("SELECT * FROM findings WHERE quality_gate_passed = 1").fetchall()
+        iframe_findings = [
+            f for f in findings
+            if f["rule_id"] == "focus-visible" or "iframe" in str(f["selector"]).lower()
+        ]
+>       assert len(iframe_findings) >= 1
+E       assert 0 >= 1
+E        +  where 0 = len([])
+
+tests\test_render_quality.py:259: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  a11y_audit.crawler.discovery:discovery.py:85 Sitemap fetch failed for http://127.0.0.1:52099/sitemap.xml; continuing with page-link discovery: FetchError
+WARNING  pypdf._reader:_utils.py:530 incorrect startxref pointer(1)
+WARNING  pypdf._reader:_utils.py:535 parsing for Object Streams
+_________ test_cross_page_findings_evidence_is_page_level_never_label _________
+
+local_server = 52149
+tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-152/test_cross_page_findings_evide0')
+
+    def test_cross_page_findings_evidence_is_page_level_never_label(
+        local_server: int, tmp_path: Path
+    ) -> None:
+        """Cross-page findings (2.4.2) list evidence as page-level items, never 'label'."""
+        urls = [
+            f"http://127.0.0.1:{local_server}/duplicate_titles/dup1.html",
+            f"http://127.0.0.1:{local_server}/duplicate_titles/dup2.html",
+            f"http://127.0.0.1:{local_server}/duplicate_titles/dup3.html",
+        ]
+        cfg = load_config()
+        cfg.max_pages_per_site = 5
+        cfg.database_path = str(tmp_path / "scan.db")
+    
+        scan_res = run_scan(
+            urls,
+            cfg,
+            authorized={"127.0.0.1", "localhost"},
+            output_dir=str(tmp_path / "out"),
+            no_ai=True,
+            clean=True,
+        )
+    
+        conn = sqlite3.connect(cfg.database_path)
+        conn.row_factory = sqlite3.Row
+        f_data = _finding_data(conn, scan_res.scan_id)
+        conn.close()
+    
+        findings = f_data[0]
+        # Check invariant on all findings
+        assert_cross_page_evidence_is_page_level(findings)
+    
+        # Specifically check the duplicate titles cross-page finding
+        title_findings = [f for f in findings if str(f.get("wcag_criterion") or "") == "2.4.2"]
+        assert title_findings, "Expected at least one 2.4.2 (Page Titled) cross-page finding"
+        for tf in title_findings:
+            evidence = tf.get("evidence") or []
+>           assert evidence, "Cross-page finding should have evidence attached"
+E           AssertionError: Cross-page finding should have evidence attached
+E           assert []
+
+tests\test_report_invariants.py:811: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  a11y_audit.crawler.discovery:discovery.py:85 Sitemap fetch failed for http://127.0.0.1:52149/sitemap.xml; continuing with page-link discovery: FetchError
+_________________ test_focus_visible_template_bans_autofocus __________________
+
+    def test_focus_visible_template_bans_autofocus():
+        """Focus-visible fix must never suggest autofocus and must provide :focus-visible outline."""
+        fix = generate_rule_fix(
+            rule_id="focus-visible",
+            selector="input",
+            dom_snippet='<input type="email" name="email" placeholder="Enter your email">',
+            detail={},
+        )
+        assert "autofocus" not in fix.recommended_change.lower()
+        assert "autofocus" not in fix.after_code.lower()
+        assert "autofocus" not in fix.implementation_instructions.lower()
+>       assert ":focus-visible" in fix.after_code or "outline" in fix.after_code
+E       AssertionError: assert (':focus-visible' in '' or 'outline' in '')
+E        +  where '' = RemediationSuggestion(root_cause='The sampled keyboard focus cue could not be established as visible.', recommended_ch... and inspect the visible focus cue.', 'Check that author-created content does not entirely hide the focused control.']).after_code
+E        +  and   '' = RemediationSuggestion(root_cause='The sampled keyboard focus cue could not be established as visible.', recommended_ch... and inspect the visible focus cue.', 'Check that author-created content does not entirely hide the focused control.']).after_code
+
+tests\test_rule_remediation_templates.py:28: AssertionError
+________ test_contrast_fix_uses_computed_passing_color_and_shows_ratio ________
+
+    def test_contrast_fix_uses_computed_passing_color_and_shows_ratio():
+        """Contrast fixes must compute a passing color and display the new contrast ratio."""
+        passing_color, new_ratio = compute_contrast_fix(
+            bg_color="#000614", fg_color="#0d1220", is_large=True
+        )
+        assert passing_color.startswith("#")
+        assert new_ratio >= 3.0  # Large text minimum
+    
+        snippet = '<h2 class="dogood">DO GOOD</h2>'
+        detail = {
+            "nodes": [
+                {
+                    "any": [
+                        {
+                            "data": {
+                                "bgColor": "#000614",
+                                "fgColor": "#0d1220",
+                                "fontSize": "120pt",
+                                "fontWeight": "bold",
+                                "expectedContrastRatio": "3:1",
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+        fix = generate_rule_fix(
+            rule_id="color-contrast",
+            selector=".dogood",
+            dom_snippet=snippet,
+            detail=detail,
+        )
+>       assert passing_color in fix.recommended_change
+E       assert '#40599D' in "Update the text color of 'h2.dogood' (matches 1 element on page) from #0d1220 to #4762AF (achieved contrast ratio: 3....vs background #000614, meets or exceeds 3.0:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #0d1220."
+E        +  where "Update the text color of 'h2.dogood' (matches 1 element on page) from #0d1220 to #4762AF (achieved contrast ratio: 3....vs background #000614, meets or exceeds 3.0:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #0d1220." = RemediationSuggestion(root_cause='Foreground text (#0d1220) has low contrast vs background (#000614).', recommended_ch...Confirm contrast ratio against #000614 reaches 3.5072298493787324:1.', 'Re-run color-contrast check to confirm pass.']).recommended_change
+
+tests\test_rule_remediation_templates.py:135: AssertionError
+______________ test_triage_dismissal_leaves_criterion_in_review _______________
+
+tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-152/test_triage_dismissal_leaves_c0')
+
+    def test_triage_dismissal_leaves_criterion_in_review(tmp_path: Any) -> None:
+        """Dismissing a finding as false positive keeps criterion in NEEDS_REVIEW, never PASS."""
+        db_file = tmp_path / "test.db"
+        conn = sqlite3.connect(str(db_file))
+        conn.row_factory = sqlite3.Row
+        init_db(str(db_file))
+        scan_id = create_scan(conn, ["https://example.com"], {}, str(tmp_path))
+        conn.execute(
+            "INSERT INTO pages (id, scan_id, url) VALUES (1, ?, 'https://example.com')",
+            (scan_id,),
+        )
+    
+        # Add a check result that was FAIL
+        cr_id = add_check_result(
+            conn,
+            page_id=1,
+            rule_id="color-contrast",
+            result="FAIL",
+            confidence=1.0,
+            detail=json.dumps({"description": "Low contrast on footer link"}),
+            criterion="1.4.3",
+        )
+        # Add a finding marked LIKELY_FALSE_POSITIVE by AI triage
+        add_finding(
+            conn,
+            fingerprint="fp143",
+            title="Color contrast on footer",
+            check_result_id=cr_id,
+            wcag_criterion="1.4.3",
+            status="LIKELY_FALSE_POSITIVE",
+            triage_verdict="likely_false_positive",
+            triage_confidence=0.95,
+            triage_reason="Disabled inactive button is exempt under SC 1.4.3.",
+        )
+        conn.commit()
+    
+        matrix = build_matrix(conn, scan_id)
+        crit_143 = next(c for c in matrix if c["criterion"] == "1.4.3")
+>       assert crit_143["audit_outcome"] == "NEEDS_REVIEW"
+E       AssertionError: assert 'FAIL' == 'NEEDS_REVIEW'
+E         
+E         - NEEDS_REVIEW
+E         + FAIL
+
+tests\test_scan_147_accuracy_and_ai_evidence.py:239: AssertionError
+__________________ test_no_fail_criterion_without_open_issue __________________
+
+tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-152/test_no_fail_criterion_without0')
+
+    def test_no_fail_criterion_without_open_issue(tmp_path: Path) -> None:
+        """If all findings for a criterion are false positives, criterion outcome is not FAIL."""
+        conn, scan_id, page_id = _init_test_scan(tmp_path)
+    
+        # Add a FAIL check result for 1.4.1 (color-alone)
+        cr_id = add_check_result(
+            conn,
+            page_id=page_id,
+            rule_id="color-alone",
+            result="FAIL",
+            confidence=1.0,
+            criterion="1.4.1",
+            detail="Color alone detected",
+        )
+    
+        # Add a finding triaged as LIKELY_FALSE_POSITIVE
+        f_id = add_finding(
+            conn,
+            fingerprint="fp-1",
+            title="Inline link color",
+            check_result_id=cr_id,
+            rule_id="color-alone",
+            description="Link indistinguishable",
+            wcag_criterion="1.4.1",
+            selector="a.nav-link",
+            status="LIKELY_FALSE_POSITIVE",
+            priority="P4",
+            severity="LOW",
+            affected_urls='["https://example.test"]',
+        )
+    
+        conn.execute(
+            """
+            UPDATE findings
+            SET triage_verdict = 'likely_false_positive',
+                triage_confidence = 1.0,
+                triage_reason = 'Link is inside navigation'
+            WHERE id = ?
+            """,
+            (f_id,),
+        )
+        conn.commit()
+    
+        matrix = build_matrix(conn, scan_id)
+        c_141 = next(item for item in matrix if item["criterion"] == "1.4.1")
+        assert c_141["execution_status"] == "EXECUTED"
+>       assert c_141["audit_outcome"] != "FAIL"
+E       AssertionError: assert 'FAIL' != 'FAIL'
+
+tests\test_triage_outcomes_and_cross_rule_dedup.py:71: AssertionError
+____ test_dismissed_finding_does_not_pass_criterion_with_unresolved_check _____
+
+tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-152/test_dismissed_finding_does_no0')
+
+    def test_dismissed_finding_does_not_pass_criterion_with_unresolved_check(tmp_path: Path) -> None:
+        """An AI dismissal cannot pass a criterion with another unresolved manual check."""
+        conn, scan_id, page_id = _init_test_scan(tmp_path)
+        fail_id = add_check_result(
+            conn,
+            page_id=page_id,
+            rule_id="color-alone",
+            result="FAIL",
+            confidence=1.0,
+            criterion="1.4.1",
+            detail="Color distinction flagged",
+        )
+        add_finding(
+            conn,
+            fingerprint="dismissed-color",
+            title="Color distinction",
+            check_result_id=fail_id,
+            rule_id="color-alone",
+            description="Potential color-only distinction",
+            wcag_criterion="1.4.1",
+            selector=".status",
+            status="LIKELY_FALSE_POSITIVE",
+            affected_urls='["https://example.test"]',
+        )
+        add_check_result(
+            conn,
+            page_id=page_id,
+            rule_id="link-in-text-block",
+            result="NEEDS_REVIEW",
+            confidence=None,
+            criterion="1.4.1",
+            detail="Manual contrast verification still required",
+        )
+        conn.commit()
+    
+        criterion = next(item for item in build_matrix(conn, scan_id) if item["criterion"] == "1.4.1")
+    
+>       assert criterion["audit_outcome"] == "NEEDS_REVIEW"
+E       AssertionError: assert 'FAIL' == 'NEEDS_REVIEW'
+E         
+E         - NEEDS_REVIEW
+E         + FAIL
+
+tests\test_triage_outcomes_and_cross_rule_dedup.py:136: AssertionError
+_____________ test_false_positive_report_rendering_all_six_fields _____________
+
+tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-152/test_false_positive_report_ren0')
+
+    def test_false_positive_report_rendering_all_six_fields(tmp_path: Path) -> None:
+        """Report template renders rule, page, verdict, confidence, reason, model."""
+        conn, scan_id, page_id = _init_test_scan(tmp_path)
+    
+        cr_id = add_check_result(
+            conn,
+            page_id=page_id,
+            rule_id="keyboard-trap",
+            result="FAIL",
+            confidence=1.0,
+            criterion="2.1.2",
+        )
+    
+        f_id = add_finding(
+            conn,
+            fingerprint="fp-4",
+            title="Keyboard trap",
+            check_result_id=cr_id,
+            rule_id="keyboard-trap",
+            description="Trap on dropdown",
+            wcag_criterion="2.1.2",
+            selector="button.dropdown-toggle",
+            status="LIKELY_FALSE_POSITIVE",
+            priority="P4",
+            severity="LOW",
+            affected_urls='["https://example.test"]',
+        )
+    
+        conn.execute(
+            """
+            UPDATE findings
+            SET triage_verdict = 'likely_false_positive',
+                triage_confidence = 0.98,
+                triage_reason = 'Focus escapes in both directions',
+                model_name = 'qwen2.5vl:7b'
+            WHERE id = ?
+            """,
+            (f_id,),
+        )
+        conn.commit()
+    
+        findings, inconclusive, fps, manuals = _finding_data(conn, scan_id)
+>       assert len(fps) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests\test_triage_outcomes_and_cross_rule_dedup.py:399: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_ai_layer.py::test_report_renders_false_positives_and_fix_status
+FAILED tests/test_cross_page_affected_urls.py::test_page_findings_still_count_repeated_element_occurrences
+FAILED tests/test_golden_ai.py::test_golden_dataset_end_to_end_evaluation_and_resolution_rate
+FAILED tests/test_golden_fixtures.py::test_fixture_blank_pdf_viewer - Failed: 
+FAILED tests/test_render_quality.py::test_scan_blank_pdf_viewer_yields_iframe_focus_finding
+FAILED tests/test_report_invariants.py::test_cross_page_findings_evidence_is_page_level_never_label
+FAILED tests/test_rule_remediation_templates.py::test_focus_visible_template_bans_autofocus
+FAILED tests/test_rule_remediation_templates.py::test_contrast_fix_uses_computed_passing_color_and_shows_ratio
+FAILED tests/test_scan_147_accuracy_and_ai_evidence.py::test_triage_dismissal_leaves_criterion_in_review
+FAILED tests/test_triage_outcomes_and_cross_rule_dedup.py::test_no_fail_criterion_without_open_issue
+FAILED tests/test_triage_outcomes_and_cross_rule_dedup.py::test_dismissed_finding_does_not_pass_criterion_with_unresolved_check
+FAILED tests/test_triage_outcomes_and_cross_rule_dedup.py::test_false_positive_report_rendering_all_six_fields
+12 failed, 723 passed, 8 skipped in 609.73s (0:10:09)

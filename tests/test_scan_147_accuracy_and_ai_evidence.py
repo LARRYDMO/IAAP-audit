@@ -18,7 +18,8 @@ from a11y_audit.decision.fingerprint import merge_same_element_duplicates
 
 # A valid 16x16 PNG image in base64
 VALID_16X16_PNG_B64 = (
-    "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAADklEQVR42mNk+M+ABwAEAwEAwzI+3QAAAABJRU5ErkJggg=="
+    "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAADklEQVR42mNk"
+    "+M+ABwAEAwEAwzI+3QAAAABJRU5ErkJggg=="
 )
 
 
@@ -228,6 +229,7 @@ def test_triage_dismissal_leaves_criterion_in_review(tmp_path: Any) -> None:
         check_result_id=cr_id,
         wcag_criterion="1.4.3",
         status="LIKELY_FALSE_POSITIVE",
+        finding_status="FALSE_POSITIVE",
         triage_verdict="likely_false_positive",
         triage_confidence=0.95,
         triage_reason="Disabled inactive button is exempt under SC 1.4.3.",

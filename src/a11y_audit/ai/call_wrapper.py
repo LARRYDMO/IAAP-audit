@@ -11,19 +11,20 @@ import contextlib
 import hashlib
 import json
 import logging
+import math
 import os
 import re
 import sqlite3
+import threading
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from time import perf_counter
 from typing import TYPE_CHECKING, Any, TypeVar
-from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
 
 from pydantic import BaseModel, ValidationError
 
 from .ground_rules import GROUND_RULES, build_system_prompt
+from .ollama_client import OllamaClient, OllamaError, OllamaModelUnavailable
 
 if TYPE_CHECKING:
     from ..config import AppConfig
@@ -49,12 +50,13 @@ class AICallResult:
     model: str
     prompt_version: str
     input_hash: str
-    confidence: float
+    confidence: float | None
     created_at: str
     latency_seconds: float
     raw_output: str
     cached: bool = False
     retried: bool = False
+    model_reported_confidence: float | None = None
 
 
 def compute_input_hash(
@@ -88,6 +90,57 @@ def _extract_json_text(text: str) -> str:
     return cleaned.strip()
 
 
+def _confidence_values(data: Any) -> tuple[float | None, float | None]:
+    """Keep the reported score without inventing a usable score for missing/1 sentinels."""
+    raw = data.get("confidence") if isinstance(data, dict) else getattr(data, "confidence", None)
+    if raw is None:
+        return None, None
+    try:
+        value = float(raw)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("Model confidence must be a finite value between zero and one") from exc
+    if not math.isfinite(value) or not 0 <= value <= 1:
+        raise ValueError("Model confidence must be a finite value between zero and one")
+    return (value if value < 1 else None), value
+
+
+def summarize_persisted_calls(conn: sqlite3.Connection, scan_id: int) -> dict[str, Any]:
+    """Reconcile actual inference attempts separately from cache/preflight records."""
+    summary: dict[str, Any] = {
+        "cache_lookups": 0, "cache_hits": 0, "cache_misses": 0,
+        "requests_sent_to_provider": 0, "successful_responses": 0,
+        "failed_attempts": 0, "blocked_without_request": 0, "total_retries": 0,
+        "timeout_count": 0, "summed_latency_seconds": 0.0,
+    }
+    for row in conn.execute(
+        "SELECT parsed_decision, final_state, cache_hit, retried, latency_seconds "
+        "FROM ai_runs WHERE scan_id = ?", (scan_id,)
+    ):
+        try:
+            parsed = json.loads(row[0] or "{}")
+        except (TypeError, ValueError):
+            parsed = {}
+        parsed = parsed if isinstance(parsed, dict) else {}
+        audit = parsed.get("_audit", {})
+        audit = audit if isinstance(audit, dict) else {}
+        cached = bool(row[2])
+        errored = row[1] in {"ERROR", "AI_ERROR"}
+        sent = bool(audit.get("request_sent", parsed.get("request_sent", not cached)))
+        retry = bool(row[3]) and sent
+        summary["cache_lookups"] += int(cached or not row[3])
+        summary["cache_hits"] += int(cached)
+        summary["requests_sent_to_provider"] += int(sent and not cached)
+        summary["successful_responses"] += int(sent and not cached and not errored)
+        summary["failed_attempts"] += int(sent and errored)
+        summary["blocked_without_request"] += int(not sent and not cached)
+        summary["total_retries"] += int(retry)
+        summary["timeout_count"] += int(bool(parsed.get("timed_out")))
+        summary["summed_latency_seconds"] += float(row[4] or 0.0)
+    summary["cache_misses"] = summary["cache_lookups"] - summary["cache_hits"]
+    summary["inference_attempts"] = summary["requests_sent_to_provider"]
+    return summary
+
+
 class AICallWrapper:
     """Production call wrapper with budget control, caching, and fallback handling."""
 
@@ -100,10 +153,11 @@ class AICallWrapper:
         client: Any = None,
         model: str | None = None,
         escalate_model: str | None = None,
-        max_calls: int = 250,
+        max_calls: int | None = None,
         spend_cap_dollars: float = 10.0,
         provider: str = "auto",
         timeout_seconds: float = 30.0,
+        deadline: float | None = None,
     ) -> None:
         self.config = config
         self.conn = conn
@@ -115,10 +169,24 @@ class AICallWrapper:
             or os.getenv("A11Y_ESCALATE_MODEL")
             or getattr(config, "vision_model", None)
         )
-        self.max_calls = max_calls
+        self.max_calls = max_calls if max_calls is not None else getattr(
+            config, "ai_max_inference_calls", 250
+        )
         self.spend_cap_dollars = spend_cap_dollars
         self.provider = provider
         self.timeout_seconds = timeout_seconds
+        ai_budget = getattr(config, "ai_budget_seconds", None)
+        self.deadline = min(
+            [value for value in (deadline, perf_counter() + ai_budget if ai_budget else None)
+             if value is not None], default=None
+        )
+        self._attempt_timeout_seconds = timeout_seconds
+        self._lock = threading.RLock()
+        self._transport = client if isinstance(client, OllamaClient) else None
+        self.suggestion_calls = 0
+        self.suggestion_elapsed_seconds = 0.0
+        self.counts_recommendation_attempts = True
+        self.grouped_reuse_count = 0
         self.calls_made: int = 0
         self.cache_lookups: int = 0
         self.cache_hits: int = 0
@@ -138,20 +206,6 @@ class AICallWrapper:
         self._persisted_call_indices: set[int] = set()
         self._custom_caller: Any = None
         self.recorded_calls: list[dict[str, Any]] = []
-
-        if self.conn is not None:
-            with contextlib.suppress(Exception):
-                # Purge historical non-verdict, error, or failure cache entries
-                self.conn.execute(
-                    "DELETE FROM ai_decision_cache WHERE "
-                    "LOWER(decision_json) LIKE '%no pixels%' OR "
-                    "LOWER(decision_json) LIKE '%no context%' OR "
-                    "LOWER(decision_json) LIKE '%needs_human%' OR "
-                    "LOWER(decision_json) LIKE '%\"verdict\": \"unknown\"%' OR "
-                    "LOWER(decision_json) LIKE '%\"decision\": \"inconclusive\"%' OR "
-                    "LOWER(decision_json) LIKE '%capture failed%'"
-                )
-                self.conn.commit()
 
     @property
     def call_count(self) -> int:
@@ -197,6 +251,8 @@ class AICallWrapper:
             raise AICallBudgetExceeded(
                 f"Scan inference budget exceeded ({self.calls_made}/{self.max_calls} calls)."
             )
+        if self.deadline is not None and perf_counter() >= self.deadline:
+            raise AICallBudgetExceeded("Scan AI deadline exceeded.")
         if self.estimated_spend_dollars >= self.spend_cap_dollars:
             raise AICallBudgetExceeded(
                 f"Scan spend cap exceeded (${self.estimated_spend_dollars:.2f}/"
@@ -208,11 +264,17 @@ class AICallWrapper:
         """Check if parsed model data represents a successful, schema-valid definitive verdict."""
         if data is None:
             return False
+        from ..remediation.suggest import RemediationSuggestion
+
+        if isinstance(data, RemediationSuggestion):
+            return True
         data_dict = (
             data.model_dump()
             if hasattr(data, "model_dump")
             else (data if isinstance(data, dict) else {})
         )
+        if data_dict.get("manual_review_required") or data_dict.get("confidence") == 0:
+            return False
         verdict = str(
             data_dict.get("verdict")
             or data_dict.get("classification")
@@ -228,6 +290,8 @@ class AICallWrapper:
             "unknown",
             "none",
             "not_applicable",
+            "insufficient_evidence",
+            "needs_manual_review",
         }:
             return False
         reason = str(data_dict.get("reason") or "").lower()
@@ -280,6 +344,7 @@ class AICallWrapper:
                         raw_output=hit.raw_output,
                         cached=True,
                         retried=hit.retried,
+                        model_reported_confidence=hit.model_reported_confidence,
                     )
                     self._memory_cache[input_hash] = hit
                 return hit
@@ -329,8 +394,7 @@ class AICallWrapper:
                         self.conn.commit()
                         return None
 
-                    raw_conf = getattr(parsed, "confidence", 1.0)
-                    conf = float(raw_conf) if raw_conf is not None else 1.0
+                    conf, reported_conf = _confidence_values(parsed)
                     cached_res = AICallResult(
                         data=parsed,
                         model=self.model,
@@ -341,6 +405,7 @@ class AICallWrapper:
                         latency_seconds=0.0,
                         raw_output=raw_str,
                         cached=True,
+                        model_reported_confidence=reported_conf,
                     )
                     self._memory_cache[input_hash] = cached_res
                     return cached_res
@@ -380,8 +445,6 @@ class AICallWrapper:
         model: str | None = None,
     ) -> str:
         """Call local Ollama server over HTTP with schema guidance."""
-        base_url = self.config.ollama_url.rstrip("/") if self.config else "http://localhost:11434"
-        timeout = self.timeout_seconds
         seed = self.config.ollama_seed if self.config else 42
 
         user_content: dict[str, Any] = {"role": "user", "content": user_text}
@@ -396,32 +459,69 @@ class AICallWrapper:
                 user_content,
             ],
             "stream": False,
+            "keep_alive": "5m",
             "options": {"temperature": 0, "seed": seed, "num_ctx": 16384},
         }
         if schema_cls is not None:
             payload["format"] = schema_cls.model_json_schema()
 
-        req = Request(
-            f"{base_url}/api/chat",
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
         try:
-            with urlopen(req, timeout=timeout) as resp:
-                resp_json = json.loads(resp.read().decode("utf-8"))
-                return resp_json.get("message", {}).get("content", "")
-        except HTTPError as exc:
-            try:
-                body = exc.read().decode("utf-8", errors="replace").strip()
-            except Exception:
-                body = ""
-            detail = f": {body}" if body else ""
-            raise AICallError(
-                f"Ollama request error: HTTP {exc.code} {exc.reason}{detail}"
-            ) from exc
-        except (URLError, TimeoutError) as exc:
+            return self._local_transport().request_content(
+                payload, timeout=self._attempt_timeout_seconds
+            )
+        except OllamaModelUnavailable:
+            raise
+        except OllamaError as exc:
             raise AICallError(f"Ollama request error: {exc}") from exc
+
+    def _local_transport(self) -> OllamaClient:
+        if self._transport is None:
+            from ..config import AppConfig
+
+            self._transport = OllamaClient(self.config or AppConfig())
+        return self._transport
+
+    def _prepare_attempt(self, model: str) -> None:
+        """Apply budgets before every attempt, including retries and model switches."""
+        self._check_budget()
+        timeout = self.timeout_seconds
+        if self._custom_caller is None and not (
+            self.provider == "anthropic"
+            or (self.provider == "auto" and os.getenv("ANTHROPIC_API_KEY")
+                and "claude" in model.lower())
+        ):
+            transport = self._local_transport()
+            if model not in transport._loaded_models:
+                timeout = getattr(
+                    self.config, "ollama_cold_start_timeout_seconds", self.timeout_seconds
+                )
+            remaining = self.deadline - perf_counter() if self.deadline else timeout
+            transport.prepare_model(model, timeout=max(0.001, min(timeout, remaining)))
+        self._check_budget()
+        if self.deadline is not None:
+            timeout = min(timeout, self.deadline - perf_counter())
+        self._attempt_timeout_seconds = max(0.001, timeout)
+
+    def unload(self) -> None:
+        """Release the one local model used by this audit."""
+        if self._transport is not None:
+            self._transport.unload(timeout=self.timeout_seconds)
+
+    def suggest(self, system_prompt: str, user_prompt: str) -> Any:
+        """Recommendations use the same attempts, deadline, and telemetry as triage."""
+        from ..remediation.suggest import RemediationSuggestion
+
+        self.suggestion_calls += 1
+        started = perf_counter()
+        try:
+            return self.ask(
+                system_prompt, user_prompt, schema_cls=RemediationSuggestion,
+                prompt_version="remediation-v2", task_name="recommendation",
+            ).data
+        except (AICallError, AICallBudgetExceeded, OllamaError):
+            return None
+        finally:
+            self.suggestion_elapsed_seconds += perf_counter() - started
 
     def _call_anthropic(
         self,
@@ -486,7 +586,12 @@ class AICallWrapper:
 
         return self._call_ollama(system, user_text, image_b64, schema_cls, model=target_model)
 
-    def ask(
+    def ask(self, system: str, user_text: str, **kwargs: Any) -> AICallResult:
+        """Serialize scan inference so local models never overlap in memory."""
+        with self._lock:
+            return self._ask_unlocked(system, user_text, **kwargs)
+
+    def _ask_unlocked(
         self,
         system: str,
         user_text: str,
@@ -524,7 +629,9 @@ class AICallWrapper:
         self.cache_lookups += 1
         versioned_schema = f"{schema_name}:{prompt_version}:{target_model}"
         if cache_key_override:
-            input_hash = cache_key_override
+            input_hash = compute_input_hash(
+                full_system, cache_key_override, image_b64, versioned_schema
+            )
         else:
             input_hash = compute_input_hash(
                 full_system,
@@ -553,20 +660,31 @@ class AICallWrapper:
             return cached_hit
 
         self.cache_misses += 1
-        self._check_budget()
-
         started = perf_counter()
         raw_output = ""
         retried = False
         parsed_data: Any = None
-
-        # 1 retry on invalid JSON schema (2 attempts total), then fall back to REVIEW
+        latency = 0.0
+        active_model = target_model
         current_text = user_text
         for attempt in range(2):
-            self.calls_made += 1
-            self.requests_sent_to_provider += 1
-            self.estimated_spend_dollars += 0.01
+            attempt_started = perf_counter()
+            request_sent = False
+            error: Exception | None = None
+            attempt_confidence: float | None = None
+            reported_confidence: float | None = None
+            raw_output = ""
+            parsed_data = None
             try:
+                self._prepare_attempt(target_model)
+                if attempt:
+                    self.total_retries += 1
+                    retried = True
+                self.calls_made += 1
+                self.requests_sent_to_provider += 1
+                self.estimated_spend_dollars += 0.01
+                request_sent = True
+                self.models_used.add(target_model)
                 raw_output = self._invoke_backend(
                     full_system, current_text, image_b64, schema_cls, model=target_model
                 )
@@ -576,77 +694,76 @@ class AICallWrapper:
                 else:
                     parsed_data = json.loads(cleaned)
 
-                raw_conf = getattr(parsed_data, "confidence", 0.75)
-                conf = float(raw_conf) if raw_conf is not None else 0.75
-                # Calibrate: model self-reported confidence must never be 1.00
-                if conf >= 1.0:
-                    conf = 0.75
-                if conf == 0.0 and attempt < 1:
-                    retried = True
-                    self.total_retries += 1
-                    current_text = (
-                        f"{user_text}\n\nYour previous response had zero confidence. "
-                        "Re-evaluate the evidence factually and return valid JSON matching schema."
-                    )
-                    continue
+                attempt_confidence, reported_confidence = _confidence_values(parsed_data)
 
                 self.successful_responses += 1
                 break
-            except (ValidationError, ValueError, json.JSONDecodeError, AICallError) as err:
-                retried = True
-                self.total_retries += 1
-                if "timeout" in str(err).lower():
+            except (
+                ValidationError, ValueError, AICallError, OllamaError, AICallBudgetExceeded,
+                TimeoutError,
+            ) as err:
+                error = err
+                cause: BaseException | None = err
+                timed_out = False
+                while cause is not None:
+                    timed_out = timed_out or isinstance(cause, TimeoutError) or any(
+                        marker in str(cause).lower() for marker in ("timeout", "timed out")
+                    )
+                    cause = cause.__cause__
+                if timed_out:
                     self.timeout_count += 1
-                if attempt < 1:
+                if attempt < 1 and request_sent and not isinstance(
+                    err, (OllamaModelUnavailable, AICallBudgetExceeded)
+                ):
                     current_text = (
-                        f"{user_text}\n\nYour previous response was invalid: {err}. "
+                        f"{user_text}\n\nYour previous response was invalid. "
                         "Return ONLY valid JSON matching the schema precisely. No commentary."
                     )
                     continue
-
                 self.total_failures += 1
-                LOGGER.warning(
-                    "Validation failed after retry for %s: %s",
-                    task_name,
-                    err,
-                )
+                LOGGER.warning("AI task %s failed: %s", task_name, type(err).__name__)
+                if isinstance(err, AICallBudgetExceeded):
+                    raise
                 raise AICallError(
-                    f"Model failed to produce valid JSON schema after retry: {err}"
+                    f"Model failed to produce valid JSON schema: {type(err).__name__}"
                 ) from err
+            finally:
+                attempt_latency = perf_counter() - attempt_started
+                latency += attempt_latency
+                self.total_inference_seconds += attempt_latency
+                if request_sent:
+                    self.per_request_latency.append(attempt_latency)
+                    self.model_init_seconds.setdefault(target_model, attempt_latency)
+                self.recorded_calls.append({
+                    "task_name": task_name, "model": target_model,
+                    "prompt_version": prompt_version,
+                    "raw_output": raw_output,
+                    "parsed_data": parsed_data if not error else {
+                        "error_type": type(error).__name__, "request_sent": request_sent,
+                        "timed_out": timed_out,
+                    },
+                    "confidence": attempt_confidence if not error else None,
+                    "retried": attempt > 0, "latency": attempt_latency, "cache_hit": 0,
+                    "final_state": "AI_ERROR" if error else "COMPLETED",
+                    "request_sent": request_sent,
+                })
 
-        latency = perf_counter() - started
-        self.per_request_latency.append(latency)
-        self.total_inference_seconds += latency
-        if target_model not in self.model_init_seconds:
-            self.model_init_seconds[target_model] = latency
+        confidence = attempt_confidence
 
-        raw_conf = getattr(parsed_data, "confidence", 0.75)
-        confidence = float(raw_conf) if raw_conf is not None else 0.75
-        if confidence >= 1.0:
-            confidence = 0.75
-
-        # Two-tier escalation if confidence < 0.75 and escalate model is configured
-        active_model = target_model
-        if confidence < 0.75 and self.escalate_model and self.escalate_model != target_model:
-            self.calls_made += 1
-            self.requests_sent_to_provider += 1
+        # Optional escalation shares the exact same deadline and attempt cap.
+        if (confidence is not None and confidence < 0.75
+                and self.escalate_model and self.escalate_model != target_model):
             try:
-                esc_res = self._invoke_backend(
-                    full_system, user_text, image_b64, schema_cls, model=self.escalate_model
+                escalated = self.ask(
+                    system, user_text, image_b64=image_b64, schema_cls=schema_cls,
+                    model_override=self.escalate_model,
+                    prompt_version=prompt_version, task_name=f"{task_name}:escalation",
                 )
-                esc_cleaned = _extract_json_text(esc_res)
-                if schema_cls:
-                    parsed_data = schema_cls.model_validate_json(esc_cleaned)
-                else:
-                    parsed_data = json.loads(esc_cleaned)
-                esc_raw_conf = getattr(parsed_data, "confidence", 0.75)
-                confidence = float(esc_raw_conf) if esc_raw_conf is not None else 0.75
-                if confidence >= 1.0:
-                    confidence = 0.75
-                raw_output = esc_res
-                active_model = self.escalate_model
-            except Exception as esc_err:
-                LOGGER.debug("Tier-2 model escalation failed: %s", esc_err)
+                parsed_data, confidence = escalated.data, escalated.confidence
+                reported_confidence = escalated.model_reported_confidence
+                raw_output, active_model = escalated.raw_output, escalated.model
+            except (AICallError, AICallBudgetExceeded):
+                LOGGER.debug("Tier-2 model escalation unavailable; retaining first assessment")
 
         self.models_used.add(active_model)
 
@@ -657,26 +774,13 @@ class AICallWrapper:
             input_hash=input_hash,
             confidence=confidence,
             created_at=datetime.now(UTC).isoformat(),
-            latency_seconds=latency,
+            latency_seconds=perf_counter() - started,
             raw_output=raw_output,
             cached=False,
             retried=retried,
+            model_reported_confidence=reported_confidence,
         )
         self._write_cache(input_hash, result)
-
-        self.recorded_calls.append(
-            {
-                "task_name": task_name,
-                "model": active_model,
-                "prompt_version": prompt_version,
-                "raw_output": raw_output,
-                "parsed_data": parsed_data,
-                "confidence": confidence,
-                "retried": retried,
-                "latency": latency,
-                "cache_hit": 0,
-            }
-        )
 
         return result
 
@@ -695,6 +799,7 @@ class AICallWrapper:
             "timeout_count": self.timeout_count,
             "summed_latency_seconds": round(self.total_inference_seconds, 3),
             "models_used": sorted(list(self.models_used)),
+            "grouped_reuse_count": self.grouped_reuse_count,
         }
 
     def persist_recorded_calls(
@@ -709,11 +814,16 @@ class AICallWrapper:
                 continue
             try:
                 parsed_data = call["parsed_data"]
-                parsed_str = (
-                    parsed_data.model_dump_json()
+                parsed_dict = (
+                    parsed_data.model_dump()
                     if hasattr(parsed_data, "model_dump_json")
-                    else json.dumps(parsed_data)
+                    else dict(parsed_data or {})
                 )
+                parsed_dict["_audit"] = {
+                    "request_sent": bool(call.get("request_sent", not call.get("cache_hit"))),
+                    "model_reported_confidence": parsed_dict.get("confidence"),
+                }
+                parsed_str = json.dumps(parsed_dict)
                 conn.execute(
                     """
                     INSERT INTO ai_runs (
@@ -728,10 +838,13 @@ class AICallWrapper:
                         call["task_name"],
                         call["model"],
                         call["prompt_version"],
-                        call["raw_output"],
+                        call["raw_output"]
+                        if getattr(self.config, "evaluation_mode", False) else None,
                         parsed_str,
                         call["confidence"],
-                        str(getattr(parsed_data, "verdict", "COMPLETED")),
+                        call.get("final_state") or str(
+                            getattr(parsed_data, "verdict", "COMPLETED")
+                        ),
                         1 if call["retried"] else 0,
                         1 if call.get("cache_hit") else 0,
                         call["latency"],

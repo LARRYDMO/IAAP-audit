@@ -3,8 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import re
+from copy import deepcopy
 from typing import Any
+from urllib.parse import urljoin
+
+from .lifecycle import get_finding_lifecycle
+from .occurrences import occurrence_identity
 
 # Match compiler-generated hash classes like svelte-xxxx, css-xxxx, etc.
 VOLATILE_CLASS_PATTERN = re.compile(
@@ -145,12 +151,9 @@ def generate_stable_finding_id(
 SHARED_ROOT_CAUSE_FAMILIES: list[set[str]] = [
     {"button-name", "input-button-name", "link-name", "link-button-clarity"},
     {"image-alt", "alt-text-quality", "input-image-alt"},
-    {"label", "label-in-name", "form-field-multiple-labels", "label-title-only"},
-    {"keyboard-reachable", "keyboard-trap"},
     {"color-contrast", "contextual-contrast"},
     {"target-size", "target-size-minimum"},
-    {"heading-order", "heading-label-quality"},
-    {"html-has-lang", "valid-lang", "html-lang-valid", "page-language"},
+    {"valid-lang", "html-lang-valid"},
 ]
 
 AUTHORITATIVE_RULES = {
@@ -172,18 +175,138 @@ def share_root_cause(
     clean_b = (rule_b or "").strip().lower()
     if clean_a == clean_b:
         return True
-    if any(clean_a in family and clean_b in family for family in SHARED_ROOT_CAUSE_FAMILIES):
-        return True
-    return bool(
-        criterion_a
-        and criterion_b
-        and criterion_a == criterion_b
-        and any((clean_a in family or clean_b in family) for family in SHARED_ROOT_CAUSE_FAMILIES)
+    # A WCAG criterion contains multiple independent failure/fix mechanisms.
+    return any(clean_a in family and clean_b in family for family in SHARED_ROOT_CAUSE_FAMILIES)
+
+
+def _details(finding: dict[str, Any]) -> dict[str, Any]:
+    detail = finding.get("detail") or {}
+    if isinstance(detail, str):
+        try:
+            detail = json.loads(detail)
+        except ValueError:
+            detail = {}
+    return detail if isinstance(detail, dict) else {}
+
+
+def _mechanism(finding: dict[str, Any]) -> str:
+    explicit = finding.get("root_cause_mechanism") or _details(finding).get("root_cause_mechanism")
+    if explicit:
+        return str(explicit)
+    rule = str(finding.get("rule_id") or finding.get("cr_rule_id") or "").lower()
+    if rule in {"button-name", "input-button-name", "link-name", "link-button-clarity"}:
+        return "missing_control_name"
+    if rule in {"image-alt", "alt-text-quality", "input-image-alt"}:
+        text = str(finding.get("title") or "") + " " + str(finding.get("description") or "")
+        if re.search(r"filename|redundant|poor|unhelpful", text, re.I):
+            return "poor_image_alt"
+        return "missing_image_alt"
+    for family in SHARED_ROOT_CAUSE_FAMILIES:
+        if rule in family:
+            return sorted(family)[0]
+    return rule
+
+
+def _root_selector(finding: dict[str, Any]) -> str:
+    return str(
+        finding.get("root_cause_selector")
+        or _details(finding).get("root_cause_selector")
+        or finding.get("selector")
+        or ""
+    ).strip()
+
+
+def _lifecycle_key(finding: dict[str, Any]) -> tuple[str, str, str]:
+    state = get_finding_lifecycle(finding)
+    return tuple(
+        state[key] for key in ("finding_status", "remediation_status", "verification_status")
     )
+
+
+def _evidence_union(*collections: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    result, seen = [], set()
+    for collection in collections:
+        for item in collection:
+            key = (
+                ("id", item["id"])
+                if item.get("id") is not None
+                else ("content", json.dumps(item, sort_keys=True, default=str))
+            )
+            if key not in seen:
+                result.append(deepcopy(item))
+                seen.add(key)
+    return result
+
+
+def _item_occurrences(finding: dict[str, Any]) -> list[dict[str, Any]]:
+    existing = finding.get("occurrences")
+    if isinstance(existing, list) and existing:
+        return deepcopy(existing)
+    urls = finding.get("affected_urls_list") or []
+    if not urls and finding.get("affected_urls"):
+        try:
+            urls = json.loads(finding["affected_urls"])
+        except (TypeError, ValueError):
+            urls = [finding["affected_urls"]]
+    if not isinstance(urls, list):
+        urls = [urls]
+    measured_url = finding.get("url") or finding.get("page_url") or ""
+    # Historical affected URLs may include uninspected template siblings. Keep
+    # their coverage list, but only the measured location becomes an occurrence.
+    return [
+        {
+            "page_url": measured_url,
+            "selector": finding.get("selector") or "",
+            "root_cause_selector": _root_selector(finding),
+            "public_id": finding.get("public_id") or str(finding.get("id") or ""),
+            "finding_id": finding.get("id"),
+            "page_id": finding.get("page_id"),
+            "rule_id": finding.get("rule_id"),
+            "criterion": finding.get("wcag_criterion"),
+            "html": finding.get("dom_snippet") or finding.get("before_code") or "",
+            "evidence": deepcopy(finding.get("evidence") or []),
+            "recommendation": finding.get("recommendation"),
+            **get_finding_lifecycle(finding),
+            "legacy_affected_urls": urls,
+        }
+    ]
+
+
+def _combine_occurrences(
+    occurrences: list[dict[str, Any]],
+    *,
+    same_element: bool = False,
+) -> list[dict[str, Any]]:
+    locations: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for raw in occurrences:
+        occurrence = deepcopy(raw)
+        url = str(occurrence.get("page_url") or occurrence.get("url") or "")
+        key = occurrence_identity(occurrence, same_element=same_element)
+        if key not in locations:
+            occurrence["page_url"] = url
+            occurrence["observations"] = deepcopy(raw.get("observations") or [raw])
+            occurrence["selectors"] = sorted(
+                set(raw.get("selectors") or [str(raw.get("selector") or "")])
+            )
+            locations[key] = occurrence
+        else:
+            retained = locations[key]
+            retained["observations"].extend(deepcopy(raw.get("observations") or [raw]))
+            retained["evidence"] = _evidence_union(
+                retained.get("evidence") or [], raw.get("evidence") or []
+            )
+            retained["selectors"] = sorted(
+                set(
+                    retained["selectors"]
+                    + (raw.get("selectors") or [str(raw.get("selector") or "")])
+                )
+            )
+    return list(locations.values())
 
 
 def merge_same_element_duplicates(findings: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Merge findings that point to the same element hierarchy and share root cause."""
+    findings = deepcopy(findings)
     if len(findings) <= 1:
         return findings
 
@@ -203,46 +326,23 @@ def merge_same_element_duplicates(findings: list[dict[str, Any]]) -> list[dict[s
         for item in items:
             sel = str(item.get("selector") or "").strip()
             item_rule = str(item.get("rule_id") or "").strip()
-            item_dom = str(item.get("dom_snippet") or "").strip()
             is_dup = False
 
             for prev in retained:
                 prev_sel = str(prev.get("selector") or "").strip()
                 prev_rule = str(prev.get("rule_id") or "").strip()
-                prev_dom = str(prev.get("dom_snippet") or "").strip()
 
-                if not share_root_cause(
-                    item_rule,
-                    prev_rule,
-                    str(item.get("wcag_criterion") or ""),
-                    str(prev.get("wcag_criterion") or ""),
+                if _mechanism(item) != _mechanism(prev) or _lifecycle_key(item) != _lifecycle_key(
+                    prev
                 ):
                     continue
 
-                item_id = re.search(r"#([\w-]+)", sel) or re.search(
-                    r"\bid=[\"']([^\"']+)[\"']", item_dom, re.IGNORECASE
-                )
-                prev_id = re.search(r"#([\w-]+)", prev_sel) or re.search(
-                    r"\bid=[\"']([^\"']+)[\"']", prev_dom, re.IGNORECASE
-                )
-                norm_sel = normalize_selector(sel)
-                norm_prev_sel = normalize_selector(prev_sel)
-                normalized_item_dom = re.sub(
-                    r"\sdata-a11y-findex=[\"'][^\"']*[\"']", "", item_dom, flags=re.I
-                )
-                normalized_prev_dom = re.sub(
-                    r"\sdata-a11y-findex=[\"'][^\"']*[\"']", "", prev_dom, flags=re.I
-                )
-                normalized_item_dom = re.sub(r"\s+", " ", normalized_item_dom).strip().lower()
-                normalized_prev_dom = re.sub(r"\s+", " ", normalized_prev_dom).strip().lower()
-                same_element = (
-                    (bool(sel and prev_sel) and sel == prev_sel)
-                    or (bool(norm_sel and norm_prev_sel) and norm_sel == norm_prev_sel)
-                    or (bool(item_id and prev_id) and item_id.group(1) == prev_id.group(1))
-                    or (
-                        bool(normalized_item_dom and normalized_prev_dom)
-                        and normalized_item_dom == normalized_prev_dom
-                    )
+                root_sel, prev_root_sel = _root_selector(item), _root_selector(prev)
+                # nth/index normalization is for shared components across pages,
+                # never proof that distinct nodes on one page are the same node.
+                same_element = bool(root_sel and root_sel == prev_root_sel) and not re.fullmatch(
+                    r"[\w-]+",
+                    root_sel,
                 )
 
                 if not same_element:
@@ -256,10 +356,12 @@ def merge_same_element_duplicates(findings: list[dict[str, Any]]) -> list[dict[s
                         continue
 
                 # Merge item into prev
-                count_item = int(item.get("occurrence_count") or 1)
-                count_prev = int(prev.get("occurrence_count") or 1)
+                prev["occurrences"] = _combine_occurrences(
+                    _item_occurrences(prev) + _item_occurrences(item),
+                    same_element=True,
+                )
                 # These reports describe the same underlying element occurrence.
-                prev["occurrence_count"] = max(count_prev, count_item)
+                prev["occurrence_count"] = len(prev["occurrences"])
 
                 checks = prev.setdefault("related_checks", [])
                 if not checks:
@@ -285,14 +387,9 @@ def merge_same_element_duplicates(findings: list[dict[str, Any]]) -> list[dict[s
                         "evidence": item.get("evidence", []),
                     }
                 )
-                all_evidence = list(prev.get("evidence", []))
-                known_evidence_ids = {entry.get("id") for entry in all_evidence}
-                all_evidence.extend(
-                    entry
-                    for entry in item.get("evidence", [])
-                    if entry.get("id") not in known_evidence_ids
+                prev["evidence"] = _evidence_union(
+                    prev.get("evidence") or [], item.get("evidence") or []
                 )
-                prev["evidence"] = all_evidence
 
                 # Track merged rule IDs
                 existing_rules = prev.get("merged_rules") or [prev_rule]
@@ -339,43 +436,45 @@ def merge_same_element_duplicates(findings: list[dict[str, Any]]) -> list[dict[s
 
 def extract_element_root_cause_key(finding: dict[str, Any]) -> str:
     """Extract a canonical cross-page root cause key for grouping identical defects."""
-    rule_id = str(finding.get("rule_id") or finding.get("cr_rule_id") or "").strip().lower()
-    for family in SHARED_ROOT_CAUSE_FAMILIES:
-        if rule_id in family:
-            rule_id = sorted(family)[0]
-            break
-
-    sel = str(finding.get("selector") or "").strip()
+    mechanism = _mechanism(finding)
+    sel = _root_selector(finding)
     norm_sel = normalize_selector(sel)
+    state_key = "::".join(_lifecycle_key(finding))
+    explicit_selector = finding.get("root_cause_selector") or _details(finding).get(
+        "root_cause_selector"
+    )
+    prefix = f"{mechanism}::{state_key}"
+    if explicit_selector:
+        return f"{prefix}::component::{norm_sel}"
     snippet = str(
         finding.get("dom_snippet") or finding.get("html") or finding.get("before_code") or ""
     )
 
-    # 1. Image elements with src
+    # Keep full resource identity; identical basenames can be unrelated assets.
     src_m = re.search(r'src=["\']([^"\']+)["\']', snippet, re.IGNORECASE)
     if src_m:
         src_path = src_m.group(1).split("?")[0].split("#")[0].strip()
-        src_clean = src_path.rstrip("/").split("/")[-1] if "/" in src_path else src_path
-        return f"{rule_id}::img::{src_clean.lower()}"
+        page_url = str(finding.get("url") or finding.get("page_url") or "")
+        resource = urljoin(page_url, src_path)
+        return f"{prefix}::img::{resource}::{norm_sel}"
 
     # 2. Interactive controls with destination (links)
     href_m = re.search(r'href=["\']([^"\']+)["\']', snippet, re.IGNORECASE)
-    if href_m and rule_id in {"link-name", "link-button-clarity"}:
+    if href_m and mechanism == "missing_control_name":
         href_path = href_m.group(1).split("?")[0].split("#")[0].strip()
-        href_clean = href_path.rstrip("/").split("/")[-1] if "/" in href_path else href_path
-        return f"{rule_id}::link::{href_clean.lower()}"
+        resource = urljoin(str(finding.get("url") or finding.get("page_url") or ""), href_path)
+        return f"{prefix}::link::{resource}::{norm_sel}"
 
     # 3. Explicit ID if present in selector or snippet
-    id_m = re.search(r"#([a-zA-Z0-9_-]+)", sel) or re.search(
-        r'\bid=["\']([^"\']+)["\']', snippet, re.IGNORECASE
-    )
+    # Match IDs on the actual selected element, not an ancestor container.
+    id_m = re.search(r"#([a-zA-Z0-9_-]+)", re.split(r"\s+|>", sel)[-1])
     if id_m:
-        return f"{rule_id}::id::{id_m.group(1).lower()}"
+        return f"{prefix}::id::{id_m.group(1)}"
 
     # 4. Fallback to tag + clean normalized selector
     tag_m = re.search(r"<([a-zA-Z0-9_-]+)", snippet)
     tag = tag_m.group(1).lower() if tag_m else "elem"
-    return f"{rule_id}::{tag}::{norm_sel}"
+    return f"{prefix}::{tag}::{norm_sel}"
 
 
 def group_findings_by_root_cause(
@@ -387,9 +486,6 @@ def group_findings_by_root_cause(
     card with representative evidence, while preserving every affected URL, selector, and
     occurrence detail in occurrences and the companion JSON artifact.
     """
-    if len(findings) <= 1:
-        return findings
-
     groups: dict[str, list[dict[str, Any]]] = {}
     for f in findings:
         key = extract_element_root_cause_key(f)
@@ -400,23 +496,6 @@ def group_findings_by_root_cause(
     sev_order = {"CRITICAL": 1, "HIGH": 2, "MEDIUM": 3, "LOW": 4}
 
     for _key, group in groups.items():
-        if len(group) == 1:
-            item = group[0]
-            if not item.get("occurrences"):
-                item["occurrences"] = [
-                    {
-                        "page_url": item.get("url") or item.get("page_url") or "",
-                        "selector": item.get("selector") or "",
-                        "public_id": item.get("public_id") or str(item.get("id") or ""),
-                        "evidence_id": item.get("id"),
-                    }
-                ]
-            item["occurrence_count"] = int(
-                item.get("occurrence_count") or len(item["occurrences"]) or 1
-            )
-            consolidated.append(item)
-            continue
-
         # Choose the best representative finding (one with screenshots or longest snippet)
         best = group[0]
         best_score = -1
@@ -434,45 +513,63 @@ def group_findings_by_root_cause(
                 best_score = score
                 best = item
 
-        canonical = dict(best)
+        canonical = deepcopy(best)
 
         # Aggregate occurrence details
         occurrences: list[dict[str, Any]] = []
         affected_urls: set[str] = set()
         related_ids: list[str] = []
-        total_ev_count = 0
+        all_evidence: list[dict[str, Any]] = []
+        related_checks: list[dict[str, Any]] = []
 
         for item in group:
-            url = str(item.get("url") or item.get("page_url") or "")
-            if url:
-                affected_urls.add(url)
             pid = str(item.get("public_id") or item.get("id") or "")
             if pid and pid not in related_ids:
                 related_ids.append(pid)
-            item_ev_len = len(item.get("evidence") or [])
-            total_ev_count += int(item.get("total_evidence_count") or item_ev_len)
+            occurrences.extend(_item_occurrences(item))
+            all_evidence = _evidence_union(
+                all_evidence,
+                item.get("all_evidence") or [],
+                item.get("evidence") or [],
+            )
+            related_checks.extend(deepcopy(item.get("related_checks") or []))
 
-            # If item already had occurrences, unpack them
-            existing_occs = item.get("occurrences")
-            if existing_occs and isinstance(existing_occs, list):
-                occurrences.extend(existing_occs)
-            else:
-                occurrences.append(
-                    {
-                        "page_url": url,
-                        "selector": item.get("selector") or "",
-                        "public_id": pid,
-                        "evidence_id": item.get("id"),
-                    }
-                )
+        occurrences = _combine_occurrences(occurrences)
+        for occurrence in occurrences:
+            if occurrence.get("page_url"):
+                affected_urls.add(str(occurrence["page_url"]))
+            all_evidence = _evidence_union(all_evidence, occurrence.get("evidence") or [])
 
         canonical["occurrences"] = occurrences
         canonical["occurrence_count"] = len(occurrences)
         canonical["affected_urls_list"] = sorted(affected_urls)
         canonical["related_finding_ids"] = related_ids
-        canonical_ev_len = len(canonical.get("evidence") or [])
-        canonical["total_evidence_count"] = max(total_ev_count, canonical_ev_len)
-        canonical["is_root_cause_group"] = True
+        canonical["all_evidence"] = all_evidence
+        canonical["total_evidence_count"] = len(all_evidence)
+        canonical["related_checks"] = related_checks
+        canonical["is_root_cause_group"] = len(group) > 1 or len(occurrences) > 1
+        canonical["root_cause_mechanism"] = _mechanism(best)
+        canonical["affected_selectors"] = sorted(
+            {
+                selector
+                for occurrence in occurrences
+                for selector in occurrence.get("selectors", [])
+                if selector
+            }
+        )
+        canonical["page_count"] = len(
+            {
+                f"page:{occurrence['page_id']}"
+                if occurrence.get("page_id") is not None
+                else str(occurrence.get("page_url") or "")
+                for occurrence in occurrences
+            }
+            - {""}
+        )
+        canonical["unique_display_url_count"] = len(affected_urls)
+        canonical["reported_occurrence_count"] = sum(
+            int(item.get("occurrence_count") or 1) for item in group
+        )
 
         # Keep representative evidence (max 1 screenshot crop, max 2 text items)
         ev_items = list(canonical.get("evidence") or [])
@@ -490,7 +587,11 @@ def group_findings_by_root_cause(
             elif not is_img and len(clean_ev) < 3:
                 # Omit raw JSON blobs from check_detail
                 txt = str(ev.get("content") or "")
-                if not (txt.startswith("{") and len(txt) > 80):
+                if not (
+                    ev.get("evidence_type") == "check_detail"
+                    and txt.lstrip().startswith("{")
+                    and len(txt) > 80
+                ):
                     clean_ev.append(ev)
         canonical["evidence"] = clean_ev
 

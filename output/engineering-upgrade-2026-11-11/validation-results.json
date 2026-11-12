@@ -1,0 +1,168 @@
+{
+  "baseline": {
+    "total": 571,
+    "passed": 563,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 8,
+    "executed": 563
+  },
+  "final": {
+    "total": 885,
+    "passed": 877,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 8,
+    "executed": 877
+  },
+  "net_added_cases": 314,
+  "new_exact_keys_including_renames": 318,
+  "removed_or_renamed_baseline_keys": [
+    [
+      "tests.test_evidence_preflight_and_vision",
+      "test_image_confidence_is_required_in_model_output"
+    ],
+    [
+      "tests.test_image_pipeline_and_ai_cache",
+      "test_confidence_calibration_no_verdict_shows_1_00"
+    ],
+    [
+      "tests.test_image_pipeline_and_ai_cache",
+      "test_image_cache_key_uses_stable_task_context_not_model_or_page_text"
+    ],
+    [
+      "tests.test_image_pipeline_and_ai_cache",
+      "test_prompt_version_bumped_to_v3"
+    ]
+  ],
+  "browser_integration": {
+    "total": 207,
+    "passed": 205,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 2,
+    "executed": 205
+  },
+  "new_browser_regressions": {
+    "total": 134,
+    "passed": 134,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "executed": 134
+  },
+  "missing_browser_inventory_keys": [],
+  "skipped": [
+    {
+      "classname": "tests.test_element_rubric_and_unique_selectors",
+      "name": "test_unique_selector_generation_resolves_to_exactly_one_element",
+      "reason": "Scan 84 HTML page not found"
+    },
+    {
+      "classname": "tests.test_journey_scope",
+      "name": "test_arvesta_scan_acceptance",
+      "reason": "Scan 278 not found in data/a11y_audit.db"
+    },
+    {
+      "classname": "tests.test_pdf_shrink",
+      "name": "test_scan_53_pdf_has_fewer_than_150_pages",
+      "reason": "Scan 53 not found in data/a11y_audit.db"
+    },
+    {
+      "classname": "tests.test_reference_audit",
+      "name": "test_load_reference_audit_neo_group",
+      "reason": "Optional Neo Group reference register is unavailable: no matching data/reference_audit_*.json artifact"
+    },
+    {
+      "classname": "tests.test_reference_audit",
+      "name": "test_reference_audit_rendered_in_html",
+      "reason": "Optional Neo Group reference register is unavailable: no matching data/reference_audit_*.json artifact"
+    },
+    {
+      "classname": "tests.test_remediation_acceptance",
+      "name": "test_regression_scan7_canonical_metrics_and_report_reconciliation",
+      "reason": "Optional historical Scan #7 is absent from data/a11y_audit.db"
+    },
+    {
+      "classname": "tests.test_rule_remediation_templates",
+      "name": "test_playwright_validation_of_the_six_scan84_fixes",
+      "reason": "Scan 84 HTML page not found"
+    },
+    {
+      "classname": "tests.test_universal_quality_gate",
+      "name": "test_generated_pdf_report_contains_zero_placeholders",
+      "reason": "Fresh scan PDF report not generated yet"
+    }
+  ],
+  "pipeline": [
+    {
+      "check": "final-pipeline",
+      "command": [
+        "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+        "scripts/check_project.py"
+      ],
+      "exit_code": 0,
+      "seconds": 839.8
+    },
+    {
+      "check": "wcag-source-check",
+      "command": [
+        "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+        "scripts/check_wcag_anchors.py"
+      ],
+      "exit_code": 0,
+      "seconds": 1.11
+    },
+    {
+      "check": "dependency-check",
+      "command": [
+        "C:\\Users\\Leroy Dmonte\\.local\\bin\\uv.exe",
+        "pip",
+        "check",
+        "--python",
+        "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.22
+    },
+    {
+      "check": "compile-check",
+      "command": [
+        "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+        "-m",
+        "compileall",
+        "-q",
+        "src",
+        "scripts",
+        "tool"
+      ],
+      "exit_code": 0,
+      "seconds": 0.95
+    },
+    {
+      "check": "patch-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 1.33
+    }
+  ],
+  "source_unchanged_during_final_pipeline": true,
+  "live_and_deterministic_source_checks": {
+    "release-deterministic": {
+      "completed": true,
+      "recorded_files": 85,
+      "matches_final_pipeline": true
+    },
+    "live-neo-release": {
+      "completed": true,
+      "recorded_files": 85,
+      "matches_final_pipeline": true
+    }
+  },
+  "browser_definition": "Parametrized pytest cases using actual Chromium through their test, fixture, local scan/discovery, or saved-snapshot preview path. Mocked scan/crawl contexts are excluded. This is a conservative explicit subset, not every kind of integration test.",
+  "accuracy_disclosure": "Contract/browser regressions are not an independently reviewed field precision/recall measurement."
+}

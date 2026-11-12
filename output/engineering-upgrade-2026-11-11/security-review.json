@@ -1,0 +1,502 @@
+{
+  "review_date": "2026-11-12",
+  "review_type": "Targeted source and regression-evidence review; not a penetration test",
+  "scope": [
+    "Authorization and SSRF boundaries",
+    "PDF and image resource downloads",
+    "Report HTML, privacy and CSV exports",
+    "SQL, command execution, paths and temporary files",
+    "Browser permissions and remediation previews",
+    "Untrusted AI output and resource budgets"
+  ],
+  "source_change_status": "Final validation completed with unchanged source; both completed release-run hashmaps contain 85 Python/report-template files and match the final full-pipeline source snapshot.",
+  "live_evidence_scope": {
+    "superseded_ten_page_live_run": {
+      "directory": "output/engineering-upgrade-2026-11-11/live-neo-verified",
+      "manifest": "live-neo-verified/run_manifest.json",
+      "outcome": "COMPLETED",
+      "source_unchanged": true,
+      "seeded_cache_entries": 0,
+      "cache_scope": "Empty decision cache; no prior checks, findings, evidence or decisions copied",
+      "scope": "Same ten approved URLs as the earlier Nov11 run, without additional crawl depth",
+      "exit_evidence": "run_final_live_validation.exit.json",
+      "process_exit_code": 0,
+      "wrapper_seconds": 597.76,
+      "profile_total_seconds": 593.35,
+      "ai_budget_seconds": 90,
+      "max_inference_calls": 20,
+      "interpretation": "Completed against its then-frozen source, before ACC31 opaque-link identity and ACC32 report scope/reproduction/crop disclosure corrections. Retained as superseded evidence, not current-release completion evidence."
+    },
+    "current_release_ten_page_run": {
+      "directory": "output/engineering-upgrade-2026-11-11/live-neo-release",
+      "manifest": "live-neo-release/run_manifest.json",
+      "outcome": "COMPLETED",
+      "process_exit_code": 0,
+      "exit_evidence": "run_release_live_validation.exit.json",
+      "wrapper_seconds": 705.67,
+      "profile_total_seconds": 700.04,
+      "source_unchanged": true,
+      "source_snapshot_files_independently_checked": 85,
+      "current_source_matches_recorded_hashes": true,
+      "seeded_cache_entries": 0,
+      "scope": "Same ten URLs actually inspected by the first Nov11 run; no added crawl depth",
+      "comparison_limit": "Different AI budget and cache state; no paired speed/precision claim against either prior run or Scan294",
+      "ai_budget_seconds": 90,
+      "max_inference_calls": 20,
+      "ai_execution": {
+        "persisted_records": 120,
+        "cache_lookups": 119,
+        "cache_hits": 0,
+        "requests_sent": 4,
+        "successful_responses": 3,
+        "failed_sent_attempts": 1,
+        "blocked_without_request": 116,
+        "timeout_count": 1,
+        "retried_requests": 0,
+        "actual_sent_requests_by_model": {
+          "gemma4:e2b-it-qat": 4
+        },
+        "summed_sent_attempt_latency_seconds": 79.787,
+        "mean_sent_attempt_latency_seconds": 19.947,
+        "ai_stage_wall_seconds": 112.8,
+        "suggestions_generated": 2,
+        "suggestions_displayed": 2,
+        "triage_resolution_scope": "Triage disposition only; zero source repairs claimed",
+        "timing_disclosure": "Stage wall time includes activities beyond sent attempt latency and exceeded the configured 90-second new-attempt budget. Budget-exhausted operations were blocked without provider requests; this is not evidence that all AI candidates were analyzed or that total stage wall time was capped at 90 seconds.",
+        "legacy_models_used_display": "gemma4:e2b-it-qat, qwen2.5:7b",
+        "model_provenance_disclosure": "The legacy models_used display includes model tags on configured or budget-blocked operations. Persisted request_sent metadata proves that all four actual provider requests in live-neo-release were sent to gemma4:e2b-it-qat. No Qwen request was sent in this ten-page release run. Separate synthetic Qwen text smoke evidence is independent and is not counted as a live-release provider request or an accuracy measurement."
+      },
+      "accounting": {
+        "criterion_count": 55,
+        "criterion_outcomes": {
+          "NEEDS_REVIEW": 9,
+          "NOT_APPLICABLE": 9,
+          "PASS": 32,
+          "FAIL": 4,
+          "NOT_TESTED": 1
+        },
+        "executed_criteria": 54,
+        "not_executed_criteria": 1,
+        "element_check_outcomes": {
+          "FAIL": 52,
+          "NEEDS_REVIEW": 638,
+          "NOT_APPLICABLE": 451,
+          "NOT_TESTED": 20,
+          "PASS": 1044,
+          "INCONCLUSIVE": 0,
+          "ERROR": 0,
+          "SKIPPED": 0,
+          "AI_ERROR": 0
+        },
+        "element_check_total": 2205,
+        "unique_root_cause_issues": 5,
+        "open_issues": 5,
+        "occurrences": 16,
+        "inconclusive_items": 19,
+        "manual_review_tasks": 0,
+        "review_tasks": 19
+      },
+      "lifecycle_counts": {
+        "finding_status": {
+          "OPEN": 4,
+          "NEEDS_REVIEW": 1
+        },
+        "remediation_status": {
+          "SUGGESTED": 4,
+          "NOT_STARTED": 1
+        },
+        "verification_status": {
+          "NOT_VERIFIED": 5
+        }
+      },
+      "url_counts": {
+        "SKIPPED": 37,
+        "INSPECTED": 10
+      },
+      "url_total": 47,
+      "image_counts": {
+        "CAPTURED": 88,
+        "FAILED": 2,
+        "NOT_APPLICABLE": 66,
+        "SKIPPED": 5,
+        "TIMEOUT": 0,
+        "UNSUPPORTED": 7
+      },
+      "image_total": 168,
+      "document_stages": {
+        "total": 0,
+        "fetched": 0,
+        "failed_fetch": 0,
+        "parsed": 0,
+        "parse_failed": 0,
+        "checks_completed": 0,
+        "partially_tested": 0,
+        "not_tested": 0
+      },
+      "artifact_qa": {
+        "artifact": "live-artifact-qa.json",
+        "all_passed": true,
+        "checks_passed": 28,
+        "pdf_pages": 31,
+        "disclosure": "Text, structure tags and outline do not establish PDF/UA conformance."
+      },
+      "targeted_public_export_check": {
+        "credential_in_http_url_matches": 0,
+        "signed_or_token_query_matches": 0,
+        "authorization_header_matches": 0,
+        "private_windows_path_matches": 0,
+        "private_unix_path_matches": 0,
+        "files_checked": [
+          "report.html",
+          "report.json",
+          "report.pdf",
+          "jira_export.csv",
+          "report.jira.csv",
+          "findings_appendix_1.json",
+          "url_inventory_1.json",
+          "logs/scan_1/issues_and_fixes.csv",
+          "logs/scan_1/issues_and_fixes.json"
+        ],
+        "method": "Read-only text/JSON/CSV checks and extracted PDF text; Windows-drive patterns exclude HTTP URL syntax.",
+        "limitation": "Zero targeted matches do not establish absence of all secret formats, personal data or image-embedded information."
+      },
+      "interpretation": "Current-source end-to-end evidence for the approved ten URLs with empty decision cache. Not a hostile-input penetration test, an accuracy measurement, full AI review coverage or a paired speed comparison."
+    },
+    "current_release_deterministic_run": {
+      "manifest": "release-deterministic/run_manifest.json",
+      "outcome": "COMPLETED",
+      "target": "https://www.neo.group/",
+      "scope": "One inspected page with AI disabled; not equivalent to a ten-page AI run",
+      "exit_evidence": "run_release_deterministic_validation.exit.json",
+      "process_exit_code": 0,
+      "wrapper_seconds": 73.73,
+      "profile_total_seconds": 72.52,
+      "manifest_checks_passed": 7,
+      "source_unchanged": true,
+      "source_snapshot_files_independently_checked": 85,
+      "current_source_matches_recorded_hashes": true,
+      "ai_requests_sent": 0,
+      "persisted_ai_runs": 0,
+      "artifact_validation": "validate_release_deterministic_artifacts.exit.json: exit 0; exported PDF text/tags, criterion accounting and no-inference/no-source-verification-claim checks passed",
+      "mailto_finding": {
+        "finding_id": 2,
+        "selector": "a[href=\"mailto:hello@neo.group\"]",
+        "saved_snapshot_exact_href_match_count": 1,
+        "before_code_preserves_mailto": true,
+        "after_css_targets_same_mailto_link": true,
+        "temporary_preview_status": "PASS",
+        "verification_scope": "browser_snapshot_preview",
+        "source_applied": false,
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "deterministic_check_result": "FAIL",
+        "interpretation": "The temporary saved-snapshot underline preview passed. This does not claim website source implementation or fresh source verification."
+      },
+      "targeted_public_export_check": {
+        "files_checked": [
+          "report.html",
+          "report.json",
+          "report.pdf",
+          "jira_export.csv",
+          "report.jira.csv",
+          "findings_appendix_1.json",
+          "url_inventory_1.json",
+          "logs/scan_1/issues_and_fixes.json",
+          "logs/scan_1/issues_and_fixes.csv"
+        ],
+        "credential_in_http_url_matches": 0,
+        "signed_or_token_query_matches": 0,
+        "authorization_header_matches": 0,
+        "private_windows_path_matches": 0,
+        "private_unix_path_matches": 0,
+        "method": "Read-only text/JSON/CSV checks and extracted PDF text; Windows-drive patterns distinguish drive paths from https:// URL syntax",
+        "limitation": "Targeted zero-match checks do not prove absence of every secret format, private information or image-embedded personal data."
+      }
+    },
+    "post_presentation_fix_scope": [
+      {
+        "id": "ACC31",
+        "description": "Preserve safe mailto/tel schemes in redacted markup, selectors and advice while removing query/fragment details.",
+        "evidence": "Current-release deterministic DB, public card and saved-snapshot preview now agree on the mailto target; focused opaque-link tests also cover tel and privacy."
+      },
+      {
+        "id": "ACC32",
+        "description": "Use recorded cross-page scope and reproduction locations, disclose crop qualification reasons, and avoid invented contrast/focus reproduction facts.",
+        "evidence_scope": "Included in the frozen source of completed release-deterministic and live-neo-release runs. Current live-artifact-qa.json verifies recorded cross-page reference scope/count, reproduction guidance and printed crop reason disclosure."
+      }
+    ],
+    "preserved_earlier_runs": [
+      {
+        "manifest": "live-neo-final/run_manifest.json",
+        "outcome": "FAILED",
+        "interpretation": "Preserved mixed-module-import failure during export after source changed while that process was running; excluded from final-source success evidence."
+      },
+      {
+        "manifest": "live-neo-complete/run_manifest.json",
+        "outcome": "COMPLETED",
+        "seeded_cache_entries": 8,
+        "interpretation": "Superseded by live-neo-verified after later packet facts, label/remediation and selector corrections; retained as earlier-run evidence only."
+      },
+      {
+        "manifest": "live-neo-ai/run_manifest.json",
+        "outcome": "COMPLETED",
+        "interpretation": "Earlier implementation run, retained without treating it as validation of subsequent source changes."
+      }
+    ],
+    "final_transport_evidence": "Mocked bounded-transport/local-pixel regressions plus completed current-source approved-site ten-page AI and one-page deterministic execution. These runs did not exercise document downloads (zero documents) or prove every rejection/attacker-controlled branch.",
+    "full_pipeline_status": "COMPLETED: all five final wrapper checks exited 0. Final pytest collected 885 cases: 877 passed, eight skipped, zero failures/errors in 838.12 seconds. No final validation checks remain pending.",
+    "review_network_activity": "No public website, model-service or penetration-testing requests were made by this review.",
+    "final_validation_evidence": {
+      "artifact": "validation-results.json",
+      "pytest": {
+        "total": 885,
+        "passed": 877,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 8,
+        "executed": 877,
+        "seconds": 838.12
+      },
+      "checks": [
+        {
+          "check": "final-pipeline",
+          "exit_code": 0,
+          "seconds": 839.8
+        },
+        {
+          "check": "wcag-source-check",
+          "exit_code": 0,
+          "seconds": 1.11
+        },
+        {
+          "check": "dependency-check",
+          "exit_code": 0,
+          "seconds": 0.22
+        },
+        {
+          "check": "compile-check",
+          "exit_code": 0,
+          "seconds": 0.95
+        },
+        {
+          "check": "patch-check",
+          "exit_code": 0,
+          "seconds": 1.33
+        }
+      ],
+      "pipeline_source_unchanged": true,
+      "release_source_hashmaps": {
+        "release-deterministic": {
+          "completed": true,
+          "recorded_files": 85,
+          "matches_final_pipeline": true
+        },
+        "live-neo-release": {
+          "completed": true,
+          "recorded_files": 85,
+          "matches_final_pipeline": true
+        }
+      },
+      "browser_integration": {
+        "total": 207,
+        "passed": 205,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 2,
+        "executed": 205
+      },
+      "new_browser_regressions": {
+        "total": 134,
+        "passed": 134,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "executed": 134
+      },
+      "browser_definition": "Parametrized pytest cases using actual Chromium through their test, fixture, local scan/discovery, or saved-snapshot preview path. Mocked scan/crawl contexts are excluded. This is a conservative explicit subset, not every kind of integration test.",
+      "disclosure": "Contract/browser regressions are not an independently reviewed field precision/recall measurement."
+    }
+  },
+  "verified_protections": [
+    {
+      "control": "Authorized HTTP(S) destinations and public-address DNS checks",
+      "source": [
+        "src/a11y_audit/safety.py:43",
+        "src/a11y_audit/safety.py:52",
+        "src/a11y_audit/safety.py:81"
+      ],
+      "evidence": [
+        "tests/test_safety.py"
+      ],
+      "limits": "Authorization includes subdomains. Validation is not a network sandbox or connected-address pin."
+    },
+    {
+      "control": "Direct PDF and image downloads use explicit redirect handling and revalidate each hop before requesting it",
+      "source": [
+        "src/a11y_audit/crawler/safe_fetch.py:62",
+        "src/a11y_audit/checks/pdf_checker.py:890",
+        "src/a11y_audit/crawler/render_quality.py:273",
+        "src/a11y_audit/evidence/image.py:156"
+      ],
+      "details": "Streaming byte limits, elapsed deadline and socket timeout, redirect limit, response-length checks, type checks, PDF magic, cookie-jar scoping and sanitized failures. Legacy PDF path now uses 50 MiB/10 s; direct image fetch uses 10 MiB/5 s. Local data/blob/canvas/screenshot image paths remain available.",
+      "evidence": [
+        "tests/test_safe_document_fetch.py",
+        "tests/test_evidence_network_safety.py"
+      ]
+    },
+    {
+      "control": "Report HTML escapes untrusted fields and exports cross a shared privacy boundary",
+      "source": [
+        "src/a11y_audit/report/builder.py:78",
+        "src/a11y_audit/report/privacy.py:97"
+      ],
+      "details": "Jinja autoescape is enabled. Public copies redact credential keys, userinfo, query strings, authorization headers, local paths and stored input values; internal evidence is retained.",
+      "source_reviewed_regressions": [
+        "tests/test_accuracy_report_contract.py::test_report_redacts_nested_json_input_values_headers_and_cross_platform_paths",
+        "tests/test_accuracy_report_contract.py::test_password_markup_cannot_bypass_redaction_with_quoted_brackets_or_data_type",
+        "tests/test_issue_log.py::test_issue_log_redacts_url_secrets_in_all_exported_fields_without_mutating_database"
+      ],
+      "limits": "These tests were inspected, not rerun during this review. Image content and every possible free-text secret format cannot be proven redacted by string filtering."
+    },
+    {
+      "control": "PDF rendering and production remediation previews isolate saved untrusted HTML",
+      "source": [
+        "src/a11y_audit/report/builder.py:3553",
+        "src/a11y_audit/remediation/templates.py:2308"
+      ],
+      "details": "JavaScript disabled, service workers blocked, network requests aborted; remediation uses a fresh offline context per finding and saved snapshots rather than modifying website source.",
+      "source_reviewed_regressions": [
+        "tests/test_remediation_preview_isolation.py::test_each_finding_uses_original_snapshot_without_scripts_or_network"
+      ]
+    },
+    {
+      "control": "SQL values are bound in the reviewed repositories, lifecycle and report paths",
+      "details": "Dynamic SQL reviewed here generates placeholders or uses fixed schema-column/savepoint names. No untrusted SQL interpolation or operating-system shell invocation was found in the inspected runtime paths.",
+      "source_reviewed_regressions": [
+        "tests/test_finding_lifecycle.py::test_legacy_migration_is_idempotent_and_preserves_links_and_evidence"
+      ],
+      "limits": "Targeted review is not a formal proof covering every future query or plugin."
+    },
+    {
+      "control": "Downloaded artifact names use internal IDs or hashes and issue-log writes use temporary files plus atomic replacement",
+      "source": [
+        "src/a11y_audit/crawler/render_quality.py:273",
+        "src/a11y_audit/evidence/inventory.py:156",
+        "src/a11y_audit/report/issue_log.py:177"
+      ],
+      "details": "Remote filenames are not used as filesystem paths in the reviewed capture/download writers. Operator-selected output paths and existing database evidence paths remain trusted inputs."
+    },
+    {
+      "control": "AI attempts are schema constrained, grounded to supplied evidence references and bounded by call/time budgets",
+      "source": [
+        "src/a11y_audit/ai/call_wrapper.py:93",
+        "src/a11y_audit/ai/call_wrapper.py:254",
+        "src/a11y_audit/ai/call_wrapper.py:693",
+        "src/a11y_audit/ai/schemas.py:109"
+      ],
+      "details": "Invalid/out-of-range/nonfinite confidence is rejected, missing/1.0 effective confidence remains unavailable, deterministic failure evidence survives model failure, unavailable models short-circuit and raw response persistence requires evaluation mode.",
+      "evidence": [
+        "tests/test_ai_runtime_reliability.py"
+      ],
+      "limits": "Schema/evidence-reference checks do not establish semantic accuracy or resistance to every prompt-injection attempt."
+    }
+  ],
+  "resolved_findings": [
+    {
+      "id": "SEC-CSV-FORMULAS",
+      "severity": "medium",
+      "status": "Resolved by the root agent after this review",
+      "source": [
+        "src/a11y_audit/report/privacy.py:15",
+        "src/a11y_audit/report/builder.py:2131",
+        "src/a11y_audit/report/issue_log.py:194"
+      ],
+      "finding": "The Jira CSV writer previously lacked the formula-prefix neutralization already present in issue-log CSV.",
+      "resolution": "Both exporters now use shared safe_csv_cell processing for all cells. Jira export also applies the public-data privacy boundary and its unreachable duplicate writer block was removed. Input findings are preserved unchanged.",
+      "regressions": [
+        "tests/test_accuracy_report_contract.py::test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings",
+        "tests/test_issue_log.py::test_issue_log_csv_neutralizes_formulas_without_changing_json_or_structured_cells"
+      ],
+      "validation": "Root reported six new malicious-prefix cases and combined 56 passed, one optional skip in 7.06 seconds. Source references and regression definitions were verified read-only by this reviewer."
+    }
+  ],
+  "remaining_material_risks": [
+    {
+      "id": "SEC-NETWORK-EGRESS",
+      "severity": "high",
+      "status": "Open containment requirement",
+      "source": [
+        "src/a11y_audit/crawler/browser.py:48",
+        "src/a11y_audit/crawler/browser.py:78",
+        "src/a11y_audit/checks/pdf_checker.py:1271"
+      ],
+      "finding": "Audit browsing validates initial/final URLs, but ordinary browser redirects, JavaScript and subresource requests are not intercepted by the authorization/SSRF policy before connection. A malicious authorized site can cause requests outside the intended network scope. The discovery of PDFs on previously skipped pages also uses direct browser navigation.",
+      "pilot_requirement": "Use an isolated nonprivileged audit environment with OS/proxy egress restrictions denying private, loopback, link-local and metadata networks, and only explicitly approved targets. Do not describe the application as universally SSRF-safe."
+    },
+    {
+      "id": "SEC-DNS-REBINDING",
+      "severity": "medium",
+      "status": "Open containment requirement",
+      "source": [
+        "src/a11y_audit/safety.py:60",
+        "src/a11y_audit/crawler/safe_fetch.py:89"
+      ],
+      "finding": "The validation DNS lookup is separate from the transport connection lookup. Resolved addresses are checked but not pinned to the actual connected address, leaving a DNS-rebinding/time-of-check-time-of-use gap.",
+      "pilot_requirement": "Enforce destination-address policy at the network layer; do not rely exclusively on application DNS validation."
+    },
+    {
+      "id": "SEC-RESOURCE-ISOLATION",
+      "severity": "medium",
+      "status": "Open containment requirement",
+      "source": [
+        "src/a11y_audit/checks/pdf_checker.py:163",
+        "src/a11y_audit/checks/pdf_checker.py:323",
+        "src/a11y_audit/ai/ollama_client.py:123"
+      ],
+      "finding": "Bounded transport does not impose a hard subprocess memory/CPU limit on PDF parsing, image decompression or HTML/DOM processing. Local model-service JSON bodies are also read without a response byte cap.",
+      "pilot_requirement": "Use process/container memory and CPU limits, a trusted local model endpoint and bounded approved input corpora; a hostile-input denial-of-service assessment was not performed."
+    },
+    {
+      "id": "SEC-PRIVATE-EVIDENCE",
+      "severity": "medium",
+      "status": "Operational data-handling requirement",
+      "source": [
+        "src/a11y_audit/evidence/capture.py",
+        "src/a11y_audit/report/privacy.py:97",
+        "src/a11y_audit/report/builder.py:434"
+      ],
+      "finding": "Raw SQLite, saved DOM and image artifacts intentionally retain original evidence. The public serializer cannot inspect arbitrary pixels or guarantee detection of all personal data/free-text secrets. File permissions/encryption/retention are delegated to the host; report regeneration trusts evidence paths in the database.",
+      "pilot_requirement": "Restrict evidence-folder access and retention, use trusted databases/output directories and review artifacts before external sharing. Prefer a fresh unauthenticated browser context with approved non-sensitive content."
+    },
+    {
+      "id": "SEC-LEGACY-AI-PATCH-API",
+      "severity": "medium",
+      "status": "Unused by the reviewed production scan; unsafe for untrusted live-page use",
+      "source": [
+        "src/a11y_audit/remediation/validated_fix.py:273"
+      ],
+      "finding": "The standalone validate_fix API still evaluates a supplied model-generated js_patch on its provided page and may navigate to its URL. No active scan caller was found. Production remediation instead uses isolated saved-snapshot templates.",
+      "pilot_requirement": "Do not expose this API to untrusted suggestions or authenticated/live browser contexts without isolation and an explicit patch policy."
+    }
+  ],
+  "executed_checks": [
+    {
+      "command": "pytest -q tests/test_evidence_network_safety.py tests/test_safe_document_fetch.py tests/test_safety.py tests/test_resume_cross_page_shapes.py",
+      "result": "29 passed in 3.92 seconds",
+      "activity": "Mocked transports, local data/blob image processing and mocked scan integration; no live network/browser/model calls"
+    },
+    {
+      "command": "ruff check src/a11y_audit/crawler/render_quality.py src/a11y_audit/evidence/image.py src/a11y_audit/scan.py tests/test_evidence_network_safety.py",
+      "result": "All checks passed"
+    }
+  ],
+  "not_performed": [
+    "Penetration testing or network exploit execution",
+    "A complete repository-history credential scan or third-party vulnerability database audit",
+    "Proof that every browser request is authorized",
+    "Hostile PDF/image parser fuzzing or operating-system sandbox verification",
+    "An independent accuracy assessment of model advice"
+  ],
+  "release_interpretation": "Supports an approved-target controlled pilot with the stated network, resource and evidence-handling controls. It is not evidence for unrestricted hostile-site scanning or a claim that all security issues are resolved."
+}

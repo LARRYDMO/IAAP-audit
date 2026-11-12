@@ -1,0 +1,23 @@
+﻿{
+    "generated_at_utc":  "2026-11-12T00:32:48.0915028Z",
+    "validation_reference":  "validation-results.json",
+    "guarded_file_count":  191,
+    "source_mismatches":  [
+
+                          ],
+    "source_still_matches_tested_revision":  true,
+    "final_tests":  {
+                        "total":  885,
+                        "passed":  877,
+                        "failed":  0,
+                        "errors":  0,
+                        "skipped":  8,
+                        "executed":  877
+                    },
+    "all_pipeline_checks_passed":  true,
+    "release_audits_match_tested_revision":  true,
+    "live_artifact_qa_passed":  true,
+    "historical_readonly_validation":  "PASS",
+    "ready_for_controlled_pilot":  true,
+    "limits":  "Contract and browser regression proof does not establish field precision/recall or remove auditor review. See docs/ACCURACY_UPGRADE_2026-11-11.md."
+}

@@ -1,6 +1,7 @@
 """Small, schema-constrained HTTP client for a local Ollama server."""
 
 import json
+import threading
 from dataclasses import dataclass
 from time import perf_counter
 from typing import Any
@@ -13,6 +14,10 @@ from .schemas import AIDecision
 
 class OllamaError(RuntimeError):
     """Raised when Ollama cannot return a usable response."""
+
+
+class OllamaModelUnavailable(OllamaError):
+    """The requested local model is absent; retrying cannot repair this."""
 
 
 @dataclass(frozen=True)
@@ -47,8 +52,64 @@ class OllamaClient:
         """Initialize per-model first-request timing."""
         if self.first_request_latency is None:
             self.first_request_latency = {}
+        self._installed_models: set[str] | None = None
+        self._catalog_error: str | None = None
+        self._unavailable_models: set[str] = set()
+        self._loaded_models: set[str] = set()
+        self._lock = threading.RLock()
 
-    def _post(self, endpoint: str, payload: dict[str, Any]) -> dict[str, Any]:
+    def ensure_model(self, model: str, *, timeout: float | None = None) -> None:
+        """Check installed models once per client without downloading anything."""
+        if model in self._unavailable_models:
+            raise OllamaModelUnavailable(f"Configured Ollama model is unavailable: {model}")
+        if not self.config.ai_model_preflight:
+            return
+        with self._lock:
+            if self._catalog_error:
+                raise OllamaError(self._catalog_error)
+            if self._installed_models is None:
+                request = Request(f"{self.config.ollama_url.rstrip('/')}/api/tags")
+                try:
+                    request_timeout = timeout or self.config.ollama_timeout_seconds
+                    with urlopen(request, timeout=request_timeout) as r:
+                        payload = json.loads(r.read().decode("utf-8"))
+                    models = payload["models"]
+                    if not isinstance(models, list):
+                        raise ValueError("Invalid model catalog")
+                    self._installed_models = {
+                        str(item.get("name") or item.get("model"))
+                        for item in models if isinstance(item, dict)
+                    }
+                except (HTTPError, URLError, TimeoutError, ValueError, KeyError) as exc:
+                    self._catalog_error = "Ollama model preflight failed"
+                    raise OllamaError(self._catalog_error) from exc
+            names = {model, f"{model}:latest"} if ":" not in model else {model}
+            if not names.intersection(self._installed_models):
+                self._unavailable_models.add(model)
+                raise OllamaModelUnavailable(f"Configured Ollama model is unavailable: {model}")
+
+    def prepare_model(self, model: str, *, timeout: float | None = None) -> None:
+        """Preflight and unload the previous model before starting another."""
+        with self._lock:
+            self.ensure_model(model, timeout=timeout)
+            if self._active_model and self._active_model != model:
+                self.unload(timeout=timeout)
+
+    def request_content(self, payload: dict[str, Any], *, timeout: float) -> str:
+        """Send one inference attempt; callers own retries and scan budgets."""
+        with self._lock:
+            model = str(payload["model"])
+            self._active_model = model
+            response = self._post("/api/chat", payload, timeout=timeout)
+            self._loaded_models.add(model)
+            content = response.get("message", {}).get("content")
+            if not isinstance(content, str):
+                raise OllamaError("Ollama response has no text content")
+            return content
+
+    def _post(
+        self, endpoint: str, payload: dict[str, Any], *, timeout: float | None = None
+    ) -> dict[str, Any]:
         """POST JSON to Ollama and decode its JSON response."""
         request = Request(
             f"{self.config.ollama_url.rstrip('/')}{endpoint}",
@@ -57,26 +118,35 @@ class OllamaClient:
             method="POST",
         )
         try:
-            with urlopen(request, timeout=self.config.ollama_timeout_seconds) as response:
+            request_timeout = timeout or self.config.ollama_timeout_seconds
+            with urlopen(request, timeout=request_timeout) as response:
                 return json.loads(response.read().decode("utf-8"))
-        except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as exc:
+        except HTTPError as exc:
+            if exc.code == 404 and payload.get("model"):
+                self._unavailable_models.add(str(payload["model"]))
+                raise OllamaModelUnavailable(
+                    f"Configured Ollama model is unavailable: {payload['model']}"
+                ) from exc
+            raise OllamaError(f"Ollama HTTP request failed ({exc.code})") from exc
+        except (URLError, TimeoutError, json.JSONDecodeError) as exc:
             raise OllamaError(f"Ollama request failed: {exc}") from exc
 
-    def unload(self, model: str | None = None) -> None:
+    def unload(self, model: str | None = None, *, timeout: float | None = None) -> None:
         """Unload a model from Ollama memory using ``keep_alive=0``."""
         target = model or self._active_model
         if target:
             self._post(
                 "/api/chat",
                 {"model": target, "messages": [], "keep_alive": 0},
+                timeout=timeout,
             )
             if target == self._active_model:
                 self._active_model = None
+            self._loaded_models.discard(target)
 
     def _activate(self, model: str) -> None:
         """Unload the previous model before switching models."""
-        if self._active_model and self._active_model != model:
-            self.unload()
+        self.prepare_model(model)
         self._active_model = model
 
     def _request_decision(
@@ -103,10 +173,16 @@ class OllamaClient:
         raw_output: str | None = None
         for attempt in range(2):
             try:
-                response = self._post("/api/chat", payload)
+                response = self._post(
+                    "/api/chat", payload,
+                    timeout=(self.config.ollama_cold_start_timeout_seconds
+                             if model not in self._loaded_models
+                             else self.config.ollama_timeout_seconds),
+                )
+                self._loaded_models.add(model)
             except OllamaError as exc:
                 last_error = exc
-                if attempt == 0:
+                if attempt == 0 and not isinstance(exc, OllamaModelUnavailable):
                     continue
                 break
             content = response.get("message", {}).get("content", "")

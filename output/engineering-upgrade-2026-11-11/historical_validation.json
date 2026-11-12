@@ -1,0 +1,357 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-11-12T00:29:22.982284+00:00",
+  "validation_context": "After completed frozen-source live release and all final validation wrapper checks.",
+  "final_validation_reference": "output/engineering-upgrade-2026-11-11/validation-results.json",
+  "database": "data/a11y_audit.db",
+  "baseline": "output/engineering-upgrade-2026-11-11/historical_baseline.json",
+  "access": "SQLite URI mode=ro and connection query_only; no init_db, migration or writes",
+  "status": "PASS",
+  "claims": [
+    {
+      "name": "original_scan_ids_1_through_4_remain_present",
+      "status": "PASS",
+      "observed_ids": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "name": "baseline_recorded_metadata_unchanged_for_scans_2_through_4",
+      "status": "PASS",
+      "fields": [
+        "id",
+        "created_at",
+        "status",
+        "runtime_seconds"
+      ]
+    },
+    {
+      "name": "scan_1_through_4_metadata_equal_to_previous_readonly_validation",
+      "status": "PASS"
+    },
+    {
+      "name": "scan_1_through_4_child_counts_equal_to_previous_readonly_validation",
+      "status": "PASS"
+    },
+    {
+      "name": "default_database_latest_scan_remains_4",
+      "status": "PASS"
+    },
+    {
+      "name": "all_historical_rows_or_bytes_unchanged",
+      "status": "NOT_TESTED",
+      "reason": "Original baseline records metadata for IDs4,3,2 only, without scan1 snapshot, child-row counts, row-content hashes or database hash. Prior read-only validations add scan1 metadata and child counts; equal metadata/counts cannot establish full row-content equality."
+    }
+  ],
+  "baseline_comparisons": [
+    {
+      "scan_id": 4,
+      "status": "PASS",
+      "baseline": {
+        "id": 4,
+        "created_at": "2026-11-09 21:51:57",
+        "status": "completed",
+        "runtime_seconds": 0.4150569000048563
+      },
+      "current": {
+        "id": 4,
+        "created_at": "2026-11-09 21:51:57",
+        "status": "completed",
+        "runtime_seconds": 0.4150569000048563
+      }
+    },
+    {
+      "scan_id": 3,
+      "status": "PASS",
+      "baseline": {
+        "id": 3,
+        "created_at": "2026-11-09 21:46:53",
+        "status": "completed",
+        "runtime_seconds": 1.9021846999967238
+      },
+      "current": {
+        "id": 3,
+        "created_at": "2026-11-09 21:46:53",
+        "status": "completed",
+        "runtime_seconds": 1.9021846999967238
+      }
+    },
+    {
+      "scan_id": 2,
+      "status": "PASS",
+      "baseline": {
+        "id": 2,
+        "created_at": "2026-11-09 21:40:31",
+        "status": "completed",
+        "runtime_seconds": 0.75179229999776
+      },
+      "current": {
+        "id": 2,
+        "created_at": "2026-11-09 21:40:31",
+        "status": "completed",
+        "runtime_seconds": 0.75179229999776
+      }
+    }
+  ],
+  "previous_validation_snapshot": {
+    "generated_at_utc": "2026-11-12T00:01:48.114419+00:00",
+    "status": "PASS",
+    "current_historical_scans": [
+      {
+        "id": 1,
+        "created_at": "2026-11-09 21:37:42",
+        "status": "completed",
+        "runtime_seconds": 1.4977400000061607
+      },
+      {
+        "id": 2,
+        "created_at": "2026-11-09 21:40:31",
+        "status": "completed",
+        "runtime_seconds": 0.75179229999776
+      },
+      {
+        "id": 3,
+        "created_at": "2026-11-09 21:46:53",
+        "status": "completed",
+        "runtime_seconds": 1.9021846999967238
+      },
+      {
+        "id": 4,
+        "created_at": "2026-11-09 21:51:57",
+        "status": "completed",
+        "runtime_seconds": 0.4150569000048563
+      }
+    ],
+    "current_child_counts": {
+      "1": {
+        "pages": 1,
+        "page_checks": 0,
+        "findings": 0,
+        "scan_check_results": 4,
+        "ai_runs": 0,
+        "document_audits": 0
+      },
+      "2": {
+        "pages": 1,
+        "page_checks": 0,
+        "findings": 0,
+        "scan_check_results": 4,
+        "ai_runs": 0,
+        "document_audits": 0
+      },
+      "3": {
+        "pages": 1,
+        "page_checks": 0,
+        "findings": 0,
+        "scan_check_results": 4,
+        "ai_runs": 0,
+        "document_audits": 0
+      },
+      "4": {
+        "pages": 1,
+        "page_checks": 0,
+        "findings": 0,
+        "scan_check_results": 0,
+        "ai_runs": 0,
+        "document_audits": 0
+      }
+    },
+    "latest_scan_id": 4
+  },
+  "prior_validation_snapshots": [
+    {
+      "generated_at_utc": "2026-11-11T23:12:42.810774+00:00",
+      "status": "PASS",
+      "current_historical_scans": [
+        {
+          "id": 1,
+          "created_at": "2026-11-09 21:37:42",
+          "status": "completed",
+          "runtime_seconds": 1.4977400000061607
+        },
+        {
+          "id": 2,
+          "created_at": "2026-11-09 21:40:31",
+          "status": "completed",
+          "runtime_seconds": 0.75179229999776
+        },
+        {
+          "id": 3,
+          "created_at": "2026-11-09 21:46:53",
+          "status": "completed",
+          "runtime_seconds": 1.9021846999967238
+        },
+        {
+          "id": 4,
+          "created_at": "2026-11-09 21:51:57",
+          "status": "completed",
+          "runtime_seconds": 0.4150569000048563
+        }
+      ],
+      "current_child_counts": {
+        "1": {
+          "pages": 1,
+          "page_checks": 0,
+          "findings": 0,
+          "scan_check_results": 4,
+          "ai_runs": 0,
+          "document_audits": 0
+        },
+        "2": {
+          "pages": 1,
+          "page_checks": 0,
+          "findings": 0,
+          "scan_check_results": 4,
+          "ai_runs": 0,
+          "document_audits": 0
+        },
+        "3": {
+          "pages": 1,
+          "page_checks": 0,
+          "findings": 0,
+          "scan_check_results": 4,
+          "ai_runs": 0,
+          "document_audits": 0
+        },
+        "4": {
+          "pages": 1,
+          "page_checks": 0,
+          "findings": 0,
+          "scan_check_results": 0,
+          "ai_runs": 0,
+          "document_audits": 0
+        }
+      },
+      "latest_scan_id": 4
+    },
+    {
+      "generated_at_utc": "2026-11-12T00:01:48.114419+00:00",
+      "status": "PASS",
+      "current_historical_scans": [
+        {
+          "id": 1,
+          "created_at": "2026-11-09 21:37:42",
+          "status": "completed",
+          "runtime_seconds": 1.4977400000061607
+        },
+        {
+          "id": 2,
+          "created_at": "2026-11-09 21:40:31",
+          "status": "completed",
+          "runtime_seconds": 0.75179229999776
+        },
+        {
+          "id": 3,
+          "created_at": "2026-11-09 21:46:53",
+          "status": "completed",
+          "runtime_seconds": 1.9021846999967238
+        },
+        {
+          "id": 4,
+          "created_at": "2026-11-09 21:51:57",
+          "status": "completed",
+          "runtime_seconds": 0.4150569000048563
+        }
+      ],
+      "current_child_counts": {
+        "1": {
+          "pages": 1,
+          "page_checks": 0,
+          "findings": 0,
+          "scan_check_results": 4,
+          "ai_runs": 0,
+          "document_audits": 0
+        },
+        "2": {
+          "pages": 1,
+          "page_checks": 0,
+          "findings": 0,
+          "scan_check_results": 4,
+          "ai_runs": 0,
+          "document_audits": 0
+        },
+        "3": {
+          "pages": 1,
+          "page_checks": 0,
+          "findings": 0,
+          "scan_check_results": 4,
+          "ai_runs": 0,
+          "document_audits": 0
+        },
+        "4": {
+          "pages": 1,
+          "page_checks": 0,
+          "findings": 0,
+          "scan_check_results": 0,
+          "ai_runs": 0,
+          "document_audits": 0
+        }
+      },
+      "latest_scan_id": 4
+    }
+  ],
+  "current_historical_scans": [
+    {
+      "id": 1,
+      "created_at": "2026-11-09 21:37:42",
+      "status": "completed",
+      "runtime_seconds": 1.4977400000061607
+    },
+    {
+      "id": 2,
+      "created_at": "2026-11-09 21:40:31",
+      "status": "completed",
+      "runtime_seconds": 0.75179229999776
+    },
+    {
+      "id": 3,
+      "created_at": "2026-11-09 21:46:53",
+      "status": "completed",
+      "runtime_seconds": 1.9021846999967238
+    },
+    {
+      "id": 4,
+      "created_at": "2026-11-09 21:51:57",
+      "status": "completed",
+      "runtime_seconds": 0.4150569000048563
+    }
+  ],
+  "current_child_counts": {
+    "1": {
+      "pages": 1,
+      "page_checks": 0,
+      "findings": 0,
+      "scan_check_results": 4,
+      "ai_runs": 0,
+      "document_audits": 0
+    },
+    "2": {
+      "pages": 1,
+      "page_checks": 0,
+      "findings": 0,
+      "scan_check_results": 4,
+      "ai_runs": 0,
+      "document_audits": 0
+    },
+    "3": {
+      "pages": 1,
+      "page_checks": 0,
+      "findings": 0,
+      "scan_check_results": 4,
+      "ai_runs": 0,
+      "document_audits": 0
+    },
+    "4": {
+      "pages": 1,
+      "page_checks": 0,
+      "findings": 0,
+      "scan_check_results": 0,
+      "ai_runs": 0,
+      "document_audits": 0
+    }
+  },
+  "latest_scan_id": 4
+}

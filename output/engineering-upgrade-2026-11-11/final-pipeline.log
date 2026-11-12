@@ -1,0 +1,33 @@
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m ruff check .
+All checks passed!
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m pytest -q
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 24%]
+.......................................................................s [ 32%]
+........................................................................ [ 40%]
+........................................................................ [ 48%]
+..........s............................................................. [ 56%]
+............................................s........................... [ 65%]
+.........s.s......................s..................................... [ 73%]
+....................................................................s... [ 81%]
+........................................................................ [ 89%]
+................................................s....................... [ 97%]
+.....................                                                    [100%]
+============================ slowest 15 durations =============================
+93.78s call     tests/test_pdf_and_template_clustering.py::test_16_viewer_pages_produce_16_pdf_rows
+68.73s call     tests/test_pdf_and_template_clustering.py::test_multi_viewer_scan_reports_one_template_finding_with_16_urls
+31.17s call     tests/test_report_invariants.py::test_secret_scanner_regex_on_artifacts
+22.20s call     tests/test_ai_scan_cache_hit_ratio.py::test_ai_scan_twice_cache_hit_ratio_greater_than_80
+19.25s call     tests/test_report_invariants.py::test_two_consecutive_scans_produce_identical_ids_and_order
+19.24s call     tests/test_keyboard_trap.py::test_carousel_arrows_produces_no_keyboard_trap_finding
+18.43s call     tests/test_golden_fixtures.py::test_fixture_duplicate_titles
+18.37s call     tests/test_report_invariants.py::test_cross_page_findings_evidence_is_page_level_never_label
+17.94s call     tests/test_report_invariants.py::test_duplicate_titles_matrix_review
+17.13s call     tests/test_language_detection.py::test_invalid_lang_attribute_produces_fail
+16.75s call     tests/test_report_invariants.py::test_no_ai_mode_suppression
+15.15s call     tests/test_keyboard_trap.py::test_true_keyboard_trap_produces_fail_with_focus_trace
+14.97s call     tests/test_report_invariants.py::test_scan_invariant_no_placeholder_remediations
+13.72s call     tests/test_button_icon_and_verification.py::test_duplicate_titles_proposes_table
+13.24s call     tests/test_render_quality.py::test_scan_blank_pdf_viewer_yields_iframe_focus_finding
+877 passed, 8 skipped in 838.12s (0:13:58)

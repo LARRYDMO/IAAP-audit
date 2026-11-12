@@ -319,6 +319,7 @@ def test_build_evidence_packet_with_mock_page():
     mock_locator = MagicMock()
     mock_locator.is_visible.return_value = False
     mock_page.locator.return_value.first = mock_locator
+    mock_page.locator.return_value.count.return_value = 1
 
     packet = build_evidence_packet(
         mock_page,
@@ -821,6 +822,8 @@ def test_draft_manual_review_and_logging(tmp_path):
 def test_report_renders_false_positives_and_fix_status(tmp_path):
     """Report template displays collapsed false positives and verified_by_rescan badges."""
     db_conn = init_db(tmp_path / "report_test.db")
+    from a11y_audit.db.repo import add_finding
+
     cur = db_conn.cursor()
     cur.execute(
         "INSERT INTO scans (urls, config_json, output_dir) VALUES (?, ?, ?)",
@@ -836,7 +839,7 @@ def test_report_renders_false_positives_and_fix_status(tmp_path):
     )
     cr_id = cur.lastrowid
 
-    # Active finding with verified fix
+    # Active finding
     cur.execute(
         """INSERT INTO findings
            (public_id, check_result_id, fingerprint, title, status,
@@ -845,13 +848,11 @@ def test_report_renders_false_positives_and_fix_status(tmp_path):
         ("A11Y-01", cr_id, "fp1", "Active finding", "OPEN", "HIGH", "P2", "1.4.1"),
     )
 
-    # Triaged false positive finding
-    cur.execute(
-        """INSERT INTO findings
-           (public_id, check_result_id, fingerprint, title, status,
-            severity, priority, wcag_criterion)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-        ("A11Y-02", cr_id, "fp2", "Nav link color", "LIKELY_FALSE_POSITIVE", "LOW", "P4", "1.4.1"),
+    # Explicit canonical false-positive disposition; legacy hints alone are advisory.
+    add_finding(
+        db_conn, fingerprint="fp2", title="Nav link color", public_id="A11Y-02",
+        check_result_id=cr_id, status="FALSE_POSITIVE", severity="LOW", priority="P4",
+        wcag_criterion="1.4.1",
     )
     db_conn.commit()
 

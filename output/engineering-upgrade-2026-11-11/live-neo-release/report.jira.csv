@@ -1,0 +1,6 @@
+id,criterion,priority,URL(sanitized),selector,fix,verification,in_scope,journey
+A11Y-2dd7c23bca,4.1.2,P2,https://www.neo.group/contact-us,select.custom-select,Manual fix required,NOT_VERIFIED,true,"Read policies and disclosures, Grievance redressal, Contact and support, Apply or enquire (forms), Financial reporting"
+A11Y-ef788b5351,1.4.1,P3,https://www.neo.group/,"a[href=""mailto:hello@neo.group""]",Manual fix required,NOT_VERIFIED,true,"Read policies and disclosures, Grievance redressal, Contact and support, Financial reporting"
+A11Y-dfd6475a1d,1.4.3,P3,https://www.neo.group/,h2.dogood,Manual fix required,NOT_VERIFIED,true,"Read policies and disclosures, Grievance redressal, Contact and support, Financial reporting"
+A11Y-5fa17454d6,3.2.6,P3,Cross-page,:root,Manual fix required,NOT_VERIFIED,true,"Read policies and disclosures, Grievance redressal, Contact and support, Financial reporting"
+A11Y-9ba2848bbc,3.3.2,P3,https://www.neo.group/contact-us,select.custom-select,Manual fix required,NOT_VERIFIED,true,"Read policies and disclosures, Grievance redressal, Contact and support, Apply or enquire (forms), Financial reporting"

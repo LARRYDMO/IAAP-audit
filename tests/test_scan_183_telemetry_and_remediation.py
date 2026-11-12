@@ -124,7 +124,7 @@ def test_report_builder_telemetry_reconciliation(tmp_path):
 
     # Verify evaluation_engines header text on cover
     assert (
-        "198 model queries [250 inference attempts incl. 52 retries], 150 cached"
+        "198 cache misses [250 inference attempts incl. 52 retries], 150 cached"
         in report_data["evaluation_engines"]
     )
 

@@ -1,6 +1,7 @@
 """Keyboard navigation, WCAG 2.2 SC 2.1.2 keyboard trap, and WCAG 2.4.11 focus checks."""
 
 import base64
+import io
 import logging
 from typing import Any
 
@@ -14,6 +15,106 @@ from .rules import (
 )
 
 LOGGER = logging.getLogger(__name__)
+
+_FOCUS_HELPERS = r"""
+const focusStoreKey = Symbol.for('iaap.audit.focus.baselines');
+const focusNodes = el => {
+  const nodes = [el, ...[...el.querySelectorAll('*')].slice(0, 12)];
+  let parent = el.parentElement;
+  for (let depth = 0; parent && depth < 4; depth++, parent = parent.parentElement) {
+    if (parent === document.body || parent === document.documentElement) break;
+    nodes.push(parent);
+    nodes.push(...[...parent.children].slice(0, 6));
+  }
+  return [...new Set(nodes)];
+};
+const focusStyle = (node, pseudo = null) => {
+  const style = getComputedStyle(node, pseudo);
+  const rect = node.getBoundingClientRect();
+  let opacity = 1;
+  for (let ancestor = node; ancestor; ancestor = ancestor.parentElement)
+    opacity *= parseFloat(getComputedStyle(ancestor).opacity || '1');
+  return {
+    outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth,
+    outlineColor: style.outlineColor, outlineOffset: style.outlineOffset,
+    boxShadow: style.boxShadow,
+    borderTop: style.borderTop, borderRight: style.borderRight,
+    borderBottom: style.borderBottom, borderLeft: style.borderLeft,
+    backgroundColor: style.backgroundColor, backgroundImage: style.backgroundImage,
+    color: style.color, textDecoration: style.textDecoration,
+    fontWeight: style.fontWeight, fontStyle: style.fontStyle, transform: style.transform,
+    content: pseudo ? style.content : '', opacity,
+    display: style.display, visibility: style.visibility,
+    clipPath: style.clipPath, animationName: style.animationName,
+    transitionDuration: style.transitionDuration,
+    bounds: {x: rect.x, y: rect.y, width: rect.width, height: rect.height}
+  };
+};
+const snapshotFocusNode = node => ({
+  normal: focusStyle(node), before: focusStyle(node, '::before'),
+  after: focusStyle(node, '::after')
+});
+const focusAlpha = color => {
+  if (!color || color === 'transparent') return 0;
+  const slash = color.match(/\/\s*([\d.]+)(%)?\s*\)/);
+  if (slash) return parseFloat(slash[1]) / (slash[2] ? 100 : 1);
+  const rgba = color.match(/rgba?\(([^)]+)\)/);
+  if (rgba) {
+    const parts = rgba[1].replace(/\//g, ',').split(/[,\s]+/).filter(Boolean);
+    if (parts.length >= 4) return parseFloat(parts[3]);
+  }
+  return 1;
+};
+const focusOpaqueColor = color => focusAlpha(color) > 0.05;
+const focusPaintedLine = line => {
+  if (!line || line === 'none') return false;
+  const sizes = [...line.matchAll(/(?:^|\s)(-?[\d.]+)px/g)];
+  const colors = line.match(/rgba?\([^)]+\)|transparent/g) || [];
+  return sizes.some(size => Math.abs(parseFloat(size[1])) > 0) && colors.some(focusOpaqueColor);
+};
+const compareFocusStyles = (oldStyle, newStyle, pseudo) => {
+  if (!oldStyle || !newStyle) return {cue: false, uncertain: true};
+  if (newStyle.opacity <= 0.05 || newStyle.display === 'none' ||
+      newStyle.visibility !== 'visible' ||
+      (pseudo && ['none', 'normal'].includes(newStyle.content))) return {cue: false};
+  const changed = key => oldStyle[key] !== newStyle[key];
+  let cue = false;
+  if (['outlineStyle', 'outlineWidth', 'outlineColor', 'outlineOffset'].some(changed))
+    cue ||= !['none', 'hidden'].includes(newStyle.outlineStyle) &&
+      parseFloat(newStyle.outlineWidth) > 0 && focusOpaqueColor(newStyle.outlineColor);
+  if (changed('boxShadow')) cue ||= focusPaintedLine(newStyle.boxShadow);
+  for (const key of ['borderTop', 'borderRight', 'borderBottom', 'borderLeft'])
+    if (changed(key)) cue ||= focusPaintedLine(newStyle[key]) && !newStyle[key].includes(' none ');
+  for (const key of ['backgroundColor', 'color'])
+    if (changed(key)) cue ||= focusOpaqueColor(newStyle[key]);
+  if (oldStyle.opacity <= 0.05 || oldStyle.display === 'none' ||
+      oldStyle.visibility !== 'visible' || (pseudo && oldStyle.content === 'none'))
+    cue ||= focusOpaqueColor(newStyle.backgroundColor) || focusPaintedLine(newStyle.boxShadow) ||
+      (!['none', 'hidden'].includes(newStyle.outlineStyle) &&
+       parseFloat(newStyle.outlineWidth) > 0 && focusOpaqueColor(newStyle.outlineColor));
+  if (changed('textDecoration')) cue ||=
+    /underline|overline|line-through/.test(newStyle.textDecoration)
+    && !newStyle.textDecoration.includes('transparent')
+    && !/rgba\([^)]*,\s*0\)/.test(newStyle.textDecoration);
+  return {cue, uncertain: newStyle.animationName !== 'none' ||
+    newStyle.transitionDuration.split(',').some(value => parseFloat(value) > 0) ||
+    newStyle.clipPath !== 'none' || changed('backgroundImage') ||
+    ['fontWeight', 'fontStyle', 'transform'].some(changed)};
+};
+"""
+
+_FOCUS_BASELINE_SCRIPT = """() => {
+  if (document.activeElement && typeof document.activeElement.blur === 'function')
+    document.activeElement.blur();
+  window.scrollTo(0, 0);
+  const baselines = new Map();
+  for (const el of document.querySelectorAll('[data-a11y-findex]')) {
+    if (el.matches(':focus, :focus-within')) continue;
+    for (const node of focusNodes(el))
+      if (!baselines.has(node)) baselines.set(node, snapshotFocusNode(node));
+  }
+  window[focusStoreKey] = baselines;
+}""".replace("() => {", "() => {\n" + _FOCUS_HELPERS, 1)
 
 FOCUSABLE_SCRIPT = r"""() => {
   const isVisible = (el) => {
@@ -31,17 +132,21 @@ FOCUSABLE_SCRIPT = r"""() => {
   };
 
   const candidates = [...document.querySelectorAll(
-    'a[href],button,input,select,textarea,[contenteditable="true"],[tabindex]:not([tabindex="-1"])'
+    'a[href],button,input,select,textarea,iframe,' +
+    '[contenteditable="true"],[tabindex]:not([tabindex="-1"])'
   )];
 
   const getRobustSelector = (element, index) => {
-    if (element.id) return `#${CSS.escape(element.id)}`;
+    if (element.id && document.querySelectorAll('#' + CSS.escape(element.id)).length === 1)
+      return `#${CSS.escape(element.id)}`;
     const tag = element.tagName.toLowerCase();
     if (tag === 'a' && element.getAttribute('href')) {
-      return `a[href="${CSS.escape(element.getAttribute('href'))}"]`;
+      const selector = `a[href="${CSS.escape(element.getAttribute('href'))}"]`;
+      if (document.querySelectorAll(selector).length === 1) return selector;
     }
     if (element.name) {
-      return `${tag}[name="${CSS.escape(element.name)}"]`;
+      const selector = `${tag}[name="${CSS.escape(element.name)}"]`;
+      if (document.querySelectorAll(selector).length === 1) return selector;
     }
     if (element.className && typeof element.className === 'string') {
       const parts = element.className.trim().split(/\s+/);
@@ -103,47 +208,45 @@ def _focus_state(page: Any) -> dict[str, Any]:
           const rect = el.getBoundingClientRect();
           const style = getComputedStyle(el);
 
-          // Compare the rendered focus state to its unfocused state. Computed outline
-          // values alone cannot establish that a visible indicator is present.
-          const focusProperties = (computed) => ({
-            outlineStyle: computed.outlineStyle,
-            outlineWidth: computed.outlineWidth,
-            outlineColor: computed.outlineColor,
-            boxShadow: computed.boxShadow,
-            borderTop: computed.borderTop,
-            borderRight: computed.borderRight,
-            borderBottom: computed.borderBottom,
-            borderLeft: computed.borderLeft,
-            backgroundColor: computed.backgroundColor,
-            color: computed.color,
-            textDecoration: computed.textDecoration
-          });
-          const focusedProperties = focusProperties(style);
-          let unfocusedProperties = focusedProperties;
-          try {
-            el.blur();
-            unfocusedProperties = focusProperties(getComputedStyle(el));
-            el.focus();
-          } catch (e) {
-            try { el.focus(); } catch (ignored) {}
+          // Compare the actual keyboard state with snapshots taken before Tab.
+          // Never blur/refocus here: that dispatches application handlers and
+          // can erase :focus-visible or focus-within evidence.
+          const baselines = window[focusStoreKey];
+          let visible = false, focusUncertain = !(baselines instanceof Map);
+          const focusComparisons = [];
+          for (const node of focusNodes(el)) {
+            const before = baselines instanceof Map ? baselines.get(node) : null;
+            if (!before) { focusUncertain = true; continue; }
+            const after = snapshotFocusNode(node);
+            for (const pseudo of ['normal', 'before', 'after']) {
+              const comparison = compareFocusStyles(
+                before[pseudo], after[pseudo], pseudo !== 'normal');
+              visible ||= comparison.cue;
+              focusUncertain ||= !!comparison.uncertain;
+              if (comparison.cue || comparison.uncertain) focusComparisons.push({
+                relation: node === el ? 'self' : node.contains(el) ? 'ancestor'
+                  : el.contains(node) ? 'descendant' : 'sibling_context',
+                pseudo, before: before[pseudo], after: after[pseudo],
+                cue: comparison.cue, uncertain: !!comparison.uncertain
+              });
+            }
           }
-          const visible = Object.keys(focusedProperties).some(
-            key => focusedProperties[key] !== unfocusedProperties[key]
-          );
+          let focusAssessment = focusUncertain ? 'uncertain' : visible ? 'visible' : 'missing';
+          let focusReason = '';
 
           // Focus obscured: check whether any opaque sticky/fixed element covers the element
           let obscured = false;
+          let obscurationUncertain = false;
           let overlayInfo = null;
           const elArea = rect.width * rect.height;
 
           if (elArea > 0) {
             const allStickyFixed = [...document.querySelectorAll('*')].filter(other => {
               if (other === el || other.contains(el)) return false;
-              if (other.closest('[role="dialog"], dialog, [aria-modal="true"]')) return false;
               const oStyle = getComputedStyle(other);
               if (!['fixed', 'sticky'].includes(oStyle.position)) return false;
               if (oStyle.display === 'none' || oStyle.visibility === 'hidden') return false;
-              if (parseFloat(oStyle.opacity || '1') < 0.1 || oStyle.pointerEvents === 'none') {
+              if (parseFloat(oStyle.opacity || '1') <= 0) {
                 return false;
               }
               const bg = oStyle.backgroundColor;
@@ -188,9 +291,31 @@ def _focus_state(page: Any) -> dict[str, Any]:
                 }
               }
 
-              const isFully = (
-                overlapRatio >= 0.99 && validPoints > 0 && hitsOverlay === validPoints
+              const coversRectangle = (
+                oRect.left <= rect.left && oRect.right >= rect.right &&
+                oRect.top <= rect.top && oRect.bottom >= rect.bottom
               );
+              const overlayStyle = getComputedStyle(other);
+              const background = overlayStyle.backgroundColor;
+              let effectiveOpacity = 1;
+              for (let ancestor = other; ancestor; ancestor = ancestor.parentElement)
+                effectiveOpacity *= parseFloat(getComputedStyle(ancestor).opacity || '1');
+              const opaque = focusAlpha(background) >= 0.999 &&
+                effectiveOpacity >= 0.999;
+              const rectangular = overlayStyle.clipPath === 'none' &&
+                overlayStyle.maskImage === 'none' && overlayStyle.transform === 'none' &&
+                overlayStyle.filter === 'none' &&
+                [overlayStyle.borderTopLeftRadius, overlayStyle.borderTopRightRadius,
+                 overlayStyle.borderBottomLeftRadius, overlayStyle.borderBottomRightRadius]
+                  .every(radius => parseFloat(radius) === 0);
+              const isFully = (
+                coversRectangle && opaque && rectangular &&
+                rect.left >= 0 && rect.top >= 0 && rect.right <= winW && rect.bottom <= winH &&
+                validPoints === samplePoints.length && hitsOverlay === validPoints
+              );
+              if (coversRectangle && !isFully &&
+                  (hitsOverlay > 0 || overlayStyle.pointerEvents === 'none'))
+                obscurationUncertain = true;
               const isPartially = (overlapRatio >= 0.10 && hitsOverlay > 0);
 
               if (isFully || isPartially) {
@@ -208,16 +333,20 @@ def _focus_state(page: Any) -> dict[str, Any]:
                   const pYBottom = Math.min(postRect.bottom, postORect.bottom);
                   const pArea = Math.max(0, pXRight - pXLeft) * Math.max(0, pYBottom - pYTop);
                   const pElArea = postRect.width * postRect.height;
-                  persistsAfterScroll = (pElArea > 0 && (pArea / pElArea) >= 0.99);
+                  persistsAfterScroll = pElArea > 0 && pArea >= pElArea &&
+                    postORect.left <= postRect.left && postORect.right >= postRect.right &&
+                    postORect.top <= postRect.top && postORect.bottom >= postRect.bottom;
                   window.scrollTo(origX, origY);
                 } catch (e) {
                   persistsAfterScroll = true;
                 }
 
-                const firstCls = (
-                  other.className && typeof other.className === 'string'
-                ) ? `.${other.className.trim().split(/\\s+/)[0]}` : other.tagName.toLowerCase();
-                const ovSel = other.id ? `#${CSS.escape(other.id)}` : firstCls;
+                other.setAttribute('data-a11y-overlay-index',
+                  String(allStickyFixed.indexOf(other)));
+                const ovSel = other.id &&
+                  document.querySelectorAll('#' + CSS.escape(other.id)).length === 1
+                  ? `#${CSS.escape(other.id)}`
+                  : `[data-a11y-overlay-index="${allStickyFixed.indexOf(other)}"]`;
 
                 const currentOvInfo = {
                   selector: ovSel,
@@ -258,23 +387,43 @@ def _focus_state(page: Any) -> dict[str, Any]:
           }
 
           const id = el.id ? `#${CSS.escape(el.id)}` : '';
-          const selector = id || el.tagName.toLowerCase();
           const findex = el.getAttribute('data-a11y-findex') || '';
+          const uniqueId = id && document.querySelectorAll(id).length === 1;
+          const selector = uniqueId ? id : findex !== ''
+            ? `[data-a11y-findex="${findex}"]` : getRobustPath(el);
 
           const isIframe = (el.tagName.toLowerCase() === 'iframe');
           let isCrossOriginIframe = false;
+          let frameFocusScope = null;
           if (isIframe) {
             try {
               if (!el.contentDocument) {
                 isCrossOriginIframe = true;
+                frameFocusScope = 'opaque_document';
+              } else {
+                const doc = el.contentDocument;
+                const active = doc.activeElement;
+                const emptyBody = doc.body && !doc.body.childElementCount &&
+                  !doc.body.textContent.trim();
+                frameFocusScope = emptyBody && (!active ||
+                  ['BODY', 'HTML'].includes(active.tagName))
+                  ? 'frame_surface' : 'child_document';
               }
             } catch (e) {
               isCrossOriginIframe = true;
+              frameFocusScope = 'opaque_document';
+            }
+            if (frameFocusScope !== 'frame_surface') {
+              focusAssessment = 'uncertain';
+              focusReason = 'Focus is within a child document; ' +
+                'its indicator needs frame-specific review';
             }
           }
 
           function getRobustPath(node) {
             if (!node || node.nodeType !== 1) return '';
+            const index = node.getAttribute('data-a11y-findex');
+            if (index !== null) return `[data-a11y-findex="${index}"]`;
             if (node.id) return '#' + CSS.escape(node.id);
             const tag = node.tagName.toLowerCase();
             if (tag === 'a' && node.getAttribute('href')) {
@@ -351,7 +500,13 @@ def _focus_state(page: Any) -> dict[str, Any]:
             name: rawAccessibleName.trim().slice(0, 80),
             html: el.outerHTML,
             visible,
+            focus_assessment: focusAssessment,
+            focus_reason: focusReason,
+            frame_focus_scope: frameFocusScope,
+            focus_comparisons: focusComparisons,
+            focus_baseline_available: baselines instanceof Map,
             obscured,
+            obscuration_uncertain: obscurationUncertain,
             overlayInfo,
             inside_iframe: isIframe,
             is_cross_origin_iframe: isCrossOriginIframe,
@@ -376,7 +531,7 @@ def _focus_state(page: Any) -> dict[str, Any]:
               backgroundColor: style.backgroundColor
             }
           };
-        }"""
+        }""".replace("() => {", "() => {\n" + _FOCUS_HELPERS, 1)
     )
     if res and res.get("computed_styles"):
         c_st = res["computed_styles"]
@@ -406,6 +561,89 @@ def assert_keyboard_trap_allowed(
     return verified_exit_failure
 
 
+def _capture_focus_frame(page: Any) -> bytes | None:
+    """Capture a bounded, masked viewport without changing page styling."""
+    try:
+        sensitive = page.locator(
+            'input:not([type="button"]):not([type="submit"]):not([type="reset"]):'
+            'not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]'
+        )
+        frame = page.screenshot(mask=[sensitive], scale="css", animations="disabled")
+        return frame if isinstance(frame, bytes) else None
+    except Exception as exc:
+        LOGGER.debug("Focus comparison screenshot unavailable: %s", exc)
+        return None
+
+
+def _compare_focus_frames(before: bytes | None, after: bytes | None,
+                          state: dict[str, Any]) -> dict[str, Any]:
+    """Compare local pixels near the control and any computed focus-within cue.
+
+    Pixel change supports the computed observation, but temporal page changes
+    mean that a difference alone never establishes a visible focus indicator.
+    """
+    if before is None or after is None:
+        return {"available": False, "reason": "Before/after frame unavailable"}
+    try:
+        from PIL import Image, ImageChops, ImageDraw
+
+        old = Image.open(io.BytesIO(before)).convert("RGB")
+        new = Image.open(io.BytesIO(after)).convert("RGB")
+        if old.size != new.size:
+            return {"available": False, "reason": "Viewport changed during focus traversal"}
+        bounds = [state.get("bounding_box", {})]
+        bounds.extend(
+            comparison.get("after", {}).get("bounds", {})
+            for comparison in state.get("focus_comparisons", []) if comparison.get("cue")
+        )
+        valid = [box for box in bounds if box.get("width", 0) > 0 and box.get("height", 0) > 0]
+        if not valid:
+            return {"available": False, "reason": "Focused bounds unavailable"}
+        left = max(0, int(min(box["x"] for box in valid)) - 12)
+        top = max(0, int(min(box["y"] for box in valid)) - 12)
+        right = min(old.width, int(max(box["x"] + box["width"] for box in valid)) + 13)
+        bottom = min(old.height, int(max(box["y"] + box["height"] for box in valid)) + 13)
+        if right <= left or bottom <= top:
+            return {"available": False, "reason": "Focused bounds outside captured viewport"}
+        crop_bounds = (left, top, right, bottom)
+        difference = ImageChops.difference(old.crop(crop_bounds), new.crop(crop_bounds))
+        previous = state.get("previous_focus_bounds") or {}
+        excluded = None
+        previous_overlap = False
+        if previous.get("width", 0) > 0 and previous.get("height", 0) > 0:
+            # The old control's focus indicator disappearing is not evidence of
+            # a new indicator on this control. Nearby siblings can share a crop.
+            excluded = (
+                int(previous["x"]) - 12, int(previous["y"]) - 12,
+                int(previous["x"] + previous["width"]) + 12,
+                int(previous["y"] + previous["height"]) + 12,
+            )
+            ImageDraw.Draw(difference).rectangle(
+                (excluded[0] - left, excluded[1] - top,
+                 excluded[2] - left, excluded[3] - top), fill=(0, 0, 0),
+            )
+            target = state.get("bounding_box") or {}
+            previous_overlap = bool(
+                target and excluded[0] < target["x"] + target["width"]
+                and excluded[2] > target["x"]
+                and excluded[1] < target["y"] + target["height"]
+                and excluded[3] > target["y"]
+            )
+        red, green, blue = difference.split()
+        maximum = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+        changed = sum(maximum.histogram()[12:])
+        return {
+            "available": True, "bounds": list(crop_bounds), "changed_pixels": changed,
+            "change_ratio": round(changed / (difference.width * difference.height), 6),
+            "minimum_channel_difference": 12,
+            "excluded_previous_focus_bounds": list(excluded) if excluded else None,
+            "previous_focus_overlap": previous_overlap,
+            "limitations": "Temporal changes can affect pixels; CSS evidence is also required.",
+        }
+    except Exception as exc:
+        return {"available": False, "reason": str(exc)}
+
+
 def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> list[dict[str, Any]]:
     """Tab through a page and detect traps, unreachable controls, focus, and obscuring."""
     raw_url = getattr(page, "url", "")
@@ -423,14 +661,7 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
 
     # 1. Reset focus to document start
     try:
-        page.evaluate(
-            """() => {
-                if (document.activeElement && typeof document.activeElement.blur === 'function') {
-                    document.activeElement.blur();
-                }
-                window.scrollTo(0, 0);
-            }"""
-        )
+        page.evaluate(_FOCUS_BASELINE_SCRIPT)
     except Exception as exc:
         LOGGER.debug("Could not reset focus to document start: %s", exc)
 
@@ -448,12 +679,67 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
     cross_origin_iframe_path = ""
 
     max_tabs = min(max(len(expected) + 5, 10), 300) if expected else 10
+    comparison_selectors: set[str] = set()
+    comparison_records: dict[str, dict[str, Any]] = {}
+    previous_focus_bounds = initial_state.get("bounding_box") or {}
     for step_idx in range(max_tabs):
+        before_frame = (
+            _capture_focus_frame(page) if expected and len(comparison_selectors) < 3 else None
+        )
         page.keyboard.press("Tab")
         state = _focus_state(page)
         sel = state.get("selector", "")
         path = state.get("path") or sel or "body"
         findex = state.get("findex", "")
+        state["previous_focus_bounds"] = previous_focus_bounds
+        previous_focus_bounds = state.get("bounding_box") or {}
+
+        cached = comparison_records.get(sel)
+        if cached:
+            for key in ("pixel_focus_comparison", "focused_screenshot_b64",
+                        "unfocused_screenshot_b64", "focus_reason"):
+                if key in cached:
+                    state[key] = cached[key]
+            if cached.get("focus_assessment") == "uncertain":
+                state["focus_assessment"] = "uncertain"
+            elif cached.get("focus_assessment") != state.get("focus_assessment"):
+                state["focus_assessment"] = "uncertain"
+                state["focus_reason"] = "Focus cue differed between repeated traversal observations"
+
+        if sel and sel not in comparison_selectors and len(comparison_selectors) < 3:
+            comparison_selectors.add(sel)
+            after_frame = _capture_focus_frame(page)
+            comparison = _compare_focus_frames(before_frame, after_frame, state)
+            state["pixel_focus_comparison"] = comparison
+            if after_frame:
+                state["focused_screenshot_b64"] = base64.b64encode(after_frame).decode("ascii")
+            if before_frame:
+                state["unfocused_screenshot_b64"] = base64.b64encode(before_frame).decode("ascii")
+            if state.get("focus_assessment") and comparison.get("available"):
+                if state.get("visible") and not comparison.get("changed_pixels"):
+                    state["focus_assessment"] = "uncertain"
+                    state["focus_reason"] = "Computed cue had no confirmed local pixel change"
+                elif not state.get("visible") and comparison.get("changed_pixels"):
+                    state["focus_assessment"] = "uncertain"
+                    state["focus_reason"] = "Local pixels changed without a recognized CSS cue"
+                elif not state.get("visible") and comparison.get("previous_focus_overlap"):
+                    state["focus_assessment"] = "uncertain"
+                    state["focus_reason"] = "The previous focus region overlaps the current control"
+        if (
+            state.get("focus_assessment") in {"visible", "missing"}
+            and not state.get("pixel_focus_comparison", {}).get("available")
+        ):
+            state["focus_assessment"] = "uncertain"
+            state["focus_reason"] = (
+                "Rendered confirmation unavailable or beyond the three-control screenshot sample"
+            )
+        if sel and sel not in comparison_records:
+            comparison_records[sel] = {
+                key: state[key] for key in (
+                    "pixel_focus_comparison", "focused_screenshot_b64",
+                    "unfocused_screenshot_b64", "focus_assessment", "focus_reason",
+                ) if key in state
+            }
 
         step_entry = {
             "step": len(focus_trace) + 1,
@@ -471,14 +757,12 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
             sel
             and not state.get("visible")
             and not any(not recorded.get("visible") for recorded in focus_states)
+            and not state.get("focused_screenshot_b64")
         ):
             try:
-                from ..evidence.capture import apply_evidence_redaction
-
-                apply_evidence_redaction(page)
-                state["focused_screenshot_b64"] = base64.b64encode(page.screenshot()).decode(
-                    "ascii"
-                )
+                frame = _capture_focus_frame(page)
+                if frame:
+                    state["focused_screenshot_b64"] = base64.b64encode(frame).decode("ascii")
             except Exception as exc:
                 LOGGER.debug("Could not capture keyboard-focused screenshot: %s", exc)
 
@@ -658,7 +942,8 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
                                 return null;
                             }
                             const allFocusable = [...document.querySelectorAll(
-                                'a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])'
+                                'a[href],button,input,select,textarea,iframe,' +
+                                '[tabindex]:not([tabindex="-1"])'
                             )].filter(el => {
                                 const r = el.getBoundingClientRect();
                                 const s = window.getComputedStyle(el);
@@ -914,12 +1199,19 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
     )
 
     # 3. Focus Visible (WCAG 2.4.7)
-    invisible_states = [s for s in focus_states if not s.get("visible")]
-    invisible_by_selector = {
-        str(state.get("selector") or ""): state
-        for state in invisible_states
-        if state.get("selector")
-    }
+    uncertain_by_selector: dict[str, dict[str, Any]] = {}
+    invisible_by_selector: dict[str, dict[str, Any]] = {}
+    for state in focus_states:
+        selector = str(state.get("selector") or "")
+        if not selector:
+            continue
+        if state.get("focus_assessment") == "uncertain":
+            uncertain_by_selector.setdefault(selector, state)
+        elif not state.get("visible"):
+            invisible_by_selector.setdefault(selector, state)
+    for selector in uncertain_by_selector:
+        invisible_by_selector.pop(selector, None)
+    invisible_states = list(invisible_by_selector.values())
     if invisible_states:
         first_inv = next(iter(invisible_by_selector.values()))
         focus_screenshot = first_inv.get("focused_screenshot_b64")
@@ -966,6 +1258,14 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
                     "tested_page_count": 1,
                     "tested_element_count": len(tested_elements),
                     "focus_state_screenshot_b64": focus_screenshot,
+                    "unfocused_state_screenshot_b64": first_inv.get("unfocused_screenshot_b64"),
+                    "pixel_focus_comparison": first_inv.get("pixel_focus_comparison", {}),
+                    "focus_style_comparisons": first_inv.get("focus_comparisons", []),
+                    "focus_bounds": first_inv.get("bounding_box", {}),
+                    "frame_focus_scope": first_inv.get("frame_focus_scope"),
+                    "sampling_limit": max_tabs,
+                    "screenshot_comparison_limit": 3,
+                    "aaa_focus_appearance": "2.4.13 is AAA advisory; no AA failure inferred",
                     "computed_styles": first_inv.get("computed_styles", {}),
                     "computed_outline": (
                         f"{first_inv.get('computed_styles', {}).get('outlineWidth', '')} "
@@ -986,7 +1286,7 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
                 },
             )
         )
-    else:
+    elif not uncertain_by_selector and focus_states:
         results.append(
             persist_result(
                 conn,
@@ -995,15 +1295,62 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
                 result="PASS",
                 criterion="2.4.7",
                 detail={
-                    "title": "Focus visibility passed",
-                    "description": "All focused elements displayed visible focus styles.",
+                    "title": "Visible focus cues observed in sampled traversal",
+                    "description": (
+                        "Computed nontransparent focus cues were observed on the sampled "
+                        "controls. Pixel comparisons support up to three controls; closed "
+                        "disclosures and unvisited application states still require review."
+                    ),
+                    "tested_element_count": len({s.get("selector") for s in focus_states}),
+                    "sampling_limit": max_tabs,
+                    "screenshot_comparison_limit": 3,
+                    "focus_observations": [
+                        {key: state.get(key) for key in (
+                            "selector", "bounding_box", "focus_assessment",
+                            "focus_comparisons", "pixel_focus_comparison",
+                        )}
+                        for state in {s.get("selector"): s for s in focus_states}.values()
+                    ],
+                    "aaa_focus_appearance": "2.4.13 is AAA advisory; no AA failure inferred",
                 },
             )
         )
 
+    if uncertain_by_selector or not focus_states:
+        first = next(iter(uncertain_by_selector.values()), {})
+        results.append(persist_result(
+            conn, page_id, rule_id=FOCUS_VISIBLE, criterion="2.4.7",
+            result="NEEDS_REVIEW" if expected or focus_states else "NOT_APPLICABLE",
+            selector=first.get("selector", ""), dom_snippet=first.get("html", ""),
+            detail={
+                "title": "Focus visibility observation incomplete",
+                "description": (
+                    "Missing baselines, animation, clipping, or unconfirmed rendered changes "
+                    "prevent a reliable visibility decision. No pass or failure is inferred "
+                    "for those controls."
+                ),
+                "elements": list(uncertain_by_selector),
+                "focus_state_screenshot_b64": first.get("focused_screenshot_b64"),
+                "unfocused_state_screenshot_b64": first.get("unfocused_screenshot_b64"),
+                "pixel_focus_comparison": first.get("pixel_focus_comparison", {}),
+                "focus_style_comparisons": first.get("focus_comparisons", []),
+                "focus_bounds": first.get("bounding_box", {}),
+                "reason": first.get(
+                    "focus_reason", "Focus baseline or conclusive rendering unavailable",
+                ),
+                "sampling_limit": max_tabs, "screenshot_comparison_limit": 3,
+            },
+        ))
+
     # 4. Focus Not Obscured (WCAG 2.4.11)
     unique_obscured: dict[str, dict[str, Any]] = {}
+    partial_overlays: dict[str, dict[str, Any]] = {}
+    uncertain_obscuration: dict[str, dict[str, Any]] = {}
     for s in focus_states:
+        if (s.get("overlayInfo") or {}).get("obscuration_type") == "partially_obscured":
+            partial_overlays.setdefault(s.get("selector", ""), s["overlayInfo"])
+        if s.get("obscuration_uncertain"):
+            uncertain_obscuration.setdefault(s.get("selector", ""), s)
         if s.get("obscured"):
             s_sel = s.get("selector", "")
             if s_sel and s_sel not in unique_obscured:
@@ -1054,11 +1401,21 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
                 conn,
                 page_id,
                 rule_id=FOCUS_NOT_OBSCURED,
-                result="PASS",
+                result=(
+                    "NEEDS_REVIEW" if uncertain_obscuration or (expected and not focus_states)
+                    else "PASS" if focus_states else "NOT_APPLICABLE"
+                ),
                 criterion="2.4.11",
                 detail={
-                    "title": "Focus is not obscured",
-                    "description": "No focused elements were covered by sticky or fixed overlays.",
+                    "title": "Entire focus obstruction not confirmed in sampled traversal",
+                    "description": (
+                        "No sampled control was confirmed entirely hidden by an opaque "
+                        "rectangular fixed/sticky overlay. Partial coverage is informational "
+                        "for 2.4.11; translucent, clipped, and unsupported shapes need review."
+                    ),
+                    "partial_overlays": partial_overlays,
+                    "uncertain_obscuration_elements": list(uncertain_obscuration),
+                    "sampling_limit": max_tabs,
                 },
             )
         )

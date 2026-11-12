@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "task": "text",
+      "model": "qwen2.5:7b",
+      "result": {
+        "answer": "received",
+        "confidence": 0.8,
+        "evidence": [
+          "E1"
+        ]
+      }
+    },
+    {
+      "task": "vision",
+      "model": "gemma4:e2b-it-qat",
+      "result": {
+        "answer": "The image displays a large blue background with a prominent yellow circle centered within it.",
+        "confidence": 1.0,
+        "evidence": [
+          "E1"
+        ]
+      }
+    }
+  ],
+  "telemetry": {
+    "cache_lookups": 2,
+    "cache_hits": 0,
+    "cache_misses": 2,
+    "requests_sent_to_provider": 2,
+    "inference_attempts": 2,
+    "calls_made": 2,
+    "successful_responses": 2,
+    "total_retries": 0,
+    "total_failures": 0,
+    "timeout_count": 0,
+    "summed_latency_seconds": 44.971,
+    "models_used": [
+      "gemma4:e2b-it-qat",
+      "qwen2.5:7b"
+    ],
+    "grouped_reuse_count": 0
+  },
+  "scope": "Synthetic transport/schema test; not an accuracy measurement. Confidence is the unmodified model report, not calibrated accuracy."
+}

@@ -4,19 +4,42 @@ A command-line tool and local audit engine that evaluates websites against **WCA
 
 Designed to run **100% locally** on a laptop without external cloud dependencies.
 
+The accuracy upgrade requested in `README_New.md` is documented in
+[`docs/ACCURACY_UPGRADE_2026-11-11.md`](docs/ACCURACY_UPGRADE_2026-11-11.md).
+That document records the assessment, implementation, measured validation,
+Scan #294 comparison limits, and release limitations. The separate
+[`ISSUE_FIX_LOG.md`](ISSUE_FIX_LOG.md) records tool defects and repairs.
+
+Verified 2026-11-12: **877 tests passed, 8 optional-artifact tests skipped**;
+lint, dependency, compilation and W3C source checks passed. Fresh no-AI and
+ten-page Ollama-assisted runs completed. See the
+[latest validation report](output/engineering-upgrade-2026-11-11/live-neo-release/report.pdf)
+and dossier for measured results and controlled-pilot limitations.
+
 > **Legal & Standards Notice:** This tool produces automated pre-audit findings to accelerate engineering remediation and guide human auditor review. It does not certify IAAP or WCAG legal conformance. IAAP certifies professionals, not websites.
 
 ---
 
 ## Features
 
+Finding, remediation and verification are separate states. Generating a fix or
+passing a temporary browser preview cannot resolve a source finding. Actual
+resolution requires a recorded implementation reference and a fresh matching
+successful scan. HTML, PDF, JSON and issue logs share these canonical states.
+
+Image inventories account for every enumerated DOM image/background as
+`CAPTURED`, `FAILED`, `NOT_APPLICABLE`, `SKIPPED`, `TIMEOUT` or `UNSUPPORTED`.
+The URL ledger distinguishes inspection, skips, failures, redirects, blocked
+targets and duplicates. Downloading a PDF does not establish that it was parsed
+or that accessibility checks completed.
+
 - **Standard WCAG 2.2 Level A & AA Coverage**: Automated & heuristic checks covering 55 success criteria (including 2.5.8 Target Size with 24px circle rule, 2.4.11 Focus Not Obscured, 1.3.4 Orientation, 2.4.3 Focus Order, 1.3.2 Meaningful Sequence, and 1.3.3 Sensory Characteristics).
 - **Server-Side PDF Auditing**: Automatic extraction and evaluation of linked and embedded PDF documents (tagged PDF, XMP title, document language, OCR/image-only check, bookmarks, and accessibility permissions).
 - **Executive Summary & Confidence Box**: Reconciled accounting derived strictly from findings and the 55-criterion matrix, reporting discovered vs sampled coverage, opaque renders, untested criteria, and AI status.
 - **Deduplicated Manual Review Queue**: Replaces boilerplate checklists with a risk-sorted review queue showing the exact reason why the tool could not decide.
-- **Remediation & Jira Export**: Scoped, non-placeholder code fixes and an export CSV ready for Jira issue import (`id, criterion, priority, URL(sanitized), selector, fix, verification`).
-- **Stable Finding IDs & Scan Diffing**: Stable finding IDs (`A11Y-...`) calculated from `sha1(rule_id + normalized_selector + sanitized_url_path + criterion)` that persist across re-scans.
-- **Privacy & Security**: Automated URL redaction stripping query strings, access tokens, and AWS signatures. Input field blurring in screenshots. SSRF prevention and authorized domain whitelist.
+- **Remediation & Jira Export**: Source-preserving suggestions when the recorded evidence supports a complete change, and explicit manual guidance when it does not. Jira CSV fields include `id, criterion, priority, URL(sanitized), selector, fix, verification`.
+- **Stable Finding IDs & Scan Diffing**: Finding IDs (`A11Y-...`) retain compatible root-cause identity across scans, with exact occurrence evidence and query-distinct resource identity stored separately from redacted URLs.
+- **Privacy & Security**: URL and credential redaction, input masking, authorized-domain checks and bounded document downloads. Browser traffic is not a hostile-target network sandbox; see the accuracy dossier's network and privacy limitations before deployment.
 
 ---
 
@@ -51,6 +74,11 @@ ollama pull qwen2.5:7b
 # (Optional) Pull vision model for image context inspection
 ollama pull qwen2.5vl:7b
 ```
+
+Set `model` and `vision_model` in `config/default.yaml` to exact installed Ollama
+tags. Preflight reports missing models without downloading or substituting them.
+The accuracy dossier records the local models actually tested and their limits.
+Deterministic scans work without Ollama.
 
 ---
 

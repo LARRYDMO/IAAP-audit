@@ -299,7 +299,7 @@ def test_vision_decorative_answer_is_overridden_after_ai_call(monkeypatch) -> No
         evidence_metadata={"ancestor_chain": ["img#menu", "button"]},
     )
     assert decision.classification == "functional"
-    assert decision.confidence == 1.0
+    assert decision.confidence is None
     assert "Keep the finding open" in decision.reason
 
 

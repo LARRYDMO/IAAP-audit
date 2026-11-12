@@ -1,0 +1,250 @@
+{
+  "test_runs": [
+    {
+      "artifact": "baseline-tests.xml",
+      "total": 571,
+      "passed": 563,
+      "failed": 0,
+      "skipped": 8,
+      "errors": 0,
+      "failures": [],
+      "interpretation": "Original functional baseline before this accuracy upgrade."
+    },
+    {
+      "artifact": "initial-combined-tests.xml",
+      "total": 743,
+      "passed": 723,
+      "failed": 12,
+      "skipped": 8,
+      "errors": 0,
+      "failures": [
+        {
+          "name": "tests.test_ai_layer.test_report_renders_false_positives_and_fix_status",
+          "message": "assert 'Likely false positives' in '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <title>WCAG 2.2 AA Automated Pre-Audit Report<...https://example.com/</code></li>\\n          \\n        </ol>\\n      </div>\\n    </section>\\n  </main>\\n</body>\\n</html>'"
+        },
+        {
+          "name": "tests.test_cross_page_affected_urls.test_page_findings_still_count_repeated_element_occurrences",
+          "message": "assert 1 == 3"
+        },
+        {
+          "name": "tests.test_golden_ai.test_golden_dataset_end_to_end_evaluation_and_resolution_rate",
+          "message": "AssertionError: Expected 100% ground-truth agreement, got 53.3%\nassert 0.5333333333333333 == 1.0"
+        },
+        {
+          "name": "tests.test_golden_fixtures.test_fixture_blank_pdf_viewer",
+          "message": "Failed: \n--- FINDINGS DIFF SUMMARY ---\n  Missing expected findings: [('focus-visible', '2.4.7')]\n\n--- UNIFIED DIFF ---\n--- expected_golden.json\n+++ actual_scan_findings.json\n@@ -1,10 +1,4 @@\n [\n\n-  {\n\n-    \"criterion\": \"2.4.7\",\n\n-    \"outcome\": \"FAIL\",\n\n-    \"rule_id\": \"focus-visible\",\n\n-    \"severity\": \"MEDIUM\"\n\n-  },\n\n   {\n\n     \"criterion\": \"1.1.1\",\n\n     \"outcome\": \"FAIL\","
+        },
+        {
+          "name": "tests.test_render_quality.test_scan_blank_pdf_viewer_yields_iframe_focus_finding",
+          "message": "assert 0 >= 1\n +  where 0 = len([])"
+        },
+        {
+          "name": "tests.test_report_invariants.test_cross_page_findings_evidence_is_page_level_never_label",
+          "message": "AssertionError: Cross-page finding should have evidence attached\nassert []"
+        },
+        {
+          "name": "tests.test_rule_remediation_templates.test_focus_visible_template_bans_autofocus",
+          "message": "AssertionError: assert (':focus-visible' in '' or 'outline' in '')\n +  where '' = RemediationSuggestion(root_cause='The sampled keyboard focus cue could not be established as visible.', recommended_ch... and inspect the visible focus cue.', 'Check that author-created content does not entirely hide the focused control.']).after_code\n[+1 more line; full report in element text]"
+        },
+        {
+          "name": "tests.test_rule_remediation_templates.test_contrast_fix_uses_computed_passing_color_and_shows_ratio",
+          "message": "assert '#40599D' in \"Update the text color of 'h2.dogood' (matches 1 element on page) from #0d1220 to #4762AF (achieved contrast ratio: 3....vs background #000614, meets or exceeds 3.0:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #0d1220.\"\n[+1 more line; full report in element text]"
+        },
+        {
+          "name": "tests.test_scan_147_accuracy_and_ai_evidence.test_triage_dismissal_leaves_criterion_in_review",
+          "message": "AssertionError: assert 'FAIL' == 'NEEDS_REVIEW'\n  \n  - NEEDS_REVIEW\n  + FAIL"
+        },
+        {
+          "name": "tests.test_triage_outcomes_and_cross_rule_dedup.test_no_fail_criterion_without_open_issue",
+          "message": "AssertionError: assert 'FAIL' != 'FAIL'"
+        },
+        {
+          "name": "tests.test_triage_outcomes_and_cross_rule_dedup.test_dismissed_finding_does_not_pass_criterion_with_unresolved_check",
+          "message": "AssertionError: assert 'FAIL' == 'NEEDS_REVIEW'\n  \n  - NEEDS_REVIEW\n  + FAIL"
+        },
+        {
+          "name": "tests.test_triage_outcomes_and_cross_rule_dedup.test_false_positive_report_rendering_all_six_fields",
+          "message": "assert 0 == 1\n +  where 0 = len([])"
+        }
+      ],
+      "interpretation": "Integration exposed contract mismatches and genuine focus, evidence and lifecycle defects; corrected subsequently."
+    },
+    {
+      "artifact": "prefinal-final-tests.xml",
+      "total": 772,
+      "passed": 761,
+      "failed": 3,
+      "skipped": 8,
+      "errors": 0,
+      "failures": [
+        {
+          "name": "tests.test_evidence_preflight_and_vision.test_image_confidence_is_required_in_model_output",
+          "message": "AssertionError: Image purpose schema accepted a missing confidence"
+        },
+        {
+          "name": "tests.test_evidence_preflight_and_vision.test_no_needs_human_at_0_50_confidence",
+          "message": "AssertionError: assert <MagicMock name='mock.ask().data.to_legacy().verdict' id='2227022939680'> == 'needs_human'\n +  where <MagicMock name='mock.ask().data.to_legacy().verdict' id='2227022939680'> = <MagicMock name='mock.ask().data.to_legacy()' id='2226950146288'>.verdict"
+        },
+        {
+          "name": "tests.test_report_header_and_summary.test_report_header_and_summary_contains_ai_and_criterion_metrics",
+          "message": "assert ('AI errors:' in '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <title>WCAG 2.2 AA Automated Pre-Audit Report<...ttps://example.test/</code></li>\\n          \\n        </ol>\\n      </div>\\n    </section>\\n  </main>\\n</body>\\n</html>' or 'AI Errors:' in '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <title>WCAG 2.2 AA Automated Pre-Audit Report<...ttps://example.test/</code></li>\\n          \\n        </ol>\\n      </div>\\n    </section>\\n  </"
+        }
+      ],
+      "interpretation": "Three confidence/mock/schema failures; source also changed during execution, so this is not final proof."
+    },
+    {
+      "artifact": "prepresentation-final-tests.xml",
+      "total": 854,
+      "passed": 844,
+      "failed": 2,
+      "skipped": 8,
+      "errors": 0,
+      "failures": [
+        {
+          "name": "tests.test_pdf_and_template_clustering.test_multi_viewer_scan_reports_one_template_finding_with_16_urls",
+          "message": "assert '17 discovered' in '<!doctype html>\\n<html lang=\"en\">\\n<head>\\n  <meta charset=\"utf-8\">\\n  <title>WCAG 2.2 AA Automated Pre-Audit Report<...7.0.0.1:52559/viewer</code></li>\\n          \\n        </ol>\\n      </div>\\n    </section>\\n  </main>\\n</body>\\n</html>'"
+        },
+        {
+          "name": "tests.test_scan_183_telemetry_and_remediation.test_report_builder_telemetry_reconciliation",
+          "message": "AssertionError: assert '198 model queries [250 inference attempts incl. 52 retries], 150 cached' in 'axe-core 4.10.2 + Custom Heuristics + Local AI Analysis (198 cache misses [250 inference attempts incl. 52 retries], 150 cached)'"
+        }
+      ],
+      "interpretation": "Two obsolete report-wording assertions; count assertions retained and corrected labels tested. Frozen source was stable."
+    },
+    {
+      "artifact": "final-tests.xml",
+      "total": 885,
+      "passed": 877,
+      "failed": 0,
+      "skipped": 8,
+      "errors": 0,
+      "failures": [],
+      "interpretation": "Final complete suite; inspect final-summary.json and source fingerprint before accepting."
+    }
+  ],
+  "scan_runs": [
+    {
+      "directory": "live-neo-ai",
+      "manifest": "live-neo-ai\\run_manifest.json",
+      "outcome": "COMPLETED",
+      "checks": null,
+      "source_unchanged": null,
+      "error_type": null,
+      "total_seconds": 668.36
+    },
+    {
+      "directory": "live-neo-final",
+      "manifest": "live-neo-final\\run_manifest.json",
+      "outcome": "FAILED",
+      "checks": null,
+      "source_unchanged": null,
+      "error_type": "ImportError",
+      "total_seconds": null
+    },
+    {
+      "directory": "live-neo-complete",
+      "manifest": "live-neo-complete\\run_manifest.json",
+      "outcome": "COMPLETED",
+      "checks": null,
+      "source_unchanged": true,
+      "error_type": null,
+      "total_seconds": 516.04
+    },
+    {
+      "directory": "live-neo-verified",
+      "manifest": "live-neo-verified\\run_manifest.json",
+      "outcome": "COMPLETED",
+      "checks": null,
+      "source_unchanged": true,
+      "error_type": null,
+      "total_seconds": 593.35
+    },
+    {
+      "directory": "live-neo-release",
+      "manifest": "live-neo-release\\run_manifest.json",
+      "outcome": "COMPLETED",
+      "checks": null,
+      "source_unchanged": true,
+      "error_type": null,
+      "total_seconds": 700.04
+    },
+    {
+      "directory": "final-source-homepage-smoke",
+      "manifest": "final-source-homepage-smoke\\run_manifest.json",
+      "outcome": "COMPLETED",
+      "checks": {
+        "completed": true,
+        "one_inspected_page": true,
+        "criteria_reconcile": true,
+        "images_reconcile": true,
+        "no_ai_requests": false,
+        "exports_exist": true,
+        "source_unchanged": true
+      },
+      "source_unchanged": null,
+      "error_type": null,
+      "total_seconds": 160.79
+    },
+    {
+      "directory": "final-source-deterministic",
+      "manifest": "final-source-deterministic\\run_manifest.json",
+      "outcome": "COMPLETED",
+      "checks": {
+        "completed": true,
+        "one_inspected_page": true,
+        "criteria_reconcile": true,
+        "images_reconcile": true,
+        "no_ai_requests": true,
+        "exports_exist": true,
+        "source_unchanged": true
+      },
+      "source_unchanged": null,
+      "error_type": null,
+      "total_seconds": 74.84
+    },
+    {
+      "directory": "release-deterministic",
+      "manifest": "release-deterministic\\run_manifest.json",
+      "outcome": "COMPLETED",
+      "checks": {
+        "completed": true,
+        "one_inspected_page": true,
+        "criteria_reconcile": true,
+        "images_reconcile": true,
+        "no_ai_requests": true,
+        "exports_exist": true,
+        "source_unchanged": true
+      },
+      "source_unchanged": null,
+      "error_type": null,
+      "total_seconds": 72.52
+    }
+  ],
+  "additional_validation_failures": [
+    {
+      "artifact": "initial-dependency-check.log",
+      "reason": "The uv-created environment does not include pip; the supported uv pip check --python command subsequently passed."
+    },
+    {
+      "artifact": "live-neo-final/run_manifest.json",
+      "reason": "Source was edited during a running scan, causing a mixed-module import failure; preserved and replaced by fresh frozen-source runs."
+    },
+    {
+      "artifact": "run_final_source_smoke.exit.json",
+      "reason": "Explicit full mode overrode AI-disabled config. Scan completed but zero-AI assertion failed; not valid deterministic proof."
+    },
+    {
+      "artifact": "qa-initial-select-contract.json",
+      "reason": "QA incorrectly required replacement HTML even when the tool safely withheld it with explicit manual guidance; corrected QA accepts either preserved complete control or safe empty/manual mode."
+    },
+    {
+      "artifact": "ollama-smoke-initial.json",
+      "reason": "Initial synthetic schema excluded a certainty marker; no model-accuracy claim follows."
+    },
+    {
+      "artifact": "ollama-smoke-invalid-scale.json",
+      "reason": "Model returned an invalid confidence scale, correctly rejected rather than normalized."
+    }
+  ],
+  "disclosure": "Failed, skipped and superseded evidence remains on disk. Only the final successful frozen-source suite and manifests establish release validation; counts are not field precision/recall."
+}

@@ -38,13 +38,17 @@ def parse_color(color_str: Any) -> tuple[int, int, int] | None:
     # Hex match #rgb or #rrggbb or #rrggbbaa
     if val.startswith("#"):
         hex_digits = val.lstrip("#")
+        if not re.fullmatch(r"[0-9a-f]+", hex_digits):
+            return None
         if len(hex_digits) == 3:
             return (
                 int(hex_digits[0] * 2, 16),
                 int(hex_digits[1] * 2, 16),
                 int(hex_digits[2] * 2, 16),
             )
-        if len(hex_digits) >= 6:
+        if len(hex_digits) == 8 and hex_digits[6:] != "ff":
+            return None
+        if len(hex_digits) in (6, 8):
             return (
                 int(hex_digits[0:2], 16),
                 int(hex_digits[2:4], 16),
@@ -54,11 +58,15 @@ def parse_color(color_str: Any) -> tuple[int, int, int] | None:
     # rgb / rgba match
     rgb_match = re.search(r"rgba?\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)", val)
     if rgb_match:
-        return (
+        alpha = re.search(r"rgba\([^)]*,\s*([0-9.]+)\s*\)", val)
+        if alpha and float(alpha.group(1)) < 1:
+            return None
+        rgb = (
             int(rgb_match.group(1)),
             int(rgb_match.group(2)),
             int(rgb_match.group(3)),
         )
+        return rgb if all(0 <= channel <= 255 for channel in rgb) else None
 
     return None
 
@@ -68,7 +76,7 @@ def relative_luminance(rgb: tuple[int, int, int]) -> float:
     normalized = []
     for c in rgb:
         v = c / 255.0
-        normalized.append(v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4)
+        normalized.append(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4)
     r, g, b = normalized
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
@@ -88,7 +96,7 @@ def contrast_ratio(
     l2 = relative_luminance(bg_rgb)
     lighter = max(l1, l2)
     darker = min(l1, l2)
-    return round((lighter + 0.05) / (darker + 0.05), 2)
+    return (lighter + 0.05) / (darker + 0.05)
 
 
 def is_gradient_or_image(bg_str: str | None) -> bool:
@@ -103,13 +111,15 @@ def solve_hue_preserving_contrast(
     fg_str: str,
     bg_str: str,
     min_ratio: float = 4.5,
+    safety_margin: float = 0.0,
 ) -> tuple[str, float] | None:
     """Compute closest color to foreground preserving hue and saturation that reaches min_ratio.
 
     Returns (new_hex, achieved_ratio) or None if background is an image/gradient
     or colors cannot be parsed.
     """
-    if is_gradient_or_image(bg_str):
+    min_ratio += max(0.0, safety_margin)
+    if min_ratio > 21 or is_gradient_or_image(bg_str):
         return None
 
     fg_rgb = parse_color(fg_str)
@@ -153,6 +163,8 @@ def solve_hue_preserving_contrast(
                 low = mid
 
     achieved = contrast_ratio(best_rgb, bg_rgb)
+    if achieved < min_ratio:
+        return None
     hex_res = f"#{best_rgb[0]:02X}{best_rgb[1]:02X}{best_rgb[2]:02X}"
     return hex_res, achieved
 
@@ -161,10 +173,12 @@ def find_focus_outline_color(
     el_bg_str: str | None,
     page_bg_str: str | None,
     min_ratio: float = 3.0,
-) -> str:
+) -> str | None:
     """Find a focus outline color giving >= min_ratio against element and page backgrounds."""
-    el_bg = parse_color(el_bg_str) or (255, 255, 255)
-    page_bg = parse_color(page_bg_str) or (255, 255, 255)
+    el_bg = parse_color(el_bg_str)
+    page_bg = parse_color(page_bg_str)
+    if el_bg is None or page_bg is None:
+        return None
 
     candidates = [
         "#005a9c",
@@ -186,5 +200,4 @@ def find_focus_outline_color(
         if r1 >= min_ratio and r2 >= min_ratio:
             return cand
 
-    # Default robust blue indicator with 2px offset
-    return "#005a9c"
+    return None

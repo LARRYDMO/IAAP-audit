@@ -10,7 +10,7 @@ import math
 import re
 import struct
 from typing import TYPE_CHECKING, Any, NamedTuple
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 from PIL import Image
 
@@ -153,6 +153,21 @@ def compute_phash(image_input: bytes | str | Image.Image) -> str:
         return ""
 
 
+def _fetch_image_bytes(page: Any, url: str, authorized: set[str] | None = None) -> bytes:
+    """Bound and authorize direct image fetches; rendered/browser fallbacks stay local."""
+    from ..crawler.safe_fetch import FetchError, fetch_bytes
+
+    page_host = urlparse(str(getattr(page, "url", "") or "")).hostname
+    allowed = authorized if authorized is not None else ({page_host} if page_host else set())
+    fetched = fetch_bytes(url, allowed, max_bytes=10 * 1024 * 1024, timeout_seconds=5, page=page)
+    if fetched.content_type and not (
+        fetched.content_type.startswith("image/")
+        or fetched.content_type in {"application/octet-stream", "binary/octet-stream"}
+    ):
+        raise FetchError("response is not an image resource")
+    return fetched.content
+
+
 def capture_element_pixels(
     page: Page,
     selector: str,
@@ -163,6 +178,7 @@ def capture_element_pixels(
     is_bg: bool = False,
     padding: int = 8,
     max_longest_side: int = 1024,
+    authorized: set[str] | None = None,
 ) -> ImageCaptureResult:
     """Capture real pixels for an <img>, <svg>, <canvas>, or CSS background element.
 
@@ -308,14 +324,10 @@ def capture_element_pixels(
             try:
                 base_page_url = getattr(page, "url", "") or ""
                 target_url = urljoin(base_page_url, resolved_src)
-                resp = page.request.get(target_url, timeout=5000)
-                if resp.status == 200:
-                    raw_bytes = resp.body()
-                    method_used = "http_request"
-                else:
-                    error_details.append(f"img request status {resp.status} for {target_url}")
-            except Exception as e:
-                error_details.append(f"img request failed: {e}")
+                raw_bytes = _fetch_image_bytes(page, target_url, authorized)
+                method_used = "http_request"
+            except Exception:
+                error_details.append("img request blocked, invalid, or exceeded transport limits")
 
     # 4. Strategy for CSS Background: attempt request if url(...) is present
     if not raw_bytes and resolved_is_bg and resolved_bg:
@@ -336,14 +348,10 @@ def capture_element_pixels(
                 try:
                     base_page_url = getattr(page, "url", "") or ""
                     target_url = urljoin(base_page_url, bg_url)
-                    resp = page.request.get(target_url, timeout=5000)
-                    if resp.status == 200:
-                        raw_bytes = resp.body()
-                        method_used = "CSS background"
-                    else:
-                        error_details.append(f"CSS background request status {resp.status}")
-                except Exception as e:
-                    error_details.append(f"CSS background request failed: {e}")
+                    raw_bytes = _fetch_image_bytes(page, target_url, authorized)
+                    method_used = "CSS background"
+                except Exception:
+                    error_details.append("CSS image blocked, invalid, or exceeded transport limits")
 
     # 5. Canvas extraction fallback for <img> ("canvas/SVG screenshot")
     if not raw_bytes and resolved_tag == "img" and locator is not None:

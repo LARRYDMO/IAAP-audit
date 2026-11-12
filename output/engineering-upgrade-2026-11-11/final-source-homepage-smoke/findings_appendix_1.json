@@ -1,0 +1,574 @@
+[
+  {
+    "id": "OCC-1798432c02ea53a9f900",
+    "finding_id": 2,
+    "check_result_id": 210,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/",
+    "selector": "[data-a11y-name-index=\"54\"]",
+    "html": "<a href=\"https://www.cybercrime.gov.in/\" target=\"_blank\" class=\"svelte-vq5ovl\" data-a11y-findex=\"18\" data-a11y-name-index=\"54\">cybercrime.gov.in</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'cybercrime.gov.in' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://www.cybercrime.gov.in/\" target=\"_blank\" class=\"svelte-vq5ovl\" data-a11y-findex=\"18\" data-a11y-name-index=\"54\">cybercrime.gov.in</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"54\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      3
+    ],
+    "created_at": "2026-11-11 23:33:09",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-11T23:34:38.577918+00:00",
+    "public_id": "A11Y-ef788b5351",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to 'a[href=\"hello@neo.group\"]' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 3,
+        "finding_id": 2,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'cybercrime.gov.in' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.cybercrime.gov.in/\\\" target=\\\"_blank\\\" class=\\\"svelte-vq5ovl\\\" data-a11y-findex=\\\"18\\\" data-a11y-name-index=\\\"54\\\">cybercrime.gov.in</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"54\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-11 23:33:09"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-1798432c02ea53a9f900",
+        "finding_id": 2,
+        "check_result_id": 210,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/",
+        "selector": "[data-a11y-name-index=\"54\"]",
+        "html": "<a href=\"https://www.cybercrime.gov.in/\" target=\"_blank\" class=\"svelte-vq5ovl\" data-a11y-findex=\"18\" data-a11y-name-index=\"54\">cybercrime.gov.in</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'cybercrime.gov.in' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://www.cybercrime.gov.in/\" target=\"_blank\" class=\"svelte-vq5ovl\" data-a11y-findex=\"18\" data-a11y-name-index=\"54\">cybercrime.gov.in</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"54\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          3
+        ],
+        "created_at": "2026-11-11 23:33:09",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-11T23:34:38.577918+00:00",
+        "public_id": "A11Y-ef788b5351",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to 'a[href=\"hello@neo.group\"]' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 3,
+            "finding_id": 2,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'cybercrime.gov.in' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.cybercrime.gov.in/\\\" target=\\\"_blank\\\" class=\\\"svelte-vq5ovl\\\" data-a11y-findex=\\\"18\\\" data-a11y-name-index=\\\"54\\\">cybercrime.gov.in</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"54\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-11 23:33:09"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"54\"]"
+    ],
+    "root_cause_id": "A11Y-ef788b5351",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-ef788b5351",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-344b64b661a2e2437031",
+    "finding_id": 2,
+    "check_result_id": 208,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/",
+    "selector": "[data-a11y-name-index=\"52\"]",
+    "html": "<a href=\"hello@neo.group\" class=\"svelte-vq5ovl\" data-a11y-findex=\"16\" data-a11y-name-index=\"52\">hello@neo.group</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'hello@neo.group' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"mailto:hello@neo.group\" class=\"svelte-vq5ovl\" data-a11y-findex=\"16\" data-a11y-name-index=\"52\">hello@neo.group</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"52\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      1
+    ],
+    "created_at": "2026-11-11 23:33:09",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-11T23:34:38.577918+00:00",
+    "public_id": "A11Y-ef788b5351",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to 'a[href=\"hello@neo.group\"]' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 1,
+        "finding_id": 2,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'hello@neo.group' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"mailto:hello@neo.group\\\" class=\\\"svelte-vq5ovl\\\" data-a11y-findex=\\\"16\\\" data-a11y-name-index=\\\"52\\\">hello@neo.group</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"52\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-11 23:33:09"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-344b64b661a2e2437031",
+        "finding_id": 2,
+        "check_result_id": 208,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/",
+        "selector": "[data-a11y-name-index=\"52\"]",
+        "html": "<a href=\"hello@neo.group\" class=\"svelte-vq5ovl\" data-a11y-findex=\"16\" data-a11y-name-index=\"52\">hello@neo.group</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'hello@neo.group' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"mailto:hello@neo.group\" class=\"svelte-vq5ovl\" data-a11y-findex=\"16\" data-a11y-name-index=\"52\">hello@neo.group</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"52\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          1
+        ],
+        "created_at": "2026-11-11 23:33:09",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-11T23:34:38.577918+00:00",
+        "public_id": "A11Y-ef788b5351",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to 'a[href=\"hello@neo.group\"]' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 1,
+            "finding_id": 2,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'hello@neo.group' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"mailto:hello@neo.group\\\" class=\\\"svelte-vq5ovl\\\" data-a11y-findex=\\\"16\\\" data-a11y-name-index=\\\"52\\\">hello@neo.group</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"52\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-11 23:33:09"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"52\"]"
+    ],
+    "root_cause_id": "A11Y-ef788b5351",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-ef788b5351",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-56cb23b1eb0a0fe4e936",
+    "finding_id": 2,
+    "check_result_id": 209,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/",
+    "selector": "[data-a11y-name-index=\"53\"]",
+    "html": "<a href=\"neocare@neo-wealth.com\" class=\"svelte-vq5ovl\" data-a11y-findex=\"17\" data-a11y-name-index=\"53\">neocare@neo-wealth.com</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'neocare@neo-wealth.com' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"mailto:neocare@neo-wealth.com\" class=\"svelte-vq5ovl\" data-a11y-findex=\"17\" data-a11y-name-index=\"53\">neocare@neo-wealth.com</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"53\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      2
+    ],
+    "created_at": "2026-11-11 23:33:09",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-11T23:34:38.577918+00:00",
+    "public_id": "A11Y-ef788b5351",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to 'a[href=\"hello@neo.group\"]' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 2,
+        "finding_id": 2,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'neocare@neo-wealth.com' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"mailto:neocare@neo-wealth.com\\\" class=\\\"svelte-vq5ovl\\\" data-a11y-findex=\\\"17\\\" data-a11y-name-index=\\\"53\\\">neocare@neo-wealth.com</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"53\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-11 23:33:09"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-56cb23b1eb0a0fe4e936",
+        "finding_id": 2,
+        "check_result_id": 209,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/",
+        "selector": "[data-a11y-name-index=\"53\"]",
+        "html": "<a href=\"neocare@neo-wealth.com\" class=\"svelte-vq5ovl\" data-a11y-findex=\"17\" data-a11y-name-index=\"53\">neocare@neo-wealth.com</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'neocare@neo-wealth.com' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"mailto:neocare@neo-wealth.com\" class=\"svelte-vq5ovl\" data-a11y-findex=\"17\" data-a11y-name-index=\"53\">neocare@neo-wealth.com</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"53\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          2
+        ],
+        "created_at": "2026-11-11 23:33:09",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-11T23:34:38.577918+00:00",
+        "public_id": "A11Y-ef788b5351",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to 'a[href=\"hello@neo.group\"]' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 2,
+            "finding_id": 2,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'neocare@neo-wealth.com' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"mailto:neocare@neo-wealth.com\\\" class=\\\"svelte-vq5ovl\\\" data-a11y-findex=\\\"17\\\" data-a11y-name-index=\\\"53\\\">neocare@neo-wealth.com</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"53\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-11 23:33:09"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"53\"]"
+    ],
+    "root_cause_id": "A11Y-ef788b5351",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-ef788b5351",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-136584c4e0ecc8930d50",
+    "finding_id": 1,
+    "check_result_id": 1,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/",
+    "selector": ".dogood",
+    "html": "<h2 class=\"dogood svelte-vq5ovl\">DO GOOD</h2>",
+    "detail": {
+      "title": "Elements must meet minimum color contrast ratio thresholds",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "recommendation": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+      "impact": "serious",
+      "severity": "HIGH",
+      "html": "<h2 class=\"dogood svelte-vq5ovl\">DO GOOD</h2>",
+      "expected_condition": "Contrast ratio >= 3:1 (large text)",
+      "observed_condition": "Measured contrast ratio 1.08:1 (fg: #0d1220, bg: #000614, size: 120.0pt (160px), weight: bold)",
+      "fg_color": "#0d1220",
+      "bg_color": "#000614",
+      "contrast_ratio": 1.08,
+      "required_ratio": 3.0,
+      "font_size": "120.0pt (160px)",
+      "font_weight": "bold",
+      "text_classification": "large text",
+      "state": "default",
+      "id": "color-contrast",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT"
+      ],
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "fgColor": "#0d1220",
+                "bgColor": "#000614",
+                "contrastRatio": 1.08,
+                "fontSize": "120.0pt (160px)",
+                "fontWeight": "bold",
+                "messageKey": null,
+                "expectedContrastRatio": "3:1",
+                "shadowColor": null
+              },
+              "relatedNodes": [
+                {
+                  "html": "<div class=\"page-bg svelte-vq5ovl\">",
+                  "target": [
+                    ".page-bg"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element has insufficient color contrast of 1.08 (foreground color: #0d1220, background color: #000614, font size: 120.0pt (160px), font weight: bold). Expected contrast ratio of 3:1"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<h2 class=\"dogood svelte-vq5ovl\">DO GOOD</h2>",
+          "target": [
+            ".dogood"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.08 (foreground color: #0d1220, background color: #000614, font size: 120.0pt (160px), font weight: bold). Expected contrast ratio of 3:1"
+        }
+      ],
+      "target_node": {
+        "any": [
+          {
+            "id": "color-contrast",
+            "data": {
+              "fgColor": "#0d1220",
+              "bgColor": "#000614",
+              "contrastRatio": 1.08,
+              "fontSize": "120.0pt (160px)",
+              "fontWeight": "bold",
+              "messageKey": null,
+              "expectedContrastRatio": "3:1",
+              "shadowColor": null
+            },
+            "relatedNodes": [
+              {
+                "html": "<div class=\"page-bg svelte-vq5ovl\">",
+                "target": [
+                  ".page-bg"
+                ]
+              }
+            ],
+            "impact": "serious",
+            "message": "Element has insufficient color contrast of 1.08 (foreground color: #0d1220, background color: #000614, font size: 120.0pt (160px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        ],
+        "all": [],
+        "none": [],
+        "impact": "serious",
+        "html": "<h2 class=\"dogood svelte-vq5ovl\">DO GOOD</h2>",
+        "target": [
+          ".dogood"
+        ],
+        "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.08 (foreground color: #0d1220, background color: #000614, font size: 120.0pt (160px), font weight: bold). Expected contrast ratio of 3:1"
+      }
+    },
+    "evidence_ids": [],
+    "created_at": "2026-11-11 23:32:52",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-11T23:32:52.171236+00:00",
+    "public_id": "A11Y-dfd6475a1d",
+    "rule_id": "color-contrast",
+    "criterion": "1.4.3",
+    "recommendation": "Update the text color of 'h2.dogood' (matches 1 element on page) from #0d1220 to #4762AF (achieved contrast ratio: 3.5072298493787324:1 vs background #000614, meets or exceeds 3.0:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #0d1220.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-136584c4e0ecc8930d50",
+        "finding_id": 1,
+        "check_result_id": 1,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/",
+        "selector": ".dogood",
+        "html": "<h2 class=\"dogood svelte-vq5ovl\">DO GOOD</h2>",
+        "detail": {
+          "title": "Elements must meet minimum color contrast ratio thresholds",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "recommendation": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+          "impact": "serious",
+          "severity": "HIGH",
+          "html": "<h2 class=\"dogood svelte-vq5ovl\">DO GOOD</h2>",
+          "expected_condition": "Contrast ratio >= 3:1 (large text)",
+          "observed_condition": "Measured contrast ratio 1.08:1 (fg: #0d1220, bg: #000614, size: 120.0pt (160px), weight: bold)",
+          "fg_color": "#0d1220",
+          "bg_color": "#000614",
+          "contrast_ratio": 1.08,
+          "required_ratio": 3.0,
+          "font_size": "120.0pt (160px)",
+          "font_weight": "bold",
+          "text_classification": "large text",
+          "state": "default",
+          "id": "color-contrast",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "fgColor": "#0d1220",
+                    "bgColor": "#000614",
+                    "contrastRatio": 1.08,
+                    "fontSize": "120.0pt (160px)",
+                    "fontWeight": "bold",
+                    "messageKey": null,
+                    "expectedContrastRatio": "3:1",
+                    "shadowColor": null
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<div class=\"page-bg svelte-vq5ovl\">",
+                      "target": [
+                        ".page-bg"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element has insufficient color contrast of 1.08 (foreground color: #0d1220, background color: #000614, font size: 120.0pt (160px), font weight: bold). Expected contrast ratio of 3:1"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<h2 class=\"dogood svelte-vq5ovl\">DO GOOD</h2>",
+              "target": [
+                ".dogood"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.08 (foreground color: #0d1220, background color: #000614, font size: 120.0pt (160px), font weight: bold). Expected contrast ratio of 3:1"
+            }
+          ],
+          "target_node": {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#0d1220",
+                  "bgColor": "#000614",
+                  "contrastRatio": 1.08,
+                  "fontSize": "120.0pt (160px)",
+                  "fontWeight": "bold",
+                  "messageKey": null,
+                  "expectedContrastRatio": "3:1",
+                  "shadowColor": null
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<div class=\"page-bg svelte-vq5ovl\">",
+                    "target": [
+                      ".page-bg"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element has insufficient color contrast of 1.08 (foreground color: #0d1220, background color: #000614, font size: 120.0pt (160px), font weight: bold). Expected contrast ratio of 3:1"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<h2 class=\"dogood svelte-vq5ovl\">DO GOOD</h2>",
+            "target": [
+              ".dogood"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.08 (foreground color: #0d1220, background color: #000614, font size: 120.0pt (160px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        },
+        "evidence_ids": [],
+        "created_at": "2026-11-11 23:32:52",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-11T23:32:52.171236+00:00",
+        "public_id": "A11Y-dfd6475a1d",
+        "rule_id": "color-contrast",
+        "criterion": "1.4.3",
+        "recommendation": "Update the text color of 'h2.dogood' (matches 1 element on page) from #0d1220 to #4762AF (achieved contrast ratio: 3.5072298493787324:1 vs background #000614, meets or exceeds 3.0:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #0d1220.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      ".dogood"
+    ],
+    "root_cause_id": "A11Y-dfd6475a1d",
+    "wcag_criterion": "1.4.3",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Elements must meet minimum color contrast ratio thresholds",
+    "occurrence_public_id": "A11Y-dfd6475a1d",
+    "evidence_id": null
+  }
+]

@@ -4,9 +4,11 @@ hosted vision model configuration, and 0.50 confidence removal.
 
 from unittest.mock import MagicMock
 
+import pytest
+
 from a11y_audit.ai.call_wrapper import AICallWrapper
-from a11y_audit.ai.schemas import ComputedProperties, EvidencePacket
-from a11y_audit.ai.triage import triage_finding
+from a11y_audit.ai.schemas import ComputedProperties, EvidencePacket, TriageAssessment
+from a11y_audit.ai.triage import route_triaged_findings, triage_finding
 from a11y_audit.config import AppConfig, load_config
 from a11y_audit.evidence.packet import (
     calculate_contrast_ratio,
@@ -126,18 +128,17 @@ def test_image_triage_never_calls_ai_without_pixel_evidence():
     assert "Manually inspect" in result.reason
 
 
-def test_image_confidence_is_required_in_model_output():
+def test_missing_image_confidence_remains_unavailable():
     """Missing model confidence cannot inherit a fabricated high default."""
     from pydantic import ValidationError
 
     from a11y_audit.ai.schemas import ImagePurposeDecision
 
-    try:
-        ImagePurposeDecision(classification="informative", reason="A chart")
-    except ValidationError:
-        pass
-    else:
-        raise AssertionError("Image purpose schema accepted a missing confidence")
+    decision = ImagePurposeDecision(classification="informative", reason="A chart")
+    assert decision.confidence is None
+    assert decision.model_reported_confidence is None
+    with pytest.raises(ValidationError):
+        ImagePurposeDecision(classification="informative", reason="A chart", confidence=100)
 
 
 def test_contrast_ratio_and_landmark_computed_in_code():
@@ -190,18 +191,19 @@ def test_hosted_vision_model_config():
 
 
 def test_no_needs_human_at_0_50_confidence():
-    """Parse failures or incomplete evidence must never produce confidence 0.50."""
+    """Manual review has no effective score while retaining the model's reported value."""
     caller = MagicMock(spec=AICallWrapper)
     caller.model = "qwen2.5:7b"
     caller.config = AppConfig()
 
-    # Simulate model returning needs_human with 0.50
+    # Supply the requested schema so this exercises the actual evidence-grounded adapter.
     mock_res = MagicMock()
-    mock_res.data.verdict = "needs_human"
-    mock_res.data.confidence = 0.50
-    mock_res.data.reason = "Unclear context"
-    mock_res.data.missing_evidence = None
-    mock_res.data.suggested_severity = None
+    mock_res.data = TriageAssessment(
+        verdict="NEEDS_MANUAL_REVIEW", confidence=0.50, reasoning="Unclear context",
+        evidence_used=["surrounding_text"], manual_review_required=True,
+        wcag_relevance="1.4.1",
+    )
+    mock_res.model = caller.model
     caller.ask.return_value = mock_res
 
     complete_packet = EvidencePacket(
@@ -226,6 +228,16 @@ def test_no_needs_human_at_0_50_confidence():
     )
 
     result = triage_finding(caller, complete_packet)
-    # Confidence must be coerced to 0.0, never 0.50
+    assert caller.ask.call_count == 1
+    assert caller.ask.call_args.kwargs["schema_cls"] is TriageAssessment
     assert result.verdict == "needs_human"
-    assert result.confidence == 0.0
+    assert result.confidence is None
+    assert result.model_reported_confidence == 0.50
+    assert result.assessment["confidence"] == 0.50
+    assert result.assessment["evidence_used"] == ["surrounding_text"]
+    active, dismissed, errors = route_triaged_findings(
+        [{"public_id": complete_packet.finding_id, "status": "OPEN", "result": "FAIL"}],
+        {complete_packet.finding_id: result},
+    )
+    assert not dismissed and errors == 0
+    assert active[0]["status"] == "OPEN" and active[0]["result"] == "FAIL"

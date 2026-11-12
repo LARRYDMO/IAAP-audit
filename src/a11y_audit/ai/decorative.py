@@ -7,6 +7,7 @@ text must be hidden from assistive technology and should not be a semantic headi
 
 from __future__ import annotations
 
+import hashlib
 import html as html_lib
 import json
 import logging
@@ -25,7 +26,7 @@ from .schemas import (
 
 LOGGER = logging.getLogger(__name__)
 
-IMAGE_TRIAGE_PROMPT_VERSION = "image-triage-v3.0"
+IMAGE_TRIAGE_PROMPT_VERSION = "image-triage-v4.0"
 
 DECORATIVE_PROMPT_TEMPLATE = """Failing contrast element:
 - HTML: {html}
@@ -235,7 +236,7 @@ def classify_image_purpose(
     if functional_control:
         return ImagePurposeDecision(
             classification="functional",
-            confidence=0.95,
+            confidence=None,
             support_level="MEDIUM",
             reason=(
                 "DOM evidence shows an empty-alt image is the only content of an unnamed "
@@ -290,7 +291,7 @@ def classify_image_purpose(
         else "content"
     )
     link_parent = f"{parent_name or computed.get('link_parent') or ''}|{role_context}"
-    surrounding_text = str(metadata.get("surrounding_text") or context or "")[:200]
+    surrounding_text = str(metadata.get("surrounding_text") or context or "")
     if not surrounding_text.strip():
         parts = []
         if alt_text:
@@ -313,7 +314,7 @@ def classify_image_purpose(
         prompt_version=IMAGE_TRIAGE_PROMPT_VERSION,
         phash=phash,
         context_hash=ctx_hash,
-        task_type="image-purpose",
+        task_type="image-text" if rule_id == "images-of-text" else "image-purpose",
     )
 
     clean_html = re.sub(r"\s+data-a11y-[a-z0-9_-]+=['\"][^'\"]*['\"]", "", html)
@@ -372,7 +373,7 @@ def classify_image_purpose(
     else:
         classification = "needs_human"
 
-    # Calibration: agreement => MEDIUM; model alone => LOW. Never 1.00.
+    # Record evidence support without inventing a statistical confidence value.
     deterministic_decorative, _ = is_auto_decorative_image(html=html, packet=None)
     agrees = (classification == "decorative" and deterministic_decorative) or (
         classification == "functional" and (parent_name or metadata.get("isInsideControl"))
@@ -382,16 +383,15 @@ def classify_image_purpose(
 
     if classification == "needs_human":
         support_level = "NONE"
-        calibrated_conf = 0.0
-    elif explicit_model_conf is not None:
-        calibrated_conf = min(0.99, float(explicit_model_conf))
-        support_level = "MEDIUM" if (agrees or calibrated_conf >= 0.85) else "LOW"
-    elif agrees:
-        support_level = "MEDIUM"
-        calibrated_conf = 0.75
+        effective_conf = None
     else:
-        support_level = "LOW"
-        calibrated_conf = 0.50
+        effective_conf = (
+            float(explicit_model_conf)
+            if explicit_model_conf is not None and explicit_model_conf < 1 else None
+        )
+        support_level = "MEDIUM" if (
+            agrees or (effective_conf is not None and effective_conf >= 0.85)
+        ) else "LOW"
 
     # Defense in depth: never let an image-purpose response erase a functional control.
     functional_after_call = is_unnamed_image_control(
@@ -403,7 +403,7 @@ def classify_image_purpose(
     if functional_after_call and classification == "decorative":
         return ImagePurposeDecision(
             classification="functional",
-            confidence=1.0,
+            confidence=None,
             support_level="MEDIUM",
             reason=(
                 "AI suggested decorative, but DOM evidence shows this empty-alt image is the "
@@ -414,7 +414,8 @@ def classify_image_purpose(
 
     return ImagePurposeDecision(
         classification=classification,
-        confidence=calibrated_conf,
+        confidence=effective_conf,
+        model_reported_confidence=explicit_model_conf,
         support_level=support_level,
         reason=verdict_data.reason or "Visual assessment completed",
         suggested_alt=verdict_data.suggested_alt,
@@ -571,7 +572,7 @@ def classify_review_queue_images(
             conn.execute(
                 """
                 UPDATE check_results
-                SET result = 'NEEDS_REVIEW', confidence = 0.75, detail = ?
+                SET result = 'NEEDS_REVIEW', confidence = NULL, detail = ?
                 WHERE id = ?
                 """,
                 (json.dumps(detail), cr_id),
@@ -585,9 +586,7 @@ def classify_review_queue_images(
             and context_available
         ):
             phash = compute_phash(crop_b64)
-            # pHash is the per-scan identity: repeated logos use one model call even
-            # when their surrounding page context differs. Preserve semantic
-            # presentational variants as separate tasks.
+            # Reuse only equivalent pixels with the same task and semantic context.
             semantic_variant = (
                 "presentation"
                 if re.search(r"\brole\s*=\s*['\"](?:presentation|none)['\"]", html, re.I)
@@ -598,7 +597,16 @@ def classify_review_queue_images(
                 if rule_id in {"images-of-text", "image-of-text"}
                 else "image-purpose"
             )
-            sig = f"{phash}:{semantic_variant}:{task_type}"
+            context_hash = compute_image_context_hash(
+                alt_text=str(detail.get("alt") or ""),
+                aria_label=str(detail.get("aria_label") or ""),
+                nearest_heading=str(detail.get("heading_text") or ""),
+                link_parent=str(detail.get("parent_accessible_name") or ""),
+                surrounding_text=str(detail.get("surrounding_text") or ""),
+            )
+            pixel_identity = hashlib.sha256(str(crop_b64).encode()).hexdigest()
+            role = str(detail.get("role") or "")
+            sig = f"{phash}:{pixel_identity}:{semantic_variant}:{role}:{task_type}:{context_hash}"
             vision_groups.setdefault(sig, []).append((cr_id, rule_id, detail, html, crop_b64))
         else:
             # Explicit report when vision model or crop is unavailable
@@ -688,13 +696,20 @@ def classify_review_queue_images(
                     )
                 },
             )
-            if len(items) > 1 and caller is not None:
-                caller.cache_lookups += len(items) - 1
-                caller.cache_hits += len(items) - 1
+            supported = (
+                decision.classification != "needs_human" and decision.uses_visible_evidence
+                and decision.confidence != 0
+            )
+            if len(items) > 1 and caller is not None and supported:
+                caller.grouped_reuse_count = (
+                    getattr(caller, "grouped_reuse_count", 0) + len(items) - 1
+                )
             conf_val = decision.confidence
             for cr_id, _r_id, det, _h, _crop in items:
-                vision_classified_count += 1
-                supported = decision.confidence > 0.0 and decision.classification != "needs_human"
+                if supported:
+                    vision_classified_count += 1
+                else:
+                    needs_human_count += 1
                 functional_control = is_unnamed_image_control(
                     _h,
                     role=str(det.get("role") or ""),
@@ -707,8 +722,8 @@ def classify_review_queue_images(
                 classification = (
                     "functional" if functional_control else raw_cls if supported else "needs_human"
                 )
-                det["is_ai_draft"] = True
-                det["label"] = "AI-suggested"
+                det["is_ai_draft"] = supported
+                det["label"] = "AI-suggested" if supported else "AI unavailable"
                 det["ai_classification"] = classification
                 det["support_level"] = decision.support_level
                 det["pixels_captured"] = True
@@ -720,7 +735,7 @@ def classify_review_queue_images(
                     f"{configured_vision_model(caller) or 'vision model'}: {classification} "
                     f"(support: {decision.support_level})."
                     if supported
-                    else "Visual assessment inconclusive: needs human review."
+                    else decision.reason
                 )
                 det["ai_reason"] = (
                     (
@@ -733,9 +748,12 @@ def classify_review_queue_images(
                     else "Visual assessment inconclusive: needs human review."
                 )
                 det["confidence"] = conf_val if supported else 0.0
+                det["model_reported_confidence"] = decision.model_reported_confidence
                 det["model_name"] = configured_vision_model(caller)
                 det["prompt_version"] = IMAGE_TRIAGE_PROMPT_VERSION
                 det["suggested_alt"] = decision.suggested_alt
+                if not supported:
+                    det["ai_error"] = decision.reason
                 det["requires_human_accept"] = True
                 det["human_check"] = (
                     "Manually inspect the image and surrounding context to determine whether it "

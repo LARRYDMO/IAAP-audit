@@ -1,5 +1,6 @@
 """SQLite schema definition and connection management."""
 
+import json
 import sqlite3
 from pathlib import Path
 from time import perf_counter
@@ -95,6 +96,11 @@ CREATE TABLE IF NOT EXISTS findings (
     priority TEXT,
     impact TEXT,
     status TEXT NOT NULL DEFAULT 'OPEN',
+    finding_status TEXT NOT NULL DEFAULT 'OPEN',
+    remediation_status TEXT NOT NULL DEFAULT 'NOT_STARTED',
+    verification_status TEXT NOT NULL DEFAULT 'NOT_VERIFIED',
+    lifecycle_updated_at TEXT,
+    implementation_scan_floor INTEGER,
     rule_engine TEXT,
     rule_id TEXT,
     title TEXT NOT NULL,
@@ -133,6 +139,77 @@ CREATE TABLE IF NOT EXISTS evidence (
     file_path TEXT,
     sha256 TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS finding_lifecycle_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    finding_id INTEGER NOT NULL REFERENCES findings(id) ON DELETE CASCADE,
+    previous_state TEXT,
+    current_state TEXT NOT NULL,
+    actor TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    evidence_ids TEXT NOT NULL DEFAULT '[]',
+    implementation_reference TEXT,
+    verified_scan_id INTEGER REFERENCES scans(id) ON DELETE SET NULL,
+    verification_check_ids TEXT NOT NULL DEFAULT '[]',
+    verification_scan_check_ids TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS finding_verification_observations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    finding_id INTEGER NOT NULL REFERENCES findings(id) ON DELETE CASCADE,
+    scan_id INTEGER NOT NULL REFERENCES scans(id) ON DELETE CASCADE,
+    outcome TEXT NOT NULL,
+    details TEXT NOT NULL,
+    check_ids TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS finding_occurrences (
+    id TEXT PRIMARY KEY,
+    finding_id INTEGER NOT NULL REFERENCES findings(id) ON DELETE CASCADE,
+    check_result_id INTEGER REFERENCES check_results(id) ON DELETE SET NULL,
+    scan_check_result_id INTEGER REFERENCES scan_check_results(id) ON DELETE SET NULL,
+    page_id INTEGER REFERENCES pages(id) ON DELETE SET NULL,
+    page_url TEXT NOT NULL DEFAULT '',
+    selector TEXT NOT NULL DEFAULT '',
+    html TEXT NOT NULL DEFAULT '',
+    detail TEXT NOT NULL DEFAULT '{}',
+    evidence_ids TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS manual_observations (
+    id TEXT PRIMARY KEY,
+    scan_id INTEGER REFERENCES scans(id) ON DELETE SET NULL,
+    description TEXT NOT NULL,
+    url TEXT NOT NULL,
+    wcag_criterion TEXT NOT NULL,
+    evidence TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'OPEN' CHECK(status IN
+        ('OPEN','IN_PROGRESS','FIXED','PARTIALLY_FIXED','NOT_FIXED','NOT_VERIFIED','NOT_APPLICABLE')),
+    assigned_reviewer TEXT,
+    remediation_notes TEXT NOT NULL DEFAULT '',
+    verification_evidence TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS manual_observation_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    observation_id TEXT NOT NULL REFERENCES manual_observations(id) ON DELETE CASCADE,
+    previous_state TEXT,
+    current_state TEXT NOT NULL,
+    actor TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    name TEXT PRIMARY KEY,
+    applied_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS ai_decision_cache (
@@ -238,9 +315,7 @@ def get_connection(db_path: str | Path) -> sqlite3.Connection:
 
     Does not initialize the schema; call init_db for that.
     """
-    conn = sqlite3.connect(
-        str(db_path), factory=InstrumentedConnection, check_same_thread=False
-    )
+    conn = sqlite3.connect(str(db_path), factory=InstrumentedConnection, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
@@ -274,6 +349,8 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
         ("severity", "TEXT"),
         ("priority", "TEXT"),
         ("impact", "TEXT"),
+        ("recommendation", "TEXT"),
+        ("created_at", "TEXT"),
         ("status", "TEXT NOT NULL DEFAULT 'OPEN'"),
         ("rule_engine", "TEXT"),
         ("rule_id", "TEXT"),
@@ -306,6 +383,57 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
             "ALTER TABLE findings ADD COLUMN scan_check_result_id INTEGER "
             "REFERENCES scan_check_results(id) ON DELETE SET NULL"
         )
+    # Additive lifecycle migration: retain every legacy value and preview, and
+    # never infer source implementation/repair from a successful browser preview.
+    for column in (
+        "finding_status",
+        "remediation_status",
+        "verification_status",
+        "lifecycle_updated_at",
+    ):
+        if column not in finding_columns:
+            conn.execute(f"ALTER TABLE findings ADD COLUMN {column} TEXT")
+    if "implementation_scan_floor" not in finding_columns:
+        conn.execute("ALTER TABLE findings ADD COLUMN implementation_scan_floor INTEGER")
+    legacy_lifecycle_rows = conn.execute(
+        "SELECT id, status, remediation_verification FROM findings WHERE finding_status IS NULL"
+    ).fetchall()
+    conn.execute(
+        "UPDATE findings SET finding_status = CASE UPPER(status) "
+        "WHEN 'OPEN' THEN 'OPEN' WHEN 'CONFIRMED' THEN 'CONFIRMED' "
+        "WHEN 'FALSE_POSITIVE' THEN 'FALSE_POSITIVE' ELSE 'NEEDS_REVIEW' END "
+        "WHERE finding_status IS NULL"
+    )
+    conn.execute(
+        "UPDATE findings SET remediation_status = CASE "
+        "WHEN TRIM(COALESCE(recommendation, '')) != '' THEN 'SUGGESTED' ELSE 'NOT_STARTED' END "
+        "WHERE remediation_status IS NULL"
+    )
+    conn.execute(
+        "UPDATE findings SET verification_status = 'NOT_VERIFIED' WHERE verification_status IS NULL"
+    )
+    conn.execute(
+        "UPDATE findings SET lifecycle_updated_at = COALESCE(created_at, datetime('now')) "
+        "WHERE lifecycle_updated_at IS NULL"
+    )
+    for legacy_row in legacy_lifecycle_rows:
+        canonical_row = conn.execute(
+            "SELECT finding_status, remediation_status, verification_status, lifecycle_updated_at "
+            "FROM findings WHERE id = ?",
+            (legacy_row["id"],),
+        ).fetchone()
+        conn.execute(
+            "INSERT INTO finding_lifecycle_events "
+            "(finding_id, previous_state, current_state, actor, reason) VALUES (?, ?, ?, ?, ?)",
+            (
+                legacy_row["id"],
+                json.dumps(dict(legacy_row)),
+                json.dumps(dict(canonical_row)),
+                "migration",
+                "Legacy lifecycle adapted without claiming source implementation or repair",
+            ),
+        )
+    conn.execute("INSERT OR IGNORE INTO schema_migrations (name) VALUES ('finding_lifecycle_v1')")
     doc_columns = {row[1] for row in conn.execute("PRAGMA table_info(document_audits)")}
     if "in_scope" not in doc_columns:
         conn.execute("ALTER TABLE document_audits ADD COLUMN in_scope INTEGER DEFAULT 1")
@@ -336,6 +464,10 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
         "SELECT sql FROM sqlite_master WHERE type='table' AND name='check_results'"
     ).fetchone()
     if cr_sql and "NEEDS_REVIEW" not in cr_sql[0]:
+        # SQLite ignores foreign_keys changes within a transaction. Commit the
+        # additive changes before disabling it, so dropping an old check table
+        # cannot delete evidence or null out historical finding references.
+        conn.commit()
         conn.execute("PRAGMA foreign_keys = OFF")
         conn.execute(
             """
@@ -370,6 +502,7 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
         "SELECT sql FROM sqlite_master WHERE type='table' AND name='scan_check_results'"
     ).fetchone()
     if scr_sql and "NEEDS_REVIEW" not in scr_sql[0]:
+        conn.commit()
         conn.execute("PRAGMA foreign_keys = OFF")
         conn.execute(
             """

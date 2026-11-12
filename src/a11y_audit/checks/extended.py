@@ -5,6 +5,7 @@ import sqlite3
 from typing import Any
 
 from ._common import persist_result
+from .accessible_name import evaluate_with_names, name_evidence
 from .cross_page import SKIP_LINK_INSPECTION
 from .rules import (
     AUDIO_CONTROL,
@@ -1208,7 +1209,8 @@ def check_forms_and_input_assistance(
     """
     try:
         form_info = (
-            page.evaluate(
+            evaluate_with_names(
+                page,
                 """() => {
                 const forms = [...document.querySelectorAll('form')];
                 const formControlSelectors = [
@@ -1227,9 +1229,13 @@ def check_forms_and_input_assistance(
                 const inputs = [
                     ...document.querySelectorAll(
                         'input:not([type="hidden"]), select, textarea, ' +
-                        '[role="textbox"], [role="combobox"]'
+                        '[role="textbox"], [role="combobox"], [role="listbox"], ' +
+                        '[role="searchbox"], [role="spinbutton"], [role="slider"]'
                     )
-                ];
+                ].filter(el => !a11yHidden(el) && !(
+                    el.tagName === 'INPUT' &&
+                    ['button', 'submit', 'reset', 'image'].includes(el.type)
+                ));
                 const labels = [...document.querySelectorAll('label')];
                 const transactionalRegex = new RegExp(
                     '(credit|card|cvv|expir|checkout|payment|billing|pay|transfer|wire|' +
@@ -1268,23 +1274,15 @@ def check_forms_and_input_assistance(
                 // Check labels for 3.3.2: inspect inputs/selects/comboboxes
                 let unlabeledCount = 0;
                 let firstUnlabeled = null;
+                const inputNames = [];
                 for (const el of inputs) {
-                    const hasAria = (
-                        el.getAttribute('aria-label') ||
-                        el.getAttribute('aria-labelledby') ||
-                        el.getAttribute('title')
-                    );
-                    const hasLabelFor = el.id
-                        ? document.querySelector(`label[for="${CSS.escape(el.id)}"]`)
-                        : null;
-                    const hasWrappingLabel = el.closest('label');
-                    if (!hasAria && !hasLabelFor && !hasWrappingLabel) {
+                    const nameInfo = a11yName(el);
+                    const selector = a11ySelector(el);
+                    inputNames.push({selector, nameInfo, accessibleName: nameInfo.name,
+                        html: el.outerHTML});
+                    if (!nameInfo.name) {
                         unlabeledCount++;
-                        if (!firstUnlabeled) {
-                            firstUnlabeled = el.id
-                                ? '#' + CSS.escape(el.id)
-                                : el.tagName.toLowerCase();
-                        }
+                        if (!firstUnlabeled) firstUnlabeled = selector;
                     }
                 }
 
@@ -1295,6 +1293,7 @@ def check_forms_and_input_assistance(
                     labelCount: labels.length,
                     unlabeledCount,
                     firstUnlabeled,
+                    inputNames,
                     transactionalFormFound,
                     transactionalSelector,
                     transactionalHtml
@@ -1303,7 +1302,7 @@ def check_forms_and_input_assistance(
             )
             or {}
         )
-    except Exception:
+    except Exception as exc:
         form_info = {
             "formCount": 0,
             "controlCount": 0,
@@ -1314,9 +1313,24 @@ def check_forms_and_input_assistance(
             "transactionalFormFound": False,
             "transactionalSelector": "",
             "transactionalHtml": "",
+            "inspectionError": str(exc),
         }
 
     results = []
+    if form_info.get("inspectionError"):
+        for criterion, rule in [
+            ("3.3.1", FORM_ERROR_IDENTIFICATION),
+            ("3.3.2", FORM_FIELD_MULTIPLE_LABELS),
+            ("3.3.3", FORM_ERROR_HELPFULNESS),
+            ("3.3.4", ERROR_PREVENTION_TRANSACTIONAL),
+        ]:
+            results.append(persist_result(
+                conn, page_id, rule_id=rule, criterion=criterion, result="NEEDS_REVIEW",
+                detail={
+                    "title": "Form inspection unavailable", "reason": form_info["inspectionError"],
+                },
+            ))
+        return results
     has_controls = (
         form_info.get("formCount", 0) > 0
         or form_info.get("controlCount", 0) > 0
@@ -1350,9 +1364,72 @@ def check_forms_and_input_assistance(
             )
         return results
 
-    # Form controls exist: evaluate 3.3.2 Labels or Instructions
+    # Name presence and visible labels/instructions are separate observations.
+    # Per-control selectors/HTML prevent evidence from being attached to an
+    # unrelated first input (for example a correctly named newsletter field).
     unlabeled = form_info.get("unlabeledCount", 0)
-    if unlabeled > 0:
+    input_names = form_info.get("inputNames")
+    if isinstance(input_names, list):
+        label_issues = 0
+        for item in input_names:
+            info = item.get("nameInfo", {})
+            name = item.get("accessibleName", "").strip()
+            if name and info.get("visibleLabel") and not info.get("problems"):
+                continue
+            label_issues += 1
+            # An absent name is concrete evidence. A programmatic name alone
+            # does not establish the visible instructions required by 3.3.2.
+            result = "FAIL" if not name else "NEEDS_REVIEW"
+            results.append(
+                persist_result(
+                    conn, page_id, rule_id=FORM_FIELD_MULTIPLE_LABELS,
+                    criterion="3.3.2", result=result, selector=item["selector"],
+                    dom_snippet=item["html"],
+                    detail={
+                        **name_evidence(item),
+                        "title": (
+                            "Form control has no accessible name"
+                            if not name else "Verify visible label or instructions"
+                        ),
+                        "description": (
+                            "No usable programmatic name was observed; provide an associated "
+                            "label and visible instructions as needed."
+                            if not name else
+                            "A programmatic name was observed. Visible associated label text "
+                            "was not confirmed, or name-reference diagnostics need review. "
+                            "An aria-label, title, or placeholder alone does not prove 3.3.2."
+                        ),
+                        "html": item["html"],
+                        "root_cause_mechanism": (
+                            "missing_control_name" if not name else "visible_label_unconfirmed"
+                        ),
+                        "root_cause_selector": item["selector"],
+                        "controlCount": form_info.get("controlCount", 0),
+                        "inputCount": form_info.get("inputCount", 0),
+                        "selectors_checked": FORM_CONTROL_SELECTORS,
+                    },
+                )
+            )
+        if not label_issues:
+            results.append(
+                persist_result(
+                    conn, page_id, rule_id=FORM_FIELD_MULTIPLE_LABELS,
+                    criterion="3.3.2", result="PASS" if input_names else "NOT_APPLICABLE",
+                    detail={
+                        "title": "Visible associated form label text observed",
+                        "description": (
+                            "Observed names and visible associated label text for "
+                            f"{len(input_names)} "
+                            "input(s). Instruction completeness and error states still need review."
+                        ),
+                        "name_observations": [name_evidence(item) for item in input_names],
+                        "controlCount": form_info.get("controlCount", 0),
+                        "inputCount": form_info.get("inputCount", 0),
+                        "selectors_checked": FORM_CONTROL_SELECTORS,
+                    },
+                )
+            )
+    elif unlabeled > 0:
         results.append(
             persist_result(
                 conn,

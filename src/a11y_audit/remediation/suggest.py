@@ -217,16 +217,19 @@ def _specific_fix_advice(
 
     if clean_rule in {"label", "form-field-multiple-labels"}:
         rec = (
-            "Associate an explicit <label for='...'> with this form control, "
-            "or specify aria-label / aria-labelledby."
+            "Provide a visible, descriptive label associated with this form control and "
+            "instructions needed to complete the field. An aria-label alone does not "
+            "provide visible labels or instructions."
         )
-        after = '<label for="field-id">Field Label</label>\n<input id="field-id" type="text">'
+        after = ""
         instr = (
-            f"Ensure the input in {framework_name} has a matching <label for='id'> "
-            f"or aria-label attribute."
+            f"Add a visible label in {framework_name} whose for attribute matches the existing "
+            "control's id. Preserve the control type, choices, attributes and behavior; "
+            "confirm the label describes the field."
         )
         verif = [
             "Click the label text in browser; verify focus moves to the input control.",
+            "Verify the label and necessary instructions remain visible during entry.",
             "Re-run form label check to confirm pass.",
         ]
         return rec, after, instr, verif

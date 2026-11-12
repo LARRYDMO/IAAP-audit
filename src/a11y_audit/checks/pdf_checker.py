@@ -16,19 +16,19 @@ Audits linked or embedded PDF documents for:
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import io
 import json
 import logging
 import re
 import sqlite3
 import urllib.parse
-import urllib.request
 from pathlib import Path
 from typing import Any
 
 import pypdf
 
-from ..safety import SafetyError, validate_url
+from ..safety import validate_url
 from ..url_utils import sanitize_url
 
 LOGGER = logging.getLogger(__name__)
@@ -110,13 +110,24 @@ def compute_pdf_document_counts(rows: list[Any]) -> dict[str, Any]:
     """Return unique fetched document and host-page counts for one scan."""
     documents: set[str] = set()
     host_pages: set[str] = set()
+    host_page_ids: set[int] = set()
     for row in rows:
         data = dict(row)
         if int(data.get("file_size_bytes") or 0) <= 0:
             continue
         url = sanitize_url(str(data.get("url") or ""))
         file_name = str(data.get("file_name") or "")
-        documents.add(url or file_name)
+        raw: dict[str, Any] = {}
+        if data.get("raw_details"):
+            with contextlib.suppress(ValueError, TypeError):
+                raw = json.loads(data["raw_details"])
+        summary = raw.get("summary", {})
+        host_page_ids.update(int(value) for value in summary.get("host_page_ids", [])
+                             if isinstance(value, int))
+        documents.add(str(summary.get("resource_key") or url or file_name))
+        for referring_url in summary.get("host_page_urls", []):
+            if referring_url:
+                host_pages.add(sanitize_url(str(referring_url)))
         host_page = sanitize_url(str(data.get("page_url") or ""))
         if not host_page and data.get("raw_details"):
             with contextlib.suppress(ValueError, TypeError):
@@ -127,8 +138,9 @@ def compute_pdf_document_counts(rows: list[Any]) -> dict[str, Any]:
     return {
         "unique_documents": documents,
         "unique_host_pages": host_pages,
+        "unique_host_page_ids": host_page_ids,
         "document_count": len(documents),
-        "host_page_count": len(host_pages),
+        "host_page_count": len(host_page_ids) if host_page_ids else len(host_pages),
     }
 
 
@@ -174,23 +186,13 @@ def audit_pdf(
                 "missing_tu_count": 0,
                 "has_bookmarks": None,
                 "accessibility_permission": True,
-                "status": "FAIL",
+                "status": "NOT_TESTED",
+                "parse_status": "FAILED",
+                "accessibility_status": "NOT_TESTED",
                 "error": f"Invalid or corrupt PDF: {exc}",
                 "issues": [f"Invalid or corrupt PDF: {exc}"],
             },
-            "findings": [
-                {
-                    "rule_id": "pdf-corrupt",
-                    "criterion": "1.3.1",
-                    "result": "FAIL",
-                    "technique": "PDF-PARSER",
-                    "severity": "HIGH",
-                    "title": f"Corrupt or unreadable PDF: {file_name}",
-                    "description": f"The document could not be parsed: {exc}",
-                    "recommendation": "Provide an accessible, valid PDF or HTML alternative.",
-                    "selector": "document:root",
-                }
-            ],
+            "findings": [],
         }
 
     page_count = len(reader.pages)
@@ -799,6 +801,86 @@ def audit_pdf(
     return {"summary": summary, "findings": findings}
 
 
+def load_pdf_finding_scope(
+    conn: sqlite3.Connection, scan_id: int, rule_id: str, finding_id: int | None = None,
+) -> dict[str, Any]:
+    """Separate affected documents, measured host references, and redacted display URLs."""
+    rows = []
+    document_urls: set[str] = set()
+    measured_keys: set[str] = set()
+    if finding_id is not None:
+        for record in conn.execute(
+            "SELECT detail FROM finding_occurrences WHERE finding_id = ? UNION ALL "
+            "SELECT content FROM evidence WHERE finding_id = ? AND evidence_type = 'check_detail'",
+            (finding_id, finding_id),
+        ):
+            with contextlib.suppress(TypeError, ValueError):
+                detail = json.loads(record[0] or "{}")
+                if isinstance(detail, dict) and detail.get("document_resource_key"):
+                    measured_keys.add(str(detail["document_resource_key"]))
+    for row in conn.execute("SELECT * FROM document_audits WHERE scan_id = ?", (scan_id,)):
+        try:
+            raw = json.loads(row["raw_details"] or "{}")
+        except (TypeError, ValueError):
+            continue
+        if (finding_id is not None
+                and raw.get("summary", {}).get("resource_key") not in measured_keys):
+            continue
+        if any(finding.get("rule_id") == rule_id and finding.get("result") in {
+            "FAIL", "NEEDS_REVIEW", "INCONCLUSIVE"
+        } for finding in raw.get("findings", [])):
+            rows.append(row)
+            document_urls.add(sanitize_url(str(row["url"])))
+    counts = compute_pdf_document_counts(rows)
+    return {
+        "document_count": counts["document_count"],
+        "host_reference_count": counts["host_page_count"],
+        "host_page_ids": sorted(counts["unique_host_page_ids"]),
+        "document_resource_keys": sorted(counts["unique_documents"]),
+        "display_host_urls": sorted(counts["unique_host_pages"]),
+        "document_urls": sorted(document_urls),
+        "scope_known": finding_id is None or bool(measured_keys),
+    }
+
+
+def load_pdf_stage_counts(conn: sqlite3.Connection, scan_id: int) -> dict[str, int]:
+    """Count transport, parsing and supported-check execution as separate stages."""
+    counts = dict.fromkeys((
+        "total", "fetched", "failed_fetch", "parsed", "parse_failed", "checks_completed",
+        "partially_tested", "not_tested",
+    ), 0)
+    seen: set[str] = set()
+    for row in conn.execute("SELECT * FROM document_audits WHERE scan_id = ?", (scan_id,)):
+        try:
+            raw = json.loads(row["raw_details"] or "{}")
+        except (TypeError, ValueError):
+            raw = {}
+        summary = raw.get("summary", {})
+        identity = str(summary.get("resource_key") or row["url"] or row["id"])
+        if identity in seen:
+            continue
+        seen.add(identity)
+        fetched = summary.get("fetch_status") == "COMPLETED" or (
+            not summary.get("fetch_status") and (row["file_size_bytes"] or 0) > 0
+            and "could not fetch" not in str(summary.get("error") or "").lower()
+        )
+        parsed = fetched and (summary.get("parse_status") == "COMPLETED" or (
+            not summary.get("parse_status") and summary.get("status") != "NOT_TESTED"
+        ))
+        partial = parsed and any(finding.get("result") in {
+            "NEEDS_REVIEW", "INCONCLUSIVE", "NOT_TESTED"
+        } for finding in raw.get("findings", []))
+        counts["total"] += 1
+        counts["fetched"] += int(fetched)
+        counts["failed_fetch"] += int(not fetched)
+        counts["parsed"] += int(parsed)
+        counts["parse_failed"] += int(fetched and not parsed)
+        counts["checks_completed"] += int(parsed)
+        counts["partially_tested"] += int(partial)
+        counts["not_tested"] += int(not parsed)
+    return counts
+
+
 def download_and_audit_pdf(
     url: str,
     authorized: set[str],
@@ -807,210 +889,64 @@ def download_and_audit_pdf(
     has_navigation: bool = False,
     max_bytes: int = 50 * 1024 * 1024,
     page: Any = None,
+    timeout_seconds: float = 15.0,
 ) -> dict[str, Any]:
-    """Download a PDF server-side safely without logging presigned params and audit it."""
-    # 1. Enforce scheme requirement on fetch URL input
-    parsed_input = urllib.parse.urlparse(url)
-    if not parsed_input.scheme or parsed_input.scheme.lower() not in ("http", "https"):
-        raise ValueError(f"PDF fetch URL must have http or https scheme, got: {url!r}")
+    """Fetch through validated redirects with a bounded streaming body, then audit."""
+    from ..crawler.safe_fetch import FetchError, fetch_bytes
 
+    parsed_input = urllib.parse.urlparse(url)
+    if parsed_input.scheme.lower() not in {"http", "https"}:
+        raise ValueError("PDF fetch URL must have http or https scheme")
     clean_url = sanitize_url(url)
     clean_host_url = sanitize_url(host_page_url)
-    file_name = clean_url.rsplit("/", 1)[-1] or "document.pdf"
-
-    # Validate against authorized domains and SSRF using the real, unsanitized URL
+    file_name = urllib.parse.urlparse(clean_url).path.rsplit("/", 1)[-1] or "document.pdf"
+    resource_key = hashlib.sha256(urllib.parse.urldefrag(url)[0].encode()).hexdigest()
     try:
-        validate_url(url, authorized)
-    except SafetyError as exc:
-        LOGGER.warning("Refusing to download PDF from unauthorized address: %s", exc)
+        fetched = fetch_bytes(
+            url, authorized, max_bytes=max_bytes, timeout_seconds=timeout_seconds,
+            page=page, validate=validate_url,
+        )
+        accepted_types = {"", "application/pdf", "application/octet-stream", "binary/octet-stream"}
+        if fetched.content_type not in accepted_types:
+            raise FetchError("response Content-Type is not a PDF document")
+        if not fetched.content.startswith(b"%PDF-"):
+            raise FetchError("response does not have a PDF header")
+    except (FetchError, OSError) as exc:
+        reason = str(exc) if isinstance(exc, FetchError) else "network request failed"
+        LOGGER.warning("PDF download not tested for %s: %s", clean_url, reason)
+        error = f"could not fetch: {reason}"
         return {
             "summary": {
-                "file_name": file_name,
-                "url": clean_url,
-                "host_page_url": clean_host_url,
-                "title": "",
-                "display_title": file_name,
-                "page_count": 0,
-                "file_size_bytes": 0,
-                "is_tagged": False,
-                "has_struct_tree": False,
-                "has_title": False,
-                "display_doc_title": False,
-                "catalog_lang": "",
-                "detected_lang": "",
-                "lang_match": False,
-                "is_image_only": False,
-                "has_alt_tags": False,
-                "forms_have_tooltips": True,
-                "form_field_count": 0,
-                "missing_tu_count": 0,
-                "has_bookmarks": None,
-                "accessibility_permission": True,
-                "status": "NOT_TESTED",
-                "error": f"could not fetch: unauthorized or unsafe address ({exc})",
-                "issues": [f"could not fetch: unauthorized or unsafe address ({exc})"],
+                "file_name": file_name, "url": clean_url, "host_page_url": clean_host_url,
+                "host_page_urls": [clean_host_url] if clean_host_url else [],
+                "title": "", "display_title": file_name, "page_count": 0,
+                "file_size_bytes": 0, "status": "NOT_TESTED", "error": error,
+                "issues": [error], "fetch_status": "FAILED", "parse_status": "NOT_TESTED",
+                "accessibility_status": "NOT_TESTED",
+                "resource_key": resource_key,
+                "stages": {"download": "FAILED", "parse": "NOT_TESTED",
+                           "accessibility_checks": "NOT_TESTED"},
             },
             "findings": [],
         }
-
-    content: bytes | None = None
-
-    # Try browser network context first if page is available (preserves presigned auth & cookies)
-    if page is not None and hasattr(page, "request"):
-        try:
-            resp = page.request.get(url, timeout=15000)
-            if resp.status == 200:
-                body = resp.body()
-                if body.startswith(b"%PDF"):
-                    content = body
-            else:
-                err_status = f"HTTP {resp.status} {resp.status_text}"
-                return {
-                    "summary": {
-                        "file_name": file_name,
-                        "url": clean_url,
-                        "host_page_url": clean_host_url,
-                        "title": "",
-                        "display_title": file_name,
-                        "page_count": 0,
-                        "file_size_bytes": 0,
-                        "is_tagged": False,
-                        "has_struct_tree": False,
-                        "has_title": False,
-                        "display_doc_title": False,
-                        "catalog_lang": "",
-                        "detected_lang": "",
-                        "lang_match": False,
-                        "is_image_only": False,
-                        "has_alt_tags": False,
-                        "forms_have_tooltips": True,
-                        "form_field_count": 0,
-                        "missing_tu_count": 0,
-                        "has_bookmarks": None,
-                        "accessibility_permission": True,
-                        "status": "NOT_TESTED",
-                        "error": f"could not fetch: {err_status}",
-                        "issues": [f"could not fetch: {err_status}"],
-                    },
-                    "findings": [],
-                }
-        except Exception as p_exc:
-            LOGGER.debug(
-                "Playwright fetch failed for %s, falling back to urllib: %s",
-                clean_url,
-                p_exc,
-            )
-
-    if content is None:
-        try:
-            req = urllib.request.Request(
-                url,  # Uses the original full URL for network request but never logs it
-                headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) a11y-audit/1.0"},
-            )
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                content_type = str(resp.headers.get("Content-Type", "")).lower()
-                if "pdf" not in content_type and not clean_url.lower().endswith(".pdf"):
-                    return {
-                        "summary": {
-                            "file_name": file_name,
-                            "url": clean_url,
-                            "host_page_url": clean_host_url,
-                            "title": "",
-                            "display_title": file_name,
-                            "page_count": 0,
-                            "file_size_bytes": 0,
-                            "is_tagged": False,
-                            "has_struct_tree": False,
-                            "has_title": False,
-                            "display_doc_title": False,
-                            "catalog_lang": "",
-                            "detected_lang": "",
-                            "lang_match": False,
-                            "is_image_only": False,
-                            "has_alt_tags": False,
-                            "forms_have_tooltips": True,
-                            "form_field_count": 0,
-                            "missing_tu_count": 0,
-                            "has_bookmarks": None,
-                            "accessibility_permission": True,
-                            "status": "NOT_TESTED",
-                            "error": f"could not fetch: not a PDF document ({content_type})",
-                            "issues": [f"could not fetch: not a PDF document ({content_type})"],
-                        },
-                        "findings": [],
-                    }
-
-                data = resp.read(max_bytes + 1)
-                if len(data) > max_bytes:
-                    return {
-                        "summary": {
-                            "file_name": file_name,
-                            "url": clean_url,
-                            "host_page_url": clean_host_url,
-                            "title": "",
-                            "display_title": file_name,
-                            "page_count": 0,
-                            "file_size_bytes": len(data),
-                            "is_tagged": False,
-                            "has_struct_tree": False,
-                            "has_title": False,
-                            "display_doc_title": False,
-                            "catalog_lang": "",
-                            "detected_lang": "",
-                            "lang_match": False,
-                            "is_image_only": False,
-                            "has_alt_tags": False,
-                            "forms_have_tooltips": True,
-                            "form_field_count": 0,
-                            "missing_tu_count": 0,
-                            "has_bookmarks": None,
-                            "accessibility_permission": True,
-                            "status": "NOT_TESTED",
-                            "error": "could not fetch: document exceeds size limit (50MB)",
-                            "issues": ["could not fetch: document exceeds size limit (50MB)"],
-                        },
-                        "findings": [],
-                    }
-                content = data
-        except Exception as exc:
-            LOGGER.warning("Failed to download PDF %s: %s", clean_url, exc)
-            return {
-                "summary": {
-                    "file_name": file_name,
-                    "url": clean_url,
-                    "host_page_url": clean_host_url,
-                    "title": "",
-                    "display_title": file_name,
-                    "page_count": 0,
-                    "file_size_bytes": 0,
-                    "is_tagged": False,
-                    "has_struct_tree": False,
-                    "has_title": False,
-                    "display_doc_title": False,
-                    "catalog_lang": "",
-                    "detected_lang": "",
-                    "lang_match": False,
-                    "is_image_only": False,
-                    "has_alt_tags": False,
-                    "forms_have_tooltips": True,
-                    "form_field_count": 0,
-                    "missing_tu_count": 0,
-                    "has_bookmarks": None,
-                    "accessibility_permission": True,
-                    "status": "NOT_TESTED",
-                    "error": f"could not fetch: {exc}",
-                    "issues": [f"could not fetch: {exc}"],
-                },
-                "findings": [],
-            }
-
-    return audit_pdf(
-        content,
-        clean_url,
-        host_page_url=host_page_url,
-        host_page_lang=host_page_lang,
-        has_navigation=has_navigation,
+    result = audit_pdf(
+        fetched.content, clean_url, host_page_url=host_page_url,
+        host_page_lang=host_page_lang, has_navigation=has_navigation,
     )
+    summary = result["summary"]
+    summary["fetch_status"] = "COMPLETED"
+    summary["resource_key"] = resource_key
+    summary["parse_status"] = "FAILED" if summary.get("error") else "COMPLETED"
+    summary["accessibility_status"] = "NOT_TESTED" if summary.get("error") else "COMPLETED"
+    summary["host_page_urls"] = [clean_host_url] if clean_host_url else []
+    summary["redirect_count"] = fetched.redirect_count
+    summary["final_url"] = sanitize_url(fetched.final_url)
+    summary["content_sha256"] = hashlib.sha256(fetched.content).hexdigest()
+    summary["stages"] = {
+        "download": summary["fetch_status"], "parse": summary["parse_status"],
+        "accessibility_checks": summary["accessibility_status"],
+    }
+    return result
 
 
 def check_embedded_viewer(
@@ -1180,20 +1116,33 @@ def audit_page_pdf_documents(
 
         full_pdf_url = urllib.parse.urljoin(host_url, target_src)
         clean_pdf_url = sanitize_url(full_pdf_url)
-        clean_path = urllib.parse.urlparse(full_pdf_url).path.split("/")[-1]
-
-        # Dedupe by sanitized path across the scan: check if already audited with valid content
-        already_audited = conn.execute(
-            """
-            SELECT 1 FROM document_audits
-            WHERE scan_id = ?
-              AND file_size_bytes > 0
-              AND (url = ? OR file_name = ? OR url LIKE ?)
-            """,
-            (scan_id, clean_pdf_url, clean_path, f"%{clean_path}%"),
-        ).fetchone()
-        if already_audited:
-            continue
+        resource_key = hashlib.sha256(
+            urllib.parse.urldefrag(full_pdf_url)[0].encode()
+        ).hexdigest()
+        prior_result: dict[str, Any] | None = None
+        prior_id: int | None = None
+        for previous in conn.execute(
+            "SELECT id, raw_details FROM document_audits WHERE scan_id = ? AND url = ?",
+            (scan_id, clean_pdf_url),
+        ):
+            with contextlib.suppress(ValueError, TypeError):
+                candidate = json.loads(previous["raw_details"] or "{}")
+                if candidate.get("summary", {}).get("resource_key") == resource_key:
+                    prior_result = candidate
+                    prior_id = int(previous["id"])
+                    break
+        if prior_result is not None:
+            prior_summary = prior_result["summary"]
+            prior_pages = set(prior_summary.get("host_page_ids") or [])
+            if page_id in prior_pages:
+                continue
+            prior_summary["host_page_ids"] = sorted(prior_pages | {page_id})
+            prior_summary["host_page_urls"] = sorted(
+                set(prior_summary.get("host_page_urls") or []) | {sanitize_url(host_url)}
+            )
+            conn.execute("UPDATE document_audits SET raw_details = ? WHERE id = ?",
+                         (json.dumps(prior_result), prior_id))
+            conn.commit()
 
         # Extract display title fallback from element or host page URL
         display_title = (elem.get("title") or elem.get("text") or "").strip()
@@ -1203,7 +1152,7 @@ def audit_page_pdf_documents(
             if "title" in host_qs and host_qs["title"]:
                 display_title = urllib.parse.unquote_plus(host_qs["title"][0]).strip()
 
-        pdf_audit_res = download_and_audit_pdf(
+        pdf_audit_res = prior_result or download_and_audit_pdf(
             full_pdf_url,
             authorized,
             host_page_url=host_url,
@@ -1212,7 +1161,8 @@ def audit_page_pdf_documents(
             page=page,
         )
         summary = pdf_audit_res.get("summary", {})
-        if summary:
+        if summary and prior_result is None:
+            summary["host_page_ids"] = [page_id]
             final_title = display_title or summary.get("title") or summary.get("file_name", "")
             if summary.get("title") and not summary.get("title").lower().endswith(".pdf"):
                 final_title = summary["title"]
@@ -1253,6 +1203,10 @@ def audit_page_pdf_documents(
             conn.commit()
 
         for pf in pdf_audit_res.get("findings", []):
+            pf = {
+                **pf, "document_resource_key": summary.get("resource_key"),
+                "document_url": summary.get("url"), "document_count": 1,
+            }
             persist_result(
                 conn,
                 page_id,
@@ -1344,6 +1298,19 @@ def group_pdf_findings(conn: sqlite3.Connection, scan_id: int) -> None:
          'N of 16 PDFs are untagged' (SC 1.3.1)
     """
     from ..db import repo
+    from ..decision.lifecycle import get_finding_lifecycle
+    from ..decision.occurrences import (
+        observed_occurrence_summary,
+        record_finding_occurrences,
+        transfer_finding_occurrences,
+    )
+
+    scan = conn.execute("SELECT status FROM scans WHERE id = ?", (scan_id,)).fetchone()
+    latest = conn.execute("SELECT MAX(id) FROM scans").fetchone()[0]
+    if not scan or latest != scan_id or str(scan["status"]).lower() not in {
+        "pending", "running", "in_progress",
+    }:
+        return
 
     doc_rows = conn.execute(
         "SELECT * FROM document_audits WHERE scan_id = ? ORDER BY id",
@@ -1513,34 +1480,41 @@ def group_pdf_findings(conn: sqlite3.Connection, scan_id: int) -> None:
         )
         full_desc = f"{desc}{count_suffix}"
 
-        # Delete any existing individual findings for this rule in this scan
-        conn.execute(
+        # Replace only compatible current-scan representatives, preserving provenance first.
+        original_findings = conn.execute(
             """
-            DELETE FROM findings
-            WHERE id IN (
-                SELECT f.id FROM findings f
-                LEFT JOIN check_results cr ON f.check_result_id = cr.id
-                LEFT JOIN pages p ON cr.page_id = p.id
-                LEFT JOIN scan_check_results scr ON f.scan_check_result_id = scr.id
-                WHERE (p.scan_id = ? OR scr.scan_id = ?) AND f.rule_id = ?
-            )
+            SELECT f.* FROM findings f
+            LEFT JOIN check_results cr ON f.check_result_id = cr.id
+            LEFT JOIN pages p ON cr.page_id = p.id
+            LEFT JOIN scan_check_results scr ON f.scan_check_result_id = scr.id
+            WHERE (p.scan_id = ? OR scr.scan_id = ?) AND f.rule_id = ?
             """,
             (scan_id, scan_id, rule_id),
-        )
+        ).fetchall()
+        state = get_finding_lifecycle(original_findings[0]) if original_findings else {
+            "finding_status": "OPEN" if target_result == "FAIL" else "NEEDS_REVIEW",
+            "remediation_status": "SUGGESTED", "verification_status": "NOT_VERIFIED",
+        }
+        keys = ("finding_status", "remediation_status", "verification_status")
+        if any(tuple(get_finding_lifecycle(row)[key] for key in keys)
+               != tuple(state[key] for key in keys) for row in original_findings):
+            continue
+        if state["remediation_status"] not in {"NOT_STARTED", "SUGGESTED"}:
+            continue
 
         first_cr = conn.execute(
             """
             SELECT cr.id FROM check_results cr
             JOIN pages p ON p.id = cr.page_id
-            WHERE p.scan_id = ? AND cr.rule_id = ?
+            WHERE p.scan_id = ? AND cr.rule_id = ? AND cr.result = ?
             LIMIT 1
             """,
-            (scan_id, rule_id),
+            (scan_id, rule_id, target_result),
         ).fetchone()
         cr_id = first_cr["id"] if first_cr else None
         fp = f"pdf-group::{rule_id}::{scan_id}"
 
-        repo.add_finding(
+        grouped_id = repo.add_finding(
             conn,
             fingerprint=fp,
             title=title,
@@ -1552,6 +1526,10 @@ def group_pdf_findings(conn: sqlite3.Connection, scan_id: int) -> None:
             severity=default_sev,
             priority=default_prio,
             status="OPEN" if target_result == "FAIL" else "NEEDS_REVIEW",
+            finding_status=state["finding_status"],
+            remediation_status=state["remediation_status"],
+            verification_status=state["verification_status"],
+            record_occurrence=False,
             rule_id=rule_id,
             occurrence_count=final_count,
             affected_urls=json.dumps(affected_urls),
@@ -1559,5 +1537,42 @@ def group_pdf_findings(conn: sqlite3.Connection, scan_id: int) -> None:
                 f"PDF Documents ({count} of {total_docs} affected; "
                 f"{host_count} host pages)"
             ),
+        )
+        original_ids = [int(row["id"]) for row in original_findings]
+        transfer_finding_occurrences(
+            conn, original_ids, grouped_id,
+            reason=("Consolidated PDF rule representatives while preserving measured host "
+                    "references, source IDs, evidence, lifecycle and verification history."),
+        )
+        recorded_checks = {row[0] for row in conn.execute(
+            "SELECT check_result_id FROM finding_occurrences WHERE finding_id = ?", (grouped_id,)
+        )}
+        for check in conn.execute(
+            "SELECT cr.*, p.url AS page_url FROM check_results cr JOIN pages p ON p.id=cr.page_id "
+            "WHERE p.scan_id=? AND cr.rule_id=? AND cr.result=?",
+            (scan_id, rule_id, target_result),
+        ).fetchall():
+            if check["id"] in recorded_checks:
+                continue
+            try:
+                detail = json.loads(check["detail"] or "{}")
+            except (TypeError, ValueError):
+                detail = {}
+            evidence_id = repo.add_evidence(
+                conn, finding_id=grouped_id, page_id=check["page_id"],
+                evidence_type="check_detail", content=check["detail"],
+            )
+            record_finding_occurrences(
+                conn, grouped_id, check_result_id=check["id"], page_id=check["page_id"],
+                page_url=check["page_url"], selector=detail.get("selector") or "document:root",
+                html=detail.get("html") or "", detail=detail, evidence_ids=[evidence_id],
+            )
+        if original_ids:
+            placeholders = ",".join("?" for _ in original_ids)
+            conn.execute(f"DELETE FROM findings WHERE id IN ({placeholders})", original_ids)
+        measured_count, measured_urls = observed_occurrence_summary(conn, grouped_id)
+        conn.execute(
+            "UPDATE findings SET occurrence_count = ?, affected_urls = ? WHERE id = ?",
+            (measured_count, json.dumps(measured_urls or affected_urls), grouped_id),
         )
         conn.commit()

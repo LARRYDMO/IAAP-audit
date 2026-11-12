@@ -1,0 +1,13 @@
+{
+  "checks": {
+    "pdf_pages_have_text": true,
+    "pdf_has_tags": true,
+    "criterion_totals_reconcile": true,
+    "no_inference_attempts": true,
+    "profile_has_no_sent_requests": true,
+    "no_implemented_or_verified_source_claims": true
+  },
+  "all_passed": true,
+  "pdf_pages": 17,
+  "disclosure": "Text and tags do not establish PDF/UA or complete accessibility."
+}

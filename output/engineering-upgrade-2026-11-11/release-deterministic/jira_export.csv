@@ -1,0 +1,3 @@
+id,criterion,priority,URL(sanitized),selector,fix,verification,in_scope,journey
+A11Y-ef788b5351,1.4.1,P3,https://www.neo.group/,"a[href=""mailto:hello@neo.group""]",Manual fix required,NOT_VERIFIED,true,"Read policies and disclosures, Grievance redressal, Contact and support, Financial reporting"
+A11Y-dfd6475a1d,1.4.3,P3,https://www.neo.group/,h2.dogood,Manual fix required,NOT_VERIFIED,true,"Read policies and disclosures, Grievance redressal, Contact and support, Financial reporting"

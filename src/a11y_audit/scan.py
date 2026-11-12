@@ -1,5 +1,6 @@
 """Resumable end-to-end scan orchestration."""
 
+import contextlib
 import hashlib
 import json
 import logging
@@ -224,9 +225,7 @@ def _extract_page_shape(page: Any, render_quality: str | None = None) -> dict[st
     }
 
 
-def _store_page_shape(
-    conn: sqlite3.Connection, page_id: int, shape: dict[str, Any]
-) -> None:
+def _store_page_shape(conn: sqlite3.Connection, page_id: int, shape: dict[str, Any]) -> None:
     """Preserve a completed page's comparison inputs for a later resumed scan."""
     repo.add_evidence(
         conn,
@@ -317,7 +316,9 @@ def _run_deterministic(
     )
 
     if assessment.has_embedded_pdf and assessment.embedded_pdf_url:
-        try_fetch_pdf_bytes(page, assessment.embedded_pdf_url, output_dir, page_id=page_id)
+        try_fetch_pdf_bytes(
+            page, assessment.embedded_pdf_url, output_dir, page_id=page_id, authorized=authorized,
+        )
 
     t_axe = perf_counter()
     flagged = _timed_operation(
@@ -385,7 +386,8 @@ def _run_deterministic(
     for check_name, check_fn in custom_checks:
         check_options = (
             {"max_focusables": skip_link_max_focusables}
-            if check_name == "check_bypass_blocks" else {}
+            if check_name == "check_bypass_blocks"
+            else {}
         )
         _timed_operation(
             timings,
@@ -546,6 +548,17 @@ def _recommend(
         conn.commit()
         _emit(progress, f"recommend {index}/{len(rows)}: {row['public_id'] or row['id']}")
 
+        from .decision.lifecycle import get_finding_lifecycle, transition_finding
+
+        if clean_rec and get_finding_lifecycle(row)["remediation_status"] == "NOT_STARTED":
+            transition_finding(
+                conn,
+                row["id"],
+                remediation_status="SUGGESTED",
+                actor="recommendation-engine",
+                reason="Recommendation generated; source implementation has not been verified.",
+            )
+
     from .remediation.templates import regenerate_scan_remediations
 
     try:
@@ -553,7 +566,7 @@ def _recommend(
     except Exception as exc:
         LOGGER.warning("Remediation Playwright validation encountered: %s", exc)
 
-    if stats is not None:
+    if stats is not None and not getattr(client, "counts_recommendation_attempts", False):
         stats.llm_calls += int(getattr(client, "suggestion_calls", 0)) - calls_before
 
 
@@ -611,6 +624,8 @@ def run_scan(
         )
 
     scan_config = config.model_dump()
+    scan_config["execution_mode"] = selected_mode
+    scan_config["ai_analysis_enabled"] = selected_mode == "full"
     scan_config["scope"] = scope_profile.to_dict()
     scan_config["scope_only"] = is_scope_only
 
@@ -638,6 +653,9 @@ def run_scan(
         _emit(progress, "crawl: discovering authorized same-domain pages")
         t_crawl = perf_counter()
         page_urls = discover(urls, config, authorized, timings=timings)
+        from .crawler.ledger import persist_crawl_ledger
+
+        persist_crawl_ledger(conn, scan_id, getattr(timings, "crawl_ledger", []))
         from .safety import is_test_staging_url
 
         staging_matches = [u for u in page_urls if is_test_staging_url(u)]
@@ -866,6 +884,9 @@ def run_scan(
                         redact_evidence=getattr(config, "redact_evidence", True),
                         authorized=authorized,
                     )
+                    from .evidence.inventory import record_page_image_inventory
+
+                    record_page_image_inventory(page, conn, page_id, scan_id, output)
                     from .evidence.packet import enrich_page_findings_evidence
 
                     enrich_page_findings_evidence(page, conn, page_id, stage_timings=timings)
@@ -971,8 +992,11 @@ def run_scan(
                 scan_id=scan_id,
                 client=ollama_client,
                 timeout_seconds=config.ollama_timeout_seconds,
+                deadline=(t_scan_start + config.total_budget_seconds)
+                if config.total_budget_seconds is not None
+                else None,
             )
-            client = ollama_client
+            client = ai_caller
             timings.ai_init_seconds = perf_counter() - t_ai_init
 
             t_ai_inf = perf_counter()
@@ -1010,25 +1034,21 @@ def run_scan(
                 kb_assessment = interpret_keyboard_trace(
                     ai_caller, first_kb.get("title") or first_kb["rule_id"], trace
                 )
-                supported = kb_assessment.claim_supported in {"no", "inconclusive"}
-                if kb_assessment.likely_tool_artifact or supported:
+                if kb_assessment.likely_tool_artifact or kb_assessment.claim_supported == "no":
                     _emit(
                         progress,
-                        f"[KEYBOARD] Re-test resolved as artifact: {kb_assessment.explanation}",
+                        f"[KEYBOARD] Advisory re-test assessment: {kb_assessment.explanation}",
                     )
                     for k_item in kb_findings:
                         conn.execute(
                             """
                             UPDATE findings
-                            SET status = 'LIKELY_FALSE_POSITIVE',
-                                triage_verdict = 'likely_false_positive',
-                                triage_confidence = 0.95,
-                                triage_reason = ?,
-                                priority = 'P4',
-                                severity = 'LOW'
+                            SET triage_verdict = 'needs_human',
+                                triage_confidence = NULL,
+                                triage_reason = ?
                             WHERE id = ?
                             """,
-                            (f"Keyboard tool artifact: {kb_assessment.explanation}", k_item["id"]),
+                            (f"Keyboard advisory: {kb_assessment.explanation}", k_item["id"]),
                         )
                     conn.commit()
 
@@ -1042,8 +1062,7 @@ def run_scan(
                 JOIN pages p ON p.id = cr.page_id
                 WHERE p.scan_id = ? AND cr.result = 'FAIL' AND f.rule_id IN (
                     'color-alone', 'alt-text-quality', 'link-button-clarity',
-                    'heading-label-quality', 'images-of-text', 'form-error-helpfulness',
-                    'keyboard-reachable', 'focus-visible'
+                    'heading-label-quality', 'images-of-text', 'form-error-helpfulness'
                 )
                 """,
                 (scan_id,),
@@ -1079,30 +1098,44 @@ def run_scan(
                     conn.execute(
                         """
                         UPDATE findings
-                        SET status = 'LIKELY_FALSE_POSITIVE', triage_verdict = ?,
+                        SET triage_verdict = ?,
                             triage_confidence = ?, triage_reason = ?,
-                            priority = 'P4', severity = 'LOW'
+                            source = COALESCE(?, source), model_name = ?
                         WHERE id = ?
                         """,
                         (
                             fp.get("triage_verdict"),
                             fp.get("triage_confidence"),
                             fp.get("triage_reason"),
+                            fp.get("triage_source"),
+                            fp.get("triage_model"),
                             fp["id"],
                         ),
+                    )
+                    from .decision.lifecycle import transition_finding
+
+                    transition_finding(
+                        conn,
+                        fp["id"],
+                        finding_status="FALSE_POSITIVE",
+                        actor="ai-triage",
+                        reason=fp.get("triage_reason") or "Evidence-grounded contextual triage.",
                     )
 
                 for act in active_findings:
                     conn.execute(
                         """
                         UPDATE findings
-                        SET triage_verdict = ?, triage_confidence = ?, triage_reason = ?
+                        SET triage_verdict = ?, triage_confidence = ?, triage_reason = ?,
+                            source = COALESCE(?, source), model_name = ?
                         WHERE id = ?
                         """,
                         (
                             act.get("triage_verdict"),
                             act.get("triage_confidence"),
                             act.get("triage_reason"),
+                            act.get("triage_source"),
+                            act.get("triage_model"),
                             act["id"],
                         ),
                     )
@@ -1116,16 +1149,11 @@ def run_scan(
                         or (t.verdict != "needs_human" and t.confidence == 0.0)
                     ):
                         conn.execute(
-                            "UPDATE findings SET status = 'AI_ERROR', "
-                            "triage_verdict = 'needs_human', triage_reason = ? "
+                            "UPDATE findings SET triage_verdict = 'needs_human', "
+                            "triage_confidence = 0.0, triage_reason = ? "
                             "WHERE id = ?",
                             (t.reason, item["id"]),
                         )
-                        if item.get("check_result_id"):
-                            conn.execute(
-                                "UPDATE check_results SET result = 'AI_ERROR' WHERE id = ?",
-                                (item["check_result_id"],),
-                            )
                 ai_caller.persist_recorded_calls(conn, scan_id)
                 conn.commit()
 
@@ -1240,11 +1268,36 @@ def run_scan(
             rec_elapsed = perf_counter() - t_rec
             timings.recommendation_seconds = rec_elapsed
             if ai_stats is not None:
+                ai_stats = ai_caller.stats
                 ai_stats.recommendation_elapsed_seconds = getattr(
                     client, "suggestion_elapsed_seconds", 0.0
                 )
                 timings.ai_call_count = int(ai_stats.llm_calls)
-                timings.ai_inference_seconds += rec_elapsed
+                timings.ai_inference_seconds += client.suggestion_elapsed_seconds
+                timings.ai_requests_sent = ai_caller.requests_sent_to_provider
+                timings.ai_successful_responses = ai_caller.successful_responses
+                timings.ai_timeouts = ai_caller.timeout_count
+                timings.ai_retries = ai_caller.total_retries
+                timings.ai_failures = ai_caller.total_failures
+                timings.ai_model_latency_seconds = ai_caller.total_inference_seconds
+                timings.ai_cache_lookups = ai_caller.cache_lookups
+                timings.ai_cache_hits = ai_caller.cache_hits
+                timings.ai_cache_misses = ai_caller.cache_misses
+                timings.ai_total_prompts = ai_caller.total_prompts
+                timings.ai_request_telemetry = [
+                    {
+                        "task_name": call.get("task_name"),
+                        "model": call.get("model"),
+                        "prompt_version": call.get("prompt_version"),
+                        "latency_seconds": round(float(call.get("latency") or 0.0), 3),
+                        "cache_hit": bool(call.get("cache_hit")),
+                        "retried": bool(call.get("retried")),
+                        "final_state": call.get("final_state", "COMPLETED"),
+                        "request_sent": bool(call.get("request_sent")),
+                    }
+                    for call in ai_caller.recorded_calls
+                ]
+                ai_caller.persist_recorded_calls(conn, scan_id)
         if hasattr(client, "unload") and selected_mode == "full":
             client.unload()
         timings.aggregation_dedup_seconds = max(0.0, perf_counter() - t_agg - rec_elapsed)
@@ -1267,7 +1320,10 @@ def run_scan(
                 f"{v_summary['inconclusive']} inconclusive)",
             )
 
+        from .crawler.finalize import finalize_crawl_ledger
         from .report.issue_log import export_scan_issue_log
+
+        finalize_crawl_ledger(conn, scan_id, page_urls, getattr(timings, "crawl_ledger", []))
 
         issue_log_paths = export_scan_issue_log(conn, scan_id, output / "logs" / f"scan_{scan_id}")
         _emit(progress, f"issues: written {issue_log_paths[0]} and {issue_log_paths[1]}")
@@ -1331,5 +1387,22 @@ def run_scan(
             timings=timings.to_dict(),
             issue_log_paths=issue_log_paths,
         )
+    except Exception:
+        if getattr(conn, "defer_commits", False):
+            conn.defer_commits = False
+            conn.rollback()
+        with contextlib.suppress(Exception):
+            from .crawler.finalize import finalize_crawl_ledger
+
+            finalize_crawl_ledger(
+                conn,
+                scan_id,
+                locals().get("page_urls", urls),
+                getattr(timings, "crawl_ledger", []),
+                failed=True,
+            )
+        conn.execute("UPDATE scans SET status = 'failed' WHERE id = ?", (scan_id,))
+        conn.commit()
+        raise
     finally:
         conn.close()

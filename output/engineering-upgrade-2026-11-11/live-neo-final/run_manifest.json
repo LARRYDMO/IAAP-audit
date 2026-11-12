@@ -1,0 +1,25 @@
+{
+  "targets": [
+    "https://www.neo.group/",
+    "https://www.neo.group/about-us",
+    "https://www.neo.group/asset-management",
+    "https://www.neo.group/awards",
+    "https://www.neo.group/careers",
+    "https://www.neo.group/coming-soon",
+    "https://www.neo.group/contact-us",
+    "https://www.neo.group/disclaimers",
+    "https://www.neo.group/in-the-news",
+    "https://www.neo.group/neomi"
+  ],
+  "scope": "Same ten URLs actually inspected by the first Nov11 run; no added crawl depth",
+  "purpose": "Fresh final-source measurements after native-label and obstructed-crop fixes",
+  "test_text_model": "qwen2.5:7b",
+  "test_vision_model": "gemma4:e2b-it-qat",
+  "ai_budget_seconds": 90,
+  "max_inference_calls": 20,
+  "seeded_cache_entries": 8,
+  "cache_scope": "Only schema/model/input/context hash-matched cache may be reused; no check/finding/evidence rows copied",
+  "comparison_limit": "Different AI budget and cache state; no paired speed/precision claim against either prior run or Scan294",
+  "outcome": "FAILED",
+  "error_type": "ImportError"
+}

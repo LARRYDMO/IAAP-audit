@@ -1,0 +1,821 @@
+{
+  "items": [
+    {
+      "url_key": "e0cec24d716f4a3d745b05121e04209ce9eac819d7c06c4d6c5b6f7ebe4b8cef",
+      "url": "01141686613",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTTP",
+      "reason": "URL is not HTTP or HTTPS",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/disclaimers"
+      ]
+    },
+    {
+      "url_key": "7a6eb33d88e084d43927a6c6ea0ffd03554868d6d0e38318b9872ca9967c305c",
+      "url": "careers@neo-group.in",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTTP",
+      "reason": "URL is not HTTP or HTTPS",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/careers"
+      ]
+    },
+    {
+      "url_key": "0e39ce135d3ea4e975115526a7dafaec7f08b8152dc8db570b05df5d23cfda75",
+      "url": "hello@neo-group.in",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTTP",
+      "reason": "URL is not HTTP or HTTPS",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "bec67b14471e6eb02177766682de1390f3ee959e9e696a035df5e874f306c1ae",
+      "url": "hello@neo.group",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTTP",
+      "reason": "URL is not HTTP or HTTPS",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "195fe4b8c8c0b182afd0495ea735d65b5abbd8cac0df6b2eb2123fd62031287e",
+      "url": "http://169.254.169.254/latest/meta-data/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/in-the-news"
+      ]
+    },
+    {
+      "url_key": "5e1f20b299c3f67b715c6a7aa136b71989abceb13b1d504d2d77de3bd3e7bea6",
+      "url": "https://adroitalliance.com/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/about-us"
+      ]
+    },
+    {
+      "url_key": "632538290468e7a39c06323c9e3ae98f31072d641cbb37ea37917f56bbeb5539",
+      "url": "https://example.com/article",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/in-the-news"
+      ]
+    },
+    {
+      "url_key": "205957b598b7f9a137e7962cd41eeccafb59e18a5a2b4126478a3b0b1b2f2a10",
+      "url": "https://example.com/mass-assign-1792700067",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/in-the-news"
+      ]
+    },
+    {
+      "url_key": "730101fe6807975c7c6c5afcff48cc15599acc63f20bb9fa9390433719533a4e",
+      "url": "https://example.com/news/article",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/in-the-news"
+      ]
+    },
+    {
+      "url_key": "ab37eca2b58d4e3e98a4c2ac07f582d2b34e128cce558884f016674216ba58ba",
+      "url": "https://example.com/normal",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/in-the-news"
+      ]
+    },
+    {
+      "url_key": "996914dd1561179e9d2fa6be5459dfb06729a04edba5dc094215fde109d3d559",
+      "url": "https://example.com/nosql-1792699977-2458077765301912949",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/in-the-news"
+      ]
+    },
+    {
+      "url_key": "33eef692ea482ba903945e656ac7fbc564184a27c9f3549d23b7e01b97cdad4d",
+      "url": "https://example.com/nosql-1792699977-3112368251686972721",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/in-the-news"
+      ]
+    },
+    {
+      "url_key": "24cbe097591fffc92f02e23f8da9f8cb13a34faa68ac977bbc956b2cd5ac0331",
+      "url": "https://example.com/nosql-1792699977-4863583087369199357",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/in-the-news"
+      ]
+    },
+    {
+      "url_key": "11896b549b2db9cd8adb012b9f4991d7f85afeed2feb4e9abb47ed1c54681949",
+      "url": "https://example.com/nosql-1792699977-8717743040872663594",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/in-the-news"
+      ]
+    },
+    {
+      "url_key": "1d7d096b6cde60108936ab9bab1e283611b6cdbd0323161cd741c920455b5170",
+      "url": "https://example.com/ssrf-test-1792700067",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/in-the-news"
+      ]
+    },
+    {
+      "url_key": "9758077e23b3f81020e7437b97a9ab35f05aa88851ba2a1e8a9e65292ea5784f",
+      "url": "https://login.neo-wealth.com/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "5901deeaa13cdde7910a2955ef96a4a23f21a44217ae40f2b597a0f9a7464e4c",
+      "url": "https://neofinity.in/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "b6c4f3c432a0167c83f44afbd2fecf4f531ab41f5491fe985f48b96f63cac8d9",
+      "url": "https://techcrunch.com/article-123",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/in-the-news"
+      ]
+    },
+    {
+      "url_key": "f474b8650eee1561c8df6e2c71ab8529d74c1de0265e99d45615369c6c34d1f6",
+      "url": "https://www.cybercrime.gov.in/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "fadaedacb5e01fd76777385c70a1a2aebcd844239ec152dfd019e971725a467d",
+      "url": "https://www.linkedin.com/company/neo-group9",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "e3b71215d1c9e0c76800a49ed53e80a8390bf4f4975ef1cb2c088e5691b4ddfc",
+      "url": "https://www.neo.group/",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "eca4aab1792cf97b870485524f14f9d845fb6b35b818edef3ddb3aa06c8a6144",
+      "url": "https://www.neo.group/about-us",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "0dedd526506b6c49f88162098e57b6c3f27c7d25686f2751f47b531afbc4d82e",
+      "url": "https://www.neo.group/asset-management",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "3852b8b603363f25fa82fb270a753ec21b7a2cf8f7fe9e3cf14ce1752d8d3940",
+      "url": "https://www.neo.group/awards",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "337bb141d82388fdcccecafc8227dfd474e568a3b8f2b53efe2171877c663a58",
+      "url": "https://www.neo.group/careers",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "96c7aa24fbb83075573842b92c3660961b0bb644c105b855f4c509deb11ea87c",
+      "url": "https://www.neo.group/caution-for-investors",
+      "state": "FAILED",
+      "category": "FAILED",
+      "reason": "Navigation failed: Error",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "2234d213cb60018da2bcc2c4d305ac2213cbee0fc23844eb1ad11f778bcd72a8",
+      "url": "https://www.neo.group/coming-soon",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "3bb646dc9d3e4a0f7fb6353616adc1044e8d275e6c7368758352bca852cebb6e",
+      "url": "https://www.neo.group/contact-us",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "9638389557af778215e55efb2cedf675485c6406b8f35ebb34dcefbc59985f84",
+      "url": "https://www.neo.group/disclaimers",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "70d670a77538d3a768b678ce68e782ebf6e96be27ac36437255ef6b7f8707946",
+      "url": "https://www.neo.group/in-the-news",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "68acabaaf43bb6f5e54f2a9964f8bfd380e113cab5f70f0f50e93c076b1223f0",
+      "url": "https://www.neo.group/neomi",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+      "url": "https://www.neo.group/nwp_regulatory_notice",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "57a80f0787f2f67dbdfc21ba96ecb67cca8366437692b939dc70ad2ffdbedcb4",
+      "url": "https://www.neo.group/our-people",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "bdb971ff21071d151c212c6b9a0b929b8a5c078aa4dbc7f41a8cca37005e813c",
+      "url": "https://www.neo.group/people/abishek-goel",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/asset-management"
+      ]
+    },
+    {
+      "url_key": "c1504b46a17afb177516301746303b3d80cfe33abf8ae46734ca1e461b0a2d46",
+      "url": "https://www.neo.group/people/ashutosh-ojha",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/asset-management"
+      ]
+    },
+    {
+      "url_key": "eefeedc67739d64c733639aee55f0bd024387182dfbeca8e2e9953269e65ce33",
+      "url": "https://www.neo.group/people/devina-khanna",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/asset-management"
+      ]
+    },
+    {
+      "url_key": "5e787b42ab146701aacf7b17e938a060a0377b3a0d81de4ff81a80ddea21f7aa",
+      "url": "https://www.neo.group/people/neeraj-sanghi",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/asset-management"
+      ]
+    },
+    {
+      "url_key": "953e40c3d5900bd6559aea56b85409bb1879886cd776bf0a35b5c1e2d8079e15",
+      "url": "https://www.neo.group/people/nitin-agarwal",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/asset-management"
+      ]
+    },
+    {
+      "url_key": "6f98bf334867848cc738906b3d64068032da713dde9ed1c9f55416239f946e42",
+      "url": "https://www.neo.group/people/prerna-soni",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/asset-management"
+      ]
+    },
+    {
+      "url_key": "5f1ef75a8f8df6b5aefafbfa4e70140e5628431d424c5e8d89bd30a5c44ffad4",
+      "url": "https://www.neo.group/people/rubin-chheda",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/asset-management"
+      ]
+    },
+    {
+      "url_key": "c1b183bf4c19900ac06463d0c41fbdc6408aaea5fda5723dbda808be57112dba",
+      "url": "https://www.neo.group/privacy-policy",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "d28173bb941bd5fa565afa0491ff6f75ef87e25b62da69bb629f8439a47a68b4",
+      "url": "https://www.neo.group/publications",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "2254884a9d84f7a013e5308a98c04644f940459eb691716953a576d3ec33dc02",
+      "url": "https://www.neo.group/wealth-management",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "84556d56954e7c78ead5c89c0008abb0a73b1f2654d3a0eb405ad0fb194a3e0a",
+      "url": "https://www.neo.group/who-we-serve",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "d0e4a40d514288d0fe0739fe8755fc74d193749661f5c7d10daf50cecff67320",
+      "url": "https://www.neo.group/why-neo",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached before loading",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ]
+    },
+    {
+      "url_key": "8bcf0aacc9d4c50c98392e0461ff8b51bddf8a8a2e98fed299237d8404cfee1b",
+      "url": "info@neo-group.in",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTTP",
+      "reason": "URL is not HTTP or HTTPS",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/disclaimers"
+      ]
+    },
+    {
+      "url_key": "f390f35963ad6e6934c9cae2bacb86768ed58bc8da63b6bf80b2a63495bcd2db",
+      "url": "neocare@neo-wealth.com",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTTP",
+      "reason": "URL is not HTTP or HTTPS",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    }
+  ],
+  "counts": {
+    "SKIPPED": 36,
+    "INSPECTED": 10,
+    "FAILED": 1
+  },
+  "total": 47,
+  "inspected": 10,
+  "not_inspected": 37
+}

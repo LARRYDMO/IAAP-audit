@@ -55,6 +55,48 @@ class VerificationState(StrEnum):
     VERIFICATION_INCONCLUSIVE = "Verification inconclusive"
 
 
+class FindingStatus(StrEnum):
+    """Disposition of an observation, independent of its proposed fix."""
+
+    OPEN = "OPEN"
+    CONFIRMED = "CONFIRMED"
+    FALSE_POSITIVE = "FALSE_POSITIVE"
+    NEEDS_REVIEW = "NEEDS_REVIEW"
+    RESOLVED = "RESOLVED"
+
+
+class RemediationStatus(StrEnum):
+    """Source implementation progress; browser previews do not advance this state."""
+
+    NOT_STARTED = "NOT_STARTED"
+    SUGGESTED = "SUGGESTED"
+    IN_PROGRESS = "IN_PROGRESS"
+    IMPLEMENTED = "IMPLEMENTED"
+    VERIFIED = "VERIFIED"
+
+
+class VerificationStatus(StrEnum):
+    """Result of a fresh verification of an explicitly implemented change."""
+
+    NOT_VERIFIED = "NOT_VERIFIED"
+    PENDING = "PENDING"
+    PASSED = "PASSED"
+    FAILED = "FAILED"
+    MANUAL_REVIEW_REQUIRED = "MANUAL_REVIEW_REQUIRED"
+
+
+class ManualObservationStatus(StrEnum):
+    """Human audit register states; FIXED requires new verification evidence."""
+
+    OPEN = "OPEN"
+    IN_PROGRESS = "IN_PROGRESS"
+    FIXED = "FIXED"
+    PARTIALLY_FIXED = "PARTIALLY_FIXED"
+    NOT_FIXED = "NOT_FIXED"
+    NOT_VERIFIED = "NOT_VERIFIED"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+
+
 # Set of canonical valid status strings
 VALID_OUTCOME_STATUSES = frozenset(
     {

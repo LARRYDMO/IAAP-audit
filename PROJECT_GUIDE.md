@@ -1,5 +1,10 @@
 # Accessibility Pre-Audit Tool: Project Guide
 
+For the current accuracy architecture, lifecycle commands, configuration,
+evidence inventories and validation results, read
+[`docs/ACCURACY_UPGRADE_2026-11-11.md`](docs/ACCURACY_UPGRADE_2026-11-11.md).
+The dated records distinguish automated evidence from checks requiring review.
+
 This guide explains the project from first principles. It is intended for a
 developer, tester, auditor, or stakeholder who has never seen the codebase.
 It covers both the theory behind an accessibility pre-audit and the practical

@@ -17,6 +17,7 @@ import logging
 import math
 import re
 from collections.abc import Mapping
+from html.parser import HTMLParser
 from typing import Any
 
 from .colors import (
@@ -472,8 +473,9 @@ def get_rule_specific_manual_sentence(
         )
     if clean_rule in {"label", "form-field-multiple-labels"}:
         return (
-            f"Associate '{target}' with an explicit <label> element or "
-            "provide an aria-label attribute"
+            f"Provide a visible, descriptive <label> associated with '{target}' and any "
+            "instructions needed to complete the field. An aria-label alone does not "
+            "provide visible labels or instructions."
         )
     if clean_rule in {"status-messages"}:
         return (
@@ -492,8 +494,7 @@ def get_rule_specific_manual_sentence(
         )
     if clean_rule in {"accessible-auth"}:
         return (
-            f"Ensure credential input '{target}' supports copy-paste and password "
-            "manager auto-fill"
+            f"Ensure credential input '{target}' supports copy-paste and password manager auto-fill"
         )
     if clean_rule in {"redundant-entry"}:
         return (
@@ -571,8 +572,8 @@ def generate_rule_fix(
 
     # 1. Color Contrast
     if clean_rule in {"color-contrast", "contextual-contrast", "non-text-contrast"}:
-        bg = "#ffffff"
-        fg = "#111111"
+        bg = None
+        fg = None
         is_large = False
         nodes = det.get("nodes") or []
         if nodes and isinstance(nodes, list):
@@ -606,15 +607,15 @@ def generate_rule_fix(
             req_ratio = 3.0 if is_large else 4.5
             ratio_label = "WCAG 1.4.3 Contrast (Minimum)"
 
-        if is_gradient_or_image(bg):
+        if is_gradient_or_image(bg) or parse_color(bg) is None or parse_color(fg) is None:
             return RemediationSuggestion(
                 root_cause=(
-                    "Background contains an image or gradient, preventing automated contrast "
+                    "Background/foreground is unknown or translucent, or contains an image "
                     f"measurement for '{scoped_sel}'."
                 ),
                 recommended_change=(
-                    f"Manual fix required: Background for '{scoped_sel}'{match_info} is an image "
-                    f"or gradient. Review contrast manually with design team against {ratio_label} "
+                    f"Manual fix required: Colors need measurement for '{scoped_sel}'{match_info}. "
+                    f"Review contrast manually with design team against {ratio_label} "
                     f"({req_ratio}:1)."
                 ),
                 before_code=dom_snippet or f"{scoped_sel} {{ }}",
@@ -629,7 +630,7 @@ def generate_rule_fix(
                 ],
             )
 
-        target_ratio = 3.0 if is_large else 4.5
+        target_ratio = req_ratio + max(0.0, float(det.get("contrast_safety_margin", 0.5)))
         solved = solve_hue_preserving_contrast(fg, bg, min_ratio=target_ratio)
         if solved:
             passing_color, new_ratio = solved
@@ -694,8 +695,24 @@ def generate_rule_fix(
             else f" (matches {match_count} elements on page)"
         )
         el_bg = det.get("bg_color") or det.get("element_bg")
-        page_bg = det.get("page_bg") or "#ffffff"
+        page_bg = det.get("page_bg")
         outline_color = find_focus_outline_color(el_bg, page_bg, min_ratio=3.0)
+        if outline_color is None:
+            return RemediationSuggestion(
+                root_cause="The sampled keyboard focus cue could not be established as visible.",
+                recommended_change=(
+                    "Measure adjacent backgrounds and add a visible keyboard focus indicator. "
+                    "Choose and retest its color in each rendered state; the current evidence "
+                    "does not establish a safe outline color."
+                ),
+                before_code=dom_snippet,
+                after_code="",
+                implementation_instructions=f"Review the focus styling for '{scoped_sel}'.",
+                validation_criteria=[
+                    "Tab and Shift+Tab through the control and inspect the visible focus cue.",
+                    "Check that author-created content does not entirely hide the focused control.",
+                ],
+            )
 
         rec = (
             f"Add visible focus indicator styling using ':focus-visible' "
@@ -967,9 +984,14 @@ def generate_rule_fix(
         after = (
             f'<label for="{select_id}" class="form-label">{label_text}</label>\n{modified_snippet}'
         )
+        if not re.search(r"<select\b[^>]*>.*?</select\s*>", dom_snippet, re.I | re.S):
+            after = ""
+            rec = "Manual fix required: " + rec
         instr = (
             f'In {framework_name}, add a visible <label for="{select_id}"> immediately '
-            f"before '{scoped_sel}'. Ensure the 'for' attribute matches the select element's 'id'."
+            f"before '{scoped_sel}'. Ensure the 'for' attribute matches the select element's 'id'. "
+            "Preserve the existing options, attributes and event handlers; an incomplete "
+            "source excerpt is not replacement markup. Confirm the label describes the field."
         )
         verif = [
             f"Inspect '{scoped_sel}' in DOM; verify associated <label for=\"{select_id}\"> exists.",
@@ -1223,12 +1245,7 @@ def generate_rule_fix(
             if "title" in q:
                 page_title_cand = urllib.parse.unquote(q["title"][0]).strip()
         elif parsed.path and parsed.path != "/":
-            slug = (
-                parsed.path.strip("/")
-                .split("/")[-1]
-                .replace(".html", "")
-                .replace(".php", "")
-            )
+            slug = parsed.path.strip("/").split("/")[-1].replace(".html", "").replace(".php", "")
             page_title_cand = " ".join(
                 p.capitalize() for p in slug.replace("-", " ").replace("_", " ").split()
             )
@@ -1276,9 +1293,7 @@ def generate_rule_fix(
         "language-of-parts",
     }:
         detected_lang = det.get("confirmed_lang") or det.get("detected_lang")
-        is_embedded_opaque = det.get("embedded_document_opaque") or det.get(
-            "is_embedded_document"
-        )
+        is_embedded_opaque = det.get("embedded_document_opaque") or det.get("is_embedded_document")
         if is_embedded_opaque:
             rec = (
                 "Manual fix required: Language of embedded document was not assessed. "
@@ -1467,9 +1482,7 @@ def generate_rule_fix(
         )
 
     # Generic actionable fallback
-    scoped_sel, _ = generate_most_specific_selector(
-        dom_snippet=dom_snippet, selector_hint=selector
-    )
+    scoped_sel, _ = generate_most_specific_selector(dom_snippet=dom_snippet, selector_hint=selector)
     action_sentence = get_rule_specific_manual_sentence(
         clean_rule, selector=scoped_sel, detail=detail
     )
@@ -1483,15 +1496,32 @@ def generate_rule_fix(
         ),
         validation_criteria=[f"Re-run rule '{clean_rule}' to confirm pass."],
     )
-    return RemediationSuggestion(
-        root_cause=f"The element does not satisfy {clean_rule}.",
-        recommended_change=f"Manual fix required: {action_sentence}.",
-        before_code=dom_snippet or f"{scoped_sel} {{ }}",
-        after_code="",
-        implementation_instructions=(
-            f"Update '{scoped_sel}' in {framework_name} according to WCAG guidance."
-        ),
-        validation_criteria=[f"Re-run rule '{clean_rule}' to confirm pass."],
+
+def _select_replacement_preserves_source(original: str, replacement: str) -> bool:
+    """Reject destructive select replacements; conservative formatting differences fall back."""
+    pattern = r"<select\b([^>]*)>(.*?)</select\s*>"
+    before = re.search(pattern, original, re.I | re.S)
+    after = re.search(pattern, replacement, re.I | re.S)
+    if before is None or after is None or before.group(2).strip() != after.group(2).strip():
+        return False
+
+    class SelectAttributes(HTMLParser):
+        def __init__(self, markup: str) -> None:
+            super().__init__(convert_charrefs=True)
+            self.attributes: dict[str, str | None] = {}
+            self.feed(markup)
+
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            if tag == "select":
+                self.attributes = dict(attrs)
+
+    original_attributes = SelectAttributes(before.group(0)).attributes
+    replacement_attributes = SelectAttributes(after.group(0)).attributes
+    allowed_changes = {"aria-label", "aria-labelledby"}
+    return all(
+        key in allowed_changes
+        or (key in replacement_attributes and replacement_attributes[key] == value)
+        for key, value in original_attributes.items()
     )
 
 
@@ -1586,10 +1616,13 @@ def sanitize_or_generate_fix(
     page_url: str = "",
     candidate_suggestion: RemediationSuggestion | None = None,
 ) -> RemediationSuggestion:
-    """Ensure remediation advice is 100% compliant, replacing any non-compliant candidate."""
+    """Enforce supported advice safeguards, replacing unsafe candidates with rule guidance."""
     scoped_sel = resolve_scoped_selector(selector, dom_snippet)
     if candidate_suggestion is not None:
         ok, reason = is_advice_compliant(rule_id, candidate_suggestion, scoped_sel)
+        if ok and rule_id.strip().lower() == "select-name" and candidate_suggestion.after_code:
+            ok = _select_replacement_preserves_source(dom_snippet, candidate_suggestion.after_code)
+            reason = "Select replacement does not preserve the authoritative source control"
         if ok:
             return candidate_suggestion
         LOGGER.info("Rejecting non-compliant remediation suggestion: %s", reason)
@@ -1645,8 +1678,8 @@ def validate_rule_fix_in_playwright(
     )
     result["verification_scope"] = "browser_snapshot_preview"
     result["source_applied"] = False
-    result["details"] = (
-        "Browser preview only; website source was not changed. " + result.get("details", "")
+    result["details"] = "Browser preview only; website source was not changed. " + result.get(
+        "details", ""
     )
     return result
 
@@ -1680,8 +1713,7 @@ def _validate_rule_fix_preview(
             "selector": scoped_sel,
             "applied_patch": "",
             "details": (
-                f"Manual fix required: {clean_rec}. "
-                "Not verifiable via automated injection."
+                f"Manual fix required: {clean_rec}. Not verifiable via automated injection."
             ),
         }
 
@@ -2197,8 +2229,7 @@ def _validate_rule_fix_preview(
         "selector": scoped_sel,
         "applied_patch": "",
         "details": (
-            f"Check '{rule_id}' is not automated-injectable. "
-            "Verification requires manual test."
+            f"Check '{rule_id}' is not automated-injectable. Verification requires manual test."
         ),
     }
 
@@ -2228,6 +2259,9 @@ def regenerate_scan_remediations(
 
     if not rows:
         return []
+
+    config_row = conn.execute("SELECT config_json FROM scans WHERE id = ?", (scan_id,)).fetchone()
+    scan_config = json.loads(config_row[0] or "{}") if config_row else {}
 
     results: list[dict[str, Any]] = []
     playwright_ctx = None
@@ -2266,6 +2300,7 @@ def regenerate_scan_remediations(
                     else (r_dict["detail"] or {})
                 )
                 page_url = r_dict["url"] or ""
+                detail["contrast_safety_margin"] = scan_config.get("contrast_safety_margin", 0.5)
                 fix = generate_rule_fix(
                     rule_id=rule_id,
                     selector=scoped_sel,

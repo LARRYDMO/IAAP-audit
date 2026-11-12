@@ -100,7 +100,7 @@ def test_ai_call_telemetry_counters_and_cache_hits(test_db: sqlite3.Connection) 
     wrapper = AICallWrapper(config, conn=conn, scan_id=1)
 
     mock_resp = '{"verdict": "confirmed", "confidence": 0.95, "reason": "True barrier"}'
-    wrapper._invoke_backend = MagicMock(return_value=mock_resp)
+    wrapper.set_custom_caller(MagicMock(return_value=mock_resp))
 
     # Call 1: Cache Miss
     res1 = wrapper.ask(
@@ -204,8 +204,13 @@ def test_triage_deduplication_and_model_reporting(test_db: sqlite3.Connection) -
     config = AppConfig(model="qwen2.5:7b", vision_model="qwen2.5vl:7b")
     wrapper = AICallWrapper(config)
 
-    mock_resp = '{"verdict": "likely_false_positive", "confidence": 0.90, "reason": "Nav link"}'
-    wrapper._invoke_backend = MagicMock(return_value=mock_resp)
+    mock_resp = json.dumps({
+        "verdict": "LIKELY_FALSE_POSITIVE", "confidence": 0.90,
+        "reasoning": "Nav link", "evidence_used": ["computed", "target_html"],
+        "false_positive_reason": "Navigation context", "root_cause": None,
+        "remediation": None, "manual_review_required": False, "wcag_relevance": "2.4.4",
+    })
+    wrapper.set_custom_caller(MagicMock(return_value=mock_resp))
 
     from a11y_audit.ai.schemas import ComputedProperties
 

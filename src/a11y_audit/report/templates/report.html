@@ -336,6 +336,7 @@
     article.finding { break-inside: auto; page-break-inside: auto; margin-bottom: 14px; }
     .evidence { break-inside: avoid; page-break-inside: avoid; }
     @media print {
+      button[data-review-id] { display: none; }
       body { font-size: 9pt; }
       a { color: inherit; text-decoration: none; }
     }
@@ -352,7 +353,7 @@
       <p><strong>Scan Reference:</strong> Scan #{{ scan.id }} &bull; <strong>Date:</strong> {{ scan.created_at or "On Demand" }}</p>
       <p><strong>Target URL(s):</strong> <code>{{ scan.urls }}</code></p>
       <p><strong>Scope Evaluated:</strong> {{ crawl_scope_label }} &bull; Full inventory listed in Appendix</p>
-      <p><strong>Total Runtime:</strong> {{ scan_metrics.runtime_display or "n/a" }}</p>
+      <p><strong>Audit duration:</strong> {{ scan_metrics.runtime_display or "n/a" }} (report export measured separately in performance_profile.json)</p>
       <p><strong>Accessibility Standard:</strong> WCAG 2.2 Level A & AA (55 Success Criteria Inventory)</p>
       <p><strong>Evaluation Engines:</strong> {{ evaluation_engines or "axe-core 4.10.2 + WCAG Semantic Heuristics (Deterministic Suite • AI: disabled)" }}</p>
       <p><strong>Automated outcome distribution (not an accessibility score):</strong>
@@ -362,10 +363,11 @@
       {% if ai_enabled %}
       <p><strong>AI Evaluation &amp; Triage:</strong>
         Resolution rate: <strong>{{ ai_metrics.resolution_rate_display }}</strong> ({{ ai_metrics.confirmed }} confirmed + {{ ai_metrics.false_positive }} false positive / {{ ai_metrics.total_heuristic }} heuristic findings) &bull;
-        AI calls: <strong>{{ ai_metrics.calls }}</strong> queries ({{ ai_metrics.inference_attempts }} attempts incl. {{ ai_metrics.retried_requests }} retries) &bull;
+        AI calls: <strong>{{ ai_metrics.inference_attempts }}</strong> sent attempts (incl. {{ ai_metrics.retried_requests }} retries) &bull;
         Cache lookups: <strong>{{ ai_metrics.cache_lookups }}</strong> &bull;
         Cache hits: <strong>{{ ai_metrics.cache_hits }}</strong> &bull;
-        AI errors: <strong>{{ ai_metrics.ai_errors }}</strong> &bull;
+        AI errors: <strong>{{ ai_metrics.failed_attempts }}</strong> failed sent attempts &bull;
+        Blocked before request: <strong>{{ ai_metrics.blocked_without_request }}</strong> &bull;
         Image Pixels: <strong>{{ image_pixel_summary.pixels_captured }} captured / {{ image_pixel_summary.no_pixels_captured }} failed</strong> &bull;
         Models: <strong>{{ ai_metrics.models_used }}</strong>
       </p>
@@ -444,10 +446,10 @@
       {% endif %}
 
       <div style="font-size: 8pt; color: #475569; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-        <div><strong>Pages Covered:</strong> {{ scope_method_box.pages_covered_count }} page(s) in audited scope</div>
+        <div><strong>Journey-matched pages:</strong> {{ scope_method_box.pages_covered_count }} scanned page(s) matching the scope profile</div>
         <div><strong>Documents Covered:</strong> {{ scope_method_box.docs_covered_count }} document(s) in audited scope</div>
         {% if scope_method_box.pages_not_covered_count > 0 %}
-        <div style="grid-column: 1 / -1;"><strong>Pages Not Covered:</strong> {{ scope_method_box.pages_not_covered_count }} out-of-scope page(s) scanned</div>
+        <div style="grid-column: 1 / -1;"><strong>Other scanned pages:</strong> {{ scope_method_box.pages_not_covered_count }} page(s) outside the journey profile</div>
         {% endif %}
       </div>
 
@@ -491,7 +493,7 @@
     <div class="confidence-limitations-box" style="margin: 12px 0; padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px;">
       <h3 style="margin-top: 0; margin-bottom: 6px; font-size: 9.5pt; color: #0f172a; text-transform: uppercase; letter-spacing: 0.03em;">Confidence &amp; Limitations</h3>
       <div style="font-size: 8.5pt; color: #334155; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-        <div><strong>Pages Evaluated vs Discovered:</strong> {{ confidence_and_limitations.page_set_summary }}</div>
+        <div><strong>URL inspection scope:</strong> {{ confidence_and_limitations.page_set_summary }}</div>
         <div><strong>Pages with Opaque/Blank Render:</strong> {{ confidence_and_limitations.opaque_or_blank_count }} page(s)</div>
         <div><strong>Criteria Not Tested:</strong> {{ confidence_and_limitations.criteria_not_tested_count }} criteria{% if confidence_and_limitations.criteria_not_tested_list %} ({{ confidence_and_limitations.criteria_not_tested_list|join(', ') }}){% endif %}</div>
         <div><strong>AI Evaluation:</strong> {{ confidence_and_limitations.ai_status_display }}</div>
@@ -517,14 +519,15 @@
     {% if ai_enabled and scan_metrics.ai_request_profile.request_records %}
     <p class="meta"><strong>Measured AI work:</strong>
       {{ scan_metrics.ai_request_profile.cache_lookups }} cache lookups comprising
-      {{ scan_metrics.ai_request_profile.cache_misses }} model queries ({{ scan_metrics.ai_request_profile.inference_attempts }} inference attempts with {{ scan_metrics.ai_request_profile.retried_requests }} retries) and
+      {{ scan_metrics.ai_request_profile.cache_misses }} cache misses ({{ scan_metrics.ai_request_profile.inference_attempts }} sent inference attempts with {{ scan_metrics.ai_request_profile.retried_requests }} retries) and
       {{ scan_metrics.ai_request_profile.cache_hits }} cache hits;
       {{ "%.1f"|format(scan_metrics.ai_request_profile.model_latency_seconds) }} seconds summed model latency across attempts
       {% if scan_metrics.ai_request_profile.wall_clock_inference_seconds %}(wall-clock AI stage duration: {{ "%.1f"|format(scan_metrics.ai_request_profile.wall_clock_inference_seconds) }}s){% endif %};
       {% if scan_metrics.ai_request_profile.model_latency_runtime_ratio is not none %}that is {{ "%.1f"|format(scan_metrics.ai_request_profile.model_latency_runtime_ratio * 100) }}% of stored wall runtime by ratio (individual attempt latencies sum across retries);{% endif %}
       mean noncached request latency {{ "%.2f"|format(scan_metrics.ai_request_profile.average_latency_seconds) }}s
       (min {{ "%.2f"|format(scan_metrics.ai_request_profile.minimum_latency_seconds) }}s, max {{ "%.2f"|format(scan_metrics.ai_request_profile.maximum_latency_seconds) }}s);
-      {{ scan_metrics.ai_request_profile.errors }} errors.
+      {{ scan_metrics.ai_request_profile.failed_attempts }} failed sent attempts;
+      {{ scan_metrics.ai_request_profile.blocked_without_request }} blocked before a request was sent.
       {% if not scan_metrics.profile.page_durations %}Per-stage and per-page timings were not captured for this historical scan.{% endif %}
     </p>
     {% endif %}
@@ -533,7 +536,7 @@
     {% if ai_enabled %}
     <div class="ai-summary-bar" style="margin: 10px 0; padding: 8px 12px; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px; font-size: 8pt; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;">
       <div><strong>AI Resolution Rate:</strong> {{ ai_metrics.resolution_rate_display }} ({{ ai_metrics.confirmed }} confirmed + {{ ai_metrics.false_positive }} false positive / {{ ai_metrics.total_heuristic }} heuristic findings)</div>
-      <div><strong>AI Calls:</strong> {{ ai_metrics.calls }} queries &bull; <strong>Cache Hits:</strong> {{ ai_metrics.cache_hits }} &bull; <strong>Cache Hit Ratio:</strong> {{ ai_metrics.cache_hit_ratio_display or "0.0%" }} &bull; <strong>Suggestions:</strong> {{ ai_metrics.suggestions_generated }} generated / {{ ai_metrics.suggestions_displayed }} displayed &bull; <strong>Resolved:</strong> {{ ai_metrics.review_items_resolved }} ({{ ai_metrics.suggestions_accepted }} accepted / {{ ai_metrics.suggestions_rejected }} rejected) &bull; <strong>Image Pixels:</strong> {{ image_pixel_summary.pixels_captured }} captured / {{ image_pixel_summary.no_pixels_captured }} failed &bull; <strong>Prompt:</strong> <code>{{ ai_metrics.prompt_version }}</code></div>
+      <div><strong>AI Calls:</strong> {{ ai_metrics.inference_attempts }} sent attempts &bull; <strong>Blocked before request:</strong> {{ ai_metrics.blocked_without_request }} &bull; <strong>Cache Hits:</strong> {{ ai_metrics.cache_hits }} &bull; <strong>Cache Hit Ratio:</strong> {{ ai_metrics.cache_hit_ratio_display or "0.0%" }} &bull; <strong>Suggestions:</strong> {{ ai_metrics.suggestions_generated if ai_metrics.suggestions_generated is not none else 'n/a' }} generated / {{ ai_metrics.suggestions_displayed if ai_metrics.suggestions_displayed is not none else 'n/a' }} displayed &bull; <strong>Review decisions recorded:</strong> {{ ai_metrics.review_items_resolved }} ({{ ai_metrics.suggestions_accepted }} accepted / {{ ai_metrics.suggestions_rejected }} rejected) &bull; <strong>Image Pixels:</strong> {{ image_pixel_summary.pixels_captured }} captured / {{ image_pixel_summary.no_pixels_captured }} failed &bull; <strong>Prompt:</strong> <code>{{ ai_metrics.prompt_version }}</code></div>
     </div>
     {% endif %}
 
@@ -567,12 +570,12 @@
     <div class="crawl-coverage-card" style="margin: 10px 0; padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; font-size: 8pt;">
       <div style="font-weight: 700; font-size: 8.5pt; margin-bottom: 4px;">Crawl Coverage &amp; Discovery</div>
       <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 6px;">
-        <span><strong>Pages Discovered vs Sampled:</strong> {{ page_set.discovered_count }} discovered (including start URL) / {{ page_set.sampled_count }} sampled</span>
+        <span><strong>Loaded for discovery / sampled for checks:</strong> {{ page_set.discovered_count }} / {{ page_set.sampled_count }} pages; URL candidate dispositions appear in the ledger below</span>
         {% if crawl_coverage.skipped_template_count|int > 0 %}
         <span><strong>Skipped (Template deduplication):</strong> {{ crawl_coverage.skipped_template_count }}</span>
         {% endif %}
         {% if crawl_coverage.blocked_count|int > 0 %}
-        <span><strong>Blocked (robots/auth/errors):</strong> {{ crawl_coverage.blocked_count }}</span>
+        <span><strong>Discovery failures or blocks:</strong> {{ crawl_coverage.blocked_count }}</span>
         {% endif %}
       </div>
       {% if template_clusters %}
@@ -780,7 +783,11 @@
     {% endif %}
     {% if image_pixel_summary and image_pixel_summary.total > 0 %}
     <p class="meta" style="font-size: 8pt; color: var(--muted); margin: 2px 0 6px;">
-      <strong>Image Assessment Status:</strong> {{ image_pixel_summary.total }} image item(s) evaluated ({{ image_pixel_summary.pixels_captured }} with pixels captured, {{ image_pixel_summary.no_pixels_captured }} without pixels).
+      <strong>Image Assessment Status:</strong> {{ image_pixel_summary.total }} image item(s) inventoried ({{ image_pixel_summary.pixels_captured }} captured, {{ image_pixel_summary.no_pixels_captured }} failed or timed out, {{ image_pixel_summary.not_attempted or 0 }} not attempted).
+      {% if image_pixel_summary.status_counts %}
+      {% for state, count in image_pixel_summary.status_counts.items() %} {{ state }}: {{ count }}{% if not loop.last %};{% endif %}{% endfor %}.
+      {% endif %}
+      {{ image_pixel_summary.limitations or '' }}
     </p>
     {% endif %}
     {% if manual_review_queue %}
@@ -851,22 +858,22 @@
           {% if is_review_finding %}
           <span class="badge" style="background:#fef3c7; color:#92400e; border:1px solid #d97706; font-weight:700;">NEEDS REVIEW</span>
           {% else %}
-          <span class="badge badge-unknown">{{ finding.status or "OPEN" }}</span>
+          <span class="badge badge-unknown">{{ finding.finding_status or "OPEN" }}</span>
           {% endif %}
           {% if finding.journeys and finding.journeys != ['unscoped'] %}
           <span class="badge" style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; font-size:7pt;">Journey: {{ finding.journeys|join(', ') }}</span>
           {% elif not finding.in_scope %}
           <span class="badge badge-unknown" style="font-size:7pt;">Out-of-Scope (Appendix)</span>
           {% endif %}
-          {% if finding.verification_status in ['Verification passed', 'VERIFIED'] %}
+          {% if finding.verification_status == 'PASSED' %}
           <span class="badge" style="background:#15803d; color:#fff;">VERIFIED</span>
-          {% elif finding.verification_status in ['Verification failed', 'FAILED'] %}
+          {% elif finding.verification_status == 'FAILED' %}
           <span class="badge" style="background:#b91c1c; color:#fff;">FAILED</span>
-          {% elif finding.verification_status in ['Verification inconclusive', 'NOT_VERIFIABLE'] %}
-          <span class="badge" style="background:#6b7280; color:#fff;">NOT VERIFIABLE</span>
-          {% elif finding.remediation_status == 'Applied' %}
+          {% elif finding.verification_status == 'MANUAL_REVIEW_REQUIRED' %}
+          <span class="badge" style="background:#6b7280; color:#fff;">MANUAL REVIEW REQUIRED</span>
+          {% elif finding.remediation_status == 'IMPLEMENTED' %}
           <span class="badge" style="background:#0284c7; color:#fff;">Fix Applied</span>
-          {% elif finding.remediation_status == 'Suggested' %}
+          {% elif finding.remediation_status == 'SUGGESTED' %}
           <span class="badge" style="background:#0284c7; color:#fff;">Suggested Fix</span>
           {% else %}
           <span class="badge badge-manual">Detected</span>
@@ -881,7 +888,7 @@
           <strong>{{ finding.public_id or finding.id }}</strong> &bull;
           Occurrences: <strong>{{ finding.occurrence_count or 1 }}</strong>
           {% if finding.rule_id and finding.rule_id.startswith('pdf-') %}
-          &bull; <span class="badge badge-medium" style="font-size:7pt;">affects {{ finding.occurrence_count or 0 }} documents, {{ finding.affected_urls_list|length }} host pages</span>
+          &bull; <span class="badge badge-medium" style="font-size:7pt;">{% if finding.scope_known %}affects {{ finding.document_count or 0 }} documents, {{ finding.host_reference_count or 0 }} host references{% else %}Document scope provenance requires review{% endif %}</span>
           {% elif finding.affected_urls_list and finding.affected_urls_list|length > 1 %}
           &bull; <span class="badge badge-medium" style="font-size:7pt;">affects {{ finding.affected_urls_list|length }} URLs</span>
           {% endif %}
@@ -891,7 +898,7 @@
       <h3 id="finding-{{ finding.id }}" class="finding-title">{{ finding.title }}</h3>
       {% if finding.rule_id and finding.rule_id.startswith('pdf-') %}
       <p class="meta" style="font-size:7.5pt; color:var(--muted); margin:2px 0 6px;">
-        <strong>Template Scope:</strong> {{ finding.occurrence_count or 0 }} documents, {{ finding.affected_urls_list|length }} host pages
+        <strong>Template Scope:</strong> {% if finding.scope_known %}{{ finding.document_count or 0 }} documents, {{ finding.host_reference_count or 0 }} host references{% else %}Document scope provenance requires review{% endif %}
       </p>
       {% elif finding.affected_urls_list and finding.affected_urls_list|length > 1 %}
       <p class="meta" style="font-size:7.5pt; color:var(--muted); margin:2px 0 6px;">
@@ -1004,6 +1011,7 @@
       
       <div class="problem-box">
         {% if is_review_finding %}<strong>Review Item:</strong>{% else %}<strong>Barrier Description:</strong>{% endif %} {{ finding.description or finding.title }}
+        {% if finding.quality_warning %}<br><strong>Evidence review:</strong> {{ finding.quality_warning }}{% endif %}
       </div>
 
       {% if finding.duplicate_title_proposals %}
@@ -1066,10 +1074,31 @@
 
       {% if finding.remediation_verification %}
       <div style="font-size: 8pt; margin: 4px 0;">
-        <strong>Remediation:</strong> <span class="badge" style="background:#0284c7; color:#fff; font-size: 7.5pt; vertical-align: middle; padding: 2px 6px;">{{ finding.remediation_status or 'Suggested' }}</span> &bull; <strong>Verification:</strong> <span class="badge" style="background:{% if finding.verification_status in ['Verification passed', 'VERIFIED'] %}#15803d{% elif finding.verification_status in ['Verification failed', 'FAILED'] %}#b91c1c{% else %}#6b7280{% endif %}; color:#fff; font-size: 7.5pt; vertical-align: middle; padding: 2px 6px;">{{ finding.verification_status or 'Unverified' }}</span> {{ finding.remediation_verification }}
+        <strong>Finding:</strong> {{ finding.finding_status }} &bull;
+        <strong>Remediation:</strong> {{ finding.remediation_status }} &bull;
+        <strong>Verification:</strong> {{ finding.verification_status }}.
+        {% if finding.preview_verification %}
+        <br><strong>Temporary browser preview:</strong> {{ finding.preview_verification.status or 'NOT_TESTED' }}.
+        Preview results do not verify a change to the website source.
+        {% endif %}
+        {{ finding.remediation_verification }}
       </div>
       {% endif %}
 
+      {% if finding.capture_qualifications %}
+      <div class="capture-qualification" role="note" style="margin:8px 0; padding:8px 10px; border:1px solid #f59e0b; border-radius:4px; background:#fffbeb;">
+        <strong>Evidence capture qualification:</strong>
+        {% for qualification in finding.capture_qualifications %}
+        <p style="margin:3px 0;">{{ qualification.reason }}
+          {% if qualification.blocked_samples is defined and qualification.samples %}
+          ({{ qualification.blocked_samples }}/{{ qualification.samples }} sampled hit-test points blocked.)
+          {% endif %}
+          {% if qualification.limitation %}<span class="meta">{{ qualification.limitation }}</span>{% endif %}
+        </p>
+        {% endfor %}
+        <p class="meta" style="margin:3px 0;">DOM evidence and check measurements remain recorded. A temporary browser preview does not establish unobstructed target pixels on the website.</p>
+      </div>
+      {% endif %}
       {% if finding.evidence %}
       <h4>Representative Evidence</h4>
       <div class="evidence">
@@ -1214,7 +1243,12 @@
 
     <!-- DOCUMENT ACCESSIBILITY SECTION -->
     <h2 class="page-break" id="document-accessibility">Document accessibility</h2>
-    <p class="meta">Audited PDF documents discovered or embedded on sampled pages, evaluated against PDF/UA and WCAG standards:</p>
+    <p class="meta">PDF documents discovered or embedded on sampled pages. Selected structure and metadata checks run where parsing succeeds. Reading order, semantic tags, alternative text quality and assistive technology use require document review.</p>
+    {% if document_stage_counts %}<p>Documents: {{ document_stage_counts.total }} discovered;
+      {{ document_stage_counts.fetched }} downloaded; {{ document_stage_counts.failed_fetch }} download failures;
+      {{ document_stage_counts.parsed }} parsed; {{ document_stage_counts.parse_failed }} parse failures;
+      {{ document_stage_counts.partially_tested }} with outstanding checks;
+      {{ document_stage_counts.not_tested }} not tested.</p>{% endif %}
     {% if document_audits and document_audits|length > 0 %}
     <table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 8pt;">
       <thead>
@@ -1238,12 +1272,16 @@
             <div style="font-size: 7pt; color: var(--muted); margin-top: 2px; word-break: break-all;">
               Host: <code>{{ doc.host_page or doc.page_url }}</code>
             </div>
+            <div style="font-size:7pt; margin-top:2px;">
+              Download: {{ doc.download_status }}; parse: {{ doc.parse_status }};
+              automated checks: {{ doc.accessibility_status }}.
+            </div>
           </td>
           <td style="padding: 6px 8px; vertical-align: top;">
             <div>
               <span class="meta" style="font-size: 7.5pt;">Tagged:</span>
               {% if doc.audit_outcome == 'NOT_TESTED' %}
-                <span class="badge badge-unknown">N/A</span>
+                <span class="badge badge-unknown">NOT TESTED</span>
               {% elif doc.is_tagged %}
                 <span class="badge badge-automated">Yes</span>
               {% else %}
@@ -1255,7 +1293,7 @@
               {% if doc.is_image_only %}
                 <span class="badge badge-critical">Image-only</span>
               {% elif doc.audit_outcome == 'NOT_TESTED' %}
-                <span style="color: var(--muted);">Not fetched</span>
+                <span style="color: var(--muted);">{{ doc.content_type }}</span>
               {% else %}
                 <span style="font-weight: 600;">{{ doc.content_type or "TEXT" }}</span>
               {% endif %}
@@ -1414,6 +1452,25 @@
       </tbody>
     </table>
 
+    {% if manual_observations %}
+    <h2>Manual observation register</h2>
+    <p>Recorded observations retain their own status and verification evidence.</p>
+    <table>
+      <thead><tr><th>Observation / scope</th><th>Status / owner</th><th>Evidence and remediation</th></tr></thead>
+      <tbody>{% for observation in manual_observations %}
+      <tr>
+        <td>{{ observation.id }} &bull; SC {{ observation.wcag_criterion }}<br>{{ observation.description }}<br>{{ observation.url }}</td>
+        <td>{{ observation.status }}<br>{{ observation.assigned_reviewer or 'Unassigned' }}<br>{{ observation.severity }}</td>
+        <td>{{ observation.evidence }}<br>{{ observation.remediation_notes }}<br>Verification: {{ observation.verification_evidence or 'Not verified' }}</td>
+      </tr>{% endfor %}</tbody>
+    </table>
+    {% endif %}
+    {% if resolved_findings %}
+    <h2>Findings resolved after implementation and retest</h2>
+    <ul>{% for finding in resolved_findings %}
+      <li>{{ finding.public_id }}: {{ finding.title }}. {{ finding.finding_status }} / {{ finding.remediation_status }} / {{ finding.verification_status }}.</li>
+    {% endfor %}</ul>
+    {% endif %}
     <!-- Limitations -->
     <h2>Pre-Audit Limitations</h2>
     <ul>
@@ -1424,6 +1481,20 @@
     </ul>
 
     <!-- Appendix: Evaluated Pages & Artifacts -->
+    {% if crawl_ledger and crawl_ledger.total %}
+    <h2>Discovered URL dispositions</h2>
+    <p>{{ crawl_ledger.total }} discovered URL records; {{ crawl_ledger.inspected }} inspected;
+      {{ crawl_ledger.not_inspected }} had no completed page checks.
+      {% for state, count in crawl_ledger.counts.items() %} {{ state }}: {{ count }}.{% endfor %}
+      The inventory includes out-of-scope links and redirects as well as sampled pages.</p>
+    <table>
+      <thead><tr><th>URL</th><th>Final state</th><th>Reason</th></tr></thead>
+      <tbody>{% for item in crawl_ledger['items'][:20] %}<tr>
+        <td>{{ item.url }}</td><td>{{ item.state }}</td><td>{{ item.reason }}</td>
+      </tr>{% endfor %}</tbody>
+    </table>
+    {% if crawl_ledger.total > 20 %}<p>The first 20 URL records are shown here; the complete ledger is included in JSON and the URL inventory artifact.</p>{% endif %}
+    {% endif %}
     <section class="appendix" aria-labelledby="appendix-pages" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);">
       <h2 id="appendix-pages">Sampled pages ({{ pages|length }})</h2>
       {% if findings_appendix_path or url_inventory_path %}

@@ -9,6 +9,7 @@ from typing import Any
 from ..ai.schemas import AIDecision
 from ..db import repo
 from .fingerprint import finding_fingerprint
+from .occurrences import observed_occurrence_summary, record_finding_occurrences
 from .severity import SeverityWeights, calculate_remediation_priority, calculate_severity
 from .status import OutcomeStatusStr, normalize_status
 
@@ -148,7 +149,16 @@ class DecisionEngine:
             ).fetchone()
 
         if existing:
-            new_count = int(existing["occurrence_count"]) + 1
+            record_finding_occurrences(
+                self.conn,
+                existing["id"],
+                check_result_id=check_id,
+                page_id=page_id,
+                page_url=page_url,
+                selector=item.selector,
+                detail={"description": item.description, "recommendation": item.recommendation},
+            )
+            new_count, observed_urls = observed_occurrence_summary(self.conn, existing["id"])
             urls = []
             if existing["affected_urls"]:
                 try:
@@ -157,6 +167,7 @@ class DecisionEngine:
                     urls = [existing["affected_urls"]]
             if page_url and page_url not in urls:
                 urls.append(page_url)
+            urls = observed_urls
 
             priority = calculate_remediation_priority(
                 existing["severity"] or "UNKNOWN",
@@ -204,6 +215,7 @@ class DecisionEngine:
             priority=priority,
             description=item.description,
             recommendation=item.recommendation,
+            rule_id=item.rule_id,
             wcag_criterion=item.criterion,
             selector=item.selector,
             affected_urls=json.dumps([clean_url]) if clean_url else None,

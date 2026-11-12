@@ -1,0 +1,336 @@
+{
+  "items": [
+    {
+      "url_key": "0e39ce135d3ea4e975115526a7dafaec7f08b8152dc8db570b05df5d23cfda75",
+      "url": "hello@neo-group.in",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTTP",
+      "reason": "URL is not HTTP or HTTPS",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "bec67b14471e6eb02177766682de1390f3ee959e9e696a035df5e874f306c1ae",
+      "url": "hello@neo.group",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTTP",
+      "reason": "URL is not HTTP or HTTPS",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "9758077e23b3f81020e7437b97a9ab35f05aa88851ba2a1e8a9e65292ea5784f",
+      "url": "https://login.neo-wealth.com/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "5901deeaa13cdde7910a2955ef96a4a23f21a44217ae40f2b597a0f9a7464e4c",
+      "url": "https://neofinity.in/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "f474b8650eee1561c8df6e2c71ab8529d74c1de0265e99d45615369c6c34d1f6",
+      "url": "https://www.cybercrime.gov.in/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "fadaedacb5e01fd76777385c70a1a2aebcd844239ec152dfd019e971725a467d",
+      "url": "https://www.linkedin.com/company/neo-group9",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "e3b71215d1c9e0c76800a49ed53e80a8390bf4f4975ef1cb2c088e5691b4ddfc",
+      "url": "https://www.neo.group/",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "eca4aab1792cf97b870485524f14f9d845fb6b35b818edef3ddb3aa06c8a6144",
+      "url": "https://www.neo.group/about-us",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "0dedd526506b6c49f88162098e57b6c3f27c7d25686f2751f47b531afbc4d82e",
+      "url": "https://www.neo.group/asset-management",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "3852b8b603363f25fa82fb270a753ec21b7a2cf8f7fe9e3cf14ce1752d8d3940",
+      "url": "https://www.neo.group/awards",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "337bb141d82388fdcccecafc8227dfd474e568a3b8f2b53efe2171877c663a58",
+      "url": "https://www.neo.group/careers",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "96c7aa24fbb83075573842b92c3660961b0bb644c105b855f4c509deb11ea87c",
+      "url": "https://www.neo.group/caution-for-investors",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "2234d213cb60018da2bcc2c4d305ac2213cbee0fc23844eb1ad11f778bcd72a8",
+      "url": "https://www.neo.group/coming-soon",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "3bb646dc9d3e4a0f7fb6353616adc1044e8d275e6c7368758352bca852cebb6e",
+      "url": "https://www.neo.group/contact-us",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "9638389557af778215e55efb2cedf675485c6406b8f35ebb34dcefbc59985f84",
+      "url": "https://www.neo.group/disclaimers",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "70d670a77538d3a768b678ce68e782ebf6e96be27ac36437255ef6b7f8707946",
+      "url": "https://www.neo.group/in-the-news",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "68acabaaf43bb6f5e54f2a9964f8bfd380e113cab5f70f0f50e93c076b1223f0",
+      "url": "https://www.neo.group/neomi",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+      "url": "https://www.neo.group/nwp_regulatory_notice",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "57a80f0787f2f67dbdfc21ba96ecb67cca8366437692b939dc70ad2ffdbedcb4",
+      "url": "https://www.neo.group/our-people",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "c1b183bf4c19900ac06463d0c41fbdc6408aaea5fda5723dbda808be57112dba",
+      "url": "https://www.neo.group/privacy-policy",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "d28173bb941bd5fa565afa0491ff6f75ef87e25b62da69bb629f8439a47a68b4",
+      "url": "https://www.neo.group/publications",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "2254884a9d84f7a013e5308a98c04644f940459eb691716953a576d3ec33dc02",
+      "url": "https://www.neo.group/wealth-management",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "84556d56954e7c78ead5c89c0008abb0a73b1f2654d3a0eb405ad0fb194a3e0a",
+      "url": "https://www.neo.group/who-we-serve",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "d0e4a40d514288d0fe0739fe8755fc74d193749661f5c7d10daf50cecff67320",
+      "url": "https://www.neo.group/why-neo",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    },
+    {
+      "url_key": "f390f35963ad6e6934c9cae2bacb86768ed58bc8da63b6bf80b2a63495bcd2db",
+      "url": "neocare@neo-wealth.com",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTTP",
+      "reason": "URL is not HTTP or HTTPS",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/"
+      ]
+    }
+  ],
+  "counts": {
+    "SKIPPED": 24,
+    "INSPECTED": 1
+  },
+  "total": 25,
+  "inspected": 1,
+  "not_inspected": 24
+}

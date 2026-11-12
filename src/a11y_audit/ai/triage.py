@@ -16,7 +16,7 @@ import re
 from typing import Any
 
 from .call_wrapper import AICallError, AICallWrapper
-from .schemas import EvidencePacket, TriageResult
+from .schemas import EvidencePacket, TriageAssessment, TriageResult
 
 LOGGER = logging.getLogger(__name__)
 
@@ -30,11 +30,18 @@ Rules of thumb:
   already has a non-empty accessible name (text, aria-label, aria-labelledby,
   title). alt="" is correct for purely decorative images.
 - Judge from the screenshot AND the DOM evidence. Do not guess hidden state.
+- An informative image purpose does not establish an alt-text failure when alt is present.
+  Compare the supplied alternative with visible evidence and context; confirm only an
+  inadequate or mismatched alternative, and abstain when that comparison is uncertain.
 
 Evidence Packet:
 {packet_json}
 
-Return ONLY JSON matching the schema."""
+Return ONLY JSON matching the six-verdict schema. Cite evidence_used using ONLY
+these supplied field references: target_html, ancestor_chain, surrounding_text, computed,
+screenshot_crop_b64 (only if pixels were supplied). Missing evidence requires
+INSUFFICIENT_EVIDENCE or NEEDS_MANUAL_REVIEW. These are advisory judgments, never
+a conformance statement or proof that a repair was applied."""
 
 
 def compute_triage_dedup_hash(packet: EvidencePacket) -> str:
@@ -63,6 +70,10 @@ def can_code_triage(packet: EvidencePacket) -> TriageResult | None:
     comp = packet.computed
     ancestors = [a.lower() for a in packet.ancestor_chain]
     ancestor_str = " ".join(ancestors)
+
+    # Static naming/markup cannot contradict a measured keyboard or focus failure.
+    if "keyboard" in rule or rule in {"focus-visible", "focus-not-obscured", "skip-link"}:
+        return None
 
     # 0. Decorative punctuation, separators, and index prefixes (e.g. '/', '/01', '.', '•', '|')
     from ..decision.quality_gate import is_decorative_punctuation_or_index
@@ -159,7 +170,7 @@ def can_code_triage(packet: EvidencePacket) -> TriageResult | None:
             verdict = "confirmed" if packet.rule == "alt-text-quality" else "needs_human"
             return TriageResult(
                 verdict=verdict,
-                confidence=0.75,
+                confidence=None,
                 source="code-rule",
                 model_name=None,
                 reason=(
@@ -187,21 +198,6 @@ def can_code_triage(packet: EvidencePacket) -> TriageResult | None:
             )
 
         acc_name = comp.accessible_name.strip()
-        # Site logo with recognizable name e.g. "Neo Group Logo" or "Company Logo"
-        is_logo = acc_name and any(
-            logo_term in acc_name.lower() for logo_term in ("logo", "brand", "icon")
-        )
-        if is_logo:
-            return TriageResult(
-                verdict="likely_false_positive",
-                confidence=None,
-                source="code-rule",
-                model_name=None,
-                reason=(f"Alt text '{acc_name}' concisely conveys site/brand identification."),
-                missing_evidence=None,
-                suggested_severity="low",
-            )
-
         # Image whose parent already has accessible name
         if comp.role in {"link", "button"} and len(acc_name) > 1:
             return TriageResult(
@@ -210,24 +206,6 @@ def can_code_triage(packet: EvidencePacket) -> TriageResult | None:
                 source="code-rule",
                 model_name=None,
                 reason=f"Interactive parent container has non-empty accessible name: '{acc_name}'.",
-                missing_evidence=None,
-                suggested_severity="low",
-            )
-
-    # 3. 2.1.1 / 2.4.1 (skip link): hidden until focused is expected behavior
-    if "keyboard" in rule or packet.wcag in {"2.1.1", "2.4.1"}:
-        target_lower = packet.target_html.lower()
-        if (
-            "skip" in target_lower
-            or "#main" in target_lower
-            or "skip" in comp.accessible_name.lower()
-        ):
-            return TriageResult(
-                verdict="likely_false_positive",
-                confidence=None,
-                source="code-rule",
-                model_name=None,
-                reason="Skip link intentionally hidden until focused; standard accessible pattern.",
                 missing_evidence=None,
                 suggested_severity="low",
             )
@@ -256,7 +234,7 @@ def triage_finding(
             verdict = "confirmed" if packet.rule == "alt-text-quality" else "needs_human"
             return TriageResult(
                 verdict=verdict,
-                confidence=0.75,
+                confidence=None,
                 source="code-rule",
                 model_name=None,
                 reason=(
@@ -361,7 +339,7 @@ def triage_finding(
             ):
                 return TriageResult(
                     verdict="needs_human",
-                    confidence=0.75,
+                    confidence=None,
                     source="code-rule",
                     model_name=None,
                     reason=(
@@ -371,15 +349,19 @@ def triage_finding(
                     ),
                     suggested_severity="high",
                 )
-            conf_val = min(0.99, purpose.confidence) if purpose.confidence > 0 else 0.0
-            if purpose.classification == "needs_human" or conf_val < 0.85:
+            conf_val = purpose.confidence
+            if purpose.classification == "needs_human" or conf_val is None or conf_val < 0.85:
+                confidence_note = (
+                    f"{conf_val:.2f}" if conf_val is not None else "unavailable or uncalibrated"
+                )
                 return TriageResult(
                     verdict="needs_human",
                     confidence=conf_val if purpose.classification != "needs_human" else 0.0,
+                    model_reported_confidence=purpose.model_reported_confidence,
                     source="AI-suggested",
                     model_name=v_model,
                     reason=(
-                        f"Image purpose remains uncertain at confidence {purpose.confidence:.2f} "
+                        f"Image purpose remains uncertain at confidence {confidence_note} "
                         f"(support: {purpose.support_level}). "
                         "Manually verify the image purpose and appropriate text alternative."
                     ),
@@ -389,6 +371,7 @@ def triage_finding(
                 return TriageResult(
                     verdict="needs_human",
                     confidence=conf_val,
+                    model_reported_confidence=purpose.model_reported_confidence,
                     source="AI-suggested",
                     model_name=v_model,
                     reason=(
@@ -401,6 +384,7 @@ def triage_finding(
                 return TriageResult(
                     verdict="needs_human",
                     confidence=conf_val,
+                    model_reported_confidence=purpose.model_reported_confidence,
                     source="AI-suggested",
                     model_name=v_model,
                     reason=(
@@ -411,22 +395,31 @@ def triage_finding(
                     suggested_severity=None,
                 )
             if purpose.classification in {"informative", "functional", "text", "image_of_text"}:
+                alt_match = re.search(
+                    r"\balt\s*=\s*(['\"])(.*?)\1", packet.target_html, re.S | re.I
+                )
+                has_existing_alt = bool(alt_match and alt_match.group(2).strip())
+                if packet.rule != "alt-text-quality" or not has_existing_alt:
+                    return TriageResult(
+                        verdict="confirmed",
+                        confidence=conf_val,
+                        model_reported_confidence=purpose.model_reported_confidence,
+                        source="AI-suggested",
+                        model_name=v_model,
+                        reason=f"AI-suggested {purpose.classification}: {purpose.reason}",
+                        suggested_severity="medium",
+                    )
+                # Existing alternative text requires its own adequacy assessment below.
+                # Image purpose alone cannot establish that this detector finding is valid.
+            else:
                 return TriageResult(
-                    verdict="confirmed",
-                    confidence=conf_val,
+                    verdict="needs_human",
+                    confidence=0.0,
                     source="AI-suggested",
                     model_name=v_model,
-                    reason=f"AI-suggested {purpose.classification}: {purpose.reason}",
-                    suggested_severity="medium",
+                    reason=f"AI-suggested needs_human: {purpose.reason}",
+                    suggested_severity=None,
                 )
-            return TriageResult(
-                verdict="needs_human",
-                confidence=0.0,
-                source="AI-suggested",
-                model_name=v_model,
-                reason=f"AI-suggested needs_human: {purpose.reason}",
-                suggested_severity=None,
-            )
         except Exception as exc:
             LOGGER.warning("Vision purpose classification error for %s: %s", packet.finding_id, exc)
 
@@ -446,26 +439,29 @@ def triage_finding(
             system=system_instruction,
             user_text=user_prompt,
             image_b64=packet.screenshot_crop_b64,
-            schema_cls=TriageResult,
-            prompt_version="triage-v2",
+            schema_cls=TriageAssessment,
+            prompt_version="triage-v3",
             task_name="triage_finding",
             cache_key_override=semantic_cache_key,
         )
-        res = call_res.data
+        allowed = {"target_html", "ancestor_chain", "surrounding_text", "computed"}
+        if packet.screenshot_crop_b64:
+            allowed.add("screenshot_crop_b64")
+        res = call_res.data.to_legacy(allowed)
         res.source = "ai-triage"
         res.model_name = (
             getattr(call_res, "model", None) or getattr(caller, "model", None) or "qwen2.5:7b"
         )
         if res.verdict == "needs_human":
-            res.confidence = 0.0
-        elif res.confidence is not None and res.confidence >= 1.0:
-            res.confidence = 0.75
+            res.confidence = None
         return res
     except (AICallError, Exception) as exc:
         LOGGER.warning("Triage call error for %s: %s", packet.finding_id, exc)
         return TriageResult(
             verdict="needs_human",
             confidence=0.0,
+            source="ai-triage",
+            model_name=getattr(caller, "model", None),
             reason=f"ai_error: {exc}",
             missing_evidence="ai_error",
             suggested_severity=None,
@@ -559,7 +555,7 @@ def route_triaged_findings(
 
     Findings marked likely_false_positive with confidence >= confidence_threshold
     are routed to the likely false positives section. They are NEVER deleted.
-    AI errors are counted separately and never become needs_review rows.
+    AI errors are counted separately while retaining detector findings and their status.
     """
     active_findings: list[dict[str, Any]] = []
     likely_false_positives: list[dict[str, Any]] = []
@@ -568,6 +564,12 @@ def route_triaged_findings(
     for item in findings:
         f_id = str(item.get("public_id") or item.get("id") or item.get("finding_id") or "")
         triage = triage_results.get(f_id)
+        if triage is not None:
+            item["triage_source"] = triage.source or "ai-triage"
+            item["triage_model"] = triage.model_name
+            item["source"] = item["triage_source"]
+            item["model_name"] = triage.model_name
+            item["model_reported_confidence"] = triage.model_reported_confidence
 
         is_ai_error = triage is not None and (
             "ai_error" in (triage.reason or "")
@@ -576,7 +578,10 @@ def route_triaged_findings(
         )
         if is_ai_error:
             ai_errors_count += 1
-            item["status"] = "AI_ERROR"
+            item["triage_verdict"] = "needs_human"
+            item["triage_confidence"] = 0.0
+            item["triage_reason"] = triage.reason
+            active_findings.append(item)
             continue
 
         is_code_fp = (
@@ -588,7 +593,7 @@ def route_triaged_findings(
             triage is not None
             and triage.verdict == "likely_false_positive"
             and triage.confidence is not None
-            and triage.confidence >= confidence_threshold
+            and confidence_threshold <= triage.confidence < 1
         )
         is_fp = is_code_fp or is_model_fp
 
@@ -597,9 +602,7 @@ def route_triaged_findings(
             item_copy["status"] = "LIKELY_FALSE_POSITIVE"
             item_copy["triage_verdict"] = triage.verdict
             item_copy["triage_confidence"] = triage.confidence
-            item_copy["source"] = triage.source or (
-                "code-rule" if triage.confidence is None else "ai-triage"
-            )
+            item_copy["source"] = item["triage_source"]
             item_copy["triage_model"] = triage.model_name
             item_copy["triage_reason"] = triage.reason
             likely_false_positives.append(item_copy)
@@ -632,6 +635,7 @@ def retriage_color_alone_items(
     Populates context fields: in_nav, in_footer, in_text_block, in_card,
     parent_link_button_name, src_filename.
     """
+    from ..decision.lifecycle import get_finding_lifecycle, transition_finding
     from ..evidence.packet import extract_element_context
 
     if scan_id is not None:
@@ -743,35 +747,42 @@ def retriage_color_alone_items(
             det["triage_model"] = None
             det["triage_reason"] = reason
 
-            # Update check result in DB
+            # Preserve the recorded detector outcome; contextual disposition is separate.
             conn.execute(
-                "UPDATE check_results SET result = 'NOT_APPLICABLE', detail = ? WHERE id = ?",
+                "UPDATE check_results SET detail = ? WHERE id = ?",
                 (json.dumps(det), cr_id),
             )
 
             # Update any linked finding
             finding_rows = conn.execute(
-                "SELECT id FROM findings WHERE check_result_id = ?",
+                "SELECT * FROM findings WHERE check_result_id = ?",
                 (cr_id,),
             ).fetchall()
             for f_row in finding_rows:
+                if get_finding_lifecycle(f_row)["finding_status"] not in {"OPEN", "NEEDS_REVIEW"}:
+                    continue
+                transition_finding(
+                    conn, f_row["id"], finding_status="FALSE_POSITIVE",
+                    actor="color_alone_code_triage", reason=reason, commit=False,
+                )
                 conn.execute(
                     """
                     UPDATE findings
-                    SET status = 'LIKELY_FALSE_POSITIVE',
-                        quality_gate_passed = 0,
+                    SET quality_gate_passed = 0,
                         triage_verdict = 'likely_false_positive',
                         triage_confidence = NULL,
-                        triage_reason = ?
+                        triage_reason = ?, source = 'code-rule', model_name = NULL
                     WHERE id = ?
                     """,
-                    (reason, f_row[0]),
+                    (reason, f_row["id"]),
                 )
                 findings_updated += 1
         else:
             confirmed_count += 1
             det["triage_verdict"] = "confirmed"
-            det["triage_confidence"] = 1.0
+            det["triage_confidence"] = None
+            det["triage_source"] = "code-rule"
+            det["triage_model"] = None
             det["triage_reason"] = (
                 "Inline link inside text block lacks underline or non-color distinction."
             )

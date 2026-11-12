@@ -8,6 +8,7 @@ from pathlib import Path
 
 from a11y_audit.db.models import init_db
 from a11y_audit.db.repo import add_check_result, add_finding, create_page, create_scan
+from a11y_audit.decision.lifecycle import transition_finding
 from a11y_audit.report.builder import render_report_html
 
 
@@ -49,6 +50,7 @@ def test_report_header_and_summary_contains_ai_and_criterion_metrics(tmp_path: P
         wcag_criterion="1.4.3",
         rule_id="color-alone",
         public_id="A11Y-2026-000001",
+        source="ai-triage",
     )
     # Triaged as false positive
     conn.execute(
@@ -59,6 +61,13 @@ def test_report_header_and_summary_contains_ai_and_criterion_metrics(tmp_path: P
         WHERE id = ?
         """,
         (f1,),
+    )
+    transition_finding(
+        conn,
+        f1,
+        finding_status="FALSE_POSITIVE",
+        actor="ai-triage",
+        reason="Surrounded by underline",
     )
 
     # Check 3: 2.1.1 FAIL with finding triaged as confirmed
@@ -72,6 +81,7 @@ def test_report_header_and_summary_contains_ai_and_criterion_metrics(tmp_path: P
         wcag_criterion="2.1.1",
         rule_id="keyboard-reachable",
         public_id="A11Y-2026-000002",
+        source="ai-triage",
     )
     conn.execute(
         """

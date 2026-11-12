@@ -5,6 +5,10 @@ ollama_url: "http://localhost:11434"
 model: "qwen2.5:7b"
 vision_model: "qwen2.5vl:7b"
 ollama_timeout_seconds: 60
+ollama_cold_start_timeout_seconds: 180
+ai_model_preflight: true
+ai_max_inference_calls: 250
+ai_budget_seconds: 300
 ollama_seed: 42
 
 # Crawler settings
@@ -17,6 +21,7 @@ user_agent: "a11y-audit/0.1.0"
 
 # Decision engine
 confidence_threshold: 0.85
+contrast_safety_margin: 0.5
 ai_analysis_enabled: false
 
 # Hosted vision model for image-dependent checks (optional)

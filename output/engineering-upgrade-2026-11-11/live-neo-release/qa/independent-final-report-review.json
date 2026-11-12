@@ -1,0 +1,204 @@
+{
+  "reviewed_at_utc": "2026-11-12T00:29:46.143022+00:00",
+  "review_type": "Independent saved-artifact and native-render visual QA; no source/test/config/PDF modifications or live website/model/browser requests",
+  "source_artifacts": {
+    "report_json_sha256": "71ad8e1003765b68f5859cf61ff653f8f814794ba0029ea2e6310bef992f8387",
+    "report_pdf_sha256": "3884114f7ae3dfaf1cab1ac3715282ade343b2b50e13e8197d2622ec4ff4519f",
+    "audit_db_open_mode": "SQLite URI mode=ro; PRAGMA query_only=ON"
+  },
+  "visual_review": {
+    "pages_full_resolution": [
+      3,
+      5,
+      6,
+      8,
+      9,
+      10,
+      27,
+      31
+    ],
+    "native_png_pattern": "qa/pages/page-NNN.png",
+    "outcome": "No blocking clipping, overlapping text, unreadable glyphs, or broken table layout observed on the reviewed pages.",
+    "observations": [
+      "Page 3 distinctly reports sent AI attempts, blocked operations, failures, sample scope and partial automated coverage.",
+      "Page 5 shows one scan-level consistent-help check with 10 recorded references and 10 unique display URLs.",
+      "Page 6 displays manual visible/programmatic label recommendation; page 27 explicitly retains NOT_VERIFIED and browser-preview-only scope.",
+      "Page 8 uses the exact mailto selector and distinguishes temporary browser preview PASS from canonical NOT_VERIFIED.",
+      "Page 9 prominently exposes target obstruction, 9/9 blocked samples and sampled-hit-test limitation; no target pixel crop is represented as successful.",
+      "Pages 9?10 list all 10 recorded affected URLs for the cross-page comparison.",
+      "Page 31 clearly distinguishes skipped external candidates from inspected URLs and lists the 10 sampled pages."
+    ]
+  },
+  "checks": {
+    "select_safe_manual_mode": {
+      "status": "PASS",
+      "finding_ids": [
+        "A11Y-2dd7c23bca",
+        "A11Y-9ba2848bbc"
+      ],
+      "after_code_empty": true,
+      "preview_statuses": [
+        "NEEDS_REVIEW",
+        "NEEDS_REVIEW"
+      ],
+      "source_applied": false,
+      "complete_original_html_length": 768,
+      "recorded_option_count": 5,
+      "recorded_options": [
+        {
+          "value": "",
+          "text": "What services are you looking for?*"
+        },
+        {
+          "value": "wealth-management",
+          "text": "Wealth Management"
+        },
+        {
+          "value": "family-office",
+          "text": "Family Office Services"
+        },
+        {
+          "value": "invest-products",
+          "text": "Invest in Neo Products"
+        },
+        {
+          "value": "others",
+          "text": "Others"
+        }
+      ],
+      "field_paths": [
+        "findings[].after_code",
+        "findings[].preview_verification",
+        "findings[rule_id=form-field-multiple-labels].detail.html"
+      ]
+    },
+    "canonical_not_verified": {
+      "status": "PASS",
+      "finding_count": 5,
+      "canonical_findings": [
+        {
+          "public_id": "A11Y-2dd7c23bca",
+          "rule_id": "select-name",
+          "status": "OPEN",
+          "verification_status": "NOT_VERIFIED",
+          "after_code": ""
+        },
+        {
+          "public_id": "A11Y-5fa17454d6",
+          "rule_id": "consistent-help",
+          "status": "NEEDS_REVIEW",
+          "verification_status": "NOT_VERIFIED",
+          "after_code": null
+        },
+        {
+          "public_id": "A11Y-9ba2848bbc",
+          "rule_id": "form-field-multiple-labels",
+          "status": "OPEN",
+          "verification_status": "NOT_VERIFIED",
+          "after_code": ""
+        },
+        {
+          "public_id": "A11Y-dfd6475a1d",
+          "rule_id": "color-contrast",
+          "status": "OPEN",
+          "verification_status": "NOT_VERIFIED",
+          "after_code": "/* CSS: Passing contrast ratio >= 3.0:1 */\nh2.dogood {\n  color: #4762AF; /* New ratio: 3.5072298493787324:1 vs #000614 (orig: #0d1220) */\n}"
+        },
+        {
+          "public_id": "A11Y-ef788b5351",
+          "rule_id": "color-alone",
+          "status": "OPEN",
+          "verification_status": "NOT_VERIFIED",
+          "after_code": "/* CSS: Non-color visual distinction for inline links */\na[href=\"mailto:hello@neo.group\"] {\n  text-decoration: underline;\n}"
+        }
+      ],
+      "field_paths": [
+        "SQLite findings.verification_status",
+        "report.findings[].verification_status"
+      ]
+    },
+    "cross_page_actual_scope": {
+      "status": "PASS",
+      "page_reference_count": 10,
+      "unique_display_url_count": 10,
+      "recorded_urls": [
+        "https://www.neo.group/",
+        "https://www.neo.group/about-us",
+        "https://www.neo.group/asset-management",
+        "https://www.neo.group/awards",
+        "https://www.neo.group/careers",
+        "https://www.neo.group/coming-soon",
+        "https://www.neo.group/contact-us",
+        "https://www.neo.group/disclaimers",
+        "https://www.neo.group/in-the-news",
+        "https://www.neo.group/neomi"
+      ],
+      "queue_matches_saved_scan_check": true,
+      "reproduction_lists_all_recorded_urls": true,
+      "field_paths": [
+        "manual_review_queue[rule_id=consistent-help].page_reference_count",
+        "manual_review_queue[rule_id=consistent-help].page_urls",
+        "findings[rule_id=consistent-help].reproduction_steps",
+        "SQLite scan_check_results.detail.affected_pages"
+      ]
+    },
+    "mailto_selector_identity": {
+      "status": "PASS",
+      "public_id": "A11Y-ef788b5351",
+      "selector": "a[href=\"mailto:hello@neo.group\"]",
+      "after_code": "/* CSS: Non-color visual distinction for inline links */\na[href=\"mailto:hello@neo.group\"] {\n  text-decoration: underline;\n}"
+    },
+    "capture_qualification_visible": {
+      "status": "PASS",
+      "public_id": "A11Y-dfd6475a1d",
+      "deterministic_result": "FAIL",
+      "qualification": {
+        "reason": "Target is obstructed or cannot be attributed by sampled hit-testing",
+        "method": "sampled_hit_test",
+        "blocked_samples": 9,
+        "samples": 9,
+        "limitation": "Sampled hit-testing does not prove every pixel is unobstructed."
+      },
+      "visible_in_html": true,
+      "visible_in_pdf_page": 9,
+      "field_paths": [
+        "findings[public_id=A11Y-dfd6475a1d].capture_qualifications",
+        "report.html finding card",
+        "report.pdf page 9"
+      ]
+    }
+  },
+  "non_blocking_presentation_notes": [
+    {
+      "pages": [
+        5,
+        6,
+        8,
+        9,
+        10
+      ],
+      "note": "Long table rows, finding cards and code blocks continue across page boundaries. Page 6 starts with the preceding queue row?s confidence continuation; no content loss was observed."
+    },
+    {
+      "pages": [
+        9
+      ],
+      "note": "The cross-page NEEDS_REVIEW card retains a generic ?Shared Defect Across 10 Pages? subheading. Its NEEDS REVIEW badge, Review Item label and auditor comparison steps qualify the observation; this heading is stronger wording than the canonical undecided state."
+    }
+  ],
+  "pdf_structure_observed": {
+    "page_count": 31,
+    "title": "WCAG 2.2 AA Automated Pre-Audit Report",
+    "language": "en",
+    "marked": true,
+    "structure_tree_present": true,
+    "assessment": "Structure presence and visual QA do not validate tag semantics, reading order, assistive-technology behavior or PDF/UA conformance."
+  },
+  "remaining_manual_scope": [
+    "Auditor verification is still required for partial WCAG heuristics and pending review observations.",
+    "Both select recommendations remain manual; no replacement markup or source repair is claimed.",
+    "A temporary browser preview PASS does not establish website source application or canonical verification.",
+    "The same select has separate programmatic-name and visible-label obligations; rule-level finding counts do not imply separate source repair operations."
+  ],
+  "release_assessment": "No new blocking artifact presentation defect found in this independent review; retained limitations above are explicit."
+}

@@ -1,0 +1,1237 @@
+E501 Line too long (101 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:136:101
+    |
+134 |         missing = [str(path.relative_to(RUN_DIR)) for path in expected if not file_nonempty(path)]
+135 |         check("required_artifacts_nonempty", not missing, {"missing_or_empty": missing},
+136 |               "Run the recorded CLI command with --report and without --clean; inspect these paths.")
+    |                                                                                                     ^
+137 |         check("pdf_signature", file_nonempty(report_file)
+138 |               and report_file.read_bytes().startswith(b"%PDF"),
+    |
+
+E501 Line too long (104 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:141:101
+    |
+139 |               "Only the PDF file signature is checked here; visual QA is separate.")
+140 |         if report is None or issue is None:
+141 |             record("structured_exports_parse", "FAIL", "Report or issue inventory is absent/malformed.",
+    |                                                                                                     ^^^^
+142 |                    "Load report.json and logs/scan_1/issues_and_fixes.json with json.load().")
+143 |             return
+    |
+
+E501 Line too long (101 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:145:101
+    |
+143 |             return
+144 |         check("structured_exports_parse", True)
+145 |         check("report_scan_metadata_matches_completed_database", report.get("scan", {}).get("status")
+    |                                                                                                     ^
+146 |               == scan["status"], {"database_status": scan["status"],
+147 |                                      "report_status": report.get("scan", {}).get("status")},
+    |
+
+E501 Line too long (112 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:166:101
+    |
+164 |             except Exception as exc:
+165 |                 record(name, "FAIL", {"exception_type": type(exc).__name__,
+166 |                        "reason": "Existing report invariant rejected generated scan data; raw values omitted."},
+    |                                                                                                     ^^^^^^^^^^^^
+167 |                        f"Load report.json and call tests/test_report_invariants.py::{name} on its expected input.")
+168 |         try:
+    |
+
+E501 Line too long (115 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:167:101
+    |
+165 |                 record(name, "FAIL", {"exception_type": type(exc).__name__,
+166 |                        "reason": "Existing report invariant rejected generated scan data; raw values omitted."},
+167 |                        f"Load report.json and call tests/test_report_invariants.py::{name} on its expected input.")
+    |                                                                                                     ^^^^^^^^^^^^^^^
+168 |         try:
+169 |             validators["assert_screenshots_exist_and_non_blank"](report_findings, RUN_DIR)
+    |
+
+E501 Line too long (106 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:178:101
+    |
+176 |                        "issue_inventory_findings": len(issue.get("findings", [])),
+177 |                        "report_summary": report.get("summary"),
+178 |                        "report_page_set": {key: value for key, value in report.get("page_set", {}).items()
+    |                                                                                                     ^^^^^^
+179 |                                            if key.endswith("_count")},
+180 |                        "report_criterion_metrics": report.get("criterion_metrics"),
+    |
+
+E501 Line too long (107 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:186:101
+    |
+184 |               == len(findings), {"declared": issue.get("finding_count"), "exported": len(exported),
+185 |                                 "database": len(findings)},
+186 |               "Count findings joined through either check_results/pages or scan_check_results for scan 1.")
+    |                                                                                                     ^^^^^^^
+187 |         unresolved = {scope: dict.fromkeys(("ERROR", "NEEDS_REVIEW", "NOT_TESTED"), 0)
+188 |                       for scope in ("page", "scan")}
+    |
+
+E501 Line too long (111 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:191:101
+    |
+189 |         for scope, checks in (("page", page_checks), ("scan", scan_checks)):
+190 |             for row in checks:
+191 |                 state = {"AI_ERROR": "ERROR", "INCONCLUSIVE": "NEEDS_REVIEW"}.get(row["result"], row["result"])
+    |                                                                                                     ^^^^^^^^^^^
+192 |                 if state in unresolved[scope]:
+193 |                     unresolved[scope][state] += 1
+    |
+
+E501 Line too long (107 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:194:101
+    |
+192 |                 if state in unresolved[scope]:
+193 |                     unresolved[scope][state] += 1
+194 |         check("issue_unresolved_counts_match_database", issue.get("unresolved_check_counts") == unresolved,
+    |                                                                                                     ^^^^^^^
+195 |               {"actual": unresolved, "exported": issue.get("unresolved_check_counts")},
+196 |               "Group page and scan check_results by result, normalizing legacy aliases.")
+    |
+
+E501 Line too long (106 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:206:101
+    |
+204 |               {"finding_rows": len(csv_findings), "summary_rows": len(csv_summaries)},
+205 |               "Parse issues_and_fixes.csv with csv.DictReader and count record_type values.")
+206 |         csv_counts = {(row["scope"], row["detection_status"]): int(row["count"]) for row in csv_summaries}
+    |                                                                                                     ^^^^^^
+207 |         check("issue_csv_summary_values", csv_counts == {
+208 |             (scope, state): count for scope, states in unresolved.items() for state, count in states.items()
+    |
+
+E501 Line too long (108 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:208:101
+    |
+206 |         csv_counts = {(row["scope"], row["detection_status"]): int(row["count"]) for row in csv_summaries}
+207 |         check("issue_csv_summary_values", csv_counts == {
+208 |             (scope, state): count for scope, states in unresolved.items() for state, count in states.items()
+    |                                                                                                     ^^^^^^^^
+209 |         }, {"summary_rows": len(csv_counts)})
+210 |         issue_ids = {item["id"] for item in exported}
+    |
+
+E501 Line too long (102 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:211:101
+    |
+209 |         }, {"summary_rows": len(csv_counts)})
+210 |         issue_ids = {item["id"] for item in exported}
+211 |         report_ids = {str(item.get("public_id")) for item in report_findings if item.get("public_id")}
+    |                                                                                                     ^^
+212 |         check("report_public_ids_are_in_raw_inventory", report_ids <= issue_ids,
+213 |               {"unmatched_public_id_count": len(report_ids - issue_ids)},
+    |
+
+E501 Line too long (106 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:214:101
+    |
+212 |         check("report_public_ids_are_in_raw_inventory", report_ids <= issue_ids,
+213 |               {"unmatched_public_id_count": len(report_ids - issue_ids)},
+214 |               "Compare report.findings[*].public_id with issue inventory IDs; grouped counts may differ.")
+    |                                                                                                     ^^^^^^
+215 |         bad_source = sum(item.get("application_status") != "not_applied_to_source" for item in exported)
+216 |         bad_scope = sum(item.get("browser_preview", {}).get("scope") != "temporary_browser_preview"
+    |
+
+E501 Line too long (104 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:215:101
+    |
+213 |               {"unmatched_public_id_count": len(report_ids - issue_ids)},
+214 |               "Compare report.findings[*].public_id with issue inventory IDs; grouped counts may differ.")
+215 |         bad_source = sum(item.get("application_status") != "not_applied_to_source" for item in exported)
+    |                                                                                                     ^^^^
+216 |         bad_scope = sum(item.get("browser_preview", {}).get("scope") != "temporary_browser_preview"
+217 |                         for item in exported)
+    |
+
+E501 Line too long (109 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:218:101
+    |
+216 |         bad_scope = sum(item.get("browser_preview", {}).get("scope") != "temporary_browser_preview"
+217 |                         for item in exported)
+218 |         check("preview_is_not_source_application", issue.get("application_status") == "not_applied_to_source"
+    |                                                                                                     ^^^^^^^^^
+219 |               and not bad_source and not bad_scope,
+220 |               {"incorrect_application_states": bad_source, "incorrect_preview_scopes": bad_scope},
+    |
+
+E501 Line too long (109 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:223:101
+    |
+221 |               "Inspect application_status and browser_preview.scope in each exported issue.")
+222 |         raw_by_public_id = {row["public_id"]: row for row in findings if row["public_id"]}
+223 |         detection_mismatch = sum(item["detection_status"] != raw_by_public_id[item["id"]]["detection_status"]
+    |                                                                                                     ^^^^^^^^^
+224 |                                  for item in exported if item["id"] in raw_by_public_id)
+225 |         check("preview_preserves_database_detection", not detection_mismatch,
+    |
+
+E501 Line too long (105 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:272:101
+    |
+270 |                    "grouped_pixel_states": [row.get("pixels_captured") for row in image_groups],
+271 |                    "failure_check_ids_missing_their_reason_in_report": missing_reason_ids,
+272 |                    "assessment": "Grouping retains review status but loses distinct capture limitations "
+    |                                                                                                     ^^^^^
+273 |                                  "and applies the first occurrence's capture state to a mixed group."},
+274 |                   "Compare images-of-text check_results.detail for IDs171,177,367,555 against "
+    |
+
+E501 Line too long (103 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:273:101
+    |
+271 |                    "failure_check_ids_missing_their_reason_in_report": missing_reason_ids,
+272 |                    "assessment": "Grouping retains review status but loses distinct capture limitations "
+273 |                                  "and applies the first occurrence's capture state to a mixed group."},
+    |                                                                                                     ^^^
+274 |                   "Compare images-of-text check_results.detail for IDs171,177,367,555 against "
+275 |                   "report.json inconclusive/manual_review_queue. The54-occurrence group combines50 "
+    |
+
+E501 Line too long (101 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:276:101
+    |
+274 |                   "Compare images-of-text check_results.detail for IDs171,177,367,555 against "
+275 |                   "report.json inconclusive/manual_review_queue. The54-occurrence group combines50 "
+276 |                   "captured images with4 failed captures and retains only the first failure reason.")
+    |                                                                                                     ^
+277 |         else:
+278 |             record("failed_image_crops_remain_uncertain_with_reason", "NOT_TESTED",
+    |
+
+E501 Line too long (101 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:282:101
+    |
+281 |         evidence = conn.execute(
+282 |             "SELECT e.* FROM evidence e JOIN pages p ON p.id=e.page_id WHERE p.scan_id=?", (SCAN_ID,)
+    |                                                                                                     ^
+283 |         ).fetchall()
+284 |         missing_files = []
+    |
+
+E501 Line too long (110 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:302:101
+    |
+300 |         check("stored_evidence_files_exist", not missing_files,
+301 |               {"evidence_records": len(evidence), "missing_file_evidence_ids": missing_files},
+302 |               "Inspect evidence.file_path entries joined to scan1 pages and resolve absolute/relative paths.")
+    |                                                                                                     ^^^^^^^^^^
+303 |         check("required_evidence_files_have_content", not empty_required,
+304 |               {"empty_linked_or_nonsnippet_evidence_ids": empty_required,
+    |
+
+E501 Line too long (102 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:311:101
+    |
+309 |             OBSERVATIONS.append({
+310 |                 "type": "raw_artifact_quality", "blocking": False,
+311 |                 "description": "Empty raw element-snippet files were recorded without finding links. "
+    |                                                                                                     ^^
+312 |                                "These are not missing files or missing linked finding evidence.",
+313 |                 "count": len(empty_unlinked_snippets), "example_evidence_ids": empty_unlinked_snippets[:5],
+    |
+
+E501 Line too long (107 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:313:101
+    |
+311 |                 "description": "Empty raw element-snippet files were recorded without finding links. "
+312 |                                "These are not missing files or missing linked finding evidence.",
+313 |                 "count": len(empty_unlinked_snippets), "example_evidence_ids": empty_unlinked_snippets[:5],
+    |                                                                                                     ^^^^^^^
+314 |                 "reproduction": "Inspect zero-byte element_snippet evidence rows with finding_id IS NULL."
+315 |             })
+    |
+
+E501 Line too long (106 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:314:101
+    |
+312 |                                "These are not missing files or missing linked finding evidence.",
+313 |                 "count": len(empty_unlinked_snippets), "example_evidence_ids": empty_unlinked_snippets[:5],
+314 |                 "reproduction": "Inspect zero-byte element_snippet evidence rows with finding_id IS NULL."
+    |                                                                                                     ^^^^^^
+315 |             })
+316 |         no_evidence = [row["id"] for row in findings if not conn.execute(
+    |
+
+E501 Line too long (103 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:331:101
+    |
+329 |         check("coverage_execution_totals", auto.get("executed_count", 0)
+330 |               + auto.get("not_executed_count", 0) == len(matrix),
+331 |               {"executed": auto.get("executed_count"), "not_executed": auto.get("not_executed_count")})
+    |                                                                                                     ^^^
+332 |         profile = read_json(RUN_DIR / "performance_profile.json") or {}
+333 |         check("deterministic_run_has_no_ai_calls", profile.get("ai_call_count") == 0
+    |
+
+E501 Line too long (112 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:335:101
+    |
+333 |         check("deterministic_run_has_no_ai_calls", profile.get("ai_call_count") == 0
+334 |               and report.get("ai_enabled") is False,
+335 |               {"profile_ai_calls": profile.get("ai_call_count"), "report_ai_enabled": report.get("ai_enabled")})
+    |                                                                                                     ^^^^^^^^^^^^
+336 |
+337 |         text_sources = {"report": report, "issues": issue}
+    |
+
+E501 Line too long (114 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:360:101
+    |
+358 |                         private_locations.append(location)
+359 |         check("export_url_secrets_redacted", not private_locations,
+360 |               {"violation_count": len(private_locations), "field_locations": sorted(set(private_locations))[:30]},
+    |                                                                                                     ^^^^^^^^^^^^^^
+361 |               "Parse URLs in report/issue exports; inspect userinfo and sensitive query parameter names without printing values.")
+362 |         formula_cells = sum(
+    |
+
+E501 Line too long (130 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:361:101
+    |
+359 |         check("export_url_secrets_redacted", not private_locations,
+360 |               {"violation_count": len(private_locations), "field_locations": sorted(set(private_locations))[:30]},
+361 |               "Parse URLs in report/issue exports; inspect userinfo and sensitive query parameter names without printing values.")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+362 |         formula_cells = sum(
+363 |             isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@"))
+    |
+
+E501 Line too long (109 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:366:101
+    |
+364 |             for row in csv_records for value in row.values()
+365 |         )
+366 |         check("issue_csv_formula_cells_neutralized", not formula_cells, {"unsafe_cell_count": formula_cells})
+    |                                                                                                     ^^^^^^^^^
+367 |
+368 |         class ActiveContentParser(HTMLParser):
+    |
+
+E501 Line too long (116 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:387:101
+    |
+385 |               {key: parser.counts[key] for key in
+386 |                ("script", "iframe", "object", "embed", "event_handlers", "javascript_urls")},
+387 |               "Parse saved report.html with HTMLParser; inspect real active tags/attributes, not escaped snippets.")
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+388 |     finally:
+389 |         conn.close()
+    |
+
+E501 Line too long (104 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:396:101
+    |
+394 | except Exception as exc:
+395 |     record("validation_execution", "FAIL", {"exception_type": type(exc).__name__,
+396 |            "reason": "QA could not complete; raw exception text omitted to prevent secret disclosure."},
+    |                                                                                                     ^^^^
+397 |            "Run qa/validate_data.py with the project .venv after scan completion.")
+    |
+
+UP017 [*] Use `datetime.UTC` alias
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:401:65
+    |
+399 | summary = dict(Counter(item["status"] for item in RESULTS))
+400 | overall = "FAIL" if summary.get("FAIL") else "NOT_TESTED" if summary.get("NOT_TESTED") else "PASS"
+401 | payload = {"scan_id": SCAN_ID, "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+    |                                                                 ^^^^^^^^^^^^
+402 |            "overall_status": overall, "summary": summary, "counts": COUNTS, "results": RESULTS,
+403 |            "suspected_bugs": BUGS, "observations": OBSERVATIONS,
+    |
+help: Convert to `datetime.UTC` alias
+    |
+9   | from collections import Counter
+    - from datetime import datetime, timezone
+10  + from datetime import datetime, timezone, UTC
+11  | from html.parser import HTMLParser
+--------------------------------------------------------------------------------
+400 | overall = "FAIL" if summary.get("FAIL") else "NOT_TESTED" if summary.get("NOT_TESTED") else "PASS"
+    - payload = {"scan_id": SCAN_ID, "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+401 + payload = {"scan_id": SCAN_ID, "generated_at_utc": datetime.now(UTC).isoformat(),
+402 |            "overall_status": overall, "summary": summary, "counts": COUNTS, "results": RESULTS,
+    |
+
+E501 Line too long (120 > 100)
+   --> output\live-test-neo-2026-11-09\qa\validate_data.py:404:101
+    |
+402 |            "overall_status": overall, "summary": summary, "counts": COUNTS, "results": RESULTS,
+403 |            "suspected_bugs": BUGS, "observations": OBSERVATIONS,
+404 |            "scope": "Read-only validation of stored live scan artifacts; no website requests or source/config changes."}
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+405 | result_path = Path(__file__).with_name("data_validation.json")
+406 | result_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    |
+
+E501 Line too long (113 > 100)
+  --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:76:101
+   |
+74 |         return {"status": "NOT_TESTED", "reason": "Deterministic baseline report not available."}
+75 |     return {
+76 |         "interpretation": "Descriptive comparison, not an accuracy score; timing, sampling, and DOM can change.",
+   |                                                                                                     ^^^^^^^^^^^^^
+77 |         "baseline": {
+78 |             "total_seconds": prior_profile.get("total_seconds"),
+   |
+
+E501 Line too long (101 > 100)
+  --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:79:101
+   |
+77 |         "baseline": {
+78 |             "total_seconds": prior_profile.get("total_seconds"),
+79 |             "pages": len(prior.get("pages", [])), "grouped_findings": len(prior.get("findings", [])),
+   |                                                                                                     ^
+80 |             "raw_findings": prior_issue.get("finding_count") if prior_issue else None,
+81 |             "criterion_outcomes": prior.get("outcome_counts"),
+   |
+
+E501 Line too long (103 > 100)
+  --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:85:101
+   |
+83 |         "ai_run": {
+84 |             "total_seconds": profile.get("total_seconds"),
+85 |             "pages": len(report.get("pages", [])), "grouped_findings": len(report.get("findings", [])),
+   |                                                                                                     ^^^
+86 |             "raw_findings": issue.get("finding_count") if issue else None,
+87 |             "criterion_outcomes": report.get("outcome_counts"),
+   |
+
+E501 Line too long (106 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:102:101
+    |
+100 |         scan = conn.execute("SELECT * FROM scans ORDER BY id DESC LIMIT 1").fetchone()
+101 |         if scan is None or scan["status"] != "completed":
+102 |             record("scan_ready", "NOT_TESTED", {"database_status": scan["status"] if scan else "missing"})
+    |                                                                                                     ^^^^^^
+103 |             return
+104 |         scan_id = scan["id"]
+    |
+
+E501 Line too long (103 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:116:101
+    |
+114 |         threshold = config.get("confidence_threshold", 0.85)
+115 |         evaluation_mode = config.get("evaluation_mode", False)
+116 |         rows = conn.execute("SELECT * FROM ai_runs WHERE scan_id=? ORDER BY id", (scan_id,)).fetchall()
+    |                                                                                                     ^^^
+117 |         page_checks = conn.execute(
+118 |             "SELECT cr.* FROM check_results cr JOIN pages p ON p.id=cr.page_id WHERE p.scan_id=?",
+    |
+
+E501 Line too long (109 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:121:101
+    |
+119 |             (scan_id,),
+120 |         ).fetchall()
+121 |         scan_checks = conn.execute("SELECT * FROM scan_check_results WHERE scan_id=?", (scan_id,)).fetchall()
+    |                                                                                                     ^^^^^^^^^
+122 |         findings = conn.execute(
+123 |             "SELECT f.*, cr.detail AS check_detail_json, p.url AS page_url "
+    |
+
+E501 Line too long (101 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:126:101
+    |
+124 |             "FROM findings f LEFT JOIN check_results cr ON cr.id=f.check_result_id "
+125 |             "LEFT JOIN pages p ON p.id=cr.page_id LEFT JOIN scan_check_results scr "
+126 |             "ON scr.id=f.scan_check_result_id WHERE p.scan_id=? OR scr.scan_id=?", (scan_id, scan_id)
+    |                                                                                                     ^
+127 |         ).fetchall()
+128 |         schema_valid = []
+    |
+
+E501 Line too long (118 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:139:101
+    |
+137 |             parsed = decode(row["parsed_decision"])
+138 |             parsed_by_id[row["id"]] = parsed
+139 |             schema = AIDecision if isinstance(parsed, dict) and "decision" in parsed else SCHEMAS.get(row["analyzer"])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+140 |             if schema is None:
+141 |                 schema_unknown.append(row["id"])
+    |
+
+E501 Line too long (119 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:153:101
+    |
+151 |                 if row["analyzer"] == "triage_finding":
+152 |                     model_triage_reasons.add(parsed.get("reason"))
+153 |                 if any(term in reason for term in ("call failed", "after retry", "ai_error:", "timed out", "timeout")):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+154 |                     fallback_rows.append(row["id"])
+155 |             if schema is AIDecision:
+    |
+
+E501 Line too long (102 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:164:101
+    |
+162 |                               and not row["cache_hit"] and row["id"] not in fallback_rows]
+163 |         COUNTS.update({
+164 |             "scan_id": scan_id, "confidence_threshold": threshold, "evaluation_mode": evaluation_mode,
+    |                                                                                                     ^^
+165 |             "configured_text_model": config.get("model"),
+166 |             "configured_vision_model": config.get("vision_model"),
+    |
+
+E501 Line too long (108 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:167:101
+    |
+165 |             "configured_text_model": config.get("model"),
+166 |             "configured_vision_model": config.get("vision_model"),
+167 |             "ai_run_records": len(rows), "ai_run_analyzers": dict(Counter(row["analyzer"] for row in rows)),
+    |                                                                                                     ^^^^^^^^
+168 |             "models": sorted({row["model_name"] for row in rows if row["model_name"]}),
+169 |             "ai_final_states": dict(Counter(row["final_state"] for row in rows)),
+    |
+
+E501 Line too long (108 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:171:101
+    |
+169 |             "ai_final_states": dict(Counter(row["final_state"] for row in rows)),
+170 |             "schema_valid_records": len(schema_valid), "schema_invalid_record_ids": schema_invalid,
+171 |             "schema_unmapped_record_ids": schema_unknown, "schema_valid_fallback_record_ids": fallback_rows,
+    |                                                                                                     ^^^^^^^^
+172 |             "schema_valid_fresh_records": len(schema_valid_fresh),
+173 |             "malformed_flags": sum(row["malformed"] for row in rows),
+    |
+
+E501 Line too long (102 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:180:101
+    |
+178 |             "page_check_outcomes": dict(Counter(row["result"] for row in page_checks)),
+179 |             "scan_check_outcomes": dict(Counter(row["result"] for row in scan_checks)),
+180 |             "raw_findings": len(findings), "grouped_report_findings": len(report.get("findings", [])),
+    |                                                                                                     ^^
+181 |         })
+182 |         if rows:
+    |
+
+E501 Line too long (128 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:185:101
+    |
+183 |             check("persisted_ai_decisions_validate_against_expected_schemas", not schema_invalid,
+184 |                   {"valid": len(schema_valid), "invalid_record_ids": schema_invalid,
+185 |                    "unmapped_record_ids": schema_unknown}, "Validate ai_runs.parsed_decision using the task's Pydantic schema.")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+186 |         else:
+187 |             record("persisted_ai_decisions_validate_against_expected_schemas", "NOT_TESTED",
+    |
+
+E501 Line too long (118 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:188:101
+    |
+186 |         else:
+187 |             record("persisted_ai_decisions_validate_against_expected_schemas", "NOT_TESTED",
+188 |                    "No AI decision/reply records were persisted; schema success is not inferred from an empty table.")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+189 |         if schema_unknown:
+190 |             record("all_ai_task_schemas_identified", "NOT_TESTED", {"unmapped_record_ids": schema_unknown})
+    |
+
+E501 Line too long (107 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:190:101
+    |
+188 |                    "No AI decision/reply records were persisted; schema success is not inferred from an empty table.")
+189 |         if schema_unknown:
+190 |             record("all_ai_task_schemas_identified", "NOT_TESTED", {"unmapped_record_ids": schema_unknown})
+    |                                                                                                     ^^^^^^^
+191 |         contextual_records = [row for row in rows if isinstance(parsed_by_id.get(row["id"]), dict)
+192 |                               and "decision" in parsed_by_id[row["id"]]]
+    |
+
+E501 Line too long (113 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:196:101
+    |
+194 |                                  ("rejected_evidence_is_not_decisive", rejected_evidence_decisive)):
+195 |             if contextual_records:
+196 |                 check(name, not violations, {"threshold": threshold, "unsupported_decisive_run_ids": violations})
+    |                                                                                                     ^^^^^^^^^^^^^
+197 |             else:
+198 |                 record(name, "NOT_TESTED", "No stored contextual AIDecision outcomes are available to assess this gate.")
+    |
+
+E501 Line too long (121 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:198:101
+    |
+196 |                 check(name, not violations, {"threshold": threshold, "unsupported_decisive_run_ids": violations})
+197 |             else:
+198 |                 record(name, "NOT_TESTED", "No stored contextual AIDecision outcomes are available to assess this gate.")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+199 |         unsupported_dismissals = [row["id"] for row in findings
+200 |                                   if row["status"] == "LIKELY_FALSE_POSITIVE"
+    |
+
+E501 Line too long (113 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:202:101
+    |
+200 |                                   if row["status"] == "LIKELY_FALSE_POSITIVE"
+201 |                                   and row["triage_reason"] in model_triage_reasons
+202 |                                   and (row["triage_confidence"] is None or row["triage_confidence"] < threshold)]
+    |                                                                                                     ^^^^^^^^^^^^^
+203 |         if model_triage_reasons:
+204 |             check("model_triage_dismissals_meet_confidence_gate", not unsupported_dismissals,
+    |
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:215:13
+    |
+213 |               if not isinstance(detail, dict):
+214 |                   continue
+215 | /             if detail.get("is_ai_draft") or detail.get("label") == "AI-suggested":
+216 | |                 if row["result"] in {"PASS", "FAIL", "NOT_APPLICABLE"} and (
+217 | |                     detail.get("requires_human_accept") or detail.get("pixels_captured") is False
+218 | |                     or row["confidence"] is None or row["confidence"] < threshold
+219 | |                 ):
+    | |__________________^
+220 |                       unsupported_images.append(row["id"])
+221 |               if row["rule_id"] == "images-of-text" and detail.get("pixels_captured") is False:
+    |
+help: Combine `if` statements using `and`
+
+E501 Line too long (118 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:226:101
+    |
+224 |                     unsupported_images.append(row["id"])
+225 |         check("advisory_image_or_failed_capture_is_not_unsupported_pass", not unsupported_images,
+226 |               {"unsupported_check_ids": sorted(set(unsupported_images)), "failed_image_crop_check_ids": failed_crops})
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+227 |         raw_output_ids = [row["id"] for row in rows if row["raw_model_output"]]
+228 |         check("raw_model_output_retention_respects_evaluation_mode", evaluation_mode or not raw_output_ids,
+    |
+
+E501 Line too long (107 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:228:101
+    |
+226 |               {"unsupported_check_ids": sorted(set(unsupported_images)), "failed_image_crop_check_ids": failed_crops})
+227 |         raw_output_ids = [row["id"] for row in rows if row["raw_model_output"]]
+228 |         check("raw_model_output_retention_respects_evaluation_mode", evaluation_mode or not raw_output_ids,
+    |                                                                                                     ^^^^^^^
+229 |               {"evaluation_mode": evaluation_mode, "records_retaining_raw_output": len(raw_output_ids)},
+230 |               "Inspect ai_runs.raw_model_output presence when scans.config_json evaluation_mode is false; do not print content.")
+    |
+
+E501 Line too long (104 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:229:101
+    |
+227 |         raw_output_ids = [row["id"] for row in rows if row["raw_model_output"]]
+228 |         check("raw_model_output_retention_respects_evaluation_mode", evaluation_mode or not raw_output_ids,
+229 |               {"evaluation_mode": evaluation_mode, "records_retaining_raw_output": len(raw_output_ids)},
+    |                                                                                                     ^^^^
+230 |               "Inspect ai_runs.raw_model_output presence when scans.config_json evaluation_mode is false; do not print content.")
+    |
+
+E501 Line too long (129 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:230:101
+    |
+228 |         check("raw_model_output_retention_respects_evaluation_mode", evaluation_mode or not raw_output_ids,
+229 |               {"evaluation_mode": evaluation_mode, "records_retaining_raw_output": len(raw_output_ids)},
+230 |               "Inspect ai_runs.raw_model_output presence when scans.config_json evaluation_mode is false; do not print content.")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+231 |
+232 |         menu_rows = [row for row in findings if row["public_id"] == "A11Y-a87298cfbd"
+    |
+
+E501 Line too long (105 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:247:101
+    |
+245 |                                 or row["public_id"] in (item.get("related_finding_ids") or [])]
+246 |                 source_name = detail.get("parent_accessible_name")
+247 |                 packet_names = [packet.computed.accessible_name, packet.computed.parent_link_button_name]
+    |                                                                                                     ^^^^^
+248 |                 names_preserved = source_name in packet_names if source_name else False
+249 |                 reason = str(row["triage_reason"] or "").lower()
+    |
+
+E501 Line too long (108 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:255:101
+    |
+253 |                     "packet_accessible_name": packet.computed.accessible_name,
+254 |                     "packet_parent_link_button_name": packet.computed.parent_link_button_name,
+255 |                     "packet_source": "stored_live_packet" if isinstance(detail.get("evidence_packet"), dict)
+    |                                                                                                     ^^^^^^^^
+256 |                                      else "post_run_reconstruction",
+257 |                     "packet_name_preserved": names_preserved,
+    |
+
+E501 Line too long (103 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:262:101
+    |
+260 |                     "triage_confidence": row["triage_confidence"],
+261 |                     "triage_reason_markers": [term for term in
+262 |                         ("ai_error", "evidence_incomplete", "vision", "screenshot_crop_b64", "missing")
+    |                                                                                                     ^^^
+263 |                         if term in reason],
+264 |                     "report_occurrences": [{"priority": item.get("priority"), "severity": item.get("severity"),
+    |
+
+E501 Line too long (111 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:264:101
+    |
+262 |                         ("ai_error", "evidence_incomplete", "vision", "screenshot_crop_b64", "missing")
+263 |                         if term in reason],
+264 |                     "report_occurrences": [{"priority": item.get("priority"), "severity": item.get("severity"),
+    |                                                                                                     ^^^^^^^^^^^
+265 |                                             "status": item.get("status")} for item in report_items],
+266 |                 })
+    |
+
+E501 Line too long (133 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:271:101
+    |
+269 |                 item["packet_name_preserved"] for item in menu_observations
+270 |             ), menu_observations,
+271 |                   "Compare the menu check detail parent_accessible_name with its saved/reconstructed EvidencePacket computed names.")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+272 |             active_menu = any(item["report_occurrences"] for item in menu_observations)
+273 |             corrected = all(item["finding_status"] == "LIKELY_FALSE_POSITIVE" for item in menu_observations)
+    |
+
+E501 Line too long (108 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:273:101
+    |
+271 |                   "Compare the menu check detail parent_accessible_name with its saved/reconstructed EvidencePacket computed names.")
+272 |             active_menu = any(item["report_occurrences"] for item in menu_observations)
+273 |             corrected = all(item["finding_status"] == "LIKELY_FALSE_POSITIVE" for item in menu_observations)
+    |                                                                                                     ^^^^^^^^
+274 |             check("known_named_menu_false_positive_corrected_by_ai", corrected and not active_menu,
+275 |                   {"removed_from_active_report": not active_menu,
+    |
+
+E501 Line too long (107 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:277:101
+    |
+275 |                   {"removed_from_active_report": not active_menu,
+276 |                    "finding_statuses": [item["finding_status"] for item in menu_observations],
+277 |                    "triage_reason_markers": [item["triage_reason_markers"] for item in menu_observations]},
+    |                                                                                                     ^^^^^^^
+278 |                   "Track baseline finding A11Y-a87298cfbd/#menu through ai-run DB triage and active report findings; "
+279 |                   "its source control is named Open navigation menu.")
+    |
+
+E501 Line too long (118 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:278:101
+    |
+276 |                    "finding_statuses": [item["finding_status"] for item in menu_observations],
+277 |                    "triage_reason_markers": [item["triage_reason_markers"] for item in menu_observations]},
+278 |                   "Track baseline finding A11Y-a87298cfbd/#menu through ai-run DB triage and active report findings; "
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+279 |                   "its source control is named Open navigation menu.")
+280 |         else:
+    |
+
+E501 Line too long (111 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:282:101
+    |
+280 |         else:
+281 |             record("prior_named_menu_control_trace", "NOT_TESTED",
+282 |                    "The baseline menu finding was not present; absence alone does not prove an AI correction.")
+    |                                                                                                     ^^^^^^^^^^^
+283 |
+284 |         focus_rows = [row for row in findings if row["rule_id"] == "focus-visible"]
+    |
+
+E501 Line too long (111 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:287:101
+    |
+285 |         focus_details = []
+286 |         for row in focus_rows:
+287 |             matching_check = next((item for item in page_checks if item["id"] == row["check_result_id"]), None)
+    |                                                                                                     ^^^^^^^^^^^
+288 |             report_present = any(item.get("public_id") == row["public_id"] for item in report.get("findings", []))
+289 |             queue_present = any(row["public_id"] in json.dumps(item)
+    |
+
+E501 Line too long (114 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:288:101
+    |
+286 |         for row in focus_rows:
+287 |             matching_check = next((item for item in page_checks if item["id"] == row["check_result_id"]), None)
+288 |             report_present = any(item.get("public_id") == row["public_id"] for item in report.get("findings", []))
+    |                                                                                                     ^^^^^^^^^^^^^^
+289 |             queue_present = any(row["public_id"] in json.dumps(item)
+290 |                                 for item in report.get("manual_review_queue", []))
+    |
+
+E501 Line too long (102 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:297:101
+    |
+295 |                 "representative_check_result": matching_check["result"] if matching_check else None,
+296 |                 "retained_deterministic_detail_title": detail.get("title"),
+297 |                 "active_report_present": report_present, "manual_review_queue_present": queue_present,
+    |                                                                                                     ^^
+298 |             })
+299 |         if focus_details:
+    |
+
+E501 Line too long (117 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:300:101
+    |
+298 |             })
+299 |         if focus_details:
+300 |             focus_outcomes = dict(Counter(row["result"] for row in page_checks if row["rule_id"] == "focus-visible"))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+301 |             focus_criterion = next((row.get("audit_outcome") for row in report.get("coverage_matrix", [])
+302 |                                     if row.get("criterion") == "2.4.7"), None)
+    |
+
+E501 Line too long (105 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:301:101
+    |
+299 |         if focus_details:
+300 |             focus_outcomes = dict(Counter(row["result"] for row in page_checks if row["rule_id"] == "focus-visible"))
+301 |             focus_criterion = next((row.get("audit_outcome") for row in report.get("coverage_matrix", [])
+    |                                                                                                     ^^^^^
+302 |                                     if row.get("criterion") == "2.4.7"), None)
+303 |             lost = [item for item in focus_details if item["representative_check_result"] == "AI_ERROR"
+    |
+
+E501 Line too long (103 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:303:101
+    |
+301 |             focus_criterion = next((row.get("audit_outcome") for row in report.get("coverage_matrix", [])
+302 |                                     if row.get("criterion") == "2.4.7"), None)
+303 |             lost = [item for item in focus_details if item["representative_check_result"] == "AI_ERROR"
+    |                                                                                                     ^^^
+304 |                     and not item["active_report_present"] and not item["manual_review_queue_present"]]
+305 |             check("deterministic_focus_failure_remains_actionable_after_ai_failure", not lost,
+    |
+
+E501 Line too long (102 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:304:101
+    |
+302 |                                     if row.get("criterion") == "2.4.7"), None)
+303 |             lost = [item for item in focus_details if item["representative_check_result"] == "AI_ERROR"
+304 |                     and not item["active_report_present"] and not item["manual_review_queue_present"]]
+    |                                                                                                     ^^
+305 |             check("deterministic_focus_failure_remains_actionable_after_ai_failure", not lost,
+306 |                   {"representative_findings": focus_details, "all_focus_visible_check_outcomes": focus_outcomes,
+    |
+
+E501 Line too long (112 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:306:101
+    |
+304 |                     and not item["active_report_present"] and not item["manual_review_queue_present"]]
+305 |             check("deterministic_focus_failure_remains_actionable_after_ai_failure", not lost,
+306 |                   {"representative_findings": focus_details, "all_focus_visible_check_outcomes": focus_outcomes,
+    |                                                                                                     ^^^^^^^^^^^^
+307 |                    "criterion_2_4_7_outcome": focus_criterion,
+308 |                    "assessment": "This checks loss of the actionable grouped finding/queue and mutation of its "
+    |
+
+E501 Line too long (112 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:308:101
+    |
+306 |                   {"representative_findings": focus_details, "all_focus_visible_check_outcomes": focus_outcomes,
+307 |                    "criterion_2_4_7_outcome": focus_criterion,
+308 |                    "assessment": "This checks loss of the actionable grouped finding/queue and mutation of its "
+    |                                                                                                     ^^^^^^^^^^^^
+309 |                                  "representative result. Other page FAIL results and criterion FAIL may remain."},
+310 |                   "Compare baseline and AI-run finding A11Y-2060dbc29d, its representative check_result, "
+    |
+
+E501 Line too long (114 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:309:101
+    |
+307 |                    "criterion_2_4_7_outcome": focus_criterion,
+308 |                    "assessment": "This checks loss of the actionable grouped finding/queue and mutation of its "
+309 |                                  "representative result. Other page FAIL results and criterion FAIL may remain."},
+    |                                                                                                     ^^^^^^^^^^^^^^
+310 |                   "Compare baseline and AI-run finding A11Y-2060dbc29d, its representative check_result, "
+311 |                   "retained Missing visible focus indicator detail, and report/manual-review inclusion.")
+    |
+
+E501 Line too long (106 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:310:101
+    |
+308 |                    "assessment": "This checks loss of the actionable grouped finding/queue and mutation of its "
+309 |                                  "representative result. Other page FAIL results and criterion FAIL may remain."},
+310 |                   "Compare baseline and AI-run finding A11Y-2060dbc29d, its representative check_result, "
+    |                                                                                                     ^^^^^^
+311 |                   "retained Missing visible focus indicator detail, and report/manual-review inclusion.")
+    |
+
+E501 Line too long (105 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:311:101
+    |
+309 |                                  "representative result. Other page FAIL results and criterion FAIL may remain."},
+310 |                   "Compare baseline and AI-run finding A11Y-2060dbc29d, its representative check_result, "
+311 |                   "retained Missing visible focus indicator detail, and report/manual-review inclusion.")
+    |                                                                                                     ^^^^^
+312 |
+313 |         metrics = report.get("ai_metrics", {})
+    |
+
+E501 Line too long (104 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:315:101
+    |
+313 |         metrics = report.get("ai_metrics", {})
+314 |         keys = {
+315 |             "inference_attempts": "ai_requests_sent", "successful_responses": "ai_successful_responses",
+    |                                                                                                     ^^^^
+316 |             "retried_requests": "ai_retries", "cache_lookups": "ai_cache_lookups",
+317 |             "cache_hits": "ai_cache_hits", "cache_misses": "ai_cache_misses",
+    |
+
+E501 Line too long (104 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:332:101
+    |
+330 |             "attempts": attempts, "successful_responses": successes, "failed_tasks": failures,
+331 |             "timeout_attempts": timeouts, "retries": profile.get("ai_retries"),
+332 |             "report_ai_errors": metrics.get("ai_errors"), "report_ai_enabled": report.get("ai_enabled"),
+    |                                                                                                     ^^^^
+333 |         }
+334 |         check("successful_responses_do_not_exceed_attempts", 0 <= successes <= attempts,
+    |
+
+E501 Line too long (118 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:339:101
+    |
+337 |             check("ai_enabled_disclosure_matches_actual_requests", report.get("ai_enabled") is True,
+338 |                   {"attempts": attempts, "report_ai_enabled": report.get("ai_enabled")})
+339 |             check("contextual_or_vision_ai_persisted_a_valid_model_reply", successes > 0 and bool(schema_valid_fresh),
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+340 |                   {"successful_response_counter": successes, "fresh_schema_valid_records": len(schema_valid_fresh),
+341 |                    "attempts": attempts, "timeouts": timeouts, "failed_tasks": failures})
+    |
+
+E501 Line too long (115 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:340:101
+    |
+338 |                   {"attempts": attempts, "report_ai_enabled": report.get("ai_enabled")})
+339 |             check("contextual_or_vision_ai_persisted_a_valid_model_reply", successes > 0 and bool(schema_valid_fresh),
+340 |                   {"successful_response_counter": successes, "fresh_schema_valid_records": len(schema_valid_fresh),
+    |                                                                                                     ^^^^^^^^^^^^^^^
+341 |                    "attempts": attempts, "timeouts": timeouts, "failed_tasks": failures})
+342 |         else:
+    |
+
+E501 Line too long (126 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:343:101
+    |
+341 |                    "attempts": attempts, "timeouts": timeouts, "failed_tasks": failures})
+342 |         else:
+343 |             record("contextual_or_vision_ai_persisted_a_valid_model_reply", "NOT_TESTED", "No provider request was recorded.")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+344 |         check("ai_failures_are_disclosed_in_report", not failures or metrics.get("ai_errors", 0) >= failures,
+345 |               {"profile_failed_tasks": failures, "report_ai_errors": metrics.get("ai_errors")},
+    |
+
+E501 Line too long (109 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:344:101
+    |
+342 |         else:
+343 |             record("contextual_or_vision_ai_persisted_a_valid_model_reply", "NOT_TESTED", "No provider request was recorded.")
+344 |         check("ai_failures_are_disclosed_in_report", not failures or metrics.get("ai_errors", 0) >= failures,
+    |                                                                                                     ^^^^^^^^^
+345 |               {"profile_failed_tasks": failures, "report_ai_errors": metrics.get("ai_errors")},
+346 |               "Compare performance_profile.ai_failures with report.ai_metrics.ai_errors and visible review/error disclosure.")
+    |
+
+E501 Line too long (126 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:346:101
+    |
+344 |         check("ai_failures_are_disclosed_in_report", not failures or metrics.get("ai_errors", 0) >= failures,
+345 |               {"profile_failed_tasks": failures, "report_ai_errors": metrics.get("ai_errors")},
+346 |               "Compare performance_profile.ai_failures with report.ai_metrics.ai_errors and visible review/error disclosure.")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+347 |         check("issue_inventory_is_complete_and_preview_only", issue.get("finding_count") == len(findings)
+348 |               == len(issue.get("findings", [])) and all(
+    |
+
+E501 Line too long (105 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:347:101
+    |
+345 |               {"profile_failed_tasks": failures, "report_ai_errors": metrics.get("ai_errors")},
+346 |               "Compare performance_profile.ai_failures with report.ai_metrics.ai_errors and visible review/error disclosure.")
+347 |         check("issue_inventory_is_complete_and_preview_only", issue.get("finding_count") == len(findings)
+    |                                                                                                     ^^^^^
+348 |               == len(issue.get("findings", [])) and all(
+349 |                   item.get("application_status") == "not_applied_to_source"
+    |
+
+E501 Line too long (109 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:357:101
+    |
+355 |             with csv_path.open(encoding="utf-8", newline="") as handle:
+356 |                 csv_rows = list(csv.DictReader(handle))
+357 |             check("issue_csv_matches_raw_inventory", sum(row["record_type"] == "finding" for row in csv_rows)
+    |                                                                                                     ^^^^^^^^^
+358 |                   == len(findings) and sum(row["record_type"] == "check_summary" for row in csv_rows) == 6)
+359 |         else:
+    |
+
+E501 Line too long (107 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:358:101
+    |
+356 |                 csv_rows = list(csv.DictReader(handle))
+357 |             check("issue_csv_matches_raw_inventory", sum(row["record_type"] == "finding" for row in csv_rows)
+358 |                   == len(findings) and sum(row["record_type"] == "check_summary" for row in csv_rows) == 6)
+    |                                                                                                     ^^^^^^^
+359 |         else:
+360 |             record("issue_csv_matches_raw_inventory", "FAIL", "Issue CSV not present.")
+    |
+
+E501 Line too long (112 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:361:101
+    |
+359 |         else:
+360 |             record("issue_csv_matches_raw_inventory", "FAIL", "Issue CSV not present.")
+361 |         log_text = (RUN_DIR / "scan.log").read_text(encoding="utf-8") if (RUN_DIR / "scan.log").exists() else ""
+    |                                                                                                     ^^^^^^^^^^^^
+362 |         failed_wrapper_lines = [line for line in log_text.splitlines() if "Validation failed after retry for" in line]
+363 |         model_missing_lines = [line for line in failed_wrapper_lines
+    |
+
+E501 Line too long (118 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:362:101
+    |
+360 |             record("issue_csv_matches_raw_inventory", "FAIL", "Issue CSV not present.")
+361 |         log_text = (RUN_DIR / "scan.log").read_text(encoding="utf-8") if (RUN_DIR / "scan.log").exists() else ""
+362 |         failed_wrapper_lines = [line for line in log_text.splitlines() if "Validation failed after retry for" in line]
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+363 |         model_missing_lines = [line for line in failed_wrapper_lines
+364 |                                if "not found" in line.lower() and "404" in line]
+    |
+
+E501 Line too long (110 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:365:101
+    |
+363 |         model_missing_lines = [line for line in failed_wrapper_lines
+364 |                                if "not found" in line.lower() and "404" in line]
+365 |         missing_models = sorted(set(re.findall(r"model '([^']+)' not found", "\n".join(model_missing_lines))))
+    |                                                                                                     ^^^^^^^^^^
+366 |         direct_timeout_lines = [line for line in log_text.splitlines()
+367 |                                 if "Remediation suggestion failed" in line and "timed out" in line.lower()]
+    |
+
+E501 Line too long (107 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:367:101
+    |
+365 |         missing_models = sorted(set(re.findall(r"model '([^']+)' not found", "\n".join(model_missing_lines))))
+366 |         direct_timeout_lines = [line for line in log_text.splitlines()
+367 |                                 if "Remediation suggestion failed" in line and "timed out" in line.lower()]
+    |                                                                                                     ^^^^^^^
+368 |         COUNTS["log_observations"] = {
+369 |             "timeout_mentions": len(re.findall(r"timeout|timed out", log_text, re.I)),
+    |
+
+E501 Line too long (105 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:374:101
+    |
+372 |             "missing_model_names": missing_models,
+373 |             "direct_remediation_timeout_tasks": len(direct_timeout_lines),
+374 |             "budget_exceeded_mentions": len(re.findall(r"budget.*exceed|inference cap", log_text, re.I)),
+    |                                                                                                     ^^^^^
+375 |         }
+376 |         if model_missing_lines:
+    |
+
+E501 Line too long (108 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:378:101
+    |
+376 |         if model_missing_lines:
+377 |             check("configured_model_was_available_for_live_ai_requests", False,
+378 |                   {"model_not_found_tasks": len(model_missing_lines), "missing_model_names": missing_models,
+    |                                                                                                     ^^^^^^^^
+379 |                    "failure_class": "Ollama HTTP404 model not found; these are not schema-invalid model replies."},
+380 |                   "Inspect scan.log Validation failed after retry entries for the configured vision model.")
+    |
+
+E501 Line too long (115 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:379:101
+    |
+377 |             check("configured_model_was_available_for_live_ai_requests", False,
+378 |                   {"model_not_found_tasks": len(model_missing_lines), "missing_model_names": missing_models,
+379 |                    "failure_class": "Ollama HTTP404 model not found; these are not schema-invalid model replies."},
+    |                                                                                                     ^^^^^^^^^^^^^^^
+380 |                   "Inspect scan.log Validation failed after retry entries for the configured vision model.")
+381 |         if attempts and failures == len(failed_wrapper_lines) and successes == 0:
+    |
+
+E501 Line too long (108 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:380:101
+    |
+378 |                   {"model_not_found_tasks": len(model_missing_lines), "missing_model_names": missing_models,
+379 |                    "failure_class": "Ollama HTTP404 model not found; these are not schema-invalid model replies."},
+380 |                   "Inspect scan.log Validation failed after retry entries for the configured vision model.")
+    |                                                                                                     ^^^^^^^^
+381 |         if attempts and failures == len(failed_wrapper_lines) and successes == 0:
+382 |             minimum_retries = max(0, attempts - profile.get("ai_cache_misses", 0))
+    |
+
+E501 Line too long (104 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:383:101
+    |
+381 |         if attempts and failures == len(failed_wrapper_lines) and successes == 0:
+382 |             minimum_retries = max(0, attempts - profile.get("ai_cache_misses", 0))
+383 |             check("retry_counter_measures_extra_attempts", profile.get("ai_retries") == minimum_retries,
+    |                                                                                                     ^^^^
+384 |                   {"attempts": attempts, "failed_tasks": failures, "expected_extra_attempts": minimum_retries,
+385 |                    "profile_retry_counter": profile.get("ai_retries")},
+    |
+
+E501 Line too long (110 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:384:101
+    |
+382 |             minimum_retries = max(0, attempts - profile.get("ai_cache_misses", 0))
+383 |             check("retry_counter_measures_extra_attempts", profile.get("ai_retries") == minimum_retries,
+384 |                   {"attempts": attempts, "failed_tasks": failures, "expected_extra_attempts": minimum_retries,
+    |                                                                                                     ^^^^^^^^^^
+385 |                    "profile_retry_counter": profile.get("ai_retries")},
+386 |                   "For the46 failed two-attempt wrapper tasks,92 attempts comprise46 initial attempts and46 retries.")
+    |
+
+E501 Line too long (118 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:386:101
+    |
+384 |                   {"attempts": attempts, "failed_tasks": failures, "expected_extra_attempts": minimum_retries,
+385 |                    "profile_retry_counter": profile.get("ai_retries")},
+386 |                   "For the46 failed two-attempt wrapper tasks,92 attempts comprise46 initial attempts and46 retries.")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+387 |         if direct_timeout_lines:
+388 |             check("all_ai_timeout_paths_are_counted", timeouts >= len(direct_timeout_lines),
+    |
+
+E501 Line too long (115 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:389:101
+    |
+387 |         if direct_timeout_lines:
+388 |             check("all_ai_timeout_paths_are_counted", timeouts >= len(direct_timeout_lines),
+389 |                   {"direct_remediation_timeout_tasks": len(direct_timeout_lines), "profile_ai_timeouts": timeouts},
+    |                                                                                                     ^^^^^^^^^^^^^^^
+390 |                   "Compare timed-out Remediation suggestion failed log entries with performance_profile.ai_timeouts.")
+391 |         record("direct_text_suggestion_schema_success_audit", "NOT_TESTED",
+    |
+
+E501 Line too long (118 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:390:101
+    |
+388 |             check("all_ai_timeout_paths_are_counted", timeouts >= len(direct_timeout_lines),
+389 |                   {"direct_remediation_timeout_tasks": len(direct_timeout_lines), "profile_ai_timeouts": timeouts},
+390 |                   "Compare timed-out Remediation suggestion failed log entries with performance_profile.ai_timeouts.")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+391 |         record("direct_text_suggestion_schema_success_audit", "NOT_TESTED",
+392 |                {"measurement_status": "NOT_MEASURED",
+    |
+
+E501 Line too long (103 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:393:101
+    |
+391 |         record("direct_text_suggestion_schema_success_audit", "NOT_TESTED",
+392 |                {"measurement_status": "NOT_MEASURED",
+393 |                 "non_wrapper_call_count_difference": (profile.get("ai_call_count", 0) or 0) - attempts,
+    |                                                                                                     ^^^
+394 |                 "direct_text_timeout_tasks": len(direct_timeout_lines),
+395 |                 "reason": "Direct text suggestions are not recorded in ai_runs, and no accepted-reply counter "
+    |
+
+E501 Line too long (111 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:395:101
+    |
+393 |                 "non_wrapper_call_count_difference": (profile.get("ai_call_count", 0) or 0) - attempts,
+394 |                 "direct_text_timeout_tasks": len(direct_timeout_lines),
+395 |                 "reason": "Direct text suggestions are not recorded in ai_runs, and no accepted-reply counter "
+    |                                                                                                     ^^^^^^^^^^^
+396 |                           "distinguishes valid suggestions from silent schema fallback. FindingRecommendation.used_fallback "
+397 |                           "is not persisted, and final recommendation text can be overwritten by deterministic templates. "
+    |
+
+E501 Line too long (125 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:396:101
+    |
+394 | …     "direct_text_timeout_tasks": len(direct_timeout_lines),
+395 | …     "reason": "Direct text suggestions are not recorded in ai_runs, and no accepted-reply counter "
+396 | …               "distinguishes valid suggestions from silent schema fallback. FindingRecommendation.used_fallback "
+    |                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+397 | …               "is not persisted, and final recommendation text can be overwritten by deterministic templates. "
+398 | …               "HTTP200 responses or report prose do not prove schema acceptance. Separate root-run smoke probes are outside this sc…
+    |
+
+E501 Line too long (123 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:397:101
+    |
+395 | …             "reason": "Direct text suggestions are not recorded in ai_runs, and no accepted-reply counter "
+396 | …                       "distinguishes valid suggestions from silent schema fallback. FindingRecommendation.used_fallback "
+397 | …                       "is not persisted, and final recommendation text can be overwritten by deterministic templates. "
+    |                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^
+398 | …                       "HTTP200 responses or report prose do not prove schema acceptance. Separate root-run smoke probes are outside…
+399 | …     COUNTS["comparison_with_deterministic_run"] = compare_baseline(report, profile, issue)
+    |
+
+E501 Line too long (152 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:398:101
+    |
+396 | …rom silent schema fallback. FindingRecommendation.used_fallback "
+397 | …mendation text can be overwritten by deterministic templates. "
+398 | … do not prove schema acceptance. Separate root-run smoke probes are outside this scan QA."})
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+399 | …e_baseline(report, profile, issue)
+400 | … attempts, cache fan-out, and fallback decisions are different populations; ai_runs row count is not asserted equal to HTTP attempts…
+    |
+
+E501 Line too long (195 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:400:101
+    |
+398 | …cceptance. Separate root-run smoke probes are outside this scan QA."})
+399 | …file, issue)
+400 | …ut, and fallback decisions are different populations; ai_runs row count is not asserted equal to HTTP attempts.")
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+401 | …pipeline behavior, not accessibility accuracy or model correctness.")
+402 | …
+    |
+
+E501 Line too long (151 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:401:101
+    |
+399 | …e_baseline(report, profile, issue)
+400 | … attempts, cache fan-out, and fallback decisions are different populations; ai_runs row count is not asserted equal to HTTP attempts…
+401 | … fallback demonstrate pipeline behavior, not accessibility accuracy or model correctness.")
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+402 | …
+403 | …
+    |
+
+UP017 [*] Use `datetime.UTC` alias
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:413:45
+    |
+411 | summary = dict(Counter(row["status"] for row in RESULTS))
+412 | overall = "FAIL" if summary.get("FAIL") else "NOT_TESTED" if summary.get("NOT_TESTED") else "PASS"
+413 | payload = {"generated_at_utc": datetime.now(timezone.utc).isoformat(), "overall_status": overall,
+    |                                             ^^^^^^^^^^^^
+414 |            "summary": summary, "counts": COUNTS, "results": RESULTS,
+415 |            "suspected_bugs": BUGS, "observations": OBSERVATIONS,
+    |
+help: Convert to `datetime.UTC` alias
+    |
+8   | from collections import Counter
+    - from datetime import datetime, timezone
+9   + from datetime import datetime, timezone, UTC
+10  | from pathlib import Path
+--------------------------------------------------------------------------------
+412 | overall = "FAIL" if summary.get("FAIL") else "NOT_TESTED" if summary.get("NOT_TESTED") else "PASS"
+    - payload = {"generated_at_utc": datetime.now(timezone.utc).isoformat(), "overall_status": overall,
+413 + payload = {"generated_at_utc": datetime.now(UTC).isoformat(), "overall_status": overall,
+414 |            "summary": summary, "counts": COUNTS, "results": RESULTS,
+    |
+
+E501 Line too long (134 > 100)
+   --> output\live-test-neo-ai-2026-11-09\qa\validate_ai_results.py:416:101
+    |
+414 |            "summary": summary, "counts": COUNTS, "results": RESULTS,
+415 |            "suspected_bugs": BUGS, "observations": OBSERVATIONS,
+416 |            "scope": "Read-only AI-result assessment of isolated stored artifacts; no website/Ollama requests or source/config edits."}
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+417 | path = Path(__file__).with_name("ai_data_validation.json")
+418 | path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    |
+
+Found 110 errors.
+[*] 2 fixable with `--fix`.

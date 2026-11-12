@@ -6,6 +6,7 @@ import csv
 import html
 import json
 import logging
+import math
 import re
 import sqlite3
 from collections import Counter
@@ -24,6 +25,8 @@ from ..decision.fingerprint import (
     group_findings_by_root_cause,
     merge_same_element_duplicates,
 )
+from ..decision.lifecycle import get_finding_lifecycle
+from ..decision.occurrences import load_finding_occurrence_data
 from ..decision.quality_gate import (
     _extract_selector_from_html,
     regenerate_finding_quality,
@@ -31,6 +34,13 @@ from ..decision.quality_gate import (
 )
 from ..pageset import PageSet
 from ..url_utils import sanitize_html_snippet, sanitize_text, sanitize_url
+from .occurrences import (
+    recorded_page_count,
+    recorded_page_urls,
+    review_occurrence,
+    update_review_occurrences,
+)
+from .privacy import public_report_data, safe_csv_cell
 
 _BANNED_WORDS = re.compile(r"\b(?:compliant|certified)\b", re.IGNORECASE)
 LOGGER = logging.getLogger(__name__)
@@ -119,46 +129,8 @@ def _clean_text(s: Any) -> str:
 
 
 def _sanitize_secrets_in_obj(obj: Any) -> Any:
-    """Recursively purge query parameters and secret tokens from objects destined for JSON/HTML."""
-    if isinstance(obj, dict):
-        res = {}
-        for k, v in obj.items():
-            if k in ("urls_list", "pages_tested") and isinstance(v, list):
-                res[k] = [sanitize_url(item) if isinstance(item, str) else item for item in v]
-            elif k in ("url", "page_url", "document_url") and isinstance(v, str):
-                res[k] = sanitize_url(v)
-            elif k == "urls" and isinstance(v, str):
-                try:
-                    loaded = json.loads(v)
-                    if isinstance(loaded, list):
-                        res[k] = json.dumps([sanitize_url(u) for u in loaded])
-                    else:
-                        res[k] = sanitize_url(v)
-                except Exception:
-                    res[k] = sanitize_url(v)
-            elif k in ("detail", "finding_detail", "raw_detail"):
-                if isinstance(v, str):
-                    try:
-                        parsed = json.loads(v)
-                        res[k] = json.dumps(_sanitize_secrets_in_obj(parsed))
-                    except Exception:
-                        res[k] = sanitize_text(v)
-                else:
-                    res[k] = _sanitize_secrets_in_obj(v)
-            else:
-                res[k] = _sanitize_secrets_in_obj(v)
-        return res
-    elif isinstance(obj, list):
-        return [_sanitize_secrets_in_obj(item) for item in obj]
-    elif isinstance(obj, str):
-        if (
-            ("http://" in obj or "https://" in obj)
-            and "?" in obj
-            and any(p in obj.lower() for p in ("token=", "key=", "signature=", "akia", "amz"))
-        ):
-            return sanitize_url(obj)
-        return obj
-    return obj
+    """Apply the shared export boundary once, preserving the legacy public helper."""
+    return public_report_data(obj)
 
 
 _CRITERIA_INFO = {
@@ -278,12 +250,31 @@ def _reproduction_steps(
     criterion: str,
 ) -> str:
     """Return reproduction steps, generating sensible defaults when missing."""
-    existing = item.get("reproduction_steps")
-    if existing:
+    existing = item.get("reproduction_steps") or detail_dict.get("reproduction_steps")
+    placeholder = bool(existing and re.search(r"Navigate to ['\"]?Cross-page", str(existing)))
+    if existing and not placeholder:
         return str(existing)
-    repro = detail_dict.get("reproduction_steps")
-    if repro:
-        return sanitize_text(str(repro))
+
+    if item.get("url") == "Cross-page" or item.get("scan_check_result_id"):
+        urls = recorded_page_urls({**item, "finding_detail": detail_dict})
+        if not urls:
+            return (
+                "1. Recover the affected page URLs from the saved scan-level evidence; "
+                "the affected page scope was not recorded.\n"
+                f"2. Compare the recorded evidence for WCAG {criterion} on those pages "
+                "and document the comparison before deciding the result."
+            )
+        listed = "\n".join(f"   - {url}" for url in urls)
+        comparison = (
+            "Compare the recorded help mechanisms, their landmark placement and relative order"
+            if rule_id == "consistent-help" else f"Compare the recorded '{rule_id}' evidence"
+        )
+        return (
+            f"1. Open these recorded affected pages:\n{listed}\n"
+            f"2. {comparison} across those pages.\n"
+            f"3. Verify the observed differences against WCAG {criterion} and record "
+            "the page-specific evidence and auditor decision."
+        )
 
     clean_r = rule_id.lower()
     url_str = sanitize_url(item.get("url")) or "page"
@@ -295,11 +286,16 @@ def _reproduction_steps(
         target = "element"
 
     if "contrast" in clean_r:
-        meas = detail_dict.get("contrast_ratio", "1.08")
+        meas = detail_dict.get("contrast_ratio")
+        measured = (
+            f" (recorded {meas}:1)"
+            if isinstance(meas, (int, float)) and not isinstance(meas, bool)
+            and math.isfinite(meas) else " and record the actual ratio"
+        )
         return (
             f"1. Navigate to '{url_str}'.\n"
             f"2. Inspect '{target}' in browser DevTools.\n"
-            f"3. Measure contrast against background (observed {meas}:1)."
+            f"3. Measure contrast against background{measured}."
         )
     if "trap" in clean_r:
         return (
@@ -309,10 +305,17 @@ def _reproduction_steps(
             "(focus remains trapped)."
         )
     if "visible" in clean_r:
+        review = str(item.get("result") or item.get("status") or "").upper() in {
+            "REVIEW", "NEEDS_REVIEW", "INCONCLUSIVE", "NOT_TESTED",
+        }
+        observation = (
+            "Inspect and record the actual visible focus cue in context."
+            if review else "Observe absence of visible outline, border, or box-shadow indicator."
+        )
         return (
             f"1. Navigate to '{url_str}'.\n"
             f"2. Press Tab until '{target}' receives focus.\n"
-            "3. Observe absence of visible outline, border, or box-shadow indicator."
+            f"3. {observation}"
         )
     if "obscured" in clean_r:
         return (
@@ -332,6 +335,53 @@ def _reproduction_steps(
         f"2. Inspect '{target}' in DOM.\n"
         f"3. Test against WCAG {criterion} requirements."
     )
+
+
+def _capture_qualifications(item: dict[str, Any]) -> list[dict[str, Any]]:
+    """Expose recorded negative capture qualifications without changing check results."""
+    qualifications: dict[str, dict[str, Any]] = {}
+
+    def add(value: dict[str, Any], capture_scope: bool, explicit_reason: Any = None) -> None:
+        unavailable = (
+            value.get("qualified") is False
+            or value.get("pixels_captured") is False
+            or capture_scope and (
+                value.get("usable") is False
+                or str(value.get("status") or "").lower() in {
+                    "unavailable", "failed", "blocked", "timed_out", "error",
+                }
+            )
+        )
+        if not unavailable and not explicit_reason:
+            return
+        reason = str(explicit_reason or value.get("reason") or value.get("failure_reason")
+                     or value.get("capture_failure_reason") or "No capture reason was recorded.")
+        entry = qualifications.setdefault(reason, {"reason": reason})
+        for key in ("method", "blocked_samples", "samples", "limitation", "reason_code"):
+            if value.get(key) is not None:
+                entry[key] = value[key]
+
+    def visit(value: Any, depth: int = 0, capture_scope: bool = False) -> None:
+        if depth > 7:
+            return
+        if isinstance(value, str):
+            try:
+                value = json.loads(value)
+            except ValueError:
+                return
+        if isinstance(value, list):
+            for entry in value:
+                visit(entry, depth + 1, capture_scope)
+        elif isinstance(value, dict):
+            add(value, capture_scope, value.get("capture_failure_reason"))
+            for key in ("finding_detail", "detail", "raw_detail", "evidence_packet",
+                        "raw_evidence", "screenshot_capture", "capture_qualification",
+                        "observations", "occurrences"):
+                visit(value.get(key), depth + 1,
+                      key in {"screenshot_capture", "capture_qualification"})
+
+    visit(item)
+    return list(qualifications.values())
 
 
 def format_check_detail_table(content: str) -> dict[str, str] | None:
@@ -501,6 +551,7 @@ def _load_evidence(
 
 def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
     """Generate title, severity, observed values, and fix text from a single source object."""
+    lifecycle = get_finding_lifecycle(item)
     rule_id = str(item.get("rule_id") or item.get("cr_rule_id") or "")
     item["rule_id"] = rule_id
     selector = str(item.get("selector") or "").strip()
@@ -519,6 +570,7 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
     # 1. Observed values & normalized detail from the single source object
     detail_dict = _normalize_finding_detail(item)
     item["finding_detail"] = detail_dict
+    item["capture_qualifications"] = _capture_qualifications(item)
     observed = str(item.get("observed_condition") or "")
     if "contrast" in rule_id.lower():
         fg = detail_dict.get("fg_color")
@@ -591,26 +643,12 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
         item["after_code"] = after
 
     verif_val = item.get("remediation_verification")
-    remediation_status = "Suggested" if item.get("recommendation") else "Detected"
-    verification_status = "Unverified"
+    item["preview_verification"] = None
     if isinstance(verif_val, str) and verif_val.startswith("{"):
         try:
             parsed_v = json.loads(verif_val)
             if isinstance(parsed_v, dict):
-                is_pass = (
-                    parsed_v.get("verified_by_rescan") is True or parsed_v.get("status") == "PASS"
-                )
-                is_fail = (
-                    parsed_v.get("verified_by_rescan") is False or parsed_v.get("status") == "FAIL"
-                )
-                if parsed_v.get("remediation_status"):
-                    remediation_status = parsed_v["remediation_status"]
-                if parsed_v.get("verification_status"):
-                    verification_status = parsed_v["verification_status"]
-                elif is_pass:
-                    verification_status = "VERIFIED"
-                elif is_fail:
-                    verification_status = "FAILED"
+                item["preview_verification"] = {**parsed_v, "scope": "temporary_browser_preview"}
                 if parsed_v.get("details"):
                     item["remediation_verification"] = parsed_v["details"]
         except Exception:
@@ -630,13 +668,7 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
 
     if rec_text.startswith("Manual fix required"):
         item["after_code"] = ""
-        remediation_status = "Manual fix required"
-        verification_status = "NOT_VERIFIABLE"
-    elif not item.get("after_code"):
-        verification_status = "NOT_VERIFIABLE"
-
-    item["remediation_status"] = remediation_status
-    item["verification_status"] = verification_status
+    item.update(lifecycle)
 
     if detail_dict.get("duplicate_title_proposals") and not item.get("duplicate_title_proposals"):
         item["duplicate_title_proposals"] = detail_dict["duplicate_title_proposals"]
@@ -661,11 +693,7 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
     urls_list = item.get("affected_urls_list") or []
     from ..url_utils import sanitize_url
 
-    unique_urls = {
-        sanitize_url(u)
-        for u in urls_list
-        if u and sanitize_url(u) != "Cross-page"
-    }
+    unique_urls = {sanitize_url(u) for u in urls_list if u and sanitize_url(u) != "Cross-page"}
     if not unique_urls and item.get("url") and sanitize_url(item["url"]) != "Cross-page":
         unique_urls.add(sanitize_url(item["url"]))
 
@@ -732,7 +760,8 @@ def _finding_data(
     rows = conn.execute(
         """
         SELECT * FROM (
-            SELECT f.*, cr.result, cr.confidence, cr.detail, cr.rule_id AS cr_rule_id, p.url
+            SELECT f.*, cr.result, cr.confidence AS check_confidence,
+                   cr.detail, cr.rule_id AS cr_rule_id, p.url
             FROM findings f
             JOIN check_results cr ON cr.id = f.check_result_id
             JOIN pages p ON p.id = cr.page_id
@@ -743,7 +772,8 @@ def _finding_data(
                   OR f.triage_verdict = 'likely_false_positive'
               )
             UNION ALL
-            SELECT f.*, scr.result, scr.confidence, scr.detail, scr.rule_id AS cr_rule_id,
+            SELECT f.*, scr.result, scr.confidence AS check_confidence,
+                   scr.detail, scr.rule_id AS cr_rule_id,
                    'Cross-page' AS url
             FROM findings f
             JOIN scan_check_results scr ON scr.id = f.scan_check_result_id
@@ -865,13 +895,22 @@ def _finding_data(
         evidence_list, total_ev_count = _load_evidence(conn, row["id"], scan_id, scan_output_dir)
         item["evidence"] = evidence_list
         item["total_evidence_count"] = total_ev_count
+        item.update(load_finding_occurrence_data(conn, row["id"]))
 
         item = build_finding_presentation(item)
+        if str(item.get("rule_id") or "").startswith("pdf-"):
+            from ..checks.pdf_checker import load_pdf_finding_scope
+
+            item.update(load_pdf_finding_scope(conn, scan_id, str(item["rule_id"]), row["id"]))
         item["evidence"] = evidence_list
 
         status_val = str(item.get("status") or "").upper()
         triage_verdict = str(item.get("triage_verdict") or "").lower()
-        if status_val == "LIKELY_FALSE_POSITIVE" or triage_verdict == "likely_false_positive":
+        canonical = item.get("finding_status")
+        if canonical == "FALSE_POSITIVE" or (
+            not canonical
+            and (status_val == "LIKELY_FALSE_POSITIVE" or triage_verdict == "likely_false_positive")
+        ):
             likely_false_positives.append(item)
         else:
             findings.append(item)
@@ -884,8 +923,11 @@ def _finding_data(
         if not valid:
             f = regenerate_finding_quality(f)
             valid, _ = validate_finding_quality(f)
-        if valid:
-            final_findings.append(f)
+        if not valid:
+            f["quality_warning"] = (
+                "The original finding is retained, but its presentation/evidence needs review."
+            )
+        final_findings.append(f)
     findings = group_findings_by_root_cause(final_findings)
 
     # 3. Determinism: sort findings by (priority, criterion, rule, url, selector)
@@ -902,6 +944,7 @@ def _finding_data(
     findings.sort(key=_finding_sort_key)
 
     for f in findings:
+        f["capture_qualifications"] = _capture_qualifications(f)
         f["id"] = f.get("public_id") or str(f.get("id"))
         in_scope_raw = f.get("in_scope")
         if in_scope_raw is None:
@@ -926,15 +969,16 @@ def _finding_data(
             j_list = [] if f["in_scope"] else ["unscoped"]
         f["journeys"] = j_list
         f["journey"] = ", ".join(j_list) if j_list else ("unscoped" if not f["in_scope"] else "")
-        # Calibrate confidence: no verdict must show 1.00
+        # A deterministic certainty marker is not a calibrated model probability.
         conf_val = f.get("confidence") or f.get("triage_confidence")
         if conf_val is not None:
             try:
                 f_conf = float(conf_val)
                 if f_conf >= 1.0:
-                    f["confidence"] = 0.75
-                    f["triage_confidence"] = 0.75
-                    f["support_level"] = "MEDIUM"
+                    f["recorded_confidence"] = f_conf
+                    f["confidence"] = None
+                    f["triage_confidence"] = None
+                    f["confidence_basis"] = "Uncalibrated certainty marker; no probability claimed."
                 else:
                     f["support_level"] = "MEDIUM" if f_conf >= 0.7 else "LOW"
             except (ValueError, TypeError):
@@ -991,16 +1035,6 @@ def _finding_data(
             if k in f and f[k]:
                 f[k] = sanitize_html_snippet(f[k])
 
-    model_row = conn.execute(
-        """
-        SELECT model_name FROM ai_runs
-        WHERE scan_id = ? AND model_name IS NOT NULL
-        ORDER BY id DESC LIMIT 1
-        """,
-        (scan_id,),
-    ).fetchone()
-    default_model = model_row[0] if model_row and model_row[0] else "qwen2.5vl:7b"
-
     final_fps: list[dict[str, Any]] = []
     for fp in likely_false_positives:
         reason_str = str(fp.get("triage_reason") or fp.get("description") or "")
@@ -1018,15 +1052,20 @@ def _finding_data(
             fp["triage_confidence"] = None
         else:
             fp["source"] = "ai-triage"
-            fp["triage_model"] = fp.get("model_name") or fp.get("triage_model") or default_model
+            fp["triage_model"] = fp.get("model_name") or fp.get("triage_model")
             try:
                 conf = fp.get("triage_confidence") or fp.get("confidence")
-                fp["triage_confidence"] = float(conf) if conf is not None else 0.75
-                if fp["triage_confidence"] >= 1.0:
-                    fp["triage_confidence"] = 0.75
+                value = float(conf) if conf is not None else None
+                fp["triage_confidence"] = value if value is not None and 0 <= value < 1 else None
             except (ValueError, TypeError):
-                fp["triage_confidence"] = 0.75
-            fp["support_level"] = "MEDIUM" if fp["triage_confidence"] >= 0.7 else "LOW"
+                fp["triage_confidence"] = None
+            fp["support_level"] = (
+                "UNRECORDED"
+                if fp["triage_confidence"] is None
+                else "MEDIUM"
+                if fp["triage_confidence"] >= 0.7
+                else "LOW"
+            )
 
         fp["rule_id"] = fp.get("rule_id") or fp.get("cr_rule_id")
         fp["url"] = fp.get("url") or fp.get("page_url") or "Cross-page"
@@ -1034,7 +1073,7 @@ def _finding_data(
         fp["triage_reason"] = (
             fp.get("triage_reason")
             or fp.get("description")
-            or "Context indicates element serves expected accessible function."
+            or "No triage explanation was recorded; review the retained evidence."
         )
         final_fps.append(fp)
     likely_false_positives = final_fps
@@ -1061,6 +1100,7 @@ def _finding_data(
             try:
                 parsed = json.loads(detail_raw)
                 if isinstance(parsed, dict):
+                    item["raw_detail"] = parsed
                     desc = str(
                         parsed.get("help")
                         or parsed.get("description")
@@ -1099,8 +1139,9 @@ def _finding_data(
             try:
                 conf_val = float(conf)
                 if conf_val >= 1.0:
-                    conf_val = 0.75
-                item["confidence_display"] = f"{conf_val:.2f}"
+                    item["confidence_display"] = "n/a (uncalibrated certainty marker)"
+                else:
+                    item["confidence_display"] = f"{conf_val:.2f}"
             except (ValueError, TypeError):
                 item["confidence_display"] = str(conf)
 
@@ -1112,17 +1153,23 @@ def _finding_data(
         norm_desc = re.sub(r"\b\d+\b", "N", norm_desc)
         norm_desc = " ".join(norm_desc.split())[:80]
         g_key = (crit, rule_id, norm_desc)
-        u = str(item.get("url") or "")
+        recorded_urls = recorded_page_urls(item)
+        item["occurrences"] = [review_occurrence(item)]
         if g_key in inconclusive_grouped:
+            update_review_occurrences(inconclusive_grouped[g_key], item)
             inconclusive_grouped[g_key]["occurrence_count"] += 1
             urls = inconclusive_grouped[g_key].setdefault("page_urls", [])
-            if u and u not in urls:
-                urls.append(u)
-            inconclusive_grouped[g_key]["page_count"] = len(urls)
+            for url in recorded_urls:
+                if url not in urls:
+                    urls.append(url)
+            inconclusive_grouped[g_key]["page_count"] = recorded_page_count(
+                inconclusive_grouped[g_key]
+            )
         else:
+            update_review_occurrences(item, item)
             item["occurrence_count"] = 1
-            item["page_urls"] = [u] if u else []
-            item["page_count"] = 1
+            item["page_urls"] = recorded_urls
+            item["page_count"] = recorded_page_count(item)
             inconclusive_grouped[g_key] = item
 
     for item in inconclusive_grouped.values():
@@ -1396,13 +1443,13 @@ RULE_MANUAL_REVIEW_GUIDANCE: dict[str, dict[str, str]] = {
     },
     "focus-visible": {
         "why_undecided": (
-            "Focus indicator styling relies on subtle shadows or color shifts; tool cannot confirm "
-            "3:1 contrast difference."
+            "The recorded focus transition does not establish whether its indicator is visible. "
+            "SC 2.4.7 requires a visible indicator; it does not prescribe a 3:1 ratio."
         ),
         "how_to_verify": (
-            "Tab through controls with keyboard; verify active focus outline or "
-            "box-shadow provides clear,"
-            "discernible visual indication."
+            "Tab through controls and verify a visible focus indicator in context. "
+            "Contrast and area checks under SC 2.4.13 are AAA advisory and are outside "
+            "this A/AA audit."
         ),
     },
     "focus-not-obscured": {
@@ -1873,32 +1920,34 @@ def build_manual_review_queue(
     used_reasons: set[str] = set()
 
     # Consolidate inconclusive instances by (criterion, rule_id)
-    consolidated_items: dict[tuple[str, str], dict[str, Any]] = {}
+    consolidated_items: dict[tuple[str, str, str], dict[str, Any]] = {}
     for item in inconclusive:
         crit = str(item.get("criterion") or item.get("wcag_criterion") or "")
         rule = str(item.get("rule_id") or "")
-        key = (crit, rule)
+        key = (crit, rule, str(item.get("root_cause") or item.get("detail") or ""))
 
         occ_count = int(item.get("occurrence_count") or 1)
-        urls = item.get("page_urls") or ([item.get("url")] if item.get("url") else [])
+        urls = recorded_page_urls(item)
 
         if key in consolidated_items:
             existing = consolidated_items[key]
+            update_review_occurrences(existing, item)
             existing["occurrence_count"] = int(existing.get("occurrence_count") or 1) + occ_count
             existing_urls = set(existing.get("page_urls") or [])
             for u in urls:
                 if u and u not in existing_urls:
                     existing.setdefault("page_urls", []).append(u)
                     existing_urls.add(u)
-            existing["page_count"] = len(existing.get("page_urls") or [])
+            existing["page_count"] = recorded_page_count(existing)
             if item.get("priority") in ("P1", "P2") or item.get("severity") in ("CRITICAL", "HIGH"):
                 existing["priority"] = item.get("priority") or "P2"
                 existing["severity"] = item.get("severity") or "HIGH"
         else:
             item_copy = dict(item)
+            update_review_occurrences(item_copy, item)
             item_copy["occurrence_count"] = occ_count
             item_copy["page_urls"] = list(urls)
-            item_copy["page_count"] = len(urls)
+            item_copy["page_count"] = recorded_page_count(item_copy)
             consolidated_items[key] = item_copy
 
     from ..scope import PRIORITY_RANKS
@@ -1909,9 +1958,20 @@ def build_manual_review_queue(
         key = (crit, rule)
 
         occ_count = int(item.get("occurrence_count") or 1)
-        page_urls = item.get("page_urls") or ([item.get("url")] if item.get("url") else [])
-        page_count = len(page_urls) or 1
-        scope_str = f"{occ_count} occurrence(s) across {page_count} page(s)"
+        page_urls = recorded_page_urls(item)
+        page_count = recorded_page_count(item)
+        cross_page = item.get("url") == "Cross-page"
+        if cross_page:
+            page_scope = (
+                f"{page_count} recorded page reference(s); {len(page_urls)} unique display URL(s)"
+                if page_count
+                else "affected page scope not recorded"
+            )
+            scope_str = f"{occ_count} scan-level check(s); {page_scope}"
+        elif page_urls:
+            scope_str = f"{occ_count} occurrence(s) across {page_count} page(s)"
+        else:
+            scope_str = f"{occ_count} occurrence(s); affected page scope not recorded"
 
         # Journey scoping
         j_names: list[str] = []
@@ -1984,11 +2044,7 @@ def build_manual_review_queue(
             base_reason = guidance["why_undecided"]
             action = guidance["how_to_verify"]
             obs = str(item.get("observed_condition") or "")
-            reason = (
-                f"{base_reason} ({obs})"
-                if obs and obs not in base_reason
-                else base_reason
-            )
+            reason = f"{base_reason} ({obs})" if obs and obs not in base_reason else base_reason
         else:
             reason = (
                 f"Automated rules for '{rule}' (SC {crit}) detected signals "
@@ -1998,6 +2054,17 @@ def build_manual_review_queue(
                 "Inspect affected element in browser context to confirm conformance with "
                 f"SC {crit}."
             )
+        if cross_page:
+            if page_urls:
+                action = (
+                    "Compare the recorded help mechanisms, landmark placement and relative order"
+                    if rule == "consistent-help" else f"Compare the recorded '{rule}' evidence"
+                ) + f" across the recorded affected page references; verify WCAG {crit}."
+            else:
+                action = (
+                    "Recover the affected page URLs from saved evidence before comparing "
+                    f"the scan-level observations against WCAG {crit}."
+                )
 
         # Ensure no shared boilerplate and unique text per queue row
         if reason in used_reasons:
@@ -2021,6 +2088,10 @@ def build_manual_review_queue(
                 "title": title,
                 "scope": f"{scope_str}; {occ_count} instance(s) grouped",
                 "page_count": page_count,
+                "page_reference_count": page_count,
+                "unique_display_url_count": len(page_urls),
+                "page_urls": page_urls,
+                "page_scope_known": bool(page_urls),
                 "selector": selector,
                 "reason_undecided": reason,
                 "action": action,
@@ -2029,6 +2100,7 @@ def build_manual_review_queue(
                 "pixels_captured": item.get("pixels_captured"),
                 "capture_method": item.get("capture_method"),
                 "capture_failure_reason": item.get("capture_failure_reason"),
+                "all_failure_reasons": item.get("all_failure_reasons", []),
                 "ai_classification": item.get("ai_classification"),
                 "ai_reason": item.get("ai_reason"),
                 "confidence_display": item.get("confidence_display")
@@ -2040,6 +2112,10 @@ def build_manual_review_queue(
                 "human_decision": item.get("human_decision"),
                 "human_reviewer": item.get("human_reviewer"),
                 "human_notes": item.get("human_notes"),
+                "occurrences": item.get("occurrences", []),
+                "selectors": item.get("selectors", []),
+                "capture_status_counts": item.get("capture_status_counts", {}),
+                "capture_failure_reasons": item.get("capture_failure_reasons", []),
             }
         )
         seen_keys.add(key)
@@ -2071,7 +2147,7 @@ def build_manual_review_queue(
             m_j_names: list[str] = []
             m_j_prio = "unscoped"
             if scope_profile:
-                for p in (pages or []):
+                for p in pages or []:
                     u = p.get("url") if isinstance(p, dict) else getattr(p, "url", "")
                     if u:
                         for m in scope_profile.match_page(str(u)):
@@ -2131,7 +2207,7 @@ def export_jira_csv(findings: list[dict[str, Any]], output_path: str | Path) -> 
         "journey",
     ]
     rows = []
-    for f in findings:
+    for f in public_report_data(findings):
         stable_id = str(f.get("public_id") or f.get("id") or "")
         crit = str(f.get("wcag_criterion") or f.get("criterion") or "")
         prio = str(f.get("priority") or "P4")
@@ -2167,12 +2243,7 @@ def export_jira_csv(findings: list[dict[str, Any]], output_path: str | Path) -> 
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames)
         writer.writeheader()
-        writer.writerows(rows)
-    return path
-    with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows({key: safe_csv_cell(value) for key, value in row.items()} for row in rows)
     return path
 
 
@@ -2287,6 +2358,14 @@ def _report_context(
     scan = conn.execute("SELECT * FROM scans WHERE id = ?", (scan_id,)).fetchone()
     if scan is None:
         raise ValueError(f"Scan {scan_id} was not found.")
+    from ..decision.manual_register import get_manual_observations
+
+    manual_observations = get_manual_observations(conn, scan_id)
+    from ..crawler.ledger import load_crawl_ledger
+
+    crawl_ledger = load_crawl_ledger(conn, scan_id)
+    resolved_findings = [f for f in findings if f.get("finding_status") == "RESOLVED"]
+    findings = [f for f in findings if f.get("finding_status") != "RESOLVED"]
     page_set = PageSet.from_db(conn, scan_id)
     # The inspected pages (sampled in full)
     pages = (
@@ -2397,7 +2476,7 @@ def _report_context(
 
     if not seen_img_keys:
         # Fallback to inconclusive + findings if no DB check_results rows were found
-        for it in (inconclusive + findings):
+        for it in inconclusive + findings:
             if str(it.get("rule_id")) not in ("alt-text-quality", "images-of-text", "image-alt"):
                 continue
             detail = it
@@ -2410,10 +2489,7 @@ def _report_context(
                 with contextlib.suppress(Exception):
                     detail = json.loads(raw_check_detail)
             loc = str(
-                detail.get("stable_locator")
-                or it.get("stable_locator")
-                or it.get("selector")
-                or ""
+                detail.get("stable_locator") or it.get("stable_locator") or it.get("selector") or ""
             )
             k = (str(it.get("page_url") or it.get("url") or ""), str(it.get("rule_id")), loc)
             if k in seen_img_keys:
@@ -2434,6 +2510,17 @@ def _report_context(
         "pixels_captured": pixels_captured_count,
         "no_pixels_captured": no_pixels_count,
     }
+    from ..evidence.inventory import image_inventory_summary
+
+    inventory_summary = image_inventory_summary(conn, scan_id)
+    if inventory_summary is not None:
+        image_pixel_summary = inventory_summary
+    else:
+        image_pixel_summary["not_attempted"] = (
+            len(seen_img_keys) - pixels_captured_count - no_pixels_count
+        )
+        image_pixel_summary["accounting_basis"] = "Legacy image-check records, not DOM items"
+        image_pixel_summary["limitations"] = "This historical scan predates full image accounting."
     cov_counts = matrix_counts(matrix)
 
     capability_counts = Counter(item.get("capability", "MANUAL") for item in matrix)
@@ -2472,7 +2559,10 @@ def _report_context(
         check_result_counts.setdefault(result, 0)
     _validate_check_accounting(metrics, check_result_counts)
 
-    crawl_scope_label = page_set.summary_label
+    crawl_scope_label = (
+        f"{crawl_ledger['inspected']} inspected of {crawl_ledger['total']} URL candidates recorded"
+        if crawl_ledger["total"] else page_set.summary_label
+    )
 
     scan_dict = _row_dict(scan)
     raw_scan_urls = scan_dict.get("urls")
@@ -2497,7 +2587,13 @@ def _report_context(
         try:
             inventory_file.parent.mkdir(parents=True, exist_ok=True)
             inventory_file.write_text(
-                json.dumps([p.get("url") for p in pages], indent=2), encoding="utf-8"
+                json.dumps(
+                    _sanitize_secrets_in_obj(
+                        crawl_ledger if crawl_ledger["total"] else [p.get("url") for p in pages]
+                    ),
+                    indent=2,
+                ),
+                encoding="utf-8",
             )
             url_inventory_path = str(inventory_file)
         except OSError:
@@ -2511,6 +2607,7 @@ def _report_context(
                 for occ in f.get("occurrences", []):
                     appendix_data.append(
                         {
+                            **occ,
                             "root_cause_id": f.get("public_id"),
                             "rule_id": f.get("rule_id"),
                             "wcag_criterion": f.get("wcag_criterion"),
@@ -2523,7 +2620,9 @@ def _report_context(
                             "evidence_id": occ.get("evidence_id"),
                         }
                     )
-            appendix_file.write_text(json.dumps(appendix_data, indent=2), encoding="utf-8")
+            appendix_file.write_text(
+                json.dumps(_sanitize_secrets_in_obj(appendix_data), indent=2), encoding="utf-8"
+            )
             findings_appendix_path = str(appendix_file)
         except OSError:
             findings_appendix_path = None
@@ -2574,22 +2673,42 @@ def _report_context(
 
     total_ai_errors = max(db_ai_errors, check_ai_errors, finding_ai_errors)
 
-    # Detailed AI request and latency profile
-    ai_profile_row = conn.execute(
-        """SELECT COUNT(*) AS requests,
-                  SUM(CASE WHEN cache_hit = 1 THEN 1 ELSE 0 END) AS cache_hits,
-                  SUM(CASE WHEN cache_hit = 0 THEN 1 ELSE 0 END) AS cache_misses,
-                  SUM(COALESCE(latency_seconds, 0)) AS model_latency_seconds,
-                  AVG(CASE WHEN cache_hit = 0 THEN latency_seconds END) AS avg_latency_seconds,
-                  MIN(CASE WHEN cache_hit = 0 THEN latency_seconds END) AS min_latency_seconds,
-                  MAX(CASE WHEN cache_hit = 0 THEN latency_seconds END) AS max_latency_seconds,
-                  SUM(CASE WHEN retried = 1 THEN 1 ELSE 0 END) AS retried_requests,
-                  SUM(CASE WHEN malformed = 1 OR final_state = 'ERROR' THEN 1 ELSE 0 END) AS errors,
-                  SUM(CASE WHEN LOWER(COALESCE(raw_model_output, '')) LIKE '%timeout%'
-                           THEN 1 ELSE 0 END) AS timeout_records
-           FROM ai_runs WHERE scan_id = ?""",
-        (scan_id,),
-    ).fetchone()
+    # Only actual provider requests contribute to request latency. Budget/preflight
+    # failures and cache records can have local overhead without performing inference.
+    request_latencies: list[float] = []
+    persisted_retried_requests = 0
+    for request_row in conn.execute(
+        "SELECT parsed_decision, cache_hit, retried, latency_seconds "
+        "FROM ai_runs WHERE scan_id = ?", (scan_id,),
+    ):
+        if request_row["cache_hit"]:
+            continue
+        try:
+            parsed_request = json.loads(request_row["parsed_decision"] or "{}")
+        except (TypeError, ValueError):
+            parsed_request = {}
+        parsed_request = parsed_request if isinstance(parsed_request, dict) else {}
+        request_audit = parsed_request.get("_audit", {})
+        request_audit = request_audit if isinstance(request_audit, dict) else {}
+        # Historical records have no request marker; match the persisted-call
+        # reconciliation fallback while respecting explicit false markers.
+        request_sent = bool(
+            request_audit.get("request_sent", parsed_request.get("request_sent", True))
+        )
+        if not request_sent:
+            continue
+        persisted_retried_requests += int(bool(request_row["retried"]))
+        if request_row["latency_seconds"] is not None:
+            request_latencies.append(float(request_row["latency_seconds"]))
+    ai_profile_row = {
+        "model_latency_seconds": sum(request_latencies),
+        "avg_latency_seconds": (
+            sum(request_latencies) / len(request_latencies) if request_latencies else 0.0
+        ),
+        "min_latency_seconds": min(request_latencies, default=0.0),
+        "max_latency_seconds": max(request_latencies, default=0.0),
+        "retried_requests": persisted_retried_requests,
+    }
 
     # Reconcile telemetry counters:
     # 1. cache_lookups: total prompts checked against cache
@@ -2617,8 +2736,8 @@ def _report_context(
         cache_lookups = cache_hits + cache_misses
 
     retried_requests = (
-        int(timings.get("ai_total_retries"))
-        if timings and timings.get("ai_total_retries") is not None
+        int(timings.get("ai_retries", timings.get("ai_total_retries", 0)))
+        if timings and ("ai_retries" in timings or "ai_total_retries" in timings)
         else int(ai_profile_row["retried_requests"] or 0)
     )
 
@@ -2637,11 +2756,33 @@ def _report_context(
     )
 
     wall_clock_inference_seconds = (
-        float(timings.get("ai_stage_seconds"))
+        float(timings.get("ai_inference_seconds"))
+        if timings and timings.get("ai_inference_seconds") is not None
+        else float(timings.get("ai_stage_seconds"))
         if timings and timings.get("ai_stage_seconds") is not None
         else float(timings.get("ai_pass_seconds"))
         if timings and timings.get("ai_pass_seconds") is not None
         else None
+    )
+
+    from ..ai.call_wrapper import summarize_persisted_calls
+
+    persisted_ai = summarize_persisted_calls(conn, scan_id)
+    telemetry_timings = timings or {}
+    if telemetry_timings.get("ai_cache_lookups") is None:
+        cache_lookups = persisted_ai["cache_lookups"]
+    if telemetry_timings.get("ai_cache_hits") is None:
+        cache_hits = persisted_ai["cache_hits"]
+    if telemetry_timings.get("ai_cache_misses") is None:
+        cache_misses = persisted_ai["cache_misses"]
+    if all(telemetry_timings.get(key) is None for key in ("ai_requests_sent", "ai_call_count")):
+        inference_attempts = persisted_ai["inference_attempts"]
+    if telemetry_timings.get("ai_successful_responses") is None:
+        successful_responses = persisted_ai["successful_responses"]
+    if all(telemetry_timings.get(key) is None for key in ("ai_retries", "ai_total_retries")):
+        retried_requests = persisted_ai["total_retries"]
+    total_ai_errors = max(
+        total_ai_errors, persisted_ai["failed_attempts"] + persisted_ai["blocked_without_request"]
     )
 
     ai_runs_count = cache_misses
@@ -2651,11 +2792,20 @@ def _report_context(
         (scan_id,),
     ).fetchall()
     models_list = [r[0] for r in models_row if r[0]]
-    models_display = ", ".join(sorted(models_list)) if models_list else "AI: disabled"
-    ai_enabled = bool(models_list) and (cache_misses > 0 or cache_hits > 0)
+    try:
+        scan_config = json.loads(scan["config_json"] or "{}")
+    except (TypeError, ValueError):
+        scan_config = {}
+    ai_requested = scan_config.get("ai_analysis_enabled")
+    ai_enabled = bool(ai_requested) or bool(models_list) or inference_attempts > 0 or cache_hits > 0
+    models_display = (
+        ", ".join(sorted(models_list))
+        if models_list
+        else ("Enabled; no successful inference recorded" if ai_enabled else "AI: disabled")
+    )
 
     if ai_enabled and (cache_misses > 0 or inference_attempts > 0 or cache_hits > 0):
-        query_str = f"{cache_misses} model quer{'ies' if cache_misses != 1 else 'y'}"
+        query_str = f"{cache_misses} cache miss{'es' if cache_misses != 1 else ''}"
         if inference_attempts > cache_misses:
             query_str += (
                 f" [{inference_attempts} inference attempts incl. {retried_requests} retries]"
@@ -2668,37 +2818,73 @@ def _report_context(
         evaluation_engines = (
             f"axe-core 4.10.2 + Custom Heuristics + Local AI Analysis ({query_str}{cache_part})"
         )
+    elif ai_enabled:
+        evaluation_engines = (
+            "axe-core 4.10.2 + Custom Heuristics; AI enabled, no inference recorded"
+        )
     else:
         evaluation_engines = (
             "axe-core 4.10.2 + WCAG Semantic Heuristics (Deterministic Suite • AI: disabled)"
         )
 
-    # AI Triage Delta Summary & Resolution Rate
+    # AI triage dispositions are independent of verified source remediation.
     ai_triage_summary = None
     all_findings_rows = conn.execute(
         """
-        SELECT f.status, f.triage_verdict
+        SELECT f.*, (
+            SELECT e.actor FROM finding_lifecycle_events e
+            WHERE e.finding_id = f.id AND e.previous_state IS NOT NULL
+              AND json_extract(e.previous_state, '$.finding_status')
+                  != json_extract(e.current_state, '$.finding_status')
+            ORDER BY e.id DESC LIMIT 1
+        ) AS latest_transition_actor
         FROM findings f
-        JOIN check_results cr ON cr.id = f.check_result_id
-        JOIN pages p ON p.id = cr.page_id
-        WHERE p.scan_id = ?
+        LEFT JOIN check_results cr ON cr.id = f.check_result_id
+        LEFT JOIN pages p ON p.id = cr.page_id
+        LEFT JOIN scan_check_results scr ON scr.id = f.scan_check_result_id
+        WHERE p.scan_id = ? OR scr.scan_id = ?
         """,
-        (scan_id,),
+        (scan_id, scan_id),
     ).fetchall()
+
+    open_states = {"OPEN", "CONFIRMED", "NEEDS_REVIEW"}
+    current_triage = []
+    for row in all_findings_rows:
+        # A verdict alone does not identify its producer. In particular, code
+        # rules also write triage_verdict, and later human decisions take priority.
+        producer = str(row["source"] or "").strip().lower()
+        latest_actor = str(row["latest_transition_actor"] or "").strip().lower()
+        if producer != "ai-triage" or latest_actor not in {"", "ai-triage"}:
+            continue
+        current_triage.append(
+            (get_finding_lifecycle(row)["finding_status"], row["triage_verdict"])
+        )
 
     resolved_fp = sum(
         1
-        for r in all_findings_rows
-        if r["status"] == "LIKELY_FALSE_POSITIVE" or r["triage_verdict"] == "likely_false_positive"
+        for state, verdict in current_triage
+        if state == "FALSE_POSITIVE" and verdict == "likely_false_positive"
     )
-    confirmed = sum(1 for r in all_findings_rows if r["triage_verdict"] == "confirmed")
-    escalated = sum(1 for r in all_findings_rows if r["triage_verdict"] == "needs_human")
+    confirmed = sum(
+        1
+        for state, verdict in current_triage
+        if state in {"OPEN", "CONFIRMED"} and verdict == "confirmed"
+    )
+    escalated = sum(
+        1
+        for state, verdict in current_triage
+        if state in {"OPEN", "NEEDS_REVIEW"} and verdict == "needs_human"
+    )
     total_triaged = resolved_fp + confirmed + escalated
 
     if total_triaged > 0 or ai_runs_count > 0:
         open_after = sum(
-            1 for r in all_findings_rows if r["status"] not in ("LIKELY_FALSE_POSITIVE", "AI_ERROR")
+            1
+            for row in all_findings_rows
+            if get_finding_lifecycle(row)["finding_status"] in open_states
         )
+        # This is a counterfactual disposition count, not a historical scan
+        # snapshot: add back only current false positives attributed to model triage.
         open_before = open_after + resolved_fp
         ai_triage_summary = {
             "total": total_triaged,
@@ -2707,16 +2893,25 @@ def _report_context(
             "escalated": escalated,
             "open_before": open_before,
             "open_after": open_after,
+            "count_basis": "Current canonical findings and recorded AI triage producer",
+            "open_before_basis": (
+                "Current open findings plus current AI false-positive dispositions"
+            ),
+            "resolution_scope": "triage_disposition_only",
+            "source_repairs": 0,
         }
 
-    # Resolution rate = (confirmed + false_positive) / heuristic findings
+    # Compatibility metric: assessment disposition rate, never source repair.
     resolved_count = confirmed + resolved_fp
     if total_triaged > 0:
         resolution_rate = resolved_count / total_triaged
-        resolution_rate_display = f"{resolution_rate * 100:.1f}% ({resolved_count}/{total_triaged})"
+        resolution_rate_display = (
+            f"{resolution_rate * 100:.1f}% ({resolved_count}/{total_triaged}) "
+            "triage dispositions; not source repairs"
+        )
     else:
         resolution_rate = None
-        resolution_rate_display = "n/a (0 heuristic findings)"
+        resolution_rate_display = "n/a (0 current AI-attributed triage dispositions)"
 
     try:
         dec_row = conn.execute(
@@ -2769,6 +2964,15 @@ def _report_context(
         "inference_calls": inference_attempts,
         "total_prompts": cache_lookups,
         "ai_errors": total_ai_errors,
+        "failed_attempts": persisted_ai["failed_attempts"],
+        "blocked_without_request": persisted_ai["blocked_without_request"],
+        "suggestions_generated": (
+            timings.get("ai_suggestions_generated") if timings else None
+        ),
+        "suggestions_displayed": (
+            timings.get("ai_suggestions_displayed") if timings else None
+        ),
+        "timeout_count": persisted_ai["timeout_count"],
         "models_used": models_display,
         "summed_model_latency_seconds": round(
             float(ai_profile_row["model_latency_seconds"] or 0), 3
@@ -2815,6 +3019,7 @@ def _report_context(
     ):
         embedded_profile.pop(report_stage, None)
     scan_metrics = {
+        "runtime_scope": "Audit before report export; final total is in performance_profile.json",
         "runtime_seconds": runtime_seconds,
         "runtime_display": runtime_display,
         "profile": embedded_profile,
@@ -2836,7 +3041,9 @@ def _report_context(
         "successful_responses": successful_responses,
         "retried_requests": retried_requests,
         "errors": total_ai_errors,
-        "timeout_records": int(ai_profile_row["timeout_records"] or 0),
+        "failed_attempts": persisted_ai["failed_attempts"],
+        "blocked_without_request": persisted_ai["blocked_without_request"],
+        "timeout_records": persisted_ai["timeout_count"],
         "model_latency_seconds": round(float(ai_profile_row["model_latency_seconds"] or 0), 3),
         "wall_clock_inference_seconds": (
             round(wall_clock_inference_seconds, 3)
@@ -2925,6 +3132,9 @@ def _report_context(
         (scan_id,),
     ).fetchall()
     document_audits = []
+    from ..checks.pdf_checker import load_pdf_stage_counts
+
+    document_stage_counts = load_pdf_stage_counts(conn, scan_id)
     for r in doc_rows:
         dd = _row_dict(r)
         raw_res: dict[str, Any] = {}
@@ -2932,14 +3142,19 @@ def _report_context(
             with contextlib.suppress(Exception):
                 raw_res = json.loads(dd["raw_details"])
         summary = raw_res.get("summary", {})
+        dd["download_status"] = summary.get("fetch_status", "LEGACY_UNRECORDED")
+        dd["parse_status"] = summary.get("parse_status", "LEGACY_UNRECORDED")
+        dd["accessibility_status"] = summary.get("accessibility_status", "PARTIALLY_TESTED")
 
         # Handle documents that could not be downloaded/fetched
         is_fetch_failed = (
-            summary.get("status") == "NOT_TESTED"
-            or (dd.get("file_size_bytes") or 0) == 0
+            summary.get("fetch_status") == "FAILED"
+            or (summary.get("status") == "NOT_TESTED" and not summary.get("fetch_status"))
+            or int(dd.get("file_size_bytes") or 0) == 0
             or "could not fetch" in str(summary.get("error") or "").lower()
         )
-        if is_fetch_failed:
+        parse_failed = summary.get("parse_status") == "FAILED"
+        if is_fetch_failed or parse_failed:
             fetch_err = summary.get("error") or "could not fetch document"
             clean_doc_url = sanitize_url(dd.get("url") or summary.get("url"))
             raw_file_name = (
@@ -2961,7 +3176,7 @@ def _report_context(
             dd["page_url"] = sanitize_url(host_page)
             dd["audit_outcome"] = "NOT_TESTED"
             dd["issues_list"] = [fetch_err]
-            dd["content_type"] = "Not fetched"
+            dd["content_type"] = "Parsing failed" if parse_failed else "Not fetched"
             dd["forms_display"] = "N/A"
             dd["bookmarks_display"] = "N/A"
             dd["is_tagged"] = False
@@ -3125,7 +3340,7 @@ def _report_context(
         "pages_evaluated": page_set.sampled_count,
         "pages_discovered": page_set.discovered_count,
         "pages_skipped_template": page_set.inherited_count,
-        "page_set_summary": page_set.summary_label,
+        "page_set_summary": crawl_scope_label,
         "opaque_or_blank_count": page_set.opaque_count,
         "criteria_not_tested_count": criterion_metrics.get("not_tested_count", 0),
         "criteria_not_tested_list": criteria_not_tested_list,
@@ -3275,6 +3490,7 @@ def _report_context(
         "crawl_coverage": crawl_coverage,
         "template_clusters": template_clusters,
         "document_audits": document_audits,
+        "document_stage_counts": document_stage_counts,
         "evaluation_engines": evaluation_engines,
         "ai_runs_count": ai_runs_count,
         "ai_triage_summary": ai_triage_summary,
@@ -3306,6 +3522,25 @@ def _report_context(
         "findings_appendix_path": findings_appendix_path,
         "likely_false_positives": likely_false_positives or [],
         "manual_reviews": manual_reviews or [],
+        "manual_observations": manual_observations,
+        "crawl_ledger": crawl_ledger,
+        "resolved_findings": resolved_findings,
+        "lifecycle_counts": {
+            dimension: dict(
+                Counter(
+                    get_finding_lifecycle(row)[dimension]
+                    for row in conn.execute(
+                        "SELECT f.* FROM findings f "
+                        "LEFT JOIN check_results cr ON cr.id=f.check_result_id "
+                        "LEFT JOIN pages p ON p.id=cr.page_id "
+                        "LEFT JOIN scan_check_results scr ON scr.id=f.scan_check_result_id "
+                        "WHERE p.scan_id=? OR scr.scan_id=?",
+                        (scan_id, scan_id),
+                    )
+                )
+            )
+            for dimension in ("finding_status", "remediation_status", "verification_status")
+        },
         "accounting": {
             "criterion_count": len(matrix),
             "criterion_outcomes": dict(outcome_counts),
@@ -3349,7 +3584,7 @@ def render_report_html(
 def _render_report_context(context: Mapping[str, Any]) -> str:
     """Render the shared canonical report model to HTML."""
     template = _template_environment().get_template("report.html")
-    rendered = template.render(**context)
+    rendered = template.render(**_sanitize_secrets_in_obj(context))
     if _BANNED_WORDS.search(re.sub(r"<[^>]+>", " ", html.unescape(rendered))):
         raise ValueError("Report contains prohibited compliance wording.")
 
@@ -3425,13 +3660,16 @@ def export_pdf(html_content: str, output_path: str | Path) -> Path:
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:
-            page = browser.new_page()
+            page = browser.new_page(java_script_enabled=False, service_workers="block")
+            page.route("**/*", lambda route: route.abort())
             page.set_default_timeout(120000)
             page.set_content(html_content, wait_until="load", timeout=120000)
             page.pdf(
                 path=str(path),
                 format="A4",
                 print_background=True,
+                tagged=True,
+                outline=True,
                 margin={"top": "16mm", "right": "14mm", "bottom": "16mm", "left": "14mm"},
             )
         finally:
@@ -3510,6 +3748,10 @@ def build_report(
         timings=timings,
         scope_profile=scope_profile,
     )
+    # Export files are published only after the audit and required renders succeed.
+    # The database receives its final completed status after these writes return.
+    if context["scan"].get("status") in {"running", "pending"}:
+        context["scan"]["status"] = "completed"
     html_started = perf_counter()
     rendered = _render_report_context(context)
     if timing_sink is not None:
@@ -3534,8 +3776,9 @@ def build_report(
         export_jira_csv(clean_context.get("findings", []), jira_sidecar)
         if timing_sink is not None:
             timing_sink.report_json_seconds = perf_counter() - json_started
-    except Exception as exc:
-        LOGGER.warning("Failed exporting secondary report formats: %s", exc)
+    except Exception:
+        LOGGER.exception("Failed exporting required secondary report formats")
+        raise
 
     if output_docx is not None:
         export_docx(rendered, output_docx)

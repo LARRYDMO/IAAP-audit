@@ -285,9 +285,9 @@ def test_matrix_ai_dismissed_criteria_set_to_review_never_pass():
     conn.execute(
         "INSERT INTO findings ("
         "id, check_result_id, public_id, fingerprint, title, rule_id, "
-        "wcag_criterion, status, triage_verdict"
+        "wcag_criterion, status, triage_verdict, finding_status"
         ") VALUES (20, 10, 'F-20', 'fp-20', 'Link name issue', 'link-button-clarity', "
-        "'2.4.4', 'LIKELY_FALSE_POSITIVE', 'likely_false_positive')"
+        "'2.4.4', 'LIKELY_FALSE_POSITIVE', 'likely_false_positive', 'FALSE_POSITIVE')"
     )
 
     # Also add 1.4.1 check result with NOT_APPLICABLE

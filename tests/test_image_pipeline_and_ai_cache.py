@@ -39,8 +39,8 @@ def _create_sample_png(
     return base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-def test_image_cache_key_uses_stable_task_context_not_model_or_page_text() -> None:
-    """Image-purpose cache identity remains stable across models and page locations."""
+def test_image_cache_key_preserves_semantically_distinct_context() -> None:
+    """Identical pixels with different surrounding text require separate assessment."""
     context_a = compute_image_context_hash(
         alt_text="Neo Group logo",
         aria_label="",
@@ -53,7 +53,7 @@ def test_image_cache_key_uses_stable_task_context_not_model_or_page_text() -> No
         link_parent="Home|content",
         surrounding_text="page two surrounding text",
     )
-    assert context_a == context_b
+    assert context_a != context_b
     key_a = compute_image_cache_key(
         model="qwen2.5vl:7b",
         prompt_version="image-purpose-v1",
@@ -68,7 +68,7 @@ def test_image_cache_key_uses_stable_task_context_not_model_or_page_text() -> No
         context_hash=context_b,
         task_type="image-purpose",
     )
-    assert key_a == key_b
+    assert key_a != key_b
 
 
 def test_image_resizing_and_phash():
@@ -198,11 +198,13 @@ def test_cache_deduplication_and_run2_cache_hits(tmp_path):
     # RUN 1: Classify all 17 logos
     classify_review_queue_images(db_conn, scan_id, mock_caller)
 
-    # The 17 identical logos must result in only 1 model query, 16 cache hits
+    # One model query supports 16 explicitly counted grouped reuses, without cache lookups.
     assert mock_caller.calls_made == 1
-    assert mock_caller.cache_hits == 16
+    assert mock_caller.cache_hits == 0
+    assert mock_caller.grouped_reuse_count == 16
     assert mock_caller.cache_misses == 1
-    assert mock_caller.cache_hit_ratio >= 0.90  # 16 / 17 = 94.1%
+    assert mock_caller.cache_lookups == 1
+    assert mock_caller.cache_hit_ratio == 0.0
 
     # RUN 2: Re-run on a second scan with the same database
     cur.execute(
@@ -249,8 +251,8 @@ def test_cache_deduplication_and_run2_cache_hits(tmp_path):
     assert caller_run2.cache_hit_ratio == 1.0
 
 
-def test_confidence_calibration_no_verdict_shows_1_00(tmp_path):
-    """Calibrate support: agreement => MEDIUM, model alone => LOW. No verdict ever shows 1.00."""
+def test_missing_confidence_is_preserved_separately_from_support(tmp_path):
+    """Context agreement can raise support without inventing a numeric model score."""
     db_conn = init_db(tmp_path / "calib_test.db")
     caller = AICallWrapper(conn=db_conn)
     caller.model = "qwen2.5vl:7b"
@@ -280,8 +282,8 @@ def test_confidence_calibration_no_verdict_shows_1_00(tmp_path):
     )
     assert dec1.classification == "informative"
     assert dec1.support_level == "LOW"
-    assert dec1.confidence < 1.0
-    assert dec1.confidence == 0.50
+    assert dec1.confidence is None
+    assert dec1.model_reported_confidence is None
 
     # Case 2: Agreement with deterministic presentational semantics
     caller.set_custom_caller(
@@ -303,8 +305,8 @@ def test_confidence_calibration_no_verdict_shows_1_00(tmp_path):
     )
     assert dec2.classification == "decorative"
     assert dec2.support_level == "MEDIUM"
-    assert dec2.confidence < 1.0
-    assert dec2.confidence == 0.75
+    assert dec2.confidence is None
+    assert dec2.model_reported_confidence is None
 
     # Case 3: Verify report rendered output never displays 1.00
     cur = db_conn.cursor()
@@ -402,7 +404,7 @@ def test_real_verdicts_with_pixels_for_logos_and_mandalas(tmp_path):
     assert logo_res.classification == "informative"
     assert logo_res.suggested_alt == "Company Logo"
     assert logo_res.uses_visible_evidence is True
-    assert logo_res.confidence < 1.0
+    assert logo_res.confidence is None
 
     # Mandala test
     mandala_pixels = _create_sample_png(300, 300, (180, 120, 60))
@@ -426,7 +428,7 @@ def test_real_verdicts_with_pixels_for_logos_and_mandalas(tmp_path):
     assert mandala_res.classification == "decorative"
     assert mandala_res.suggested_alt is None
     assert mandala_res.uses_visible_evidence is True
-    assert mandala_res.confidence < 1.0
+    assert mandala_res.confidence is None
 
 
 def test_multi_method_real_pixel_capture_and_phash():
@@ -566,7 +568,8 @@ def test_logo_alt_check_captures_pixels_and_receives_ai_verdict(tmp_path):
     assert up_det["ai_classification"] == "informative"
     assert up_det["suggested_alt"] == "Arvesta Logo"
     assert up_det["requires_human_accept"] is True
-    assert up_det["confidence"] < 1.0
+    assert up_det["confidence"] is None
+    assert up_det["model_reported_confidence"] is None
 
 
 def test_images_of_text_capture_and_countable_report_summary(tmp_path):
@@ -681,9 +684,9 @@ def test_ai_cache_only_stores_valid_schema_verdicts_never_errors_or_failures(tmp
         cache_key_override="good-cache-key-1",
     )
     assert res2.data.verdict == "informative"
-    assert "good-cache-key-1" in caller._memory_cache
+    assert res2.input_hash in caller._memory_cache
     row_good = conn.execute(
-        "SELECT decision_json FROM ai_decision_cache WHERE cache_key = 'good-cache-key-1'"
+        "SELECT decision_json FROM ai_decision_cache WHERE cache_key = ?", (res2.input_hash,)
     ).fetchone()
     assert row_good is not None
     assert "informative" in row_good[0]
@@ -709,8 +712,8 @@ def test_resize_1296_and_non_blank_detection():
     assert is_crop_non_blank(trans_b64) is False
 
 
-def test_prompt_version_bumped_to_v3():
-    """IMAGE_TRIAGE_PROMPT_VERSION must be image-triage-v3.0 to isolate cache from older runs."""
+def test_prompt_version_bumped_to_v4():
+    """Context-grounded image assessments must be isolated from earlier cached responses."""
     from a11y_audit.ai.decorative import IMAGE_TRIAGE_PROMPT_VERSION
 
-    assert IMAGE_TRIAGE_PROMPT_VERSION == "image-triage-v3.0"
+    assert IMAGE_TRIAGE_PROMPT_VERSION == "image-triage-v4.0"

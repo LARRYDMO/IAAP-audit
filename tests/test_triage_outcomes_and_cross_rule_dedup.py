@@ -48,6 +48,7 @@ def test_no_fail_criterion_without_open_issue(tmp_path: Path) -> None:
         wcag_criterion="1.4.1",
         selector="a.nav-link",
         status="LIKELY_FALSE_POSITIVE",
+        finding_status="FALSE_POSITIVE",
         priority="P4",
         severity="LOW",
         affected_urls='["https://example.test"]',
@@ -118,6 +119,7 @@ def test_dismissed_finding_does_not_pass_criterion_with_unresolved_check(tmp_pat
         wcag_criterion="1.4.1",
         selector=".status",
         status="LIKELY_FALSE_POSITIVE",
+        finding_status="FALSE_POSITIVE",
         affected_urls='["https://example.test"]',
     )
     add_check_result(
@@ -377,6 +379,7 @@ def test_false_positive_report_rendering_all_six_fields(tmp_path: Path) -> None:
         wcag_criterion="2.1.2",
         selector="button.dropdown-toggle",
         status="LIKELY_FALSE_POSITIVE",
+        finding_status="FALSE_POSITIVE",
         priority="P4",
         severity="LOW",
         affected_urls='["https://example.test"]',

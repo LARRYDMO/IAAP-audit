@@ -1,0 +1,348 @@
+{
+  "crawl_seconds": 18.37,
+  "browser_init_seconds": 0.75,
+  "axe_core_seconds": 1.83,
+  "custom_heuristics_seconds": 17.26,
+  "evidence_capture_seconds": 2.64,
+  "ai_init_seconds": 0.0,
+  "ai_inference_seconds": 84.07,
+  "aggregation_dedup_seconds": 2.32,
+  "recommendation_seconds": 86.41,
+  "report_generation_seconds": 12.24,
+  "report_html_seconds": 0.88,
+  "report_pdf_seconds": 10.12,
+  "report_json_seconds": 0.88,
+  "database_commit_seconds": 4.53,
+  "page_navigation_seconds": 9.4,
+  "screenshot_seconds": 1.8,
+  "total_seconds": 160.79,
+  "ai_call_count": 2,
+  "ai_cache_lookups": 10,
+  "ai_cache_hits": 0,
+  "ai_cache_misses": 10,
+  "ai_requests_sent": 2,
+  "ai_successful_responses": 2,
+  "ai_total_prompts": 10,
+  "ai_timeouts": 0,
+  "ai_retries": 0,
+  "ai_failures": 8,
+  "ai_model_latency_seconds": 82.61,
+  "ai_suggestions_generated": 0,
+  "ai_suggestions_displayed": 0,
+  "page_durations": [
+    {
+      "page_url": "https://www.neo.group/",
+      "page_id": 1,
+      "navigation_seconds": 9.397,
+      "total_seconds": 33.605
+    }
+  ],
+  "operation_durations": [
+    {
+      "stage": "crawler",
+      "operation": "browser_context_startup",
+      "page_url": "",
+      "seconds": 1.1615
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/",
+      "seconds": 8.4583
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.8474
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "https://www.neo.group/",
+      "seconds": 6.3111
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "https://www.neo.group/",
+      "seconds": 1.0003
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://www.neo.group/",
+      "seconds": 9.2844
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "https://www.neo.group/",
+      "seconds": 1.8265
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0296
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.045
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "https://www.neo.group/",
+      "seconds": 5.2716
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0334
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.3136
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0044
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0045
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0049
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0068
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0063
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.072
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0104
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0094
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.1852
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0069
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "https://www.neo.group/",
+      "seconds": 1.3517
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.3864
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0093
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "https://www.neo.group/",
+      "seconds": 8.3968
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0128
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.1856
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.7148
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.1851
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0046
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0068
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "https://www.neo.group/",
+      "seconds": 0.0035
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "https://www.neo.group/",
+      "seconds": 2.6397
+    }
+  ],
+  "ai_request_telemetry": [
+    {
+      "task_name": "triage_finding",
+      "model": "qwen2.5vl:7b",
+      "prompt_version": "triage-v3",
+      "latency_seconds": 2.169,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "qwen2.5vl:7b",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.001,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "qwen2.5vl:7b",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "qwen2.5vl:7b",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "qwen2.5vl:7b",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "qwen2.5vl:7b",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "qwen2.5vl:7b",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "classify_image_purpose",
+      "model": "qwen2.5vl:7b",
+      "prompt_version": "image-triage-v4.0",
+      "latency_seconds": 0.0,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "AI_ERROR",
+      "request_sent": false
+    },
+    {
+      "task_name": "recommendation",
+      "model": "qwen2.5:7b",
+      "prompt_version": "remediation-v2",
+      "latency_seconds": 47.253,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "COMPLETED",
+      "request_sent": true
+    },
+    {
+      "task_name": "recommendation",
+      "model": "qwen2.5:7b",
+      "prompt_version": "remediation-v2",
+      "latency_seconds": 33.184,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "COMPLETED",
+      "request_sent": true
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+scope: derived draft profile with 5 journey(s)
+crawl: discovering authorized same-domain pages
+crawl: discovered 1 page(s) in 22.37s
+page 1/1: evidence and checks
+documents: auditing linked and embedded PDF documents across all discovered pages
+browser: released before AI pass
+ai: skipped (deterministic mode active)
+scope: mapping findings and components to user journeys
+recommend: generating finding recommendations
+recommend 1/2: A11Y-dfd6475a1d
+recommend 2/2: A11Y-ef788b5351
+issues: written G:\Larry\IAAP-audit\output\engineering-upgrade-2026-11-11\release-deterministic\logs\scan_1\issues_and_fixes.json and G:\Larry\IAAP-audit\output\engineering-upgrade-2026-11-11\release-deterministic\logs\scan_1\issues_and_fixes.csv
+report: rendering PDF
+report: written G:\Larry\IAAP-audit\output\engineering-upgrade-2026-11-11\release-deterministic\report.pdf in 8.79s
+timings: total=72.52s (crawl=22.37s, axe=1.89s, heuristics=16.21s, ai=0.00s/0 call(s), report=8.79s)
+{
+  "checks": {
+    "completed": true,
+    "one_inspected_page": true,
+    "criteria_reconcile": true,
+    "images_reconcile": true,
+    "no_ai_requests": true,
+    "exports_exist": true,
+    "source_unchanged": true
+  },
+  "outcomes": {
+    "NEEDS_REVIEW": 7,
+    "NOT_TESTED": 10,
+    "PASS": 31,
+    "FAIL": 2,
+    "NOT_APPLICABLE": 5
+  }
+}

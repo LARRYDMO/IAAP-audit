@@ -17,6 +17,101 @@ from ..db import repo
 LOGGER = logging.getLogger(__name__)
 
 
+class TargetCaptureUnavailable(RuntimeError):
+    """A rendered crop cannot currently be attributed to the intended target."""
+
+    def __init__(self, assessment: dict[str, Any]) -> None:
+        self.assessment = assessment
+        super().__init__(str(assessment.get("reason") or "Target visibility could not be verified"))
+
+
+def require_unique_target(locator: Any) -> None:
+    """Require one target before attributing live context or pixels to a finding."""
+    try:
+        count = locator.count()
+    except Exception:
+        count = None
+    if type(count) is int and count == 1:
+        return
+    known_count = count if type(count) is int else None
+    reason_code = (
+        "ambiguous_selector" if known_count is not None and known_count > 1
+        else "selector_not_found" if known_count == 0
+        else "selector_resolution_unavailable"
+    )
+    raise TargetCaptureUnavailable({
+        "usable": False, "status": "unavailable", "method": "selector_uniqueness",
+        "selector_match_count": known_count, "reason_code": reason_code,
+        "reason": (
+            f"Selector matched {known_count} elements; exactly one target is required"
+            if known_count is not None else "Selector match count could not be verified"
+        ),
+    })
+
+
+def assess_target_capture(locator: Any) -> dict[str, Any]:
+    """Conservatively qualify the target's bounds and sampled paint hit targets."""
+    try:
+        require_unique_target(locator)
+    except TargetCaptureUnavailable as exc:
+        return exc.assessment
+    try:
+        assessment = locator.evaluate(
+            """(el) => {
+                const r = el.getBoundingClientRect();
+                const result = {
+                    usable: false, method: 'sampled_hit_test',
+                    bounds: {x:r.x, y:r.y, width:r.width, height:r.height},
+                    limitation: 'Sampled hit-testing does not prove every pixel is unobstructed.'
+                };
+                let node = el;
+                while (node && node.nodeType === 1) {
+                    const s = getComputedStyle(node);
+                    if (s.display === 'none' || s.visibility !== 'visible' ||
+                        Number(s.opacity) === 0 || node.hidden) {
+                        return {...result, reason:'Target or ancestor is not visibly rendered'};
+                    }
+                    node = node.parentElement;
+                }
+                if (!el.isConnected || r.width <= 0 || r.height <= 0) {
+                    return {...result, reason:'Target has no connected rendered bounds'};
+                }
+                if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 ||
+                    r.bottom > innerHeight + 1) {
+                    return {...result, reason:'Target bounds are clipped or outside the viewport'};
+                }
+                let blocked = 0;
+                const blockers = new Set();
+                for (const fy of [0.2, 0.5, 0.8]) {
+                    for (const fx of [0.2, 0.5, 0.8]) {
+                        const top = document.elementFromPoint(r.left+r.width*fx, r.top+r.height*fy);
+                        if (!top || (top !== el && !el.contains(top))) {
+                            blocked++;
+                            if (top) blockers.add(top.tagName.toLowerCase());
+                        }
+                    }
+                }
+                return {...result, usable:blocked===0, samples:9, blocked_samples:blocked,
+                    blockers:[...blockers], reason:blocked ?
+                    'Target is obstructed or cannot be attributed by sampled hit-testing' :
+                    'Target is visible at all sampled hit-test points'};
+            }"""
+        )
+        if isinstance(assessment, dict) and isinstance(assessment.get("usable"), bool):
+            return assessment
+    except Exception:
+        pass
+    return {"usable": False, "method": "sampled_hit_test",
+            "reason": "Target visibility assessment was unavailable"}
+
+
+def require_target_capture(locator: Any) -> dict[str, Any]:
+    assessment = assess_target_capture(locator)
+    if not assessment["usable"]:
+        raise TargetCaptureUnavailable(assessment)
+    return assessment
+
+
 def _is_valid_nonblank_png(path: Path) -> bool:
     """Verify that file exists on disk, is a non-empty, valid PNG, and not blank."""
     if not path.is_file():
@@ -150,14 +245,12 @@ def capture_page(
             finding_id=finding_id,
         )
         if selector:
-            locator = None
             try:
-                locator = page.locator(selector).first
-            except Exception:
-                locator = None
-
-            try:
-                if locator is not None and locator.is_visible(timeout=1000):
+                locator = page.locator(selector)
+                # Keep the locator strict: a later duplicate must never silently
+                # redirect the screenshot to whichever node happens to be first.
+                require_unique_target(locator)
+                if locator.is_visible(timeout=1000):
                     # 1. Scrolled into view
                     with contextlib.suppress(Exception):
                         locator.scroll_into_view_if_needed(timeout=2000)
@@ -199,7 +292,9 @@ def capture_page(
                             }"""
                         )
                         try:
+                            require_target_capture(target_locator)
                             elem_bytes = target_locator.screenshot(timeout=5000)
+                            require_target_capture(target_locator)
                             # Assert bounding box is captured inside the image
                             try:
                                 with Image.open(io.BytesIO(elem_bytes)) as im:
@@ -307,6 +402,11 @@ def capture_page(
                         page_id,
                         selector,
                     )
+            except TargetCaptureUnavailable as exc:
+                repo.add_evidence(
+                    conn, evidence_type="element_capture_unavailable", finding_id=finding_id,
+                    page_id=page_id, content=json.dumps(exc.assessment),
+                )
             except Exception as exc:  # Playwright errors vary by browser/version.
                 LOGGER.warning(
                     "Skipping element screenshot page_id=%s selector=%s error=%s",

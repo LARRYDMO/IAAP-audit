@@ -5,7 +5,121 @@ unattended. It describes changes to the tool, not repairs to client websites.
 Run-specific finding inventories are exported separately under
 `<output-dir>/logs/scan_<id>/`.
 
-## Changes in this update
+## Accuracy upgrade — 2026-11-11 to 2026-11-12
+
+Implementation details and file paths are recorded in
+[`docs/ACCURACY_UPGRADE_2026-11-11.md`](docs/ACCURACY_UPGRADE_2026-11-11.md).
+Validation artifacts are in `output/engineering-upgrade-2026-11-11/`.
+
+| ID | Identified issue | Repair |
+| --- | --- | --- |
+| ACC-01 | Preview metadata could appear as verified source repair. | Canonical independent states, explicit implementation references, fresh retest guards and append-only transitions shared by reports/logs. |
+| ACC-02 | Accessible-name rules disagreed about labels, ID references, SVG and native controls. | Shared DOM/Chromium AX name computation and precise diagnostics. |
+| ACC-03 | Child images were judged without a named interactive parent. | Parent-context classification and common missing-control-name root cause. |
+| ACC-04 | Link distinction ignored descendant decoration and keyboard cues. | Inspect rendered descendants, typography and hover/focus context; uncertain cues remain reviewable. |
+| ACC-05 | Any style change could imply visible focus; near-total overlap could be called entirely hidden. | Pre-focus comparison, related-node/pseudo cues, bounded screenshot pairs, explicit uncertainty and complete-coverage geometry. |
+| ACC-06 | Contrast rounded thresholds or assumed colors and missed ancestor effects/direct text. | Unrounded thresholds, actual opaque-background evidence, opacity/filter/blend review, disabled-control exemptions and configurable suggestion margin. |
+| ACC-07 | Grouping lost occurrence/evidence detail and merged incompatible mechanisms or states. | Exact observation records, conservative root-cause identity, full evidence unions and measured counts. |
+| ACC-08 | Privacy redaction collapsed query-distinct host pages. | Preserve actual page IDs/resource identities separately from safe display URLs. |
+| ACC-09 | Intermediate PDF consolidation could remove audit history. | Same-scan/state guards, evidence/history transfer, source snapshots and actionable old-ID redirects. |
+| ACC-10 | Image totals omitted items without pixel analysis. | Six-state item ledger with attempts, failures, locations and reconciled denominator; semantic success separate from pixel availability. |
+| ACC-11 | PDF transport followed unchecked redirects and could read unbounded bodies. | Per-hop authorization/SSRF checks, bounded streaming, cookie-aware requests and distinct download/parse/check stages. |
+| ACC-12 | HTTP errors/discovery loads/skips were ambiguously counted. | Final URL disposition ledger derived from actual completed checks; failures/skips have explicit reasons. |
+| ACC-13 | AI availability, reuse, request attempts and failures were confused. | Cached preflight, shared budgets, sequential residency, context-sensitive cache, typed failures and reconciled telemetry. |
+| ACC-14 | Human confirmation could be hidden or counted as dismissed by stale AI metadata. | Canonical lifecycle wins over advisory triage in findings, coverage and disposition summaries; code/human decisions do not inflate model resolution. |
+| ACC-15 | Unparsed PDFs could fabricate metadata failures/execution; presentation filtering could hide findings. | Parse-gated document coverage and retained findings with evidence-quality warnings. |
+| ACC-16 | Nested JSON, input values, authorization headers or internal paths could leak through secondary exports. | Shared recursive public-data boundary for main reports, issue logs and sidecars, with synthetic leak regressions. |
+| ACC-17 | Logo/skip-link wording or an informative-image classification could automatically settle an unrelated adequacy/focus judgment. | Remove keyword dismissal shortcuts; assess existing alt text against actual image/context evidence; preserve measured keyboard/focus results. |
+| ACC-18 | Missing or certainty-marker AI scores were replaced with invented confidence values. | Preserve bounded model-reported scores separately; unavailable/uncalibrated scores cannot drive dismissal; invalid scales/types retry and fail with real attempt telemetry. |
+| ACC-19 | A native dropdown's complete option list could be reported as its visible label, producing incorrect 2.5.3 advice. | Separate rendered labels/action text from native values and options; keep visual hiding distinct from accessibility-tree hiding. |
+| ACC-20 | CSS-visible elements could produce screenshots containing a covering overlay rather than target pixels. | Qualify target crops with bounds and sampled hit-testing; preserve explicit obstruction failures instead of presenting unrelated pixels as target proof. |
+| ACC-21 | Blocked calls diluted model latency; partial timing records could fabricate request totals; displayed suggestions were blank. | Derive missing counters and sent-request latency from actual persisted attempts, separate blocked requests, and display recorded suggestion counts. |
+| ACC-22 | Focus review guidance implied a 3:1 AA requirement and inert review buttons printed in PDFs. | Describe 2.4.7 visibility accurately, label 2.4.13 as AAA advisory, and hide inactive print controls. |
+| ACC-23 | Journey membership and discovery-loaded pages could be mistaken for the complete inspected/candidate denominator. | Label journey matches separately and use the full final URL ledger for inspection scope. |
+| ACC-24 | Embedded-PDF probing and direct image retrieval still bypassed bounded, validated resource transport. | Route those legacy paths through per-hop checks, byte/time limits and file-type validation while preserving local image/screenshot fallbacks. |
+| ACC-25 | Non-unique selectors could attach the first element's context or pixels to a different observation. | Require exactly one target before/after capture and reject ambiguous AI context; retain original failure/evidence with the explicit match count and reason. |
+| ACC-26 | Jira CSV fields did not share issue-log formula neutralization, and the writer contained unreachable duplicate code. | Share CSV cell protection and privacy redaction, preserve canonical values, and remove the unreachable block. |
+| ACC-27 | AI evidence packets retained legacy select naming and alpha-blind contrast, contradicting measured checks. | Share DOM/AX names, qualify actual backgrounds and compositing, distinguish text/background from link/surrounding-text contrast, and retain uncertainty rather than invented ratios. |
+| ACC-28 | Form-label remediation treated an invisible aria-label as complete visible instructions. | Require visible associated labels/instructions in both recommendation paths; retain the existing control instead of inventing a replacement input. |
+| ACC-29 | A model-proposed dropdown replacement could omit choices, required attributes or event handlers. | Validate against authoritative source and fall back to preserving rule guidance; incomplete source excerpts never become complete replacement markup. |
+| ACC-30 | Raw packet HTML truncation could cut a quoted attribute and appear to be complete replacement markup. | Preserve complete tag boundaries and quoted attributes, and explicitly mark shortened evidence excerpts as non-replacement markup. |
+| ACC-31 | URL redaction removed `mailto:` and `tel:`, creating CSS selectors that did not match the recorded link. | Preserve these safe opaque schemes while removing query/fragment details; offline browser tests verify the exact target and keep preview success separate from source repair. |
+| ACC-32 | Cross-page review scope counted a placeholder as one page; reproduction text and unavailable crop evidence could mislead readers. | Use recorded page/reference identities, explicit unknown scope and actual comparison URLs; print capture-qualified obstruction reasons beside the card. Reproduction guidance uses measured ratios and preserves uncertainty instead of inventing a 1.08 ratio or asserting an unconfirmed focus failure. |
+
+No golden datasets, expected finding labels or human-review declarations were
+changed. Compatibility tests were updated where their old assertions encoded
+the corrected preview/source, cache/reuse or document/reference confusion.
+
+### Accuracy-upgrade validation history
+
+Failed and superseded runs remain under
+`output/engineering-upgrade-2026-11-11/`; they are not final acceptance proof.
+
+| Run | Actual pytest result | Interpretation |
+| --- | --- | --- |
+| Original baseline | 563 passed, 0 failed, 8 skipped; 432.03s | Functional baseline before this upgrade. Repository lint also found 110 generated-output errors; product-source lint was clean. |
+| Initial integration | 723 passed, 12 failed, 8 skipped; 609.73s | Exposed real focus/evidence/state defects and obsolete contract assumptions, corrected in subsequent changes. |
+| Pre-final integration | 761 passed, 3 failed, 8 skipped; 553.49s | Confidence, mock and schema failures were corrected. Source changed during execution, so this run cannot validate a frozen revision. |
+| Pre-presentation pipeline | 844 passed, 2 failed, 8 skipped; 635.88s | Two obsolete wording assertions: discovery loads versus inspected URLs, and cache misses versus provider requests. Count assertions were retained; both corrected assertions passed their focused rerun. |
+| Final frozen-source pipeline | **877 passed, 0 failed, 8 skipped; 838.12s** | All 885 collected cases accounted for; zero errors. Ruff, official W3C source validation, dependency compatibility, compilation and patch checks passed. |
+
+Additional failed attempts are preserved: a live run failed when source was
+edited during execution and imported mixed module versions; an initial smoke
+wrapper incorrectly selected full mode and therefore failed its zero-AI
+assertion; and synthetic Ollama checks rejected an initial schema mismatch and
+an invalid confidence scale. Fresh isolated runs replaced those attempts.
+The initial dependency check used unavailable `pip` inside a uv environment;
+the supported `uv pip check --python` command passed subsequently.
+
+An artifact check initially demanded replacement HTML even when the tool
+safely withheld incomplete dropdown markup. The corrected check accepts either
+a complete, option-preserving replacement or empty replacement code with
+explicit manual guidance. The failed check and its correction remain recorded.
+
+### Final verification — 2026-11-12
+
+- Net test coverage increased by **314 cases**. The 318 new exact test keys
+  include four semantic renames. Exact final JUnit reconciliation confirms
+  **205 browser integration cases passed**, two optional browser cases skipped,
+  and all **134 new browser regressions passed**. These are contract regressions,
+  not a measured real-world precision/recall score.
+- The eight skips require absent optional artifacts: historical scans 7, 53 and
+  278; two Scan 84 HTML cases; two Neo Group reference-register cases; and one
+  legacy fresh-PDF fixture path. The newly generated release PDF was checked
+  separately. Exact test names and reasons are retained in
+  [`validation-results.json`](output/engineering-upgrade-2026-11-11/validation-results.json).
+- Both isolated release runs' 85 Python/template hashes match the final
+  pipeline snapshot. The full pipeline's source hash guard passed; no golden,
+  fixture or expected-data files changed.
+- Fresh deterministic mode completed with exit zero in 73.73s wrapper time,
+  72.52s scan-profile time and **zero AI requests**. All seven scan checks and
+  six additional export checks passed.
+- The fresh ten-page Neo Group run completed with exit zero: 568.01s audit
+  before export, 700.04s profile total and 705.67s wrapper time. It started with
+  an empty AI cache. The run overlapped pytest on the same laptop, so these are
+  diagnostic timings, not a paired benchmark or speed claim.
+- Live accounting reconciles: 47 URL records (10 INSPECTED, 37 SKIPPED); 55
+  criteria (32 PASS, 4 FAIL, 9 REVIEW, 9 N/A, 1 NOT_TESTED); five root issues,
+  16 occurrences and 19 grouped review tasks. All five findings remain
+  NOT_VERIFIED; no website source repair is claimed.
+- All 168 image items reconcile: 88 CAPTURED, 2 FAILED, 66 NOT_APPLICABLE,
+  5 SKIPPED, 0 TIMEOUT and 7 UNSUPPORTED. No PDFs were discovered in this
+  bounded live scope; local document regressions supply document-path proof.
+- Ollama sent four real requests: three schema-valid responses and one timeout.
+  Another 116 outcomes were blocked without sending a request under the
+  configured AI budget. The separate text/vision transport smoke also passed.
+  These tests do not measure model classification accuracy.
+- All 28 live artifact checks passed. The 31-page PDF has text on every page,
+  tags and an outline; those properties do not prove PDF/UA conformance.
+  Public exports preserve corrected selector identity and explicit capture
+  limitations. Preview success remains separate from source verification.
+
+Current evidence: [release report](output/engineering-upgrade-2026-11-11/live-neo-release/report.pdf),
+[artifact reconciliation](output/engineering-upgrade-2026-11-11/live-artifact-qa.json),
+[complete validation history](output/engineering-upgrade-2026-11-11/validation-history.json)
+and [accuracy dossier](docs/ACCURACY_UPGRADE_2026-11-11.md).
+
+## Previous reliability update — 2026-11-09
 
 | ID | Identified issue | Change | Validation |
 | --- | --- | --- | --- |

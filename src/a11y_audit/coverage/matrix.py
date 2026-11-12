@@ -127,24 +127,34 @@ def build_matrix(
     n_fetched = compute_pdf_document_counts(fetched_docs)["document_count"]
     m_failed_fetch = len(failed_fetch_docs)
 
-    doc_has_title_fail = any(
-        not d["has_title"] or not d["display_doc_title"] for d in fetched_docs
-    )
-    doc_has_lang_fail = any(
-        not d["catalog_lang"] or not d["lang_match"] for d in fetched_docs
-    )
+    def parsed_document(document: sqlite3.Row) -> bool:
+        try:
+            summary = json.loads(document["raw_details"] or "{}").get("summary", {})
+        except (ValueError, TypeError, AttributeError):
+            return False
+        return summary.get("parse_status") not in {"FAILED", "NOT_TESTED"} and (
+            summary.get("status") != "NOT_TESTED"
+        )
+
+    parsed_docs = [document for document in fetched_docs if parsed_document(document)]
+    n_parsed = compute_pdf_document_counts(parsed_docs)["document_count"]
+
+    doc_has_title_fail = any(not d["has_title"] or not d["display_doc_title"] for d in parsed_docs)
+    doc_has_lang_fail = any(not d["catalog_lang"] or not d["lang_match"] for d in parsed_docs)
     doc_has_lang_review = any(
         "pdf-embedded-lang-parts" in (d["raw_details"] or "")
         or (d["detected_lang"] in ("hi", "mr") and d["catalog_lang"] == "en")
         or not d["detected_lang"]
-        for d in fetched_docs
+        for d in parsed_docs
     )
-    doc_has_tag_fail = any(not d["is_tagged"] for d in fetched_docs)
-    doc_has_form_fail = any(d["forms_have_tooltips"] == 0 for d in fetched_docs)
+    doc_has_tag_fail = any(not d["is_tagged"] for d in parsed_docs)
+    doc_has_form_fail = any(d["forms_have_tooltips"] == 0 for d in parsed_docs)
 
     for row in conn.execute(
         """
-        SELECT f.wcag_criterion, f.status, f.severity, f.triage_verdict,
+        SELECT f.wcag_criterion, COALESCE(NULLIF(f.finding_status,''), f.status) AS status,
+               f.severity, CASE WHEN f.finding_status IS NULL OR f.finding_status = ''
+                               THEN f.triage_verdict ELSE NULL END AS triage_verdict,
                COALESCE(cr.result, scr.result, 'FAIL') AS check_result_state
         FROM findings f
         LEFT JOIN check_results cr ON f.check_result_id = cr.id
@@ -160,7 +170,10 @@ def build_matrix(
             findings_by_criterion.setdefault(crit, []).append(dict(row))
             status_val = str(row["status"] or "").upper()
             verdict_val = str(row["triage_verdict"] or "").lower()
-            if status_val == "LIKELY_FALSE_POSITIVE" or verdict_val == "likely_false_positive":
+            if (
+                status_val in {"FALSE_POSITIVE", "LIKELY_FALSE_POSITIVE"}
+                or verdict_val == "likely_false_positive"
+            ):
                 dismissed_findings_by_criterion.add(crit)
 
     for crit, f_list in findings_by_criterion.items():
@@ -168,13 +181,13 @@ def build_matrix(
             1
             for f in f_list
             if str(f.get("status") or "").upper()
-            not in ("LIKELY_FALSE_POSITIVE", "AI_ERROR", "RESOLVED")
+            not in ("FALSE_POSITIVE", "LIKELY_FALSE_POSITIVE", "AI_ERROR", "RESOLVED")
             and str(f.get("triage_verdict") or "").lower() != "likely_false_positive"
         )
         fp_cnt = sum(
             1
             for f in f_list
-            if str(f.get("status") or "").upper() == "LIKELY_FALSE_POSITIVE"
+            if str(f.get("status") or "").upper() in {"FALSE_POSITIVE", "LIKELY_FALSE_POSITIVE"}
             or str(f.get("triage_verdict") or "").lower() == "likely_false_positive"
         )
         if fp_cnt > 0 and open_cnt == 0:
@@ -223,7 +236,11 @@ def build_matrix(
         ]
         # Separate capability, execution status, audit outcome, and manual review need
         default_auto = criterion.get("automation", "MANUAL_REVIEW")
-        if default_auto == "AUTOMATED" and not criterion.get("vision_required"):
+        if (
+            default_auto == "AUTOMATED"
+            and not criterion.get("vision_required")
+            and criterion_id in AUTOMATED_ALLOWLIST
+        ):
             capability = "AUTOMATED"
         elif default_auto == "MANUAL_REVIEW" and not configured:
             capability = "MANUAL"
@@ -248,10 +265,10 @@ def build_matrix(
 
         # Keep the machine-readable count numeric, while exposing document coverage separately.
         doc_eval_criteria = {"1.1.1", "1.3.1", "2.4.2", "3.1.1", "3.1.2", "4.1.2"}
-        pages_executed = n_ok + n_fetched if criterion_id in doc_eval_criteria else n_ok
+        pages_executed = n_ok + n_parsed if criterion_id in doc_eval_criteria else n_ok
         pages_executed_display = (
-            f"{n_ok} pages + {n_fetched} documents"
-            if criterion_id in doc_eval_criteria and n_fetched
+            f"{n_ok} pages + {n_parsed} parsed documents"
+            if criterion_id in doc_eval_criteria and n_parsed
             else str(pages_executed)
         )
 
@@ -260,7 +277,7 @@ def build_matrix(
             f
             for f in findings_by_criterion.get(criterion_id, [])
             if str(f.get("status") or "").upper()
-            not in ("LIKELY_FALSE_POSITIVE", "AI_ERROR", "RESOLVED")
+            not in ("FALSE_POSITIVE", "LIKELY_FALSE_POSITIVE", "AI_ERROR", "RESOLVED")
             and str(f.get("triage_verdict") or "").lower() != "likely_false_positive"
         ]
         has_review_finding = any(
@@ -280,7 +297,7 @@ def build_matrix(
         has_review_check_result = "NEEDS_REVIEW" in results or "INCONCLUSIVE" in results
 
         # Document evaluation roll-up for 2.4.2, 3.1.1, 3.1.2, 1.3.1, 4.1.2
-        if n_fetched > 0:
+        if n_parsed > 0:
             if (
                 (criterion_id == "2.4.2" and doc_has_title_fail)
                 or (criterion_id == "3.1.1" and doc_has_lang_fail)
@@ -376,7 +393,7 @@ def build_matrix(
                 or (json.loads(r["detail"] or "{}").get("inputCount", 0) > 0)
                 for r in rows
             )
-            if has_form_controls and pages_executed >= 1:
+            if has_form_controls and "PASS" in results and pages_executed >= 1:
                 audit_outcome = "PASS"
                 execution_status = "EXECUTED"
                 manual_review_needed = "OPTIONAL" if capability == "AUTOMATED" else "YES"
@@ -620,8 +637,19 @@ def build_matrix(
                 "level": criterion["level"],
                 "principle": criterion["principle"],
                 "capability": capability,
+                "implemented": bool(configured),
+                "capability_limitations": (
+                    "Automated checks cover selected signals; manual review remains required."
+                    if capability == "PARTIAL"
+                    else "No implemented automated test; manual assessment required."
+                    if capability == "MANUAL"
+                    else "Validated automated scope only."
+                ),
                 "execution_status": execution_status,
                 "audit_outcome": audit_outcome,
+                "outcome": {"NEEDS_REVIEW": "REVIEW", "NOT_APPLICABLE": "N/A"}.get(
+                    audit_outcome, audit_outcome
+                ),
                 "pages_executed": pages_executed,
                 "pages_executed_display": pages_executed_display,
                 "manual_review_needed": manual_review_needed,

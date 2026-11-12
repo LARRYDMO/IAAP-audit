@@ -17,6 +17,7 @@ import sqlite3
 from typing import Any
 
 from ._common import persist_result
+from .accessible_name import evaluate_with_names, inspect_link_interaction_cues, name_evidence
 from .rules import (
     ALT_TEXT_QUALITY,
     COLOR_ALONE,
@@ -186,7 +187,8 @@ def check_alt_text_quality(
     page_id: int | None = None,
 ) -> list[dict[str, Any]]:
     """Deterministically check alternative text quality and decorative status (WCAG 1.1.1)."""
-    elements: list[dict[str, Any]] = page.evaluate(
+    elements: list[dict[str, Any]] = evaluate_with_names(
+        page,
         """() => {
           const results = [];
           const images = [...document.querySelectorAll("img")];
@@ -195,6 +197,7 @@ def check_alt_text_quality(
             const hasAlt = img.hasAttribute("alt");
             const altRaw = img.getAttribute("alt") || "";
             const alt = altRaw.trim();
+            const nameInfo = a11yName(img);
             const ariaLabel = (img.getAttribute("aria-label") || "").trim();
             const ariaLabelledBy = img.getAttribute("aria-labelledby");
             let labelledByText = "";
@@ -207,36 +210,17 @@ def check_alt_text_quality(
               labelledByText = parts.join(" ");
             }
             const role = (img.getAttribute("role") || "").toLowerCase();
-            const ariaHidden = img.getAttribute("aria-hidden") === "true";
             const width = img.naturalWidth || img.width || 0;
             const height = img.naturalHeight || img.height || 0;
-            const style = window.getComputedStyle(img);
-            const isHidden = ariaHidden ||
-                             img.hasAttribute("hidden") ||
-                             style.display === "none" ||
-                             style.visibility === "hidden" ||
-                             parseFloat(style.opacity || "1") === 0;
+            const isHidden = a11yHidden(img);
             const isAutoDecorative = isHidden;
             const isDecorative = role === "presentation" || role === "none" || isAutoDecorative;
             const parent = img.closest("a, button, [role='button'], [role='link']");
             const parentHasOtherText = parent
               ? (parent.innerText || parent.textContent || "").trim().length > 0
               : false;
-            let parentAccessibleName = "";
-            if (parent) {
-              parentAccessibleName = (
-                parent.getAttribute("aria-label") ||
-                (parent.getAttribute("aria-labelledby")
-                  ? parent.getAttribute("aria-labelledby").split(/\\s+/)
-                    .map(id => document.getElementById(id)?.innerText || "")
-                    .join(" ")
-                  : "") ||
-                parent.getAttribute("title") ||
-                parent.innerText ||
-                parent.textContent ||
-                ""
-              ).trim().slice(0, 160);
-            }
+            const parentNameInfo = parent ? a11yName(parent) : null;
+            const parentAccessibleName = parentNameInfo?.name || "";
             const contextContainer = img.closest(
               "header, nav, main, section, article, figure, aside, footer, form"
             );
@@ -280,12 +264,19 @@ def check_alt_text_quality(
               || (parent ? parent.tagName.toLowerCase() : "div")
             );
             img.setAttribute("data-a11y-image-index", String(i));
-            const selector = img.id
+            const uniqueId = img.id &&
+              document.querySelectorAll('#' + CSS.escape(img.id)).length === 1;
+            const selector = uniqueId
               ? `#${CSS.escape(img.id)}`
               : `img[data-a11y-image-index="${i}"]`;
             const src = img.getAttribute("src") || "";
             results.push({
               selector,
+              nameInfo,
+              accessibleName: nameInfo.name,
+              parentNameInfo,
+              parentSelector: parent ? a11ySelector(parent) : "",
+              parentHtml: parent?.outerHTML || "",
               hasAlt,
               alt,
               altRaw,
@@ -338,6 +329,7 @@ def check_alt_text_quality(
         html = el["html"]
         is_decorative = el.get("isDecorative", False)
         image_evidence = {
+            **name_evidence(el),
             "image_url": el.get("src", ""),
             "alt": el.get("altRaw", alt),
             "dimensions": {"width": el.get("width"), "height": el.get("height")},
@@ -347,11 +339,20 @@ def check_alt_text_quality(
             "parent_accessible_name": el.get("parentAccessibleName", ""),
             "parent_tag": el.get("parentTag", ""),
             "parent_href": el.get("parentHref", ""),
+            "interactive_parent_selector": el.get("parentSelector", ""),
+            "interactive_parent_html": el.get("parentHtml", ""),
             "component_purpose": el.get("componentPurpose", ""),
         }
 
         # 1. Missing alt attribute entirely without aria override
-        if not has_alt and not aria_label and not labelled_by and not is_decorative:
+        named_by_aria = (
+            el.get("nameInfo", {}).get("method") in {"aria-label", "aria-labelledby"}
+            and bool(el.get("accessibleName"))
+        )
+        if (
+            not has_alt and not aria_label and not labelled_by
+            and not named_by_aria and not is_decorative
+        ):
             failures += 1
             results.append(
                 persist_result(
@@ -383,7 +384,7 @@ def check_alt_text_quality(
             )
             continue
 
-        effective_alt = aria_label or labelled_by or alt
+        effective_alt = el.get("accessibleName", labelled_by or aria_label or alt)
         from ..decision.quality_gate import is_decorative_punctuation_or_index
 
         # Decorative punctuation/separator alt text (e.g. alt='/') is treated as decorative
@@ -451,6 +452,10 @@ def check_alt_text_quality(
 
         # 3. Empty alt text
         if not effective_alt:
+            if el.get("isInsideControl") and el.get("parentAccessibleName"):
+                # The child may be redundant/decorative when its control is named.
+                # Its empty alternative does not make that control unnamed.
+                continue
             if el["isInsideControl"] and not el["parentHasOtherText"]:
                 failures += 1
                 results.append(
@@ -473,6 +478,8 @@ def check_alt_text_quality(
                                 "Descriptive alt text or aria-label for interactive control"
                             ),
                             "html": html,
+                            "root_cause_mechanism": "missing_control_name",
+                            "root_cause_selector": el.get("parentSelector") or selector,
                             **image_evidence,
                             "reproduction_steps": (
                                 f"1. Inspect '{selector}'.\n"
@@ -765,14 +772,20 @@ def check_link_button_clarity(
     page_id: int | None = None,
 ) -> list[dict[str, Any]]:
     """Deterministically check contextual clarity of links and buttons (WCAG 2.4.4)."""
-    controls: list[dict[str, Any]] = page.evaluate(
+    controls: list[dict[str, Any]] = evaluate_with_names(
+        page,
         """() => {
           const results = [];
           const items = [
-            ...document.querySelectorAll("a[href], button, [role='button'], [role='link']")
+            ...document.querySelectorAll(
+              "a[href], button, [role='button'], [role='link'], input[type='button'], " +
+              "input[type='submit'], input[type='reset'], input[type='image']"
+            )
           ];
           for (let i = 0; i < items.length; i++) {
             const el = items[i];
+            const nameInfo = a11yName(el);
+            if (nameInfo.hidden) continue;
             const ariaLabel = (el.getAttribute("aria-label") || "").trim();
             const ariaLabelledBy = el.getAttribute("aria-labelledby");
             let labelledByText = "";
@@ -789,14 +802,21 @@ def check_link_button_clarity(
             const title = (el.getAttribute("title") || "").trim();
             const imgEl = el.querySelector("img");
             const imgAlt = imgEl ? (imgEl.getAttribute("alt") || "").trim() : "";
-            const accessibleName = labelledByText || ariaLabel || innerText || imgAlt || title;
+            const accessibleName = nameInfo.name;
             const tag = el.tagName.toLowerCase();
             const parent = el.closest("p, li, dd, article, section, td, th");
             const parentText = parent ? (parent.innerText || "").replace(/\\s+/g, ' ').trim() : "";
-            const selector = el.id ? `#${CSS.escape(el.id)}` : `${tag}:nth-of-type(${i + 1})`;
+            const selector = a11ySelector(el);
             results.push({
               selector,
               tag,
+              role: el.getAttribute('role') || '',
+              href: el.getAttribute('href') || '',
+              nameInfo,
+              parentText,
+              nestedInteractive: !!el.querySelector(
+                'a[href], button, input, select, textarea, [role="button"], [role="link"]'
+              ),
               accessibleName,
               hasAriaLabel: !!ariaLabel,
               hasAriaLabelledBy: !!labelledByText,
@@ -826,6 +846,7 @@ def check_link_button_clarity(
         name = item["accessibleName"].strip()
         selector = item["selector"]
         html = item["html"]
+        evidence = name_evidence(item)
 
         # Ignore purely visual separator glyphs or punctuation delimiters (e.g. '/', '.', '•', '>')
         from ..decision.quality_gate import is_decorative_punctuation_or_index
@@ -853,6 +874,10 @@ def check_link_button_clarity(
                     dom_snippet=html,
                     detail={
                         "title": f"{control_type} has empty accessible name",
+                        **evidence,
+                        "name_category": "missing_accessible_name",
+                        "root_cause_mechanism": "missing_control_name",
+                        "root_cause_selector": selector,
                         "description": (
                             f"The {item['tag']} element has no accessible name from inner text, "
                             "aria-label, aria-labelledby, or title attribute."
@@ -872,7 +897,8 @@ def check_link_button_clarity(
             continue
 
         # 2. Generic / ambiguous wording
-        if _GENERIC_LINK_PATTERNS.match(name):
+        is_button = item.get("tag") in {"button", "input"} or item.get("role") == "button"
+        if _GENERIC_LINK_PATTERNS.match(name) and not is_button:
             has_context = (
                 item.get("parentTextLength", 0) > 30
                 or len(item.get("parentText", "")) > 30
@@ -893,6 +919,8 @@ def check_link_button_clarity(
                     criterion="2.4.4",
                     dom_snippet=html,
                     detail={
+                        **evidence,
+                        "name_category": "generic_with_context" if has_context else "generic_name",
                         "title": (
                             "Ambiguous generic link or button text requires review"
                             if has_context
@@ -923,6 +951,29 @@ def check_link_button_clarity(
             )
             continue
 
+        if item.get("nestedInteractive") or item.get("nameInfo", {}).get("problems"):
+            reviews += 1
+            results.append(
+                persist_result(
+                    conn, page_id, rule_id=LINK_BUTTON_CLARITY,
+                    result="NEEDS_REVIEW", selector=selector, criterion="2.4.4",
+                    dom_snippet=html,
+                    detail={
+                        **evidence,
+                        "title": "Named control has structure or name-reference diagnostics",
+                        "description": (
+                            "A name was observed, but nested controls or unresolved name "
+                            "references need review. Name presence does not establish purpose."
+                        ),
+                        "name_category": (
+                            "nested_interactive" if item.get("nestedInteractive")
+                            else "name_reference_diagnostic"
+                        ),
+                        "html": html,
+                    },
+                )
+            )
+
     if failures == 0 and reviews == 0:
         results.append(
             persist_result(
@@ -939,6 +990,22 @@ def check_link_button_clarity(
                         "WCAG 2.4.4 link-purpose conformance; destination clarity still "
                         "requires contextual review."
                     ),
+                    "name_observations": [
+                        {
+                            "selector": item["selector"],
+                            **name_evidence(item),
+                            "name_category": (
+                                "named_without_visible_text"
+                                if not item.get("nameInfo", {}).get("visibleText")
+                                else "named_with_visible_text"
+                            ),
+                            "same_name_count": sum(
+                                other.get("accessibleName") == item.get("accessibleName")
+                                for other in controls
+                            ),
+                        }
+                        for item in controls
+                    ],
                 },
             )
         )
@@ -1561,41 +1628,33 @@ def check_label_in_name(
     page_id: int | None = None,
 ) -> list[dict[str, Any]]:
     """Check that visible text is contained in accessible name (WCAG 2.5.3)."""
-    elements: list[dict[str, Any]] = page.evaluate(
+    elements: list[dict[str, Any]] = evaluate_with_names(
+        page,
         """() => {
           const results = [];
           const controls = [
             ...document.querySelectorAll(
-              "button, a[href], input[type='button'], input[type='submit']"
+              "button, a[href], input:not([type='hidden']), select, textarea, " +
+              "[role='button'], [role='link'], [role='textbox'], [role='combobox']"
             )
           ];
           for (let i = 0; i < controls.length; i++) {
             const el = controls[i];
-            const ariaLabel = (el.getAttribute("aria-label") || "").trim();
-            const ariaLabelledBy = el.getAttribute("aria-labelledby");
-            let labelledByText = "";
-            if (ariaLabelledBy) {
-              const ids = ariaLabelledBy.split(/\\s+/);
-              const parts = ids.map(id => {
-                const ref = document.getElementById(id);
-                return ref ? (ref.innerText || "").trim() : "";
-              }).filter(Boolean);
-              labelledByText = parts.join(" ");
-            }
-            const isInput = el.tagName.toLowerCase() === 'input';
-            let visibleText = (el.innerText || (isInput ? el.value : "") || "").trim();
-            if (!visibleText && el.id) {
-              const lab = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
-              if (lab) visibleText = (lab.innerText || "").trim();
-            }
-            const accessibleName = labelledByText || ariaLabel || visibleText;
-            if (accessibleName && visibleText) {
+            const nameInfo = a11yName(el);
+            if (nameInfo.hidden) continue;
+            // The shared rendered label deliberately excludes a select's options,
+            // editable values, and visually hidden naming text. None of those
+            // establish the visible label that speech users say under 2.5.3.
+            const visibleText = nameInfo.visibleLabel || nameInfo.visibleText;
+            const accessibleName = nameInfo.name;
+            if (visibleText) {
               const tag = el.tagName.toLowerCase();
-              const selector = el.id ? `#${CSS.escape(el.id)}` : `${tag}:nth-of-type(${i + 1})`;
+              const selector = a11ySelector(el);
               results.push({
                 selector,
                 visibleText,
                 accessibleName,
+                nameInfo,
                 html: el.outerHTML,
               });
             }
@@ -1647,6 +1706,7 @@ def check_label_in_name(
                     dom_snippet=html,
                     detail={
                         "title": "Visible label text missing from accessible name",
+                        **name_evidence(el),
                         "description": (
                             f"The visible label '{el['visibleText']}' is not in "
                             f"the accessible name '{el['accessibleName']}'. Voice control users "
@@ -2079,7 +2139,8 @@ def check_color_alone(
     page_id: int | None = None,
 ) -> list[dict[str, Any]]:
     """Check inline links in text blocks for non-color distinction (WCAG 1.4.1)."""
-    links: list[dict[str, Any]] = page.evaluate(
+    links: list[dict[str, Any]] = evaluate_with_names(
+        page,
         """() => {
           const results = [];
           const textLinks = [
@@ -2101,13 +2162,14 @@ def check_color_alone(
             const isNav = !!link.closest(navSel);
             const isFooter = !!link.closest(footerSel);
             const isCard = !!link.closest(cardSel);
-            if (isNav || isFooter || isCard) {
+            if (isNav || isFooter || isCard || a11yHidden(link)) {
               continue;
             }
 
             const text = (link.innerText || "").trim();
             if (!text) continue;
             const style = window.getComputedStyle(link);
+            const rendered = a11yLinkCue(link);
             const parent = link.parentElement;
             const parentStyle = parent ? window.getComputedStyle(parent) : null;
             const textDecor = style.textDecorationLine || style.textDecoration || "";
@@ -2118,10 +2180,12 @@ def check_color_alone(
             const hasOutline = style.outlineStyle && style.outlineStyle !== "none" &&
                               style.outlineWidth && style.outlineWidth !== "0px";
             const fontWeightDiff = !!(parentStyle && style.fontWeight !== parentStyle.fontWeight);
-            const linkColor = style.color;
+            const linkColor = rendered.renderedColors.length === 1
+              ? rendered.renderedColors[0] : '';
             const parentColor = parentStyle ? parentStyle.color : "";
-            const selector = link.id ? `#${CSS.escape(link.id)}` : `a:nth-of-type(${i + 1})`;
+            const selector = a11ySelector(link);
             results.push({
+              ...rendered,
               selector,
               text: text.slice(0, 60),
               hasUnderline,
@@ -2211,12 +2275,35 @@ def check_color_alone(
     failures = 0
     reviews = 0
     for link in links:
+        if link.get("hasPartialRenderedCue"):
+            reviews += 1
+            results.append(persist_result(
+                conn, page_id, rule_id=COLOR_ALONE, result="NEEDS_REVIEW",
+                selector=link["selector"], criterion="1.4.1", dom_snippet=link["html"],
+                detail={
+                    "title": "Inline link has a non-color cue on part of its text",
+                    "description": (
+                        "Rendered descendant styling distinguishes part of the link. "
+                        "Review whether the link is identifiable in context; partial styling "
+                        "alone does not establish either compliance or failure."
+                    ),
+                    "rendered_link_evidence": link,
+                    "html": link["html"],
+                },
+            ))
+            continue
+        if "hasRenderedCue" in link:
+            if link["hasRenderedCue"]:
+                continue
+            link.update(inspect_link_interaction_cues(page, link["selector"]))
         has_underline = link.get("hasUnderline", False)
         has_border = link.get("hasBorder", False)
         has_outline = link.get("hasOutline", False)
         font_weight_diff = link.get("fontWeightDiff", False)
 
-        if has_underline or has_border or has_outline or font_weight_diff:
+        if "hasRenderedCue" not in link and (
+            has_underline or has_border or has_outline or font_weight_diff
+        ):
             continue
 
         selector = link["selector"]
@@ -2240,7 +2327,8 @@ def check_color_alone(
                         "title": "Link indistinguishable from surrounding text",
                         "description": (
                             f"The link '{link['text']}' has no underline and the exact same color "
-                            f"({link_color}) as the surrounding text. Invisible to users."
+                            f"({link_color}) as the surrounding text. No persistent non-color "
+                            "distinction was observed."
                         ),
                         "observed_condition": f"No underline; color {link_color} matches text",
                         "expected_condition": "Underline or 3:1 contrast with surrounding text",
@@ -2288,6 +2376,8 @@ def check_color_alone(
                     )
                 )
             else:
+                if link.get("hoverHasNonColorCue") and link.get("focusHasNonColorCue"):
+                    continue
                 reviews += 1
                 results.append(
                     persist_result(
@@ -2299,6 +2389,7 @@ def check_color_alone(
                         criterion="1.4.1",
                         dom_snippet=html,
                         detail={
+                            "rendered_link_evidence": link,
                             "title": "Inline link meets 3:1 contrast but lacks underline",
                             "description": (
                                 f"Link '{link['text']}' has {ratio:.1f}:1 contrast "

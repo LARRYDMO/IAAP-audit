@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class AppConfig(BaseModel):
@@ -15,6 +15,10 @@ class AppConfig(BaseModel):
     model: str = "qwen2.5:7b"
     vision_model: str | None = None
     ollama_timeout_seconds: float = 60.0
+    ollama_cold_start_timeout_seconds: float = Field(default=180.0, gt=0)
+    ai_model_preflight: bool = True
+    ai_max_inference_calls: int = Field(default=250, ge=0)
+    ai_budget_seconds: float | None = Field(default=300.0, gt=0)
     ollama_seed: int = 42
     max_concurrent_pages: int = 4
     per_page_budget_seconds: float = 60.0
@@ -39,6 +43,7 @@ class AppConfig(BaseModel):
     redact_evidence: bool = True
     scope_file: str | None = None
     scope_only: bool = False
+    contrast_safety_margin: float = Field(default=0.5, ge=0, le=18)
 
 
 _AI_TRUE = frozenset({"1", "true", "yes", "on"})

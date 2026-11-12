@@ -8,6 +8,9 @@ from a11y_audit.evidence.capture import capture_page
 
 
 class _HiddenLocator:
+    def count(self) -> int:
+        return 1
+
     @property
     def first(self) -> "_HiddenLocator":
         return self

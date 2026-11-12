@@ -88,6 +88,7 @@ class EvidencePacket(BaseModel):
     surrounding_text: str = ""
     computed: ComputedProperties = Field(default_factory=ComputedProperties)
     screenshot_crop_b64: str | None = None
+    screenshot_capture: dict[str, Any] = Field(default_factory=dict)
 
 
 class TriageResult(BaseModel):
@@ -102,6 +103,74 @@ class TriageResult(BaseModel):
     suggested_severity: Literal["critical", "high", "medium", "low"] | None = None
     source: str | None = None
     model_name: str | None = None
+    model_reported_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    assessment: dict[str, Any] | None = None
+
+
+class TriageAssessment(BaseModel):
+    """Evidence-grounded advisory assessment, independent of detector status."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    verdict: Literal[
+        "CONFIRMED", "LIKELY_CONFIRMED", "LIKELY_FALSE_POSITIVE", "FALSE_POSITIVE",
+        "INSUFFICIENT_EVIDENCE", "NEEDS_MANUAL_REVIEW",
+    ]
+    confidence: float | None = Field(ge=0.0, le=1.0)
+    reasoning: str = Field(min_length=1)
+    evidence_used: list[str]
+    false_positive_reason: str | None = None
+    root_cause: str | None = None
+    remediation: str | None = None
+    manual_review_required: bool
+    wcag_relevance: str
+
+    @model_validator(mode="before")
+    @classmethod
+    def adapt_legacy(cls, data: Any) -> Any:
+        """Read old stored/model triage without treating absent evidence as proof."""
+        if isinstance(data, dict) and data.get("verdict") in {
+            "confirmed", "likely_false_positive", "needs_human"
+        }:
+            verdict = {
+                "confirmed": "CONFIRMED", "likely_false_positive": "LIKELY_FALSE_POSITIVE",
+                "needs_human": "NEEDS_MANUAL_REVIEW",
+            }[data["verdict"]]
+            return {
+                "verdict": verdict, "confidence": data.get("confidence"),
+                "reasoning": data.get("reason") or "Legacy advisory assessment.",
+                "evidence_used": data.get("evidence_used") or [],
+                "false_positive_reason": None, "root_cause": None, "remediation": None,
+                "manual_review_required": verdict == "NEEDS_MANUAL_REVIEW",
+                "wcag_relevance": data.get("wcag_relevance") or "Not supplied by legacy model",
+            }
+        return data
+
+    def to_legacy(self, allowed_evidence: set[str]) -> TriageResult:
+        """Ground references and retain the old public/report interface."""
+        grounded = bool(self.evidence_used) and set(self.evidence_used).issubset(allowed_evidence)
+        uncertain = (
+            self.manual_review_required or not grounded
+            or self.verdict in {"INSUFFICIENT_EVIDENCE", "NEEDS_MANUAL_REVIEW"}
+        )
+        verdict = "needs_human" if uncertain else (
+            "likely_false_positive" if self.verdict in {"FALSE_POSITIVE", "LIKELY_FALSE_POSITIVE"}
+            else "confirmed"
+        )
+        return TriageResult(
+            verdict=verdict,
+            confidence=(
+                self.confidence
+                if not uncertain and self.confidence is not None and self.confidence < 1
+                else None
+            ),
+            model_reported_confidence=self.confidence,
+            reason=self.reasoning if grounded else (
+                "Insufficient grounded evidence references. " + self.reasoning
+            ),
+            missing_evidence=None if grounded else "grounded_evidence_references",
+            assessment=self.model_dump(),
+        )
 
 
 class KeyboardToolBugAssessment(BaseModel):
@@ -133,7 +202,7 @@ class ImageAnalysisVerdict(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     verdict: Literal["decorative", "informative", "functional", "contains_text", "unknown"]
-    confidence: float | None = None
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     suggested_alt: str | None = None
     reason: str = Field(default="", min_length=1)
     uses_visible_evidence: bool = True
@@ -166,7 +235,8 @@ class ImagePurposeDecision(BaseModel):
         "contains_text",
         "needs_human",
     ]
-    confidence: float = Field(ge=0.0, le=1.0)
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    model_reported_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     reason: str = Field(min_length=1)
     suggested_alt: str | None = None
     support_level: Literal["MEDIUM", "LOW", "NONE"] = "LOW"

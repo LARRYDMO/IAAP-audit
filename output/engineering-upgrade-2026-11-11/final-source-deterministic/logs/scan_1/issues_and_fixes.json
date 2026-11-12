@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 2,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 61,
+      "NOT_TESTED": 2
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 4
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-dfd6475a1d",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-11T23:44:09.524906+00:00",
+      "scope": "page",
+      "rule_id": "color-contrast",
+      "criterion": "1.4.3",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Elements must meet minimum color contrast ratio thresholds",
+      "description": "Element 'h2.dogood' text (#0d1220) has insufficient contrast ratio of 1.08:1 against background (#000614), failing the required 3.0:1 threshold.",
+      "selector": "h2.dogood",
+      "affected_urls": [
+        "https://www.neo.group/"
+      ],
+      "recommendation": "Update the text color of 'h2.dogood' (matches 1 element on page) from #0d1220 to #4762AF (achieved contrast ratio: 3.5072298493787324:1 vs background #000614, meets or exceeds 3.0:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #0d1220.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "PASS",
+        "verification_status": "VERIFIED",
+        "verified_by_rescan": true,
+        "details": "Browser preview only; website source was not changed. Before: FAIL, After: PASS. Color set to #4762AF. Re-scan verified contrast ratio 3.51:1 meets required 3.0:1 threshold (margin >= 3.0).",
+        "selector": "h2.dogood"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-ef788b5351",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-11T23:44:29.228248+00:00",
+      "scope": "page",
+      "rule_id": "color-alone",
+      "criterion": "1.4.1",
+      "detection_status": "FAIL",
+      "count": 3,
+      "title": "Link indistinguishable from surrounding text",
+      "description": "Inline link 'hello@neo.group' inside a text block lacks an underline or border, relying solely on color to convey interactive state.",
+      "selector": "a[href=\"hello@neo.group\"]",
+      "affected_urls": [
+        "https://www.neo.group/"
+      ],
+      "recommendation": "Add an underline or border to the inline link scoped to 'a[href=\"hello@neo.group\"]' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. The recorded selector matched 0 elements; exactly one is required.",
+        "selector": "a[href=\"hello@neo.group\"]"
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

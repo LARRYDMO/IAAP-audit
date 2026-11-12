@@ -29,6 +29,14 @@ class OllamaHandler(BaseHTTPRequestHandler):
     responses: list[str] = []
     requests: list[dict] = []
 
+    def do_GET(self) -> None:  # noqa: N802
+        body = json.dumps({"models": [{"name": "test-text"}, {"name": "test-vision"}]}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_POST(self) -> None:  # noqa: N802
         length = int(self.headers["Content-Length"])
         payload = json.loads(self.rfile.read(length))
