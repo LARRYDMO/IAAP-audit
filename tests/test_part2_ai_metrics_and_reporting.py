@@ -246,10 +246,12 @@ def test_triage_deduplication_and_model_reporting(test_db: sqlite3.Connection) -
         computed=comp,
     )
     res2 = triage_finding(wrapper, packet2)
-    # Component deduplication caches identical markup across pages.
-    assert wrapper.calls_made == 1
-    assert wrapper.cache_hits == 1
+    # A matching component on a different page still has different evidence.
+    assert wrapper.calls_made == 2
+    assert wrapper.cache_hits == 0
     assert res2.verdict == "likely_false_positive"
+    assert triage_finding(wrapper, packet2).verdict == "likely_false_positive"
+    assert wrapper.calls_made == 2 and wrapper.cache_hits == 1
 
 
 def test_target_size_stable_selectors_and_exceptions() -> None:

@@ -211,16 +211,16 @@ def test_retriage_color_alone_items_reporting(tmp_path):
     assert summary["confirmed_true_positives"] == 0
     assert summary["findings_updated"] == 5
 
-    # Ensure findings were marked likely_false_positive
+    # Context hints remain advisory; recorded failures and quality are retained.
     finding = conn.execute(
         "SELECT status, finding_status, severity, quality_gate_passed, triage_verdict "
         "FROM findings WHERE id = 1"
     ).fetchone()
-    assert finding["status"] == finding["finding_status"] == "FALSE_POSITIVE"
+    assert finding["status"] == finding["finding_status"] == "OPEN"
     assert finding["severity"] == "HIGH"
-    assert finding["quality_gate_passed"] == 0
+    assert finding["quality_gate_passed"] == 1
     assert finding["triage_verdict"] == "likely_false_positive"
-    assert conn.execute("SELECT COUNT(*) FROM finding_lifecycle_events").fetchone()[0] == 5
+    assert conn.execute("SELECT COUNT(*) FROM finding_lifecycle_events").fetchone()[0] == 0
     confirmed = conn.execute("SELECT * FROM findings WHERE id = 6").fetchone()
     assert confirmed["status"] == confirmed["finding_status"] == "CONFIRMED"
     assert confirmed["severity"] == "HIGH"

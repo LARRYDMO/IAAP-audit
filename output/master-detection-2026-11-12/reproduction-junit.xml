@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="22" skipped="0" tests="25" time="9.003" timestamp="2026-11-12T21:16:46.325728+00:00" hostname="Leroy"><testcase classname="tests.test_master_detection_regressions" name="test_review_cap_never_truncates_confirmed_axe_violations[0]" time="1.389"><failure message="assert 0 == 27&#10; +  where 0 = len([])">page = &lt;Page url='about:blank'&gt;
+conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F19A0350&gt;
+review_cap = 0
+
+    @pytest.mark.parametrize("review_cap", [0, 2, 20])
+    def test_review_cap_never_truncates_confirmed_axe_violations(page, conn, review_cap):
+        _html(page, "".join(f'&lt;button id="empty-{i}"&gt;&lt;/button&gt;' for i in range(27)))
+        pid = _page(conn)
+        rows = run_axe(page, conn, pid, incomplete_cap=review_cap)
+        failures = [row for row in rows
+                    if row["rule_id"] == "button-name" and row["result"] == "FAIL"]
+&gt;       assert len(failures) == 27
+E       assert 0 == 27
+E        +  where 0 = len([])
+
+tests\test_master_detection_regressions.py:73: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_review_cap_never_truncates_confirmed_axe_violations[2]" time="0.424"><failure message="AssertionError: assert 2 == 27&#10; +  where 2 = len([{'check_result_id': 1, 'finding_id': 1, 'rule_id': 'button-name', 'result': 'FAIL', ...}, {'check_result_id': 2, 'finding_id': 1, 'rule_id': 'button-name', 'result': 'FAIL', ...}])">page = &lt;Page url='about:blank'&gt;
+conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F19A2250&gt;
+review_cap = 2
+
+    @pytest.mark.parametrize("review_cap", [0, 2, 20])
+    def test_review_cap_never_truncates_confirmed_axe_violations(page, conn, review_cap):
+        _html(page, "".join(f'&lt;button id="empty-{i}"&gt;&lt;/button&gt;' for i in range(27)))
+        pid = _page(conn)
+        rows = run_axe(page, conn, pid, incomplete_cap=review_cap)
+        failures = [row for row in rows
+                    if row["rule_id"] == "button-name" and row["result"] == "FAIL"]
+&gt;       assert len(failures) == 27
+E       AssertionError: assert 2 == 27
+E        +  where 2 = len([{'check_result_id': 1, 'finding_id': 1, 'rule_id': 'button-name', 'result': 'FAIL', ...}, {'check_result_id': 2, 'finding_id': 1, 'rule_id': 'button-name', 'result': 'FAIL', ...}])
+
+tests\test_master_detection_regressions.py:73: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_review_cap_never_truncates_confirmed_axe_violations[20]" time="0.472"><failure message="AssertionError: assert 20 == 27&#10; +  where 20 = len([{'check_result_id': 1, 'finding_id': 1, 'rule_id': 'button-name', 'result': 'FAIL', ...}, {'check_result_id': 2, 'fin... 'result': 'FAIL', ...}, {'check_result_id': 6, 'finding_id': 1, 'rule_id': 'button-name', 'result': 'FAIL', ...}, ...])">page = &lt;Page url='about:blank'&gt;
+conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F1DACA50&gt;
+review_cap = 20
+
+    @pytest.mark.parametrize("review_cap", [0, 2, 20])
+    def test_review_cap_never_truncates_confirmed_axe_violations(page, conn, review_cap):
+        _html(page, "".join(f'&lt;button id="empty-{i}"&gt;&lt;/button&gt;' for i in range(27)))
+        pid = _page(conn)
+        rows = run_axe(page, conn, pid, incomplete_cap=review_cap)
+        failures = [row for row in rows
+                    if row["rule_id"] == "button-name" and row["result"] == "FAIL"]
+&gt;       assert len(failures) == 27
+E       AssertionError: assert 20 == 27
+E        +  where 20 = len([{'check_result_id': 1, 'finding_id': 1, 'rule_id': 'button-name', 'result': 'FAIL', ...}, {'check_result_id': 2, 'fin... 'result': 'FAIL', ...}, {'check_result_id': 6, 'finding_id': 1, 'rule_id': 'button-name', 'result': 'FAIL', ...}, ...])
+
+tests\test_master_detection_regressions.py:73: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_numbered_or_styled_content_does_not_erase_measured_contrast[/01 &lt;span&gt;Delhi office&lt;/span&gt;]" time="0.135"><failure message="assert False&#10; +  where False = all(&lt;generator object test_numbered_or_styled_content_does_not_erase_measured_contrast.&lt;locals&gt;.&lt;genexpr&gt; at 0x00000193F1D2C9E0&gt;)">page = &lt;Page url='about:blank'&gt;
+conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F19A2650&gt;
+text = '/01 &lt;span&gt;Delhi office&lt;/span&gt;'
+
+    @pytest.mark.parametrize("text", ["/01 &lt;span&gt;Delhi office&lt;/span&gt;", "1", "Choose office"])
+    def test_numbered_or_styled_content_does_not_erase_measured_contrast(page, conn, text):
+        _html(page, f'&lt;div id="card" class="radio-card" style="color:#eee"&gt;{text}&lt;/div&gt;')
+        rows = check_contextual_contrast(page, conn, _page(conn))
+        failures = [row for row in rows if row["result"] == "FAIL"]
+        assert failures, "Fixture must establish a measured failure before checking persistence"
+&gt;       assert all(row.get("finding_id", 0) &gt; 0 for row in failures)
+E       assert False
+E        +  where False = all(&lt;generator object test_numbered_or_styled_content_does_not_erase_measured_contrast.&lt;locals&gt;.&lt;genexpr&gt; at 0x00000193F1D2C9E0&gt;)
+
+tests\test_master_detection_regressions.py:85: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_numbered_or_styled_content_does_not_erase_measured_contrast[1]" time="0.145"><failure message="assert False&#10; +  where False = all(&lt;generator object test_numbered_or_styled_content_does_not_erase_measured_contrast.&lt;locals&gt;.&lt;genexpr&gt; at 0x00000193F1D2E180&gt;)">page = &lt;Page url='about:blank'&gt;
+conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F1DACF50&gt;
+text = '1'
+
+    @pytest.mark.parametrize("text", ["/01 &lt;span&gt;Delhi office&lt;/span&gt;", "1", "Choose office"])
+    def test_numbered_or_styled_content_does_not_erase_measured_contrast(page, conn, text):
+        _html(page, f'&lt;div id="card" class="radio-card" style="color:#eee"&gt;{text}&lt;/div&gt;')
+        rows = check_contextual_contrast(page, conn, _page(conn))
+        failures = [row for row in rows if row["result"] == "FAIL"]
+        assert failures, "Fixture must establish a measured failure before checking persistence"
+&gt;       assert all(row.get("finding_id", 0) &gt; 0 for row in failures)
+E       assert False
+E        +  where False = all(&lt;generator object test_numbered_or_styled_content_does_not_erase_measured_contrast.&lt;locals&gt;.&lt;genexpr&gt; at 0x00000193F1D2E180&gt;)
+
+tests\test_master_detection_regressions.py:85: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_numbered_or_styled_content_does_not_erase_measured_contrast[Choose office]" time="0.133"><failure message="assert False&#10; +  where False = all(&lt;generator object test_numbered_or_styled_content_does_not_erase_measured_contrast.&lt;locals&gt;.&lt;genexpr&gt; at 0x00000193F1DB1FC0&gt;)">page = &lt;Page url='about:blank'&gt;
+conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F19A3050&gt;
+text = 'Choose office'
+
+    @pytest.mark.parametrize("text", ["/01 &lt;span&gt;Delhi office&lt;/span&gt;", "1", "Choose office"])
+    def test_numbered_or_styled_content_does_not_erase_measured_contrast(page, conn, text):
+        _html(page, f'&lt;div id="card" class="radio-card" style="color:#eee"&gt;{text}&lt;/div&gt;')
+        rows = check_contextual_contrast(page, conn, _page(conn))
+        failures = [row for row in rows if row["result"] == "FAIL"]
+        assert failures, "Fixture must establish a measured failure before checking persistence"
+&gt;       assert all(row.get("finding_id", 0) &gt; 0 for row in failures)
+E       assert False
+E        +  where False = all(&lt;generator object test_numbered_or_styled_content_does_not_erase_measured_contrast.&lt;locals&gt;.&lt;genexpr&gt; at 0x00000193F1DB1FC0&gt;)
+
+tests\test_master_detection_regressions.py:85: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_nested_axe_target_is_not_replaced_with_outer_element[target0]" time="0.012"><failure message="AssertionError: assert '#frame' == ''&#10;  &#10;  + #frame">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F19A2550&gt;
+target = ['#frame', '#inside']
+
+    @pytest.mark.parametrize("target", [["#frame", "#inside"], [["#host", "#inside"]]])
+    def test_nested_axe_target_is_not_replaced_with_outer_element(conn, target):
+        page = MagicMock()
+        page.evaluate.return_value = {
+            "violations": [{"id": "button-name", "help": "Button needs a name",
+                            "tags": ["wcag412"], "nodes": [
+                                {"target": target, "html": '&lt;button id="inside"&gt;&lt;/button&gt;'}]}],
+            "incomplete": [], "passes": [], "inapplicable": [],
+        }
+        rows = run_axe(page, conn, _page(conn))
+        assert rows and rows[0]["result"] == "FAIL"
+&gt;       assert rows[0]["selector"] == ""
+E       AssertionError: assert '#frame' == ''
+E         
+E         + #frame
+
+tests\test_master_detection_regressions.py:100: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_nested_axe_target_is_not_replaced_with_outer_element[target1]" time="0.011"><failure message="assert &quot;['#host', '#inside']&quot; == ''&#10;  &#10;  + ['#host', '#inside']">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F1DACB50&gt;
+target = [['#host', '#inside']]
+
+    @pytest.mark.parametrize("target", [["#frame", "#inside"], [["#host", "#inside"]]])
+    def test_nested_axe_target_is_not_replaced_with_outer_element(conn, target):
+        page = MagicMock()
+        page.evaluate.return_value = {
+            "violations": [{"id": "button-name", "help": "Button needs a name",
+                            "tags": ["wcag412"], "nodes": [
+                                {"target": target, "html": '&lt;button id="inside"&gt;&lt;/button&gt;'}]}],
+            "incomplete": [], "passes": [], "inapplicable": [],
+        }
+        rows = run_axe(page, conn, _page(conn))
+        assert rows and rows[0]["result"] == "FAIL"
+&gt;       assert rows[0]["selector"] == ""
+E       assert "['#host', '#inside']" == ''
+E         
+E         + ['#host', '#inside']
+
+tests\test_master_detection_regressions.py:100: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_newsletter_name_is_valid_while_unlabelled_neighbour_still_fails[aria-label=&quot;Email address for newsletter&quot;]" time="0.145" /><testcase classname="tests.test_master_detection_regressions" name="test_newsletter_name_is_valid_while_unlabelled_neighbour_still_fails[aria-labelledby=&quot;newsletter-name&quot;]" time="0.176" /><testcase classname="tests.test_master_detection_regressions" name="test_traversal_budget_exhaustion_is_review_not_complete_keyboard_pass" time="3.592"><failure message="AssertionError: assert 'PASS' == 'NEEDS_REVIEW'&#10;  &#10;  - NEEDS_REVIEW&#10;  + PASS">page = &lt;Page url='about:blank'&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000193F1D64620&gt;
+
+    def test_traversal_budget_exhaustion_is_review_not_complete_keyboard_pass(page, monkeypatch):
+        _html(page, "".join(f'&lt;button id="b{i}"&gt;Button {i}&lt;/button&gt;' for i in range(305)))
+        monkeypatch.setattr(keyboard, "_capture_focus_frame", lambda page: None)
+        result = next(r for r in keyboard.check_keyboard(page) if r["rule_id"] == "keyboard-reachable")
+&gt;       assert result["result"] == "NEEDS_REVIEW"
+E       AssertionError: assert 'PASS' == 'NEEDS_REVIEW'
+E         
+E         - NEEDS_REVIEW
+E         + PASS
+
+tests\test_master_detection_regressions.py:126: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail0]" time="0.012"><failure message="Failed: DID NOT RAISE ValueError">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F18E3B50&gt;
+detail = {}
+
+    @pytest.mark.parametrize("detail", [
+        {},
+        {"selector": "#different", "selector_match_count": 1, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 2, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 0, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 1,
+         "validation_scope": "browser_snapshot", "source_applied": False},
+    ])
+    def test_aggregate_wrong_or_preview_pass_cannot_verify_source(conn, detail):
+        fid, pid, sid = _implementation(conn)
+        check = repo.add_check_result(conn, pid, "link-name", "PASS", detail=json.dumps(detail))
+        before = conn.execute("SELECT COUNT(*) FROM finding_lifecycle_events").fetchone()[0]
+&gt;       with pytest.raises(ValueError, match="target|source|preview|unique"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_master_detection_regressions.py:156: Failed</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail1]" time="0.007"><failure message="Failed: DID NOT RAISE ValueError">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F034CB50&gt;
+detail = {'selector': '#different', 'selector_match_count': 1, 'validation_scope': 'live_page'}
+
+    @pytest.mark.parametrize("detail", [
+        {},
+        {"selector": "#different", "selector_match_count": 1, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 2, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 0, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 1,
+         "validation_scope": "browser_snapshot", "source_applied": False},
+    ])
+    def test_aggregate_wrong_or_preview_pass_cannot_verify_source(conn, detail):
+        fid, pid, sid = _implementation(conn)
+        check = repo.add_check_result(conn, pid, "link-name", "PASS", detail=json.dumps(detail))
+        before = conn.execute("SELECT COUNT(*) FROM finding_lifecycle_events").fetchone()[0]
+&gt;       with pytest.raises(ValueError, match="target|source|preview|unique"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_master_detection_regressions.py:156: Failed</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail2]" time="0.009"><failure message="Failed: DID NOT RAISE ValueError">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F19A0350&gt;
+detail = {'selector': '#original', 'selector_match_count': 2, 'validation_scope': 'live_page'}
+
+    @pytest.mark.parametrize("detail", [
+        {},
+        {"selector": "#different", "selector_match_count": 1, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 2, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 0, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 1,
+         "validation_scope": "browser_snapshot", "source_applied": False},
+    ])
+    def test_aggregate_wrong_or_preview_pass_cannot_verify_source(conn, detail):
+        fid, pid, sid = _implementation(conn)
+        check = repo.add_check_result(conn, pid, "link-name", "PASS", detail=json.dumps(detail))
+        before = conn.execute("SELECT COUNT(*) FROM finding_lifecycle_events").fetchone()[0]
+&gt;       with pytest.raises(ValueError, match="target|source|preview|unique"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_master_detection_regressions.py:156: Failed</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail3]" time="0.007"><failure message="Failed: DID NOT RAISE ValueError">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F19A3E50&gt;
+detail = {'selector': '#original', 'selector_match_count': 0, 'validation_scope': 'live_page'}
+
+    @pytest.mark.parametrize("detail", [
+        {},
+        {"selector": "#different", "selector_match_count": 1, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 2, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 0, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 1,
+         "validation_scope": "browser_snapshot", "source_applied": False},
+    ])
+    def test_aggregate_wrong_or_preview_pass_cannot_verify_source(conn, detail):
+        fid, pid, sid = _implementation(conn)
+        check = repo.add_check_result(conn, pid, "link-name", "PASS", detail=json.dumps(detail))
+        before = conn.execute("SELECT COUNT(*) FROM finding_lifecycle_events").fetchone()[0]
+&gt;       with pytest.raises(ValueError, match="target|source|preview|unique"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_master_detection_regressions.py:156: Failed</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail4]" time="0.006"><failure message="Failed: DID NOT RAISE ValueError">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F19A0150&gt;
+detail = {'selector': '#original', 'selector_match_count': 1, 'validation_scope': 'browser_snapshot', 'source_applied': False}
+
+    @pytest.mark.parametrize("detail", [
+        {},
+        {"selector": "#different", "selector_match_count": 1, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 2, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 0, "validation_scope": "live_page"},
+        {"selector": "#original", "selector_match_count": 1,
+         "validation_scope": "browser_snapshot", "source_applied": False},
+    ])
+    def test_aggregate_wrong_or_preview_pass_cannot_verify_source(conn, detail):
+        fid, pid, sid = _implementation(conn)
+        check = repo.add_check_result(conn, pid, "link-name", "PASS", detail=json.dumps(detail))
+        before = conn.execute("SELECT COUNT(*) FROM finding_lifecycle_events").fetchone()[0]
+&gt;       with pytest.raises(ValueError, match="target|source|preview|unique"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\test_master_detection_regressions.py:156: Failed</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_newer_exact_unique_live_target_can_verify_source" time="0.006" /><testcase classname="tests.test_master_detection_regressions" name="test_persisted_cache_accepts_valid_recommendation_containing_error_word" time="0.005"><failure message="assert False is True&#10; +  where False = AICallResult(data=RemediationSuggestion(root_cause='Error message lacks an associated label', recommended_change='Asso...criteria&quot;:[&quot;Verify the visible and programmatic names&quot;]}', cached=False, retried=False, model_reported_confidence=None).cached">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F19A1150&gt;
+
+    def test_persisted_cache_accepts_valid_recommendation_containing_error_word(conn):
+        first = _caller(conn)
+        _ask(first)
+        second = _caller(conn)
+        result = _ask(second)
+&gt;       assert result.cached is True
+E       assert False is True
+E        +  where False = AICallResult(data=RemediationSuggestion(root_cause='Error message lacks an associated label', recommended_change='Asso...criteria":["Verify the visible and programmatic names"]}', cached=False, retried=False, model_reported_confidence=None).cached
+
+tests\test_master_detection_regressions.py:204: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_cache_includes_result_affecting_generation_seed" time="0.005"><failure message="assert '182b998d08f0ba408e592b6c7df79478f40fe7e470cb76f6f940cecc1d08c39f' != '182b998d08f0ba408e592b6c7df79478f40fe7e470cb76f6f940cecc1d08c39f'&#10; +  where '182b998d08f0ba408e592b6c7df79478f40fe7e470cb76f6f940cecc1d08c39f' = AICallResult(data=RemediationSuggestion(root_cause='Error message lacks an associated label', recommended_change='Asso...criteria&quot;:[&quot;Verify the visible and programmatic names&quot;]}', cached=False, retried=False, model_reported_confidence=None).input_hash&#10;[+1 more line; full report in element text]">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F19A1850&gt;
+
+    def test_cache_includes_result_affecting_generation_seed(conn):
+        first, second = _caller(conn, seed=1), _caller(conn, seed=2)
+        a, b = _ask(first), _ask(second)
+&gt;       assert a.input_hash != b.input_hash
+E       assert '182b998d08f0ba408e592b6c7df79478f40fe7e470cb76f6f940cecc1d08c39f' != '182b998d08f0ba408e592b6c7df79478f40fe7e470cb76f6f940cecc1d08c39f'
+E        +  where '182b998d08f0ba408e592b6c7df79478f40fe7e470cb76f6f940cecc1d08c39f' = AICallResult(data=RemediationSuggestion(root_cause='Error message lacks an associated label', recommended_change='Asso...criteria":["Verify the visible and programmatic names"]}', cached=False, retried=False, model_reported_confidence=None).input_hash
+E        +  and   '182b998d08f0ba408e592b6c7df79478f40fe7e470cb76f6f940cecc1d08c39f' = AICallResult(data=RemediationSuggestion(root_cause='Error message lacks an associated label', recommended_change='Asso...criteria":["Verify the visible and programmatic names"]}', cached=False, retried=False, model_reported_confidence=None).input_hash
+
+tests\test_master_detection_regressions.py:212: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_failed_and_pending_pages_are_not_claimed_inspectable" time="0.005"><failure message="assert 1 not in {1, 2}">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x00000193F19A2150&gt;
+
+    def test_failed_and_pending_pages_are_not_claimed_inspectable(conn):
+        sid = repo.create_scan(conn, [URL], {}, "unused")
+        pending = repo.create_page(conn, sid, URL + "/pending")
+        failed = repo.create_page(conn, sid, URL + "/failed", render_quality="BLOCKED_ERROR")
+        conn.execute("UPDATE pages SET status='error' WHERE id=?", (failed,))
+        page_set = PageSet.from_db(conn, sid)
+&gt;       assert pending not in {p["id"] for p in page_set.sampled}
+E       assert 1 not in {1, 2}
+
+tests\test_master_detection_regressions.py:222: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_omitted_page_is_not_a_fixed_finding" time="0.037"><failure message="assert 1 == 0">tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-205/test_omitted_page_is_not_a_fix0')
+
+    def test_omitted_page_is_not_a_fixed_finding(tmp_path):
+        result = _diff(tmp_path, _report([_finding()]), _report([], urls=()))
+&gt;       assert result["counts"]["fixed"] == 0
+E       assert 1 == 0
+
+tests\test_master_detection_regressions.py:252: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_database_ids_do_not_match_unrelated_findings" time="0.027"><failure message="assert 1 == 0">tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-205/test_database_ids_do_not_match0')
+
+    def test_database_ids_do_not_match_unrelated_findings(tmp_path):
+        result = _diff(tmp_path, _report([_finding(1, "#old")]), _report([_finding(1, "#new")]))
+&gt;       assert result["counts"]["unchanged"] == 0
+E       assert 1 == 0
+
+tests\test_master_detection_regressions.py:260: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_same_target_matches_despite_different_database_ids" time="0.019"><failure message="assert 0 == 1">tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-205/test_same_target_matches_despi0')
+
+    def test_same_target_matches_despite_different_database_ids(tmp_path):
+        result = _diff(tmp_path, _report([_finding(1)]), _report([_finding(77)]))
+&gt;       assert result["counts"]["unchanged"] == 1
+E       assert 0 == 1
+
+tests\test_master_detection_regressions.py:267: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_changed_severity_is_not_called_unchanged" time="0.026"><failure message="KeyError: 'changed'">tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-205/test_changed_severity_is_not_c0')
+
+    def test_changed_severity_is_not_called_unchanged(tmp_path):
+        a, b = _finding(), {**_finding(), "severity": "MEDIUM"}
+        result = _diff(tmp_path, _report([a]), _report([b]))
+&gt;       assert len(result["changed"]) == 1
+                   ^^^^^^^^^^^^^^^^^
+E       KeyError: 'changed'
+
+tests\test_master_detection_regressions.py:274: KeyError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_duplicate_observations_are_preserved_as_ambiguous" time="0.131"><failure message="KeyError: 'identity_unknown'">tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-205/test_duplicate_observations_ar0')
+
+    def test_duplicate_observations_are_preserved_as_ambiguous(tmp_path):
+        result = _diff(tmp_path, _report([_finding(), _finding()]), _report([_finding()]))
+&gt;       assert len(result["identity_unknown"]) == 3
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'identity_unknown'
+
+tests\test_master_detection_regressions.py:280: KeyError</failure></testcase></testsuite></testsuites>

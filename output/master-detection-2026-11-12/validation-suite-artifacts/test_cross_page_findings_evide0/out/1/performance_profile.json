@@ -1,0 +1,673 @@
+{
+  "crawl_seconds": 8.07,
+  "browser_init_seconds": 1.04,
+  "axe_core_seconds": 1.12,
+  "custom_heuristics_seconds": 4.22,
+  "evidence_capture_seconds": 1.13,
+  "ai_init_seconds": 0.0,
+  "ai_inference_seconds": 0.0,
+  "aggregation_dedup_seconds": 1.47,
+  "recommendation_seconds": 0.0,
+  "report_generation_seconds": 0.0,
+  "report_html_seconds": 0.0,
+  "report_pdf_seconds": 0.0,
+  "report_json_seconds": 0.0,
+  "database_commit_seconds": 6.04,
+  "page_navigation_seconds": 2.06,
+  "screenshot_seconds": 0.3,
+  "total_seconds": 30.13,
+  "ai_call_count": 0,
+  "ai_cache_lookups": 0,
+  "ai_cache_hits": 0,
+  "ai_cache_misses": 0,
+  "ai_requests_sent": 0,
+  "ai_successful_responses": 0,
+  "ai_total_prompts": 0,
+  "ai_timeouts": 0,
+  "ai_retries": 0,
+  "ai_failures": 0,
+  "ai_model_latency_seconds": 0.0,
+  "ai_suggestions_generated": 0,
+  "ai_suggestions_displayed": 0,
+  "page_durations": [
+    {
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "page_id": 1,
+      "navigation_seconds": 0.694,
+      "total_seconds": 4.107
+    },
+    {
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "page_id": 2,
+      "navigation_seconds": 0.66,
+      "total_seconds": 3.083
+    },
+    {
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "page_id": 3,
+      "navigation_seconds": 0.71,
+      "total_seconds": 3.771
+    }
+  ],
+  "operation_durations": [
+    {
+      "stage": "crawler",
+      "operation": "browser_context_startup",
+      "page_url": "",
+      "seconds": 1.8264
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.5796
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0893
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.1539
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 1.0004
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.5459
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.1193
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 1.0013
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.5336
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.1451
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 1.0005
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.5606
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.2966
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0101
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0037
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 1.1598
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0083
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0564
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0038
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0034
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0048
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.005
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0231
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0064
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0081
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0189
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.015
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0201
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0589
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0065
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0116
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0072
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.1111
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0164
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0055
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0061
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.0062
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 0.0128
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+      "seconds": 0.4933
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.5298
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.4288
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0077
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0037
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.9506
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0113
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.055
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0049
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0035
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0036
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0043
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0049
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0198
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.005
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0053
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0109
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0043
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0074
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0291
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0049
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0055
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0051
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0257
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0199
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0077
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0031
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.004
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.0048
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 0.007
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+      "seconds": 0.3639
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.5478
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.3934
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0077
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.006
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 1.0967
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0091
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0408
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0058
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0045
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0052
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0067
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0048
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0185
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0076
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0082
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0088
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0067
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0087
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0268
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0041
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0093
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0064
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0318
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0265
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0125
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0042
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0052
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.0047
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 0.0081
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+      "seconds": 0.2722
+    }
+  ],
+  "ai_request_telemetry": []
+}

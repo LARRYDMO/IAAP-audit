@@ -30,11 +30,11 @@ def page():
 
 def _content(page, *, covered):
     page.set_content(
-        '<style>body{margin:0;background:white}h2{position:absolute;left:100px;top:150px;'
-        'width:300px;height:80px;margin:0;color:#aaa;background:white}'
-        '#warning{position:fixed;inset:0;background:#222;color:white;z-index:9999}</style>'
+        "<style>body{margin:0;background:white}h2{position:absolute;left:100px;top:150px;"
+        "width:300px;height:80px;margin:0;color:#aaa;background:white}"
+        "#warning{position:fixed;inset:0;background:#222;color:white;z-index:9999}</style>"
         '<main><h2 class="dogood">Target contrast text</h2></main>'
-        + ('<div id="warning">Fraud warning overlay</div>' if covered else '')
+        + ('<div id="warning">Fraud warning overlay</div>' if covered else "")
     )
 
 
@@ -44,15 +44,28 @@ def test_overlay_is_not_promoted_to_target_evidence(page, tmp_path):
     scan_id = create_scan(conn, ["https://example.test"], {}, str(tmp_path))
     page_id = create_page(conn, scan_id, "https://example.test")
     capture_page(
-        page, tmp_path / "evidence", scan_id, page_id, conn,
+        page,
+        tmp_path / "evidence",
+        scan_id,
+        page_id,
+        conn,
         flagged_elements=[{"selector": "h2.dogood", "html": '<h2 class="dogood">Target</h2>'}],
         include_page_artifacts=False,
     )
     rows = conn.execute("SELECT * FROM evidence ORDER BY id").fetchall()
-    assert [row["evidence_type"] for row in rows] == [
-        "element_snippet", "element_capture_unavailable",
+    assert [row["evidence_type"] for row in rows if row["evidence_type"] != "capture_attempt"] == [
+        "element_snippet",
+        "element_capture_unavailable",
     ]
-    assessment = json.loads(rows[1]["content"])
+    attempts = [
+        json.loads(row["content"]) for row in rows if row["evidence_type"] == "capture_attempt"
+    ]
+    assert attempts and all(attempt["status"] != "CAPTURED" for attempt in attempts)
+    assessment = json.loads(
+        next(
+            row["content"] for row in rows if row["evidence_type"] == "element_capture_unavailable"
+        )
+    )
     assert not assessment["usable"]
     assert assessment["blocked_samples"] == 9
     assert "obstructed" in assessment["reason"]
@@ -64,20 +77,27 @@ def test_enrichment_retains_dom_failure_and_original_evidence_when_crop_obstruct
     conn = init_db(tmp_path / "audit.db")
     scan_id = create_scan(conn, ["https://example.test"], {}, str(tmp_path))
     page_id = create_page(conn, scan_id, "https://example.test")
-    measured = {"contrast_ratio": 2.32, "fg_color": "#aaa", "bg_color": "#fff",
-                "screenshot_crop_b64": "previous-evidence"}
+    measured = {
+        "contrast_ratio": 2.32,
+        "fg_color": "#aaa",
+        "bg_color": "#fff",
+        "screenshot_crop_b64": "previous-evidence",
+    }
     check_id = conn.execute(
         "INSERT INTO check_results (page_id, rule_id, criterion, result, detail) "
-        "VALUES (?, 'color-contrast', '1.4.3', 'FAIL', ?)", (page_id, json.dumps(measured)),
+        "VALUES (?, 'color-contrast', '1.4.3', 'FAIL', ?)",
+        (page_id, json.dumps(measured)),
     ).lastrowid
     finding_id = conn.execute(
         "INSERT INTO findings (public_id, check_result_id, fingerprint, title, rule_id, "
         "wcag_criterion, selector) VALUES ('F1', ?, 'contrast', 'Contrast', "
-        "'color-contrast', '1.4.3', 'h2.dogood')", (check_id,),
+        "'color-contrast', '1.4.3', 'h2.dogood')",
+        (check_id,),
     ).lastrowid
     conn.execute(
         "INSERT INTO evidence (finding_id, page_id, evidence_type, content) "
-        "VALUES (?, ?, 'historical_screenshot', 'original-artifact')", (finding_id, page_id),
+        "VALUES (?, ?, 'historical_screenshot', 'original-artifact')",
+        (finding_id, page_id),
     )
     assert enrich_page_findings_evidence(page, conn, page_id) == 1
     row = conn.execute("SELECT * FROM check_results WHERE id = ?", (check_id,)).fetchone()
@@ -95,12 +115,19 @@ def test_enrichment_retains_dom_failure_and_original_evidence_when_crop_obstruct
         "SELECT content FROM evidence WHERE evidence_type = 'historical_screenshot'"
     ).fetchone()
     assert original["content"] == "original-artifact"
-    assert conn.execute(
-        "SELECT COUNT(*) FROM evidence WHERE evidence_type = 'screenshot_crop'"
-    ).fetchone()[0] == 0
-    packet = finding_to_evidence_packet({
-        "public_id": "F1", "rule_id": "color-contrast", "detail": detail,
-    })
+    assert (
+        conn.execute(
+            "SELECT COUNT(*) FROM evidence WHERE evidence_type = 'screenshot_crop'"
+        ).fetchone()[0]
+        == 0
+    )
+    packet = finding_to_evidence_packet(
+        {
+            "public_id": "F1",
+            "rule_id": "color-contrast",
+            "detail": detail,
+        }
+    )
     assert packet.screenshot_crop_b64 is None
 
 
@@ -116,8 +143,8 @@ def test_unobstructed_packet_has_qualified_target_crop(page):
 
 def test_scrolled_target_crop_matches_target_pixels(page):
     page.set_content(
-        '<style>body{margin:0;height:3000px;background:red}'
-        '#target{position:absolute;left:100px;top:2000px;width:100px;height:80px;'
+        "<style>body{margin:0;height:3000px;background:red}"
+        "#target{position:absolute;left:100px;top:2000px;width:100px;height:80px;"
         'background:blue}</style><div id="target"></div>'
     )
     metadata = {}
@@ -128,8 +155,10 @@ def test_scrolled_target_crop_matches_target_pixels(page):
 
 
 def test_hidden_target_does_not_use_visible_parent_pixels(page):
-    page.set_content('<div style="background:red;width:300px;height:100px">'
-                     '<span id="hidden" hidden>Hidden target</span></div>')
+    page.set_content(
+        '<div style="background:red;width:300px;height:100px">'
+        '<span id="hidden" hidden>Hidden target</span></div>'
+    )
     metadata = {}
     assert capture_padded_screenshot_b64(page, "#hidden", capture_metadata=metadata) is None
     assert metadata["status"] == "unavailable"

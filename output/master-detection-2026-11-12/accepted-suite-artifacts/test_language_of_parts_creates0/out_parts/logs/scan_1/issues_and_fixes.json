@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 1,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 4,
+      "NOT_TESTED": 0
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 4
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-8cd918be09",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:58:51.633422+00:00",
+      "scope": "page",
+      "rule_id": "page-language",
+      "criterion": "3.1.1",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Page lang='en' does not match content language 'de'",
+      "description": "Element 'html' fails page-language: Page lang='en' does not match content language 'de'.",
+      "selector": "html",
+      "affected_urls": [
+        "http://127.0.0.1:49980/parts_language_test.html"
+      ],
+      "recommendation": "Manual fix required: Document language cannot be reliably determined. Confirm primary language with content author.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NEEDS_REVIEW",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Manual fix required: Document language cannot be reliably determined. Confirm primary language with content author. Not verifiable via automated injection.",
+        "selector": "html"
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

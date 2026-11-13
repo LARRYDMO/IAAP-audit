@@ -72,7 +72,7 @@ def test_pageset_model_and_summary_label(tmp_path: Path) -> None:
     assert page_set.inherited_count == 2
     assert page_set.opaque_count == 1
     assert page_set.inspectable_count == 2
-    assert "2 inspected of 4 discovered" in page_set.summary_label
+    assert "2 audit attempts of 4 discovered" in page_set.summary_label
     assert "2 skipped as same template" in page_set.summary_label
 
     matrix = build_matrix(conn, scan_id, page_set=page_set)

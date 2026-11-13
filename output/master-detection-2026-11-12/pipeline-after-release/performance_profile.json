@@ -1,0 +1,679 @@
+{
+  "crawl_seconds": 6.84,
+  "browser_init_seconds": 0.64,
+  "axe_core_seconds": 1.1,
+  "custom_heuristics_seconds": 1.99,
+  "evidence_capture_seconds": 2.07,
+  "ai_init_seconds": 0.0,
+  "ai_inference_seconds": 0.0,
+  "aggregation_dedup_seconds": 0.38,
+  "recommendation_seconds": 2.64,
+  "report_generation_seconds": 6.41,
+  "report_html_seconds": 0.57,
+  "report_pdf_seconds": 4.86,
+  "report_json_seconds": 0.64,
+  "database_commit_seconds": 2.23,
+  "page_navigation_seconds": 2.06,
+  "screenshot_seconds": 0.87,
+  "total_seconds": 33.03,
+  "ai_call_count": 0,
+  "ai_cache_lookups": 0,
+  "ai_cache_hits": 0,
+  "ai_cache_misses": 0,
+  "ai_requests_sent": 0,
+  "ai_successful_responses": 0,
+  "ai_total_prompts": 0,
+  "ai_timeouts": 0,
+  "ai_retries": 0,
+  "ai_failures": 0,
+  "ai_model_latency_seconds": 0.0,
+  "ai_suggestions_generated": 0,
+  "ai_suggestions_displayed": 0,
+  "page_durations": [
+    {
+      "page_url": "http://localhost:51479/",
+      "page_id": 1,
+      "navigation_seconds": 0.749,
+      "total_seconds": 8.198
+    },
+    {
+      "page_url": "http://localhost:51479/destination",
+      "page_id": 2,
+      "navigation_seconds": 0.674,
+      "total_seconds": 2.173
+    },
+    {
+      "page_url": "http://localhost:51479/dynamic",
+      "page_id": 3,
+      "navigation_seconds": 0.635,
+      "total_seconds": 2.557
+    }
+  ],
+  "operation_durations": [
+    {
+      "stage": "crawler",
+      "operation": "browser_context_startup",
+      "page_url": "",
+      "seconds": 0.7675
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.5469
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://localhost:51479/",
+      "seconds": 2.1072
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0969
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.5349
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.5021
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://localhost:51479/failed",
+      "seconds": 0.5422
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://localhost:51479/redirect",
+      "seconds": 0.551
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.088
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.5502
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.3897
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0124
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0086
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.6509
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0104
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0377
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0057
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.002
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0024
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0029
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0027
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0104
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.004
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0027
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0193
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.003
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0037
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0215
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0025
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0029
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0029
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0207
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0273
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0049
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.002
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0024
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.0025
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 4.1972
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "http://localhost:51479/",
+      "seconds": 0.9993
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.5428
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.3763
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0082
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0028
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0825
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0061
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0339
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0031
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0029
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.002
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0032
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0049
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0128
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0025
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0029
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.006
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0022
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0036
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0035
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0023
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0027
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0032
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0034
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0096
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0081
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0029
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0039
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.0023
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 0.0038
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "http://localhost:51479/destination",
+      "seconds": 0.6439
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.5299
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.3339
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0068
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0039
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.7398
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0042
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0277
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0022
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0024
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0029
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0042
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0038
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0116
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0028
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0052
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0033
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0044
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.019
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0027
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0031
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0028
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0151
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.01
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0065
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0022
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0027
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.0026
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 0.0037
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "http://localhost:51479/dynamic",
+      "seconds": 0.4243
+    }
+  ],
+  "ai_request_telemetry": []
+}

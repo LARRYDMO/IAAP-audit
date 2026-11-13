@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "phase": "provider",
+      "model": "qwen2.5:7b",
+      "cached": false,
+      "input_hash": "0180f4c758e40936d07c97535372b24a6bc2a8616610bd9e2291c12b67c32ea7",
+      "runtime_seconds": 73.896,
+      "telemetry": {
+        "cache_lookups": 1,
+        "cache_hits": 0,
+        "cache_misses": 1,
+        "cache_invalidations": 0,
+        "requests_sent_to_provider": 1,
+        "inference_attempts": 1,
+        "calls_made": 1,
+        "successful_responses": 1,
+        "total_retries": 0,
+        "total_failures": 0,
+        "timeout_count": 0,
+        "summed_latency_seconds": 73.732,
+        "models_used": [
+          "qwen2.5:7b"
+        ],
+        "grouped_reuse_count": 0
+      },
+      "output": {
+        "root_cause": "The button lacks a descriptive name.",
+        "recommended_change": "Add a descriptive name to the button.",
+        "before_code": "<button id=\"help\"></button>",
+        "after_code": "<button id=\"help\" aria-label=\"Get Help\"></button>",
+        "implementation_instructions": "Provide a meaningful label to the button to improve accessibility.",
+        "validation_criteria": [
+          "Ensure the button has a descriptive name."
+        ]
+      }
+    },
+    {
+      "phase": "persistent_cache",
+      "model": "qwen2.5:7b",
+      "cached": true,
+      "input_hash": "0180f4c758e40936d07c97535372b24a6bc2a8616610bd9e2291c12b67c32ea7",
+      "runtime_seconds": 0.062,
+      "telemetry": {
+        "cache_lookups": 1,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "cache_invalidations": 0,
+        "requests_sent_to_provider": 0,
+        "inference_attempts": 0,
+        "calls_made": 0,
+        "successful_responses": 0,
+        "total_retries": 0,
+        "total_failures": 0,
+        "timeout_count": 0,
+        "summed_latency_seconds": 0.0,
+        "models_used": [
+          "qwen2.5:7b"
+        ],
+        "grouped_reuse_count": 0
+      },
+      "output": {
+        "root_cause": "The button lacks a descriptive name.",
+        "recommended_change": "Add a descriptive name to the button.",
+        "before_code": "<button id=\"help\"></button>",
+        "after_code": "<button id=\"help\" aria-label=\"Get Help\"></button>",
+        "implementation_instructions": "Provide a meaningful label to the button to improve accessibility.",
+        "validation_criteria": [
+          "Ensure the button has a descriptive name."
+        ]
+      }
+    }
+  ],
+  "persisted_telemetry": {
+    "cache_lookups": 2,
+    "cache_hits": 1,
+    "cache_misses": 1,
+    "requests_sent_to_provider": 1,
+    "successful_responses": 1,
+    "failed_attempts": 0,
+    "blocked_without_request": 0,
+    "total_retries": 0,
+    "timeout_count": 0,
+    "summed_latency_seconds": 73.73201760003576,
+    "cache_invalidations": 0,
+    "token_usage": {
+      "prompt_eval_count": 153,
+      "eval_count": 103,
+      "requests_with_usage": 1
+    },
+    "models_sent_to_provider": [
+      "qwen2.5:7b"
+    ],
+    "inference_attempts": 1
+  },
+  "purpose": "Synthetic local transport/schema/cache verification; no AI accuracy claim",
+  "passed": true
+}

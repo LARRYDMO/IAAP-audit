@@ -1,0 +1,512 @@
+[
+  {
+    "id": "OCC-1082f95dff56b4da882f",
+    "finding_id": 1,
+    "check_result_id": null,
+    "scan_check_result_id": 4,
+    "page_id": 1,
+    "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+    "selector": ":root",
+    "html": "",
+    "detail": {
+      "title": "Duplicate page titles detected across distinct pages",
+      "description": "Duplicate title(s) ['Acme Global Corporation Portal'] detected on 3 pages. Auditor should verify if each title sufficiently describes topic or purpose.\n\nProposed unique page titles:\n\n| Page URL | Current Title | Proposed Title |\n| :--- | :--- | :--- |\n| `http://127.0.0.1:50305/duplicate_titles/dup1.html` | Acme Global Corporation Portal | **Product Catalog \u2013 127 0 0 1** |\n| `http://127.0.0.1:50305/duplicate_titles/dup2.html` | Acme Global Corporation Portal | **Customer Support \u2013 127 0 0 1** |\n| `http://127.0.0.1:50305/duplicate_titles/dup3.html` | Acme Global Corporation Portal | **Corporate Overview \u2013 127 0 0 1** |",
+      "signature": "Page titles unique across pages",
+      "affected_pages": [
+        "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+        "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+        "http://127.0.0.1:50305/duplicate_titles/dup3.html"
+      ],
+      "page_items": [
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+          "title": "Acme Global Corporation Portal"
+        },
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+          "title": "Acme Global Corporation Portal"
+        },
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+          "title": "Acme Global Corporation Portal"
+        }
+      ],
+      "duplicate_title_proposals": [
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+          "current_title": "Acme Global Corporation Portal",
+          "proposed_title": "Product Catalog \u2013 127 0 0 1"
+        },
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+          "current_title": "Acme Global Corporation Portal",
+          "proposed_title": "Customer Support \u2013 127 0 0 1"
+        },
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+          "current_title": "Acme Global Corporation Portal",
+          "proposed_title": "Corporate Overview \u2013 127 0 0 1"
+        }
+      ]
+    },
+    "evidence_ids": [
+      475
+    ],
+    "created_at": "2026-11-12 22:28:01",
+    "page_url_key": "f8ecce157c56999e74df55e1301bcc3ff565d1585e10ed20e2496dd96c71d72d",
+    "finding_status": "NEEDS_REVIEW",
+    "remediation_status": "NOT_STARTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-12T22:28:01.681904+00:00",
+    "public_id": "A11Y-dd9f375ccf",
+    "rule_id": "unique-page-title",
+    "criterion": "2.4.2",
+    "recommendation": null,
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 475,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "page_level_item",
+        "content": "{\"url\": \"http://127.0.0.1:50305/duplicate_titles/dup1.html\", \"title\": \"Acme Global Corporation Portal\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-12 22:28:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-1082f95dff56b4da882f",
+        "finding_id": 1,
+        "check_result_id": null,
+        "scan_check_result_id": 4,
+        "page_id": 1,
+        "page_url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+        "selector": ":root",
+        "html": "",
+        "detail": {
+          "title": "Duplicate page titles detected across distinct pages",
+          "description": "Duplicate title(s) ['Acme Global Corporation Portal'] detected on 3 pages. Auditor should verify if each title sufficiently describes topic or purpose.\n\nProposed unique page titles:\n\n| Page URL | Current Title | Proposed Title |\n| :--- | :--- | :--- |\n| `http://127.0.0.1:50305/duplicate_titles/dup1.html` | Acme Global Corporation Portal | **Product Catalog \u2013 127 0 0 1** |\n| `http://127.0.0.1:50305/duplicate_titles/dup2.html` | Acme Global Corporation Portal | **Customer Support \u2013 127 0 0 1** |\n| `http://127.0.0.1:50305/duplicate_titles/dup3.html` | Acme Global Corporation Portal | **Corporate Overview \u2013 127 0 0 1** |",
+          "signature": "Page titles unique across pages",
+          "affected_pages": [
+            "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+            "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+            "http://127.0.0.1:50305/duplicate_titles/dup3.html"
+          ],
+          "page_items": [
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+              "title": "Acme Global Corporation Portal"
+            },
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+              "title": "Acme Global Corporation Portal"
+            },
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+              "title": "Acme Global Corporation Portal"
+            }
+          ],
+          "duplicate_title_proposals": [
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+              "current_title": "Acme Global Corporation Portal",
+              "proposed_title": "Product Catalog \u2013 127 0 0 1"
+            },
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+              "current_title": "Acme Global Corporation Portal",
+              "proposed_title": "Customer Support \u2013 127 0 0 1"
+            },
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+              "current_title": "Acme Global Corporation Portal",
+              "proposed_title": "Corporate Overview \u2013 127 0 0 1"
+            }
+          ]
+        },
+        "evidence_ids": [
+          475
+        ],
+        "created_at": "2026-11-12 22:28:01",
+        "page_url_key": "f8ecce157c56999e74df55e1301bcc3ff565d1585e10ed20e2496dd96c71d72d",
+        "finding_status": "NEEDS_REVIEW",
+        "remediation_status": "NOT_STARTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-12T22:28:01.681904+00:00",
+        "public_id": "A11Y-dd9f375ccf",
+        "rule_id": "unique-page-title",
+        "criterion": "2.4.2",
+        "recommendation": null,
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 475,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "page_level_item",
+            "content": "{\"url\": \"http://127.0.0.1:50305/duplicate_titles/dup1.html\", \"title\": \"Acme Global Corporation Portal\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-12 22:28:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      ":root"
+    ],
+    "root_cause_id": "A11Y-dd9f375ccf",
+    "wcag_criterion": "2.4.2",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Duplicate page titles detected across distinct pages",
+    "occurrence_public_id": "A11Y-dd9f375ccf",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-1971d2619928d9daac69",
+    "finding_id": 1,
+    "check_result_id": null,
+    "scan_check_result_id": 4,
+    "page_id": 2,
+    "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+    "selector": ":root",
+    "html": "",
+    "detail": {
+      "title": "Duplicate page titles detected across distinct pages",
+      "description": "Duplicate title(s) ['Acme Global Corporation Portal'] detected on 3 pages. Auditor should verify if each title sufficiently describes topic or purpose.\n\nProposed unique page titles:\n\n| Page URL | Current Title | Proposed Title |\n| :--- | :--- | :--- |\n| `http://127.0.0.1:50305/duplicate_titles/dup1.html` | Acme Global Corporation Portal | **Product Catalog \u2013 127 0 0 1** |\n| `http://127.0.0.1:50305/duplicate_titles/dup2.html` | Acme Global Corporation Portal | **Customer Support \u2013 127 0 0 1** |\n| `http://127.0.0.1:50305/duplicate_titles/dup3.html` | Acme Global Corporation Portal | **Corporate Overview \u2013 127 0 0 1** |",
+      "signature": "Page titles unique across pages",
+      "affected_pages": [
+        "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+        "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+        "http://127.0.0.1:50305/duplicate_titles/dup3.html"
+      ],
+      "page_items": [
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+          "title": "Acme Global Corporation Portal"
+        },
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+          "title": "Acme Global Corporation Portal"
+        },
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+          "title": "Acme Global Corporation Portal"
+        }
+      ],
+      "duplicate_title_proposals": [
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+          "current_title": "Acme Global Corporation Portal",
+          "proposed_title": "Product Catalog \u2013 127 0 0 1"
+        },
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+          "current_title": "Acme Global Corporation Portal",
+          "proposed_title": "Customer Support \u2013 127 0 0 1"
+        },
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+          "current_title": "Acme Global Corporation Portal",
+          "proposed_title": "Corporate Overview \u2013 127 0 0 1"
+        }
+      ]
+    },
+    "evidence_ids": [
+      476
+    ],
+    "created_at": "2026-11-12 22:28:01",
+    "page_url_key": "89a0f901d5b35499828fbb1df66073ee8b0e3806a54d3af01ca378c11ad1e8a7",
+    "finding_status": "NEEDS_REVIEW",
+    "remediation_status": "NOT_STARTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-12T22:28:01.681904+00:00",
+    "public_id": "A11Y-dd9f375ccf",
+    "rule_id": "unique-page-title",
+    "criterion": "2.4.2",
+    "recommendation": null,
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 476,
+        "finding_id": 1,
+        "page_id": 2,
+        "evidence_type": "page_level_item",
+        "content": "{\"url\": \"http://127.0.0.1:50305/duplicate_titles/dup2.html\", \"title\": \"Acme Global Corporation Portal\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-12 22:28:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-1971d2619928d9daac69",
+        "finding_id": 1,
+        "check_result_id": null,
+        "scan_check_result_id": 4,
+        "page_id": 2,
+        "page_url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+        "selector": ":root",
+        "html": "",
+        "detail": {
+          "title": "Duplicate page titles detected across distinct pages",
+          "description": "Duplicate title(s) ['Acme Global Corporation Portal'] detected on 3 pages. Auditor should verify if each title sufficiently describes topic or purpose.\n\nProposed unique page titles:\n\n| Page URL | Current Title | Proposed Title |\n| :--- | :--- | :--- |\n| `http://127.0.0.1:50305/duplicate_titles/dup1.html` | Acme Global Corporation Portal | **Product Catalog \u2013 127 0 0 1** |\n| `http://127.0.0.1:50305/duplicate_titles/dup2.html` | Acme Global Corporation Portal | **Customer Support \u2013 127 0 0 1** |\n| `http://127.0.0.1:50305/duplicate_titles/dup3.html` | Acme Global Corporation Portal | **Corporate Overview \u2013 127 0 0 1** |",
+          "signature": "Page titles unique across pages",
+          "affected_pages": [
+            "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+            "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+            "http://127.0.0.1:50305/duplicate_titles/dup3.html"
+          ],
+          "page_items": [
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+              "title": "Acme Global Corporation Portal"
+            },
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+              "title": "Acme Global Corporation Portal"
+            },
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+              "title": "Acme Global Corporation Portal"
+            }
+          ],
+          "duplicate_title_proposals": [
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+              "current_title": "Acme Global Corporation Portal",
+              "proposed_title": "Product Catalog \u2013 127 0 0 1"
+            },
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+              "current_title": "Acme Global Corporation Portal",
+              "proposed_title": "Customer Support \u2013 127 0 0 1"
+            },
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+              "current_title": "Acme Global Corporation Portal",
+              "proposed_title": "Corporate Overview \u2013 127 0 0 1"
+            }
+          ]
+        },
+        "evidence_ids": [
+          476
+        ],
+        "created_at": "2026-11-12 22:28:01",
+        "page_url_key": "89a0f901d5b35499828fbb1df66073ee8b0e3806a54d3af01ca378c11ad1e8a7",
+        "finding_status": "NEEDS_REVIEW",
+        "remediation_status": "NOT_STARTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-12T22:28:01.681904+00:00",
+        "public_id": "A11Y-dd9f375ccf",
+        "rule_id": "unique-page-title",
+        "criterion": "2.4.2",
+        "recommendation": null,
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 476,
+            "finding_id": 1,
+            "page_id": 2,
+            "evidence_type": "page_level_item",
+            "content": "{\"url\": \"http://127.0.0.1:50305/duplicate_titles/dup2.html\", \"title\": \"Acme Global Corporation Portal\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-12 22:28:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      ":root"
+    ],
+    "root_cause_id": "A11Y-dd9f375ccf",
+    "wcag_criterion": "2.4.2",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Duplicate page titles detected across distinct pages",
+    "occurrence_public_id": "A11Y-dd9f375ccf",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-d1f6af9aa8f3dc1f7b4e",
+    "finding_id": 1,
+    "check_result_id": null,
+    "scan_check_result_id": 4,
+    "page_id": 3,
+    "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+    "selector": ":root",
+    "html": "",
+    "detail": {
+      "title": "Duplicate page titles detected across distinct pages",
+      "description": "Duplicate title(s) ['Acme Global Corporation Portal'] detected on 3 pages. Auditor should verify if each title sufficiently describes topic or purpose.\n\nProposed unique page titles:\n\n| Page URL | Current Title | Proposed Title |\n| :--- | :--- | :--- |\n| `http://127.0.0.1:50305/duplicate_titles/dup1.html` | Acme Global Corporation Portal | **Product Catalog \u2013 127 0 0 1** |\n| `http://127.0.0.1:50305/duplicate_titles/dup2.html` | Acme Global Corporation Portal | **Customer Support \u2013 127 0 0 1** |\n| `http://127.0.0.1:50305/duplicate_titles/dup3.html` | Acme Global Corporation Portal | **Corporate Overview \u2013 127 0 0 1** |",
+      "signature": "Page titles unique across pages",
+      "affected_pages": [
+        "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+        "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+        "http://127.0.0.1:50305/duplicate_titles/dup3.html"
+      ],
+      "page_items": [
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+          "title": "Acme Global Corporation Portal"
+        },
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+          "title": "Acme Global Corporation Portal"
+        },
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+          "title": "Acme Global Corporation Portal"
+        }
+      ],
+      "duplicate_title_proposals": [
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+          "current_title": "Acme Global Corporation Portal",
+          "proposed_title": "Product Catalog \u2013 127 0 0 1"
+        },
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+          "current_title": "Acme Global Corporation Portal",
+          "proposed_title": "Customer Support \u2013 127 0 0 1"
+        },
+        {
+          "url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+          "current_title": "Acme Global Corporation Portal",
+          "proposed_title": "Corporate Overview \u2013 127 0 0 1"
+        }
+      ]
+    },
+    "evidence_ids": [
+      477
+    ],
+    "created_at": "2026-11-12 22:28:01",
+    "page_url_key": "a61abbbbb558ffd17db1f3d4395c687fdbfed9039affd3ccd052b14043903c59",
+    "finding_status": "NEEDS_REVIEW",
+    "remediation_status": "NOT_STARTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-12T22:28:01.681904+00:00",
+    "public_id": "A11Y-dd9f375ccf",
+    "rule_id": "unique-page-title",
+    "criterion": "2.4.2",
+    "recommendation": null,
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 477,
+        "finding_id": 1,
+        "page_id": 3,
+        "evidence_type": "page_level_item",
+        "content": "{\"url\": \"http://127.0.0.1:50305/duplicate_titles/dup3.html\", \"title\": \"Acme Global Corporation Portal\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-12 22:28:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-d1f6af9aa8f3dc1f7b4e",
+        "finding_id": 1,
+        "check_result_id": null,
+        "scan_check_result_id": 4,
+        "page_id": 3,
+        "page_url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+        "selector": ":root",
+        "html": "",
+        "detail": {
+          "title": "Duplicate page titles detected across distinct pages",
+          "description": "Duplicate title(s) ['Acme Global Corporation Portal'] detected on 3 pages. Auditor should verify if each title sufficiently describes topic or purpose.\n\nProposed unique page titles:\n\n| Page URL | Current Title | Proposed Title |\n| :--- | :--- | :--- |\n| `http://127.0.0.1:50305/duplicate_titles/dup1.html` | Acme Global Corporation Portal | **Product Catalog \u2013 127 0 0 1** |\n| `http://127.0.0.1:50305/duplicate_titles/dup2.html` | Acme Global Corporation Portal | **Customer Support \u2013 127 0 0 1** |\n| `http://127.0.0.1:50305/duplicate_titles/dup3.html` | Acme Global Corporation Portal | **Corporate Overview \u2013 127 0 0 1** |",
+          "signature": "Page titles unique across pages",
+          "affected_pages": [
+            "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+            "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+            "http://127.0.0.1:50305/duplicate_titles/dup3.html"
+          ],
+          "page_items": [
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+              "title": "Acme Global Corporation Portal"
+            },
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+              "title": "Acme Global Corporation Portal"
+            },
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+              "title": "Acme Global Corporation Portal"
+            }
+          ],
+          "duplicate_title_proposals": [
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup1.html",
+              "current_title": "Acme Global Corporation Portal",
+              "proposed_title": "Product Catalog \u2013 127 0 0 1"
+            },
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup2.html",
+              "current_title": "Acme Global Corporation Portal",
+              "proposed_title": "Customer Support \u2013 127 0 0 1"
+            },
+            {
+              "url": "http://127.0.0.1:50305/duplicate_titles/dup3.html",
+              "current_title": "Acme Global Corporation Portal",
+              "proposed_title": "Corporate Overview \u2013 127 0 0 1"
+            }
+          ]
+        },
+        "evidence_ids": [
+          477
+        ],
+        "created_at": "2026-11-12 22:28:01",
+        "page_url_key": "a61abbbbb558ffd17db1f3d4395c687fdbfed9039affd3ccd052b14043903c59",
+        "finding_status": "NEEDS_REVIEW",
+        "remediation_status": "NOT_STARTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-12T22:28:01.681904+00:00",
+        "public_id": "A11Y-dd9f375ccf",
+        "rule_id": "unique-page-title",
+        "criterion": "2.4.2",
+        "recommendation": null,
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 477,
+            "finding_id": 1,
+            "page_id": 3,
+            "evidence_type": "page_level_item",
+            "content": "{\"url\": \"http://127.0.0.1:50305/duplicate_titles/dup3.html\", \"title\": \"Acme Global Corporation Portal\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-12 22:28:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      ":root"
+    ],
+    "root_cause_id": "A11Y-dd9f375ccf",
+    "wcag_criterion": "2.4.2",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Duplicate page titles detected across distinct pages",
+    "occurrence_public_id": "A11Y-dd9f375ccf",
+    "evidence_id": null
+  }
+]

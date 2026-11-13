@@ -14,12 +14,17 @@ from typing import Any
 from .config import AppConfig
 from .crawler.browser import chromium_context, load_page
 from .crawler.discovery import discover
+from .crawler.execution import (
+    begin_page_execution,
+    mark_execution_stage,
+    record_page_execution,
+    url_identity,
+)
 from .db import repo
 from .db.models import init_db
 from .evidence.capture import capture_page
 from .remediation.framework_detect import detect_framework
 from .remediation.suggest import SuggestionClient, suggest_finding
-from .remediation.templates import resolve_scoped_selector
 from .report.builder import build_report
 
 Progress = Callable[[str], None]
@@ -134,7 +139,7 @@ def _emit(progress: Progress | None, message: str) -> None:
 
 
 def _timed_operation(
-    timings: ScanTimings | None,
+    operation_timings: ScanTimings | None,
     stage: str,
     name: str,
     operation: Callable[..., Any],
@@ -147,8 +152,8 @@ def _timed_operation(
     try:
         return operation(*args, **kwargs)
     finally:
-        if timings is not None:
-            timings.operation_durations.append(
+        if operation_timings is not None:
+            operation_timings.operation_durations.append(
                 {
                     "stage": stage,
                     "operation": name,
@@ -269,6 +274,7 @@ def _run_deterministic(
     timings: ScanTimings | None = None,
     redact_evidence: bool = True,
     authorized: set[str] | None = None,
+    execution: dict[str, Any] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Capture evidence and run all deterministic page checks."""
     from .checks.axe_runner import run_axe
@@ -310,7 +316,34 @@ def _run_deterministic(
         try_fetch_pdf_bytes,
     )
 
+    def inspected_operation(
+        timer: Any, stage: str, name: str, operation: Callable[..., Any],
+        *args: Any, **kwargs: Any,
+    ) -> Any:
+        try:
+            value = _timed_operation(timer, stage, name, operation, *args, **kwargs)
+        except Exception as exc:
+            reason = f'{name} inspection failed: {type(exc).__name__}'
+            if execution is not None:
+                mark_execution_stage(execution, name, error=reason)
+            repo.add_check_result(conn, page_id, f'audit-stage:{name}', 'NOT_TESTED',
+                                  detail=json.dumps({'title': reason, 'inspection_error': reason}))
+            LOGGER.warning('%s', reason)
+            return []
+        if execution is not None:
+            mark_execution_stage(execution, name)
+            for item in value if isinstance(value, list) else []:
+                detail = item.get('detail', {}) if isinstance(item, dict) else {}
+                if isinstance(detail, dict) and (
+                    detail.get('inspection_error') or detail.get('inspection_errors')
+                ):
+                    mark_execution_stage(execution, name, error='Inspection evidence incomplete')
+        return value
+
     assessment = assess_render_quality(page, timings=timings)
+    if execution is not None:
+        execution['render_quality'] = assessment.state.value
+        mark_execution_stage(execution, 'render_quality')
     repo.update_page_render_quality(
         conn, page_id, assessment.state.value, json.dumps(assessment.reasons)
     )
@@ -321,7 +354,7 @@ def _run_deterministic(
         )
 
     t_axe = perf_counter()
-    flagged = _timed_operation(
+    flagged = inspected_operation(
         timings,
         "axe_core",
         "run_axe",
@@ -337,7 +370,7 @@ def _run_deterministic(
 
     t_h = perf_counter()
     page_url = str(getattr(page, "url", ""))
-    _timed_operation(
+    inspected_operation(
         timings,
         "custom_heuristic",
         "check_page_metadata",
@@ -350,7 +383,7 @@ def _run_deterministic(
     )
     if mode == "axe-only":
         capture_page_artifacts = _page_requires_page_artifacts(conn, page_id)
-        _timed_operation(
+        inspected_operation(
             timings,
             "evidence_capture",
             "conditional_page_and_element_evidence",
@@ -389,7 +422,7 @@ def _run_deterministic(
             if check_name == "check_bypass_blocks"
             else {}
         )
-        _timed_operation(
+        inspected_operation(
             timings,
             "custom_heuristic",
             check_name,
@@ -416,7 +449,7 @@ def _run_deterministic(
         ("check_pseudo_headings", check_pseudo_headings),
     )
     for check_name, check_fn in semantic_checks:
-        _timed_operation(
+        inspected_operation(
             timings,
             "custom_heuristic",
             check_name,
@@ -436,7 +469,8 @@ def _run_deterministic(
     # Audit linked and embedded PDF documents
     from .checks.pdf_checker import audit_page_pdf_documents
 
-    audit_page_pdf_documents(
+    inspected_operation(
+        timings, 'document_checks', 'audit_page_pdf_documents', audit_page_pdf_documents,
         page,
         conn,
         page_id,
@@ -449,7 +483,7 @@ def _run_deterministic(
 
     t_ev1 = perf_counter()
     capture_page_artifacts = _page_requires_page_artifacts(conn, page_id)
-    _timed_operation(
+    inspected_operation(
         timings,
         "evidence_capture",
         "conditional_page_and_element_evidence",
@@ -467,6 +501,8 @@ def _run_deterministic(
     )
     if timings is not None:
         timings.evidence_capture_seconds += perf_counter() - t_ev1
+    if execution is not None:
+        mark_execution_stage(execution, 'deterministic_pipeline')
 
     return {}
 
@@ -478,7 +514,7 @@ def _recommend(
     progress: Progress | None,
     stats: Any = None,
 ) -> None:
-    """Generate and persist one recommendation for every failed finding."""
+    """Generate deterministic advice, with gated optional model suggestions."""
     calls_before = int(getattr(client, "suggestion_calls", 0))
     rows = conn.execute(
         """
@@ -507,12 +543,24 @@ def _recommend(
 
             if evidence and evidence["file_path"] and Path(evidence["file_path"]).exists():
                 markup = Path(evidence["file_path"]).read_text(encoding="utf-8")
-        recommendation = suggest_finding(dict(row), detect_framework(markup), client)
+        supplied_evidence = [r[0] for r in conn.execute(
+            "SELECT id FROM evidence WHERE finding_id=? AND evidence_type NOT IN "
+            "('ai_advisory','ai_advisory_review') ORDER BY id", (row['id'],))]
+        advice_calls_before = int(getattr(client, 'suggestion_calls', 0))
+        recommendation = suggest_finding({**dict(row), 'evidence_ids': supplied_evidence},
+                                         detect_framework(markup), client)
+        if recommendation.model_generated:
+            from .ai.advisories import record_advisory
+
+            record_advisory(conn, row['id'], kind='remediation_suggestion',
+                            suggestion=recommendation.recommendation.model_dump(),
+                            evidence_ids=supplied_evidence, model=getattr(client, 'model', None))
         if stats is not None and hasattr(client, "suggestion_calls"):
             page_id = row["page_id"] or 0
-            stats.calls_per_page[page_id] = stats.calls_per_page.get(page_id, 0) + 1
+            stats.calls_per_page[page_id] = stats.calls_per_page.get(page_id, 0) + (
+                int(client.suggestion_calls) - advice_calls_before)
 
-        scoped_sel = resolve_scoped_selector(row["selector"], row["dom_snippet"] or "")
+        scoped_sel = row['selector'] or ''
         from .decision.status import RemediationState, VerificationState
         from .remediation.templates import clean_fix_text
 
@@ -534,11 +582,10 @@ def _recommend(
         }
         conn.execute(
             "UPDATE findings "
-            "SET selector = ?, description = COALESCE(description, ?), recommendation = ?, "
+            "SET description = COALESCE(description, ?), recommendation = ?, "
             "remediation_verification = ? "
             "WHERE id = ?",
             (
-                scoped_sel,
                 clean_cause,
                 clean_rec,
                 json.dumps(verif_data),
@@ -628,16 +675,26 @@ def run_scan(
     scan_config["ai_analysis_enabled"] = selected_mode == "full"
     scan_config["scope"] = scope_profile.to_dict()
     scan_config["scope_only"] = is_scope_only
+    from .provenance import compatible_resume, engine_provenance, resume_identity
+
+    scan_config['engine_provenance'] = engine_provenance()
+    scan_config['execution_policy_version'] = 1
+    scan_config['resume_identity'] = resume_identity(urls, scan_config, output)
 
     requested_urls = json.dumps(urls)
     previous = conn.execute(
-        "SELECT id, urls, status FROM scans ORDER BY id DESC LIMIT 20"
+        "SELECT id, urls, status, config_json FROM scans ORDER BY id DESC LIMIT 20"
     ).fetchall()
     scan_id = next(
         (
             row["id"]
             for row in previous
             if row["urls"] == requested_urls and row["status"] != "completed"
+            and compatible_resume(row['config_json'], scan_config['resume_identity'])
+            and not conn.execute(
+                "SELECT 1 FROM pages p JOIN check_results cr ON cr.page_id=p.id "
+                "WHERE p.scan_id=? AND p.status != 'completed' LIMIT 1", (row['id'],)
+            ).fetchone()
         ),
         None,
     )
@@ -799,17 +856,59 @@ def run_scan(
                     _emit(progress, f"page {index}/{len(sampled_urls)}: skipped completed {url}")
                     continue
                 page_id = row["id"] if row else repo.create_page(conn, scan_id, url)
+                page_in_journey = bool(scope_profile.match_page(url))
+                configured_page_mode = (
+                    'axe-only' if is_scope_only and not page_in_journey else selected_mode
+                )
+                execution = begin_page_execution(
+                    scan_id, page_id, url, mode=configured_page_mode,
+                    required_stages=[
+                        'deterministic_pipeline', 'image_inventory', 'finding_enrichment'],
+                    journey_membership='MATCHED' if page_in_journey else 'OUTSIDE',
+                )
+                record_page_execution(conn, scan_id, page_id, execution)
+                conn.commit()
                 _emit(progress, f"page {index}/{len(sampled_urls)}: evidence and checks")
                 page_started = perf_counter()
                 nav_started = perf_counter()
-                page = load_page(
-                    context,
-                    url,
-                    config,
-                    authorized,
-                    timings=timings,
-                    profile_stage="scan_navigation",
+                try:
+                    page = load_page(
+                        context, url, config, authorized, timings=timings,
+                        profile_stage="scan_navigation",
+                    )
+                except Exception as exc:
+                    execution['status'] = 'error'
+                    mark_execution_stage(execution, 'navigation', error=type(exc).__name__)
+                    conn.execute("UPDATE pages SET status='error',render_quality='BLOCKED_ERROR' "
+                                 'WHERE id=?', (page_id,))
+                    record_page_execution(conn, scan_id, page_id, execution)
+                    conn.commit()
+                    _emit(progress, f'page {index}/{len(sampled_urls)}: navigation failed '
+                                    f'({type(exc).__name__})')
+                    continue
+                observed_viewport = getattr(page, 'viewport_size', None)
+                execution.update(
+                    loaded=True, final_url=str(page.url),
+                    accepted_final_url_hash=url_identity(str(page.url)),
+                    viewport=observed_viewport if isinstance(observed_viewport, dict) else None,
                 )
+                try:
+                    document_epoch = page.evaluate("() => performance.timeOrigin")
+                except Exception as exc:
+                    document_epoch = None
+                    mark_execution_stage(execution, 'document_identity', error=type(exc).__name__)
+                execution['accepted_document_epoch'] = (
+                    document_epoch if type(document_epoch) in {int, float} else None)
+                browser_version = getattr(getattr(context, 'browser', None), 'version', None)
+                if isinstance(browser_version, str):
+                    from .provenance import browser_provenance
+
+                    execution['browser_version'] = browser_version
+                    scan_config['engine_provenance']['browser_fingerprint'] = browser_provenance(
+                        browser_version, execution['viewport'], config.user_agent)
+                    conn.execute('UPDATE scans SET config_json=? WHERE id=?',
+                                 (json.dumps(scan_config), scan_id))
+                mark_execution_stage(execution, 'navigation')
                 nav_elapsed = perf_counter() - nav_started
                 timings.page_navigation_seconds += nav_elapsed
                 resp_status = getattr(page, "last_response_status", 200)
@@ -822,9 +921,14 @@ def run_scan(
                         "WHERE id = ?",
                         (page_id,),
                     )
+                    execution.update(status='error', render_quality='BLOCKED_ERROR')
+                    mark_execution_stage(execution, 'navigation', error=f'HTTP {resp_status}')
+                    record_page_execution(conn, scan_id, page_id, execution)
                     conn.commit()
                     page.close()
                     continue
+                record_page_execution(conn, scan_id, page_id, execution)
+                conn.commit()
                 try:
                     pat = normalize_path_pattern(url)
                     skeleton = extract_dom_skeleton(page)
@@ -883,18 +987,23 @@ def run_scan(
                         timings=timings,
                         redact_evidence=getattr(config, "redact_evidence", True),
                         authorized=authorized,
+                        execution=execution,
                     )
                     from .evidence.inventory import record_page_image_inventory
 
                     record_page_image_inventory(page, conn, page_id, scan_id, output)
+                    mark_execution_stage(execution, 'image_inventory')
                     from .evidence.packet import enrich_page_findings_evidence
 
                     enrich_page_findings_evidence(page, conn, page_id, stage_timings=timings)
+                    mark_execution_stage(execution, 'finding_enrichment')
                     conn.execute(
                         "UPDATE pages SET status = 'completed', crawled_at = datetime('now'), "
                         "title = ?, template_id = ? WHERE id = ?",
                         (page.title(), template_id, page_id),
                     )
+                    execution['status'] = 'completed'
+                    record_page_execution(conn, scan_id, page_id, execution)
                     if hasattr(conn, "defer_commits"):
                         conn.defer_commits = False
                     conn.commit()
@@ -917,6 +1026,16 @@ def run_scan(
                             f"cross-page: comparison inputs unavailable for page {page_id} "
                             f"({type(exc).__name__}); page check results were retained",
                         )
+                except Exception as exc:
+                    execution['status'] = 'error'
+                    mark_execution_stage(execution, 'page_pipeline', error=type(exc).__name__)
+                    conn.execute("UPDATE pages SET status='error' WHERE id=?", (page_id,))
+                    # Retain completed deterministic observations on a partial page.
+                    if hasattr(conn, 'defer_commits'):
+                        conn.defer_commits = False
+                    record_page_execution(conn, scan_id, page_id, execution)
+                    conn.commit()
+                    LOGGER.warning('Page %s inspection incomplete: %s', page_id, type(exc).__name__)
                 finally:
                     if getattr(conn, "defer_commits", False):
                         conn.defer_commits = False
@@ -1064,6 +1183,7 @@ def run_scan(
                     'color-alone', 'alt-text-quality', 'link-button-clarity',
                     'heading-label-quality', 'images-of-text', 'form-error-helpfulness'
                 )
+                AND f.finding_status IN ('OPEN', 'NEEDS_REVIEW')
                 """,
                 (scan_id,),
             ).fetchall()
@@ -1112,15 +1232,6 @@ def run_scan(
                             fp["id"],
                         ),
                     )
-                    from .decision.lifecycle import transition_finding
-
-                    transition_finding(
-                        conn,
-                        fp["id"],
-                        finding_status="FALSE_POSITIVE",
-                        actor="ai-triage",
-                        reason=fp.get("triage_reason") or "Evidence-grounded contextual triage.",
-                    )
 
                 for act in active_findings:
                     conn.execute(
@@ -1143,6 +1254,15 @@ def run_scan(
                 for item in candidate_findings:
                     f_id = str(item.get("public_id") or item.get("id"))
                     t = triage_results.get(f_id)
+                    if t and t.source != 'code-rule':
+                        from .ai.advisories import record_advisory
+
+                        supplied_ids = [r[0] for r in conn.execute(
+                            "SELECT id FROM evidence WHERE finding_id=? AND evidence_type NOT IN "
+                            "('ai_advisory','ai_advisory_review') ORDER BY id", (item['id'],))]
+                        record_advisory(conn, item['id'], kind='triage', suggestion=t.model_dump(),
+                                        evidence_ids=supplied_ids,
+                                        model=t.model_name)
                     if t and (
                         "ai_error" in (t.reason or "")
                         or "ai_error" in (t.missing_evidence or "")
@@ -1176,7 +1296,8 @@ def run_scan(
                 _emit(
                     progress,
                     f"[AI TRIAGE] Heuristic findings: {len(candidate_findings)} | "
-                    f"Resolved as false positive: {fp_count} | Confirmed: {conf_count} | "
+                    f"Suggested false positives awaiting review: {fp_count} | "
+                    f"Suggested confirmations: {conf_count} | "
                     f"Escalated: {human_count} | Open issues: {open_before} -> {open_after}",
                 )
 

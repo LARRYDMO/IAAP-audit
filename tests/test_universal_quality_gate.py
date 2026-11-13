@@ -136,8 +136,8 @@ def test_generated_pdf_report_contains_zero_placeholders():
     assert len(empty_rules) == 0
 
 
-def test_quality_gate_exempts_decorative_punctuation_and_index_prefixes():
-    """Verify quality gate ignores decorative punctuation, separators, and index prefixes."""
+def test_legacy_punctuation_hint_cannot_exempt_a_real_content_finding():
+    """A card's numbering does not exempt its meaningful text from contrast checks."""
     from a11y_audit.decision.quality_gate import (
         is_decorative_punctuation_or_index,
         validate_finding_quality,
@@ -158,7 +158,7 @@ def test_quality_gate_exempts_decorative_punctuation_and_index_prefixes():
     assert not is_decorative_punctuation_or_index(html="<h2>DO GOOD</h2>", selector=".dogood")
     assert not is_decorative_punctuation_or_index(html="<input type='email' name='email'>")
 
-    # Finding quality gate rejection for decorative contrast/index prefix findings
+    # A lexical numbering hint must not discard an observed content defect.
     dec_finding = {
         "rule_id": "color-contrast",
         "title": "Elements must meet minimum color contrast ratio thresholds",
@@ -167,8 +167,8 @@ def test_quality_gate_exempts_decorative_punctuation_and_index_prefixes():
         "source": "axe",
     }
     is_valid, reason = validate_finding_quality(dec_finding)
-    assert not is_valid
-    assert "decorative punctuation, separator, or index prefix" in reason
+    assert is_valid
+    assert reason == 'OK'
 
     # Genuine finding must still pass
     real_finding = {

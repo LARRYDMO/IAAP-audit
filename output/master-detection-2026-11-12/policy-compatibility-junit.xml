@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="31" time="7.198" timestamp="2026-11-12T22:07:06.033153+00:00" hostname="Leroy"><testcase classname="tests.test_ai_triage_summary_lifecycle" name="test_human_confirmation_prevents_stale_ai_false_positive_resolution" time="0.323" /><testcase classname="tests.test_ai_triage_summary_lifecycle" name="test_later_remediation_suggestion_preserves_ai_confirmation_count[OPEN]" time="0.253" /><testcase classname="tests.test_ai_triage_summary_lifecycle" name="test_later_remediation_suggestion_preserves_ai_confirmation_count[CONFIRMED]" time="0.269" /><testcase classname="tests.test_ai_triage_summary_lifecycle" name="test_current_model_dispositions_exclude_code_human_and_incompatible_states" time="0.333" /><testcase classname="tests.test_ai_triage_summary_lifecycle" name="test_verified_source_repair_is_not_counted_as_model_triage_resolution" time="0.169"><failure message="ValueError: Every occurrence requires an exact unique live target PASS on its original page">audit = (&lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001D316065E50&gt;, 1, 1)
+
+    def test_verified_source_repair_is_not_counted_as_model_triage_resolution(audit):
+        conn, scan_id, _ = audit
+        finding = _finding(audit, "repaired")
+        transition_finding(
+            conn,
+            finding,
+            remediation_status="IMPLEMENTED",
+            implementation_reference="commit:add-button-name",
+            actor="developer",
+            reason="Implemented accessible name in source",
+        )
+        retest_scan = repo.create_scan(conn, [URL], {}, "unused")
+        retest_page = repo.create_page(conn, retest_scan, URL)
+        retest_check = repo.add_check_result(conn, retest_page, RULE, "PASS")
+&gt;       transition_finding(
+            conn,
+            finding,
+            verification_status="PASSED",
+            verified_scan_id=retest_scan,
+            verification_check_ids=[retest_check],
+            actor="scan_verification",
+            reason="Fresh matching rule PASS after implementation",
+        )
+
+tests\test_ai_triage_summary_lifecycle.py:176: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\a11y_audit\decision\lifecycle.py:311: in transition_finding
+    _validate_retest(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001D316065E50&gt;
+finding = &lt;sqlite3.Row object at 0x000001D315F85AB0&gt;, scan_id = 2
+check_ids = [2], scan_check_ids = ()
+
+    def _validate_retest(
+        conn: sqlite3.Connection,
+        finding: sqlite3.Row,
+        scan_id: int | None,
+        check_ids: Sequence[int],
+        scan_check_ids: Sequence[int],
+    ) -&gt; None:
+        """Require positive same-target/rule execution after the original observation."""
+        if scan_id is None or not (check_ids or scan_check_ids):
+            raise ValueError("A passing verification requires a fresh scan and check evidence")
+        floor = _value(finding, "implementation_scan_floor")
+        if floor is None or scan_id &lt;= floor:
+            raise ValueError("Verification scan must start after the implementation was recorded")
+        origin = conn.execute(
+            "SELECT p.scan_id, p.url, f.selector, "
+            "COALESCE(NULLIF(f.rule_id, ''), cr.rule_id) AS rule_id "
+            "FROM findings f JOIN check_results cr ON f.check_result_id = cr.id "
+            "JOIN pages p ON p.id = cr.page_id WHERE f.id = ?",
+            (finding["id"],),
+        ).fetchone()
+        if origin:
+            if scan_check_ids or not check_ids or scan_id &lt;= origin["scan_id"]:
+                raise ValueError("Verification evidence must come from a later matching page scan")
+            occurrences = conn.execute(
+                "SELECT COALESCE(p.url, o.page_url) AS url, o.selector, o.detail "
+                "FROM finding_occurrences o LEFT JOIN pages p ON p.id = o.page_id "
+                "WHERE o.finding_id = ?", (finding['id'],),
+            ).fetchall()
+            targets = [(origin['url'], origin['selector'], {})]
+            for occurrence in occurrences:
+                try:
+                    detail = json.loads(occurrence['detail'] or '{}')
+                except (TypeError, ValueError):
+                    raise ValueError('Occurrence target evidence is invalid') from None
+                targets.append((occurrence['url'], occurrence['selector'], detail))
+            supplied = set(check_ids)
+            exact_passes = set()
+            rows = []
+            for url, selector, original_detail in targets:
+                if (not url or not selector or not isinstance(original_detail, dict)
+                        or original_detail.get('selector_supported') is False
+                        or (original_detail.get('target_path')
+                            and original_detail['target_path'] != [selector])):
+                    raise ValueError('Occurrence target cannot be verified uniquely')
+                target_rows = conn.execute(
+                    "SELECT cr.id, cr.result, cr.detail FROM check_results cr "
+                    "JOIN pages p ON p.id = cr.page_id "
+                    "WHERE p.scan_id = ? AND p.url = ? AND cr.rule_id = ?",
+                    (scan_id, url, origin['rule_id']),
+                ).fetchall()
+                rows.extend(target_rows)
+                passes = {row['id'] for row in target_rows if row['result'] == 'PASS'
+                          and has_unique_live_target(row['detail'], selector)}
+                if not supplied.intersection(passes):
+&gt;                   raise ValueError('Every occurrence requires an exact unique live target '
+                                     'PASS on its original page')
+E                   ValueError: Every occurrence requires an exact unique live target PASS on its original page
+
+src\a11y_audit\decision\lifecycle.py:169: ValueError</failure></testcase><testcase classname="tests.test_ai_triage_summary_lifecycle" name="test_code_only_triage_does_not_create_an_ai_resolution_summary" time="0.263" /><testcase classname="tests.test_context_fields_and_claim_support" name="test_context_fields_extraction" time="0.002" /><testcase classname="tests.test_context_fields_and_claim_support" name="test_fail_finding_when_claim_is_unsupported" time="0.001" /><testcase classname="tests.test_context_fields_and_claim_support" name="test_severity_determination_and_barrier_description_built_from_data_only" time="0.001" /><testcase classname="tests.test_context_fields_and_claim_support" name="test_skip_color_alone_for_nav_footer_card_in_triage" time="0.001" /><testcase classname="tests.test_context_fields_and_claim_support" name="test_retriage_color_alone_items_reporting" time="0.112"><failure message="AssertionError: assert 'OPEN' == 'FALSE_POSITIVE'&#10;  &#10;  - FALSE_POSITIVE&#10;  + OPEN">tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-214/test_retriage_color_alone_item0')
+
+    def test_retriage_color_alone_items_reporting(tmp_path):
+        """Re-triage function processes color-alone items and returns accurate counts."""
+        db_file = tmp_path / "test_retriage.db"
+        conn = init_db(db_file)
+        conn.execute("INSERT INTO scans (id, urls) VALUES (99, '[\"https://example.test\"]')")
+    
+        conn.execute("INSERT INTO pages (id, scan_id, url) VALUES (1, 99, 'https://example.test')")
+    
+        # Insert 3 nav items, 1 footer item, 1 card item
+        items = [
+            (
+                '&lt;a href="/about-us"&gt;&lt;p&gt;About Us&lt;/p&gt;&lt;/a&gt;',
+                "nav a",
+                '{"observed_condition": "No underline"}',
+            ),
+            (
+                '&lt;a href="/contact-us"&gt;&lt;p&gt;Contact&lt;/p&gt;&lt;/a&gt;',
+                "header a",
+                '{"observed_condition": "No underline"}',
+            ),
+            (
+                '&lt;a href="/careers"&gt;&lt;p&gt;Careers&lt;/p&gt;&lt;/a&gt;',
+                "nav a",
+                '{"observed_condition": "No underline"}',
+            ),
+            (
+                '&lt;a href="mailto:info@example.test"&gt;info&lt;/a&gt;',
+                "footer a",
+                '{"observed_condition": "No underline"}',
+            ),
+            (
+                '&lt;a href="/people/1" class="flip-container"&gt;card&lt;/a&gt;',
+                "div.card a",
+                '{"observed_condition": "No underline"}',
+            ),
+        ]
+        for i, (html, sel, det) in enumerate(items, 1):
+            import json
+    
+            d = json.loads(det)
+            d["html"] = html
+            d["selector"] = sel
+            conn.execute(
+                """
+                INSERT INTO check_results (id, page_id, rule_id, result, criterion, detail)
+                VALUES (?, 1, 'color-alone', 'FAIL', '1.4.1', ?)
+                """,
+                (i, json.dumps(d)),
+            )
+            conn.execute(
+                """
+                INSERT INTO findings
+                    (id, check_result_id, rule_id, status, fingerprint, title, severity)
+                VALUES (?, ?, 'color-alone', 'OPEN', ?, 'Color-alone link', 'HIGH')
+                """,
+                (i, i, f"color-alone-{i}"),
+            )
+        conn.execute(
+            "INSERT INTO findings (id, check_result_id, rule_id, status, finding_status, "
+            "fingerprint, title, severity) VALUES "
+            "(6, 1, 'color-alone', 'CONFIRMED', 'CONFIRMED', 'confirmed', 'Confirmed link', 'HIGH')"
+        )
+        conn.execute(
+            "INSERT INTO evidence (finding_id, evidence_type, content) VALUES (6, 'html', 'observed')"
+        )
+        conn.commit()
+    
+        summary = retriage_color_alone_items(conn, scan_id=99)
+        assert summary["total_evaluated"] == 5
+        assert summary["in_nav"] == 3
+        assert summary["in_footer"] == 1
+        assert summary["in_card"] == 1
+        assert summary["in_text_block"] == 0
+        assert summary["skipped_nav_footer_card"] == 5
+        assert summary["confirmed_true_positives"] == 0
+        assert summary["findings_updated"] == 5
+    
+        # Ensure findings were marked likely_false_positive
+        finding = conn.execute(
+            "SELECT status, finding_status, severity, quality_gate_passed, triage_verdict "
+            "FROM findings WHERE id = 1"
+        ).fetchone()
+&gt;       assert finding["status"] == finding["finding_status"] == "FALSE_POSITIVE"
+E       AssertionError: assert 'OPEN' == 'FALSE_POSITIVE'
+E         
+E         - FALSE_POSITIVE
+E         + OPEN
+
+tests\test_context_fields_and_claim_support.py:219: AssertionError</failure></testcase><testcase classname="tests.test_ai_client" name="test_malformed_output_retries_once_then_is_inconclusive" time="0.669" /><testcase classname="tests.test_ai_client" name="test_prompt_injection_is_delimited_and_does_not_change_decision" time="0.541" /><testcase classname="tests.test_ai_client" name="test_switching_models_unloads_previous_model" time="0.577" /><testcase classname="tests.test_ai_client" name="test_recommendation_calls_are_counted_and_timed" time="0.539" /><testcase classname="tests.test_accuracy_report_contract" name="test_human_confirmed_state_overrides_stale_ai_dismissal" time="0.209" /><testcase classname="tests.test_accuracy_report_contract" name="test_incomplete_presentation_never_silently_removes_detected_finding" time="0.103" /><testcase classname="tests.test_accuracy_report_contract" name="test_unparsed_pdf_does_not_invent_metadata_failures_or_execution" time="0.184" /><testcase classname="tests.test_accuracy_report_contract" name="test_preview_success_never_resolves_a_finding" time="0.002" /><testcase classname="tests.test_accuracy_report_contract" name="test_report_boundary_removes_credentials_and_internal_configuration" time="0.001" /><testcase classname="tests.test_accuracy_report_contract" name="test_review_group_retains_mixed_capture_failures_and_selectors" time="0.001" /><testcase classname="tests.test_accuracy_report_contract" name="test_report_redacts_nested_json_input_values_headers_and_cross_platform_paths" time="0.001" /><testcase classname="tests.test_accuracy_report_contract" name="test_password_markup_cannot_bypass_redaction_with_quoted_brackets_or_data_type" time="0.001" /><testcase classname="tests.test_accuracy_report_contract" name="test_unrelated_review_causes_do_not_collapse_into_one_task" time="0.001" /><testcase classname="tests.test_accuracy_report_contract" name="test_report_scope_uses_all_recorded_url_candidates" time="0.214" /><testcase classname="tests.test_accuracy_report_contract" name="test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[=]" time="0.017" /><testcase classname="tests.test_accuracy_report_contract" name="test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[+]" time="0.015" /><testcase classname="tests.test_accuracy_report_contract" name="test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[-]" time="0.018" /><testcase classname="tests.test_accuracy_report_contract" name="test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[@]" time="0.015" /><testcase classname="tests.test_accuracy_report_contract" name="test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[\t=]" time="0.017" /><testcase classname="tests.test_accuracy_report_contract" name="test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[\n+]" time="0.014" /></testsuite></testsuites>

@@ -1,0 +1,1927 @@
+{
+  "crawl_seconds": 31.78,
+  "browser_init_seconds": 1.21,
+  "axe_core_seconds": 5.0,
+  "custom_heuristics_seconds": 6.16,
+  "evidence_capture_seconds": 11.12,
+  "ai_init_seconds": 0.0,
+  "ai_inference_seconds": 0.0,
+  "aggregation_dedup_seconds": 0.42,
+  "recommendation_seconds": 7.42,
+  "report_generation_seconds": 0.0,
+  "report_html_seconds": 0.0,
+  "report_pdf_seconds": 0.0,
+  "report_json_seconds": 0.0,
+  "database_commit_seconds": 48.44,
+  "page_navigation_seconds": 5.0,
+  "screenshot_seconds": 1.67,
+  "total_seconds": 140.9,
+  "ai_call_count": 0,
+  "ai_cache_lookups": 0,
+  "ai_cache_hits": 0,
+  "ai_cache_misses": 0,
+  "ai_requests_sent": 0,
+  "ai_successful_responses": 0,
+  "ai_total_prompts": 0,
+  "ai_timeouts": 0,
+  "ai_retries": 0,
+  "ai_failures": 0,
+  "ai_model_latency_seconds": 0.0,
+  "ai_suggestions_generated": 0,
+  "ai_suggestions_displayed": 0,
+  "page_durations": [
+    {
+      "page_url": "/policy-viewer",
+      "page_id": 27,
+      "navigation_seconds": 0.882,
+      "total_seconds": 4.98
+    },
+    {
+      "page_url": "/policy-viewer",
+      "page_id": 28,
+      "navigation_seconds": 0.756,
+      "total_seconds": 4.918
+    },
+    {
+      "page_url": "/policy-viewer",
+      "page_id": 29,
+      "navigation_seconds": 0.96,
+      "total_seconds": 6.176
+    },
+    {
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "page_id": 30,
+      "navigation_seconds": 0.862,
+      "total_seconds": 6.733
+    },
+    {
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "page_id": 31,
+      "navigation_seconds": 0.818,
+      "total_seconds": 5.794
+    },
+    {
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "page_id": 32,
+      "navigation_seconds": 0.726,
+      "total_seconds": 3.174
+    }
+  ],
+  "operation_durations": [
+    {
+      "stage": "crawler",
+      "operation": "browser_context_startup",
+      "page_url": "",
+      "seconds": 1.4727
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6789
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0751
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.2022
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.004
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6381
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.1684
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0073
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6094
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.1472
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6008
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0861
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6618
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0846
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6228
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.089
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.628
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.127
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6143
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.1492
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6219
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.1301
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.5807
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.1032
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6357
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.1959
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0006
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6816
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.1607
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0003
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6278
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.1552
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.642
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.2349
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6227
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.1539
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0001
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6747
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "/policy-viewer",
+      "seconds": 0.1706
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0001
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5618
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1395
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0001
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5475
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1566
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5441
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1438
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0001
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5531
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1715
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5521
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1132
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0019
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5494
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.2325
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5384
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1318
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5523
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1658
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0001
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5312
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1114
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5473
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0962
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5549
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1392
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5547
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1777
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5433
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1608
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5456
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1354
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5375
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1698
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5449
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.217
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6052
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "/policy-viewer",
+      "seconds": 1.0165
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "/policy-viewer",
+      "seconds": 0.013
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0068
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "/policy-viewer",
+      "seconds": 0.9142
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "/policy-viewer",
+      "seconds": 0.013
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0741
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0075
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0036
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0053
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0085
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0054
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0173
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0065
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0053
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0063
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0043
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0057
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0298
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0038
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0043
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0038
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0234
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0134
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0078
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0051
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0076
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "/policy-viewer",
+      "seconds": 0.004
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 0.1302
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "/policy-viewer",
+      "seconds": 0.805
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.6103
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "/policy-viewer",
+      "seconds": 1.0488
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0217
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0116
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "/policy-viewer",
+      "seconds": 1.5144
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0077
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0417
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0028
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0042
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0031
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0041
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0039
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0173
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0043
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0042
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0076
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0036
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0234
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0033
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0039
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0029
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0209
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0115
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0068
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0033
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0039
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0041
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 0.0726
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "/policy-viewer",
+      "seconds": 0.7242
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "/policy-viewer",
+      "seconds": 0.676
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "/policy-viewer",
+      "seconds": 1.0895
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0205
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0113
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "/policy-viewer",
+      "seconds": 1.4278
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "/policy-viewer",
+      "seconds": 0.015
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "/policy-viewer",
+      "seconds": 0.077
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0061
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0065
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0044
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "/policy-viewer",
+      "seconds": 0.007
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0083
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0437
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0081
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "/policy-viewer",
+      "seconds": 0.009
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0108
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0089
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0106
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0527
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0077
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0083
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0064
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0451
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0206
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0098
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0033
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0037
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "/policy-viewer",
+      "seconds": 0.0037
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 0.0742
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "/policy-viewer",
+      "seconds": 1.5568
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5408
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.722
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0223
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.006
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1758
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0098
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0795
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0097
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0061
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0106
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0123
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0175
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0578
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0114
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0106
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.015
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0123
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0116
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.013
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0083
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0105
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0069
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0149
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0231
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0215
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0056
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.009
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0076
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 0.0134
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 3.6367
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5662
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.6759
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0355
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0206
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.2298
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0043
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0344
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0067
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0033
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0069
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0066
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0257
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0057
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0056
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0075
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0069
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0069
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0102
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0067
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0093
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.009
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0093
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0138
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.016
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0057
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0052
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.005
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 0.0091
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 2.9349
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.5529
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.4434
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0142
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0074
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.1276
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0049
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0414
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.005
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.003
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0034
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.005
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0051
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0129
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0028
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.003
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0053
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0028
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0041
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0051
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0035
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0035
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0024
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0035
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0048
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0066
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0025
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0028
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 0.0031
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 0.0063
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "http://127.0.0.1:51424/viewer",
+      "seconds": 1.4576
+    }
+  ],
+  "ai_request_telemetry": []
+}

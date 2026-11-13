@@ -1,0 +1,7 @@
+﻿{
+    "started_at_utc":  "2026-11-12T21:04:10.9704546Z",
+    "finished_at_utc":  "2026-11-12T21:14:57.2031270Z",
+    "seconds":  646.2386695,
+    "exit_code":  0,
+    "command":  ".venv\\Scripts\\python.exe -m pytest -q --junitxml=output/master-detection-2026-11-12/baseline-junit.xml"
+}

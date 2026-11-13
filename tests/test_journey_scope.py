@@ -115,6 +115,57 @@ def test_shared_components_belong_to_all_journeys() -> None:
     assert res_other == []
 
 
+@pytest.mark.parametrize(
+    "selector", ["#unnamed", ".custom-widget", "button", ".policy-content-other", ".navy-card"]
+)
+def test_css_scope_patterns_do_not_become_regex_character_classes(selector):
+    profile = derive_draft_scope()
+    assert profile.match_component(selector=selector, page_url="https://fixture.test/") == []
+
+
+def test_css_scope_attribute_selectors_match_their_literal_target():
+    profile = derive_draft_scope()
+    assert profile.match_component(selector="[data-journey='policy']") == [
+        "Read policies and disclosures"
+    ]
+
+
+def test_finding_and_execution_inherit_the_measured_page_title_journey(tmp_path):
+    from a11y_audit.crawler.execution import (
+        begin_page_execution,
+        load_page_execution,
+        record_page_execution,
+    )
+    from a11y_audit.db import repo
+
+    with init_db(tmp_path / "scope.db") as conn:
+        scan = repo.create_scan(conn, ["https://fixture.test/abc"], {}, str(tmp_path))
+        page = repo.create_page(conn, scan, "https://fixture.test/abc")
+        conn.execute(
+            "UPDATE pages SET title='Contact and support',status='completed' WHERE id=?", (page,)
+        )
+        check = repo.add_check_result(conn, page, "button-name", "FAIL")
+        finding = repo.add_finding(
+            conn, "fixture", "Missing name", check_result_id=check, selector="#empty"
+        )
+        execution = begin_page_execution(
+            scan, page, "https://fixture.test/abc", mode="deterministic", required_stages=["checks"]
+        )
+        execution["journey_membership"] = "OUTSIDE"
+        record_page_execution(conn, scan, page, execution)
+        apply_scope_to_scan(conn, scan, derive_draft_scope())
+        assert conn.execute("SELECT in_scope FROM pages WHERE id=?", (page,)).fetchone()[0] == 1
+        row = conn.execute(
+            "SELECT in_scope,journeys FROM findings WHERE id=?", (finding,)
+        ).fetchone()
+        assert row["in_scope"] == 1
+        assert json.loads(row["journeys"]) == ["Contact and support"]
+        latest = dict(execution)
+        latest.pop('_evidence_id')
+        record_page_execution(conn, scan, page, latest)
+        assert load_page_execution(conn, scan)[page]["journey_membership"] == "MATCHED"
+
+
 def test_priority_adjustments() -> None:
     profile = ScopeProfile(
         journeys=[

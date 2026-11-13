@@ -1,0 +1,34 @@
+[
+  {
+    "test": "tests.test_element_rubric_and_unique_selectors.test_unique_selector_generation_resolves_to_exactly_one_element",
+    "reason": "Scan 84 HTML page not found"
+  },
+  {
+    "test": "tests.test_journey_scope.test_arvesta_scan_acceptance",
+    "reason": "Scan 278 not found in data/a11y_audit.db"
+  },
+  {
+    "test": "tests.test_pdf_shrink.test_scan_53_pdf_has_fewer_than_150_pages",
+    "reason": "Scan 53 not found in data/a11y_audit.db"
+  },
+  {
+    "test": "tests.test_reference_audit.test_load_reference_audit_neo_group",
+    "reason": "Optional Neo Group reference register is unavailable: no matching data/reference_audit_*.json artifact"
+  },
+  {
+    "test": "tests.test_reference_audit.test_reference_audit_rendered_in_html",
+    "reason": "Optional Neo Group reference register is unavailable: no matching data/reference_audit_*.json artifact"
+  },
+  {
+    "test": "tests.test_remediation_acceptance.test_regression_scan7_canonical_metrics_and_report_reconciliation",
+    "reason": "Optional historical Scan #7 is absent from data/a11y_audit.db"
+  },
+  {
+    "test": "tests.test_rule_remediation_templates.test_playwright_validation_of_the_six_scan84_fixes",
+    "reason": "Scan 84 HTML page not found"
+  },
+  {
+    "test": "tests.test_universal_quality_gate.test_generated_pdf_report_contains_zero_placeholders",
+    "reason": "Fresh scan PDF report not generated yet"
+  }
+]

@@ -1,0 +1,285 @@
+{
+  "recorded_at": "2026-11-12T23:19:57.138113+00:00",
+  "engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "c986fca47aaf14fb1f6d9ce9832e154fc6e3ef075a7c7077dea26ef2d15c9a40",
+    "rule_fingerprint": "10f90a3f5be83439d431892932dd81b08bdd045ce6fb114877c823093659ebad",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "source_files_checked": 252,
+  "source_mismatches": [],
+  "protected_data": {
+    "data/a11y_audit.db": {
+      "sha256": "2144a1e3d7c541beb83bf723552055aa681e0382e227f94010764c674580b701",
+      "matches_validation_reference": true
+    },
+    "eval/golden_dataset.json": {
+      "sha256": "6dd0f2ff5f0d0e5d714282659b853da073cb26ca07a3f2177c27646bd6803668",
+      "matches_validation_reference": true
+    },
+    "eval/expected_findings.json": {
+      "sha256": "081c24e5bbe49adc6773cb73ae700c4ba1d6f880109b9d8eea3e1c97231d9f8c",
+      "matches_validation_reference": true
+    },
+    "eval/benchmark/expected_findings.json": {
+      "sha256": "081c24e5bbe49adc6773cb73ae700c4ba1d6f880109b9d8eea3e1c97231d9f8c",
+      "matches_validation_reference": true
+    }
+  },
+  "direct": {
+    "same_fixture_hash": true,
+    "same_shared_config": true,
+    "same_viewport": true,
+    "same_browser": true,
+    "before": {
+      "button_name_detections": 20,
+      "button_name_persisted_occurrences": 20,
+      "newsletter_missing_name": false,
+      "unlabeled_neighbor_detected": true,
+      "image_missing_alt_detected": true,
+      "decorative_empty_alt_failed": false,
+      "duplicate_selector_matches": 2,
+      "numbered_contrast_failed_checks": 2,
+      "numbered_contrast_findings": 0,
+      "numbered_contrast_persisted_occurrences": 0,
+      "form_check_outcomes": {
+        "form-field-multiple-labels": "NEEDS_REVIEW",
+        "error-prevention-transactional": "NOT_APPLICABLE",
+        "form-error-identification": "NOT_TESTED",
+        "form-error-helpfulness": "NOT_TESTED"
+      },
+      "bounded_keyboard_outcome": "PASS",
+      "browser_version": "158.0.8127.18",
+      "runtime_seconds": 16.0305
+    },
+    "after": {
+      "button_name_detections": 27,
+      "button_name_persisted_occurrences": 27,
+      "newsletter_missing_name": false,
+      "unlabeled_neighbor_detected": true,
+      "image_missing_alt_detected": true,
+      "decorative_empty_alt_failed": false,
+      "duplicate_selector_matches": 2,
+      "numbered_contrast_failed_checks": 2,
+      "numbered_contrast_findings": 1,
+      "numbered_contrast_persisted_occurrences": 2,
+      "form_check_outcomes": {
+        "form-field-multiple-labels": "NEEDS_REVIEW",
+        "error-prevention-transactional": "NOT_APPLICABLE",
+        "form-error-identification": "NOT_TESTED",
+        "form-error-helpfulness": "NOT_TESTED"
+      },
+      "bounded_keyboard_outcome": "NEEDS_REVIEW",
+      "browser_version": "158.0.8127.18",
+      "runtime_seconds": 27.8476
+    },
+    "assertions_before": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "assertions_after": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "pipeline": {
+    "same_fixture_hash": true,
+    "same_shared_config": true,
+    "same_input_url": true,
+    "before": {
+      "runtime_seconds": 39.264,
+      "pdf_pages": 12,
+      "root_cause_count": 1,
+      "occurrences": 1,
+      "assertions": {
+        "zero_provider_calls": true,
+        "failed_fetch_not_audit": true,
+        "failed_parse_not_audit": true,
+        "failure_recorded": true,
+        "redirect_recorded": true,
+        "dynamic_link_recorded": true,
+        "capture_accounting_reconciles": false,
+        "execution_partition_measured": false,
+        "all_exports_exist": true,
+        "pdf_has_pages": true,
+        "unmatched_finding_retained_outside_journeys": false
+      }
+    },
+    "after": {
+      "runtime_seconds": 42.504,
+      "pdf_pages": 10,
+      "root_cause_count": 1,
+      "occurrences": 1,
+      "assertions": {
+        "zero_provider_calls": true,
+        "failed_fetch_not_audit": true,
+        "failed_parse_not_audit": true,
+        "failure_recorded": true,
+        "redirect_recorded": true,
+        "dynamic_link_recorded": true,
+        "capture_accounting_reconciles": true,
+        "execution_partition_measured": true,
+        "all_exports_exist": true,
+        "pdf_has_pages": true,
+        "unmatched_finding_retained_outside_journeys": true
+      },
+      "page_execution_summary": {
+        "candidate_count": 8,
+        "page_records": 3,
+        "attempted": 3,
+        "loaded": 3,
+        "loaded_unknown": 0,
+        "fully_audited": 3,
+        "partially_audited": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unknown": 0,
+        "not_attempted": 0,
+        "journey_matched": 0,
+        "outside_journey": 3,
+        "meaning": "FULL covers the configured automated pipeline, not all WCAG requirements.",
+        "discovery_states": {
+          "INSPECTED": 3,
+          "SKIPPED": 3,
+          "FAILED": 1,
+          "REDIRECTED": 1
+        },
+        "discovery_failed": 1,
+        "redirects": 1,
+        "duplicates": 0,
+        "excluded_or_skipped_during_discovery": 3
+      },
+      "document_stage_counts": {
+        "total": 2,
+        "fetched": 1,
+        "failed_fetch": 1,
+        "parsed": 0,
+        "parse_failed": 1,
+        "checks_completed": 0,
+        "partially_tested": 0,
+        "not_tested": 2,
+        "fetch_unknown": 0,
+        "parse_unknown": 0,
+        "checks_unknown": 0
+      },
+      "screenshot_summary": {
+        "schema_version": 1,
+        "record_count": 218,
+        "attempted": 24,
+        "captured": 24,
+        "failed_attempts": 0,
+        "not_attempted": 194,
+        "invalid_records": 0,
+        "reconciles": true,
+        "historical_accounting": "RECORDED_ATTEMPTS",
+        "meaning": "Individual screenshot attempts; retries count separately. Content-image inventory has a separate denominator."
+      },
+      "provider_calls": []
+    }
+  },
+  "comparisons": {
+    "delivery-before-after-diff": {
+      "comparison": {
+        "status": "UNKNOWN",
+        "reasons": [
+          "EXECUTION_CONFIGURATION_CHANGED",
+          "IDENTITY_VERSION_UNKNOWN",
+          "ENGINE_FINGERPRINT_UNKNOWN",
+          "RULE_FINGERPRINT_UNKNOWN",
+          "BROWSER_FINGERPRINT_UNKNOWN",
+          "COMPARISON_EXECUTION_UNKNOWN",
+          "DOCUMENT_STAGE_COUNTS_CHANGED",
+          "LEGACY_OR_INCOMPLETE_TARGET_IDENTITY"
+        ],
+        "shared_page_identities": [
+          "5258a29cae1b38f4ddd983d7b9b8c6a9ab50896bf19df718bb3e7732101b05be",
+          "a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe",
+          "dfcf154bfd2574e0baa0bbb47936c3d814e43aeb2eb263e2fcd7da6a329189be"
+        ],
+        "only_a_page_identities": [],
+        "only_b_page_identities": [],
+        "source_verification": "Use canonical lifecycle proof; absence never establishes repair."
+      },
+      "counts": {
+        "total_a": 1,
+        "total_b": 1,
+        "new": 1,
+        "unchanged": 0,
+        "changed": 0,
+        "removed_unverified": 1,
+        "fixed": 0,
+        "identity_unknown": 0
+      },
+      "command": [
+        "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\a11y-audit.exe",
+        "diff",
+        "G:\\Larry\\IAAP-audit\\output\\master-detection-2026-11-12\\pipeline-before-release\\report.json",
+        "G:\\Larry\\IAAP-audit\\output\\master-detection-2026-11-12\\pipeline-after-delivery\\report.json",
+        "--json"
+      ]
+    },
+    "delivery-self-diff": {
+      "comparison": {
+        "status": "COMPARABLE",
+        "reasons": [],
+        "shared_page_identities": [
+          "5258a29cae1b38f4ddd983d7b9b8c6a9ab50896bf19df718bb3e7732101b05be",
+          "a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe",
+          "dfcf154bfd2574e0baa0bbb47936c3d814e43aeb2eb263e2fcd7da6a329189be"
+        ],
+        "only_a_page_identities": [],
+        "only_b_page_identities": [],
+        "source_verification": "Use canonical lifecycle proof; absence never establishes repair."
+      },
+      "counts": {
+        "total_a": 1,
+        "total_b": 1,
+        "new": 0,
+        "unchanged": 1,
+        "changed": 0,
+        "removed_unverified": 0,
+        "fixed": 0,
+        "identity_unknown": 0
+      },
+      "command": [
+        "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\a11y-audit.exe",
+        "diff",
+        "G:\\Larry\\IAAP-audit\\output\\master-detection-2026-11-12\\pipeline-after-delivery\\report.json",
+        "G:\\Larry\\IAAP-audit\\output\\master-detection-2026-11-12\\pipeline-after-delivery\\report.json",
+        "--json"
+      ]
+    }
+  },
+  "pdf_rendering": [
+    {
+      "folder": "pipeline-after-delivery",
+      "expected": 10,
+      "rendered": 10,
+      "complete": true
+    },
+    {
+      "folder": "live-targeted-delivery",
+      "expected": 8,
+      "rendered": 8,
+      "complete": true
+    }
+  ],
+  "accuracy_metrics": null,
+  "ground_truth": "Engineering-authored expectations; independent human adjudication absent"
+}

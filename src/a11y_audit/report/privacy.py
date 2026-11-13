@@ -32,6 +32,7 @@ _PRIVATE_PATH_KEYS = {
     "executable_path",
     "download_path",
     "local_path",
+    'artifact_path',
 }
 _PUBLIC_CONFIG = {
     "execution_mode",
@@ -51,6 +52,12 @@ _PUBLIC_CONFIG = {
     "ai_budget_seconds",
     "scope",
     "allowed_domains",
+    'model', 'ollama_seed', 'ollama_timeout_seconds', 'ollama_cold_start_timeout_seconds',
+    'ai_max_input_characters', 'ai_max_output_tokens', 'ai_escalation_model',
+    'max_pages_per_site', 'max_pages_per_cluster', 'page_delay_seconds', 'page_timeout_ms',
+    'max_concurrent_pages', 'per_page_budget_seconds', 'total_budget_seconds',
+    'axe_incomplete_cap_per_rule', 'skip_link_max_focusables', 'confidence_threshold',
+    'user_agent', 'scope_only', 'engine_provenance', 'execution_policy_version',
 }
 _USERINFO = re.compile(r"((?:https?:)?//)[^/\s\"'<>]*@", re.I)
 _URL_KEYS = {
@@ -64,6 +71,7 @@ _URL_KEYS = {
     "affected_urls_list",
     "document_urls",
     "display_host_urls",
+    'requested_url', 'final_url', 'verified_page_urls',
 }
 _WINDOWS_PATH = re.compile(r"(?<![\w/])[A-Za-z]:[\\/][^\s\"'<>]*")
 _UNC_PATH = re.compile(r"\\\\[^\\\s]+\\[^\s\"'<>]*")

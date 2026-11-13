@@ -66,7 +66,19 @@ def _implemented(conn: sqlite3.Connection, finding: int) -> None:
 def _retest(conn: sqlite3.Connection, result="PASS", url=URL, rule=RULE) -> tuple[int, int]:
     scan = repo.create_scan(conn, [URL], {}, "unused")
     page = repo.create_page(conn, scan, url)
-    return scan, repo.add_check_result(conn, page, rule, result)
+    return scan, repo.add_check_result(
+        conn,
+        page,
+        rule,
+        result,
+        detail=json.dumps(
+            {
+                "selector": "#link",
+                "selector_match_count": 1,
+                "validation_scope": "live_page",
+            }
+        ),
+    )
 
 
 def test_preview_pass_does_not_mean_source_implemented(conn):
@@ -237,6 +249,7 @@ def test_false_positive_is_a_disposition_not_repair(conn):
 
 def test_scan_level_finding_can_be_verified_with_fresh_scan_check(conn):
     scan = repo.create_scan(conn, [URL], {}, "unused")
+    repo.create_page(conn, scan, URL)
     check = repo.add_scan_check_result(conn, scan, "consistent-navigation", "FAIL")
     finding = repo.add_finding(
         conn,
@@ -247,7 +260,20 @@ def test_scan_level_finding_can_be_verified_with_fresh_scan_check(conn):
     )
     _implemented(conn, finding)
     retest = repo.create_scan(conn, [URL], {}, "unused")
-    success = repo.add_scan_check_result(conn, retest, "consistent-navigation", "PASS")
+    repo.create_page(conn, retest, URL)
+    success = repo.add_scan_check_result(
+        conn,
+        retest,
+        "consistent-navigation",
+        "PASS",
+        detail=json.dumps(
+            {
+                "validation_scope": "source_rescan",
+                "source_applied": True,
+                "verified_page_urls": [URL],
+            }
+        ),
+    )
     state = transition_finding(
         conn,
         finding,

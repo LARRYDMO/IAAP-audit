@@ -1,0 +1,30 @@
+[
+  {
+    "name": "benchmark-after-finalized",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "eval/run_detection_benchmark.py",
+      "--phase",
+      "current",
+      "--output",
+      "G:\\Larry\\IAAP-audit\\output\\master-detection-2026-11-12\\benchmark-after-finalized"
+    ],
+    "started_at_utc": "2026-11-12T23:07:19.140049+00:00",
+    "seconds": 26.594,
+    "exit_code": 0
+  },
+  {
+    "name": "pipeline-after-finalized",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "eval/run_pipeline_benchmark.py",
+      "--phase",
+      "current",
+      "--output",
+      "G:\\Larry\\IAAP-audit\\output\\master-detection-2026-11-12\\pipeline-after-finalized"
+    ],
+    "started_at_utc": "2026-11-12T23:07:45.733670+00:00",
+    "seconds": 48.481,
+    "exit_code": 0
+  }
+]

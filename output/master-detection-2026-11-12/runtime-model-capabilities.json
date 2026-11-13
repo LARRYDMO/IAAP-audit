@@ -1,0 +1,39 @@
+﻿[
+    {
+        "details":  {
+                        "parent_model":  "",
+                        "format":  "gguf",
+                        "family":  "qwen2",
+                        "families":  [
+                                         "qwen2"
+                                     ],
+                        "parameter_size":  "7.6B",
+                        "quantization_level":  "Q4_K_M"
+                    },
+        "model":  "qwen2.5:7b",
+        "capabilities":  [
+                             "completion",
+                             "tools"
+                         ]
+    },
+    {
+        "details":  {
+                        "parent_model":  "",
+                        "format":  "gguf",
+                        "family":  "gemma4",
+                        "families":  [
+                                         "gemma4"
+                                     ],
+                        "parameter_size":  "4.6B",
+                        "quantization_level":  "Q4_0"
+                    },
+        "model":  "gemma4:e2b-it-qat",
+        "capabilities":  [
+                             "completion",
+                             "vision",
+                             "audio",
+                             "tools",
+                             "thinking"
+                         ]
+    }
+]

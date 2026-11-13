@@ -16,6 +16,7 @@ from a11y_audit.ai.decorative import (
 )
 from a11y_audit.ai.manual_review import log_human_decision
 from a11y_audit.ai.triage import triage_finding
+from a11y_audit.config import AppConfig
 from a11y_audit.db.models import init_db
 from a11y_audit.evidence.image import compute_phash, is_sufficient_image_crop, resize_image_crop
 from a11y_audit.evidence.packet import (
@@ -134,7 +135,7 @@ def test_unobtainable_pixels_marks_review_without_calling_model(tmp_path):
 
 
 def test_cache_deduplication_and_run2_cache_hits(tmp_path):
-    """Running on identical images gives 1 model call and > 80% cache hits across pages and runs."""
+    """Identical page/image evidence is reused across fresh wrappers and scan IDs."""
     db_path = tmp_path / "cache_test.db"
     db_conn = init_db(db_path)
 
@@ -177,7 +178,7 @@ def test_cache_deduplication_and_run2_cache_hits(tmp_path):
     # Setup caller with mock vision model returning ImageAnalysisVerdict
     mock_caller = AICallWrapper(conn=db_conn, scan_id=scan_id)
     mock_caller.model = "qwen2.5vl:7b"
-    mock_config = MagicMock()
+    mock_config = AppConfig()
     mock_config.vision_model = "qwen2.5vl:7b"
     mock_config.use_hosted_vision = False
     mock_caller.config = mock_config
@@ -209,10 +210,10 @@ def test_cache_deduplication_and_run2_cache_hits(tmp_path):
     # RUN 2: Re-run on a second scan with the same database
     cur.execute(
         "INSERT INTO scans (urls, config_json, output_dir) VALUES (?, ?, ?)",
-        (json.dumps(["https://example.com/run2"]), "{}", str(tmp_path)),
+        (json.dumps(["https://example.com/1"]), "{}", str(tmp_path)),
     )
     scan_id_2 = cur.lastrowid
-    cur.execute("INSERT INTO pages (scan_id, url) VALUES (?, ?)", (scan_id_2, "https://example.com/run2"))
+    cur.execute("INSERT INTO pages (scan_id, url) VALUES (?, ?)", (scan_id_2, "https://example.com/1"))
     page_id_2 = cur.lastrowid
     cur.execute(
         """INSERT INTO check_results (page_id, rule_id, result, criterion, detail)
@@ -224,7 +225,7 @@ def test_cache_deduplication_and_run2_cache_hits(tmp_path):
             "1.1.1",
             json.dumps(
                 {
-                    "html": "<img src='/assets/brand-logo.png' id='logo-run2'>",
+                    "html": "<img src='/assets/brand-logo.png' id='logo-0'>",
                     "screenshot_crop_b64": logo_b64,
                     "alt": "",
                     "heading_text": "Company Portal",
@@ -256,7 +257,7 @@ def test_missing_confidence_is_preserved_separately_from_support(tmp_path):
     db_conn = init_db(tmp_path / "calib_test.db")
     caller = AICallWrapper(conn=db_conn)
     caller.model = "qwen2.5vl:7b"
-    mock_config = MagicMock()
+    mock_config = AppConfig()
     mock_config.vision_model = "qwen2.5vl:7b"
     caller.config = mock_config
 
@@ -343,7 +344,7 @@ def test_schema_retry_once_and_fallback_to_review(tmp_path):
     db_conn = init_db(tmp_path / "retry_test.db")
     caller = AICallWrapper(conn=db_conn)
     caller.model = "qwen2.5vl:7b"
-    mock_config = MagicMock()
+    mock_config = AppConfig()
     mock_config.vision_model = "qwen2.5vl:7b"
     caller.config = mock_config
 
@@ -378,7 +379,7 @@ def test_real_verdicts_with_pixels_for_logos_and_mandalas(tmp_path):
     db_conn = init_db(tmp_path / "pixels_test.db")
     caller = AICallWrapper(conn=db_conn)
     caller.model = "qwen2.5vl:7b"
-    mock_config = MagicMock()
+    mock_config = AppConfig()
     mock_config.vision_model = "qwen2.5vl:7b"
     caller.config = mock_config
 
@@ -542,7 +543,7 @@ def test_logo_alt_check_captures_pixels_and_receives_ai_verdict(tmp_path):
     # Now run AI classification on this review item
     caller = AICallWrapper(conn=conn, scan_id=scan_id)
     caller.model = "qwen2.5vl:7b"
-    mock_config = MagicMock()
+    mock_config = AppConfig()
     mock_config.vision_model = "qwen2.5vl:7b"
     caller.config = mock_config
     caller.set_custom_caller(

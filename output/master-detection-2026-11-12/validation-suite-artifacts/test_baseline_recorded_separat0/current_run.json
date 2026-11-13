@@ -1,0 +1,68 @@
+{
+  "total_pages": 3,
+  "true_positives": 2,
+  "missed": 1,
+  "unexpected": 0,
+  "extra": 0,
+  "precision": 1.0,
+  "recall": 0.6667,
+  "pages": {
+    "tests/colour-and-contrast-focus-not-visible.html": {
+      "test_page": "tests/colour-and-contrast-focus-not-visible.html",
+      "url": "https://alphagov.github.io/accessibility-tool-audit/tests/colour-and-contrast-focus-not-visible.html",
+      "slug": "colour-and-contrast-focus-not-visible",
+      "category": "Colour and Contrast",
+      "expected_criterion": "2.4.7",
+      "expected_rules": [
+        "focus-visible"
+      ],
+      "is_wcag_a_aa": true,
+      "status": "TP",
+      "found_findings": [
+        "focus-visible (2.4.7)"
+      ],
+      "is_tp": true,
+      "is_missed": false,
+      "is_unexpected": false,
+      "is_extra": false
+    },
+    "tests/typography-inadequate-line-height-used.html": {
+      "test_page": "tests/typography-inadequate-line-height-used.html",
+      "url": "https://alphagov.github.io/accessibility-tool-audit/tests/typography-inadequate-line-height-used.html",
+      "slug": "typography-inadequate-line-height-used",
+      "category": "Typography",
+      "expected_criterion": "1.4.12",
+      "expected_rules": [
+        "line-height",
+        "text-spacing"
+      ],
+      "is_wcag_a_aa": true,
+      "status": "TP",
+      "found_findings": [
+        "line-height (1.4.12)"
+      ],
+      "is_tp": true,
+      "is_missed": false,
+      "is_unexpected": false,
+      "is_extra": false
+    },
+    "tests/colour-and-contrast-colour-alone-is-used-to-convey-content.html": {
+      "test_page": "tests/colour-and-contrast-colour-alone-is-used-to-convey-content.html",
+      "url": "https://alphagov.github.io/accessibility-tool-audit/tests/colour-and-contrast-colour-alone-is-used-to-convey-content.html",
+      "slug": "colour-and-contrast-colour-alone-is-used-to-convey-content",
+      "category": "Colour and Contrast",
+      "expected_criterion": "1.4.1",
+      "expected_rules": [
+        "color-alone"
+      ],
+      "is_wcag_a_aa": true,
+      "status": "missed",
+      "found_findings": [],
+      "is_tp": false,
+      "is_missed": true,
+      "is_unexpected": false,
+      "is_extra": false
+    }
+  },
+  "timestamp": "2026-11-12T22:04:55.241452+00:00"
+}

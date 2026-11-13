@@ -374,6 +374,8 @@ def merge_same_element_duplicates(findings: list[dict[str, Any]]) -> list[dict[s
                             "selector": prev_sel,
                             "criterion": prev.get("wcag_criterion"),
                             "evidence": prev.get("evidence", []),
+                            'detail': deepcopy(prev.get('detail')),
+                            'result': prev.get('result'),
                         }
                     )
                 checks.append(
@@ -385,6 +387,8 @@ def merge_same_element_duplicates(findings: list[dict[str, Any]]) -> list[dict[s
                         "selector": sel,
                         "criterion": item.get("wcag_criterion"),
                         "evidence": item.get("evidence", []),
+                        'detail': deepcopy(item.get('detail')),
+                        'result': item.get('result'),
                     }
                 )
                 prev["evidence"] = _evidence_union(
@@ -409,6 +413,13 @@ def merge_same_element_duplicates(findings: list[dict[str, Any]]) -> list[dict[s
                 if item_rule in AUTHORITATIVE_RULES and prev_rule not in AUTHORITATIVE_RULES:
                     prev["rule_id"] = item_rule
                     prev["title"] = item.get("title") or prev.get("title")
+                    # Rule, target and measured observation must remain one packet.
+                    # All other observations remain in related_checks/occurrences.
+                    for field in ('detail', 'finding_detail', 'description', 'observed_condition',
+                                  'expected_condition', 'reproduction_steps', 'check_result_id',
+                                  'dom_snippet', 'before_code', 'after_code', 'recommendation'):
+                        if field in item:
+                            prev[field] = deepcopy(item[field])
                     if item.get("wcag_criterion"):
                         prev["wcag_criterion"] = item["wcag_criterion"]
 

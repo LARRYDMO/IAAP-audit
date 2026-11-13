@@ -1114,7 +1114,7 @@ def test_no_ai_mode_suppression(local_server: int, tmp_path: Path) -> None:
 
 
 def test_diff_scans_command(tmp_path: Path) -> None:
-    """Scan diff utility correctly classifies new, fixed, and unchanged findings."""
+    """Legacy references compare without turning disappearance into a source repair."""
     from a11y_audit.report.diff import diff_scans
 
     scan_a = {
@@ -1158,10 +1158,12 @@ def test_diff_scans_command(tmp_path: Path) -> None:
     result = diff_scans(path_a, path_b)
 
     assert result["counts"]["unchanged"] == 1
-    assert result["counts"]["fixed"] == 1
+    assert result["counts"]["fixed"] == 0
+    assert result["counts"]["removed_unverified"] == 1
     assert result["counts"]["new"] == 1
 
-    assert result["fixed"][0]["id"] == "A11Y-1111111111"
+    assert result['comparison']['status'] == 'UNKNOWN'
+    assert result["removed_unverified"][0]["id"] == "A11Y-1111111111"
     assert result["unchanged"][0]["id"] == "A11Y-2222222222"
     assert result["new"][0]["id"] == "A11Y-3333333333"
 
@@ -1185,6 +1187,9 @@ def test_remediation_contrast_gold_link(local_server: int, tmp_path: Path) -> No
     conn = sqlite3.connect(cfg.database_path)
     conn.row_factory = sqlite3.Row
     f_data = _finding_data(conn, scan_res.scan_id)
+    original_targets = dict(conn.execute(
+        "SELECT public_id,selector FROM findings WHERE rule_id LIKE '%contrast%'"
+    ))
     conn.close()
 
     contrast_findings = [f for f in f_data[0] if "contrast" in str(f.get("rule_id") or "").lower()]
@@ -1196,9 +1201,9 @@ def test_remediation_contrast_gold_link(local_server: int, tmp_path: Path) -> No
         assert "Original color:" in rec
         # Must compute achieved ratio
         assert "achieved contrast ratio:" in rec or "ratio" in rec
-        # Scoped selector must not be bare tag 'a' or 'label'
+        # Reports and previews preserve the detector's original target identity.
         sel = f.get("selector") or ""
-        assert sel not in {"a", "label", "button", "body"}
+        assert sel and sel == original_targets[f['public_id']]
         # A passing sandbox preview cannot verify an unimplemented source repair.
         assert f.get("verification_status") == "NOT_VERIFIED"
         assert f.get("remediation_status") == "SUGGESTED"

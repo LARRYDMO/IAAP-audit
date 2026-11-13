@@ -1,0 +1,27 @@
+{
+  "recorded_at": "2026-11-13T00:55:27.922302+00:00",
+  "baseline_files_checked": 223,
+  "archive_hash_mismatches": [],
+  "pdf_visual_review": {
+    "pipeline-after-completion": {
+      "rendered_pages": 10,
+      "reviewed_contact_sheet_pages": 10,
+      "reviewed_full_size": [
+        2,
+        6
+      ],
+      "result": "PASS",
+      "notes": "Unmatched finding retained; failed PDF content unknown; no observed overlap or clipping."
+    },
+    "live-targeted-completion": {
+      "rendered_pages": 8,
+      "reviewed_contact_sheet_pages": 8,
+      "reviewed_full_size": [
+        5
+      ],
+      "result": "PASS",
+      "notes": "Original FAIL remains OPEN and NOT_VERIFIED; pending advisory separate from zero human decisions."
+    }
+  },
+  "meaning": "Presentation QA by the agent, not independent human adjudication of accessibility or AI accuracy."
+}

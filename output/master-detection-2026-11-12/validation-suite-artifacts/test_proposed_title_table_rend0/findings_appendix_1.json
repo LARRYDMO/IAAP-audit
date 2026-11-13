@@ -1,0 +1,54 @@
+[
+  {
+    "page_url": "Cross-page",
+    "selector": ":root",
+    "root_cause_selector": ":root",
+    "public_id": "A11Y-2026-0001",
+    "finding_id": "1",
+    "page_id": null,
+    "rule_id": "unique-page-title",
+    "criterion": "2.4.2",
+    "html": "",
+    "evidence": [],
+    "recommendation": "Manual fix required: Provide a distinct, descriptive <title> tag for 'element' identifying the specific topic or section of each page.",
+    "finding_status": "OPEN",
+    "remediation_status": "NOT_STARTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "",
+    "legacy_affected_urls": [
+      "Cross-page"
+    ],
+    "observations": [
+      {
+        "page_url": "Cross-page",
+        "selector": ":root",
+        "root_cause_selector": ":root",
+        "public_id": "A11Y-2026-0001",
+        "finding_id": "1",
+        "page_id": null,
+        "rule_id": "unique-page-title",
+        "criterion": "2.4.2",
+        "html": "",
+        "evidence": [],
+        "recommendation": "Manual fix required: Provide a distinct, descriptive <title> tag for 'element' identifying the specific topic or section of each page.",
+        "finding_status": "OPEN",
+        "remediation_status": "NOT_STARTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "",
+        "legacy_affected_urls": [
+          "Cross-page"
+        ]
+      }
+    ],
+    "selectors": [
+      ":root"
+    ],
+    "root_cause_id": "A11Y-2026-0001",
+    "wcag_criterion": "2.4.2",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Page titles are not unique across pages",
+    "occurrence_public_id": "A11Y-2026-0001",
+    "evidence_id": null
+  }
+]

@@ -1,0 +1,55 @@
+{
+  "items": [
+    {
+      "url_key": "80cbce7e0cb22197e71e06f10da57e59e378da94698f66c1f4af4fa0dce229ee",
+      "url": "http://127.0.0.1:63731/duplicate_titles/dup1.html",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "http://127.0.0.1:63731/duplicate_titles/dup3.html"
+      ],
+      "audit_completeness": "FULL",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "06f8bb5c698cf800d0422edae09bc4f5e6b49881eef153051bbae176749ec21a",
+      "url": "http://127.0.0.1:63731/duplicate_titles/dup2.html",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "http://127.0.0.1:63731/duplicate_titles/dup1.html"
+      ],
+      "audit_completeness": "FULL",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "7ce20fce1f4b5a134b69d338b8b7784be563be505515136fcb2aff1ef950613c",
+      "url": "http://127.0.0.1:63731/duplicate_titles/dup3.html",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "http://127.0.0.1:63731/duplicate_titles/dup2.html"
+      ],
+      "audit_completeness": "FULL",
+      "audit_mode": "deterministic"
+    }
+  ],
+  "counts": {
+    "INSPECTED": 3
+  },
+  "total": 3,
+  "inspected": 3,
+  "not_inspected": 0
+}

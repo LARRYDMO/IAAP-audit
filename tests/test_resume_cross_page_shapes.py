@@ -49,11 +49,29 @@ def _shape(url: str) -> dict[str, Any]:
 
 
 def _seed_scan(
-    tmp_path: Path, urls: list[str], completed_urls: list[str], *, save_shapes: bool
+    tmp_path: Path,
+    urls: list[str],
+    completed_urls: list[str],
+    *,
+    save_shapes: bool,
+    mode: str = "axe-only",
 ) -> tuple[sqlite3.Connection, AppConfig, int]:
     conn = init_db(tmp_path / "resume.db")
     config = AppConfig(database_path=str(tmp_path / "resume.db"))
-    scan_id = repo.create_scan(conn, urls, config.model_dump(), str(tmp_path / "output"))
+    from a11y_audit.provenance import engine_provenance, resume_identity
+    from a11y_audit.scope import derive_draft_scope
+
+    recorded_config = {
+        **config.model_dump(),
+        "execution_mode": mode,
+        "ai_analysis_enabled": False,
+        "scope_only": False,
+        "scope": derive_draft_scope(pages=[{"url": u} for u in urls]).to_dict(),
+        "engine_provenance": engine_provenance(),
+        "execution_policy_version": 1,
+    }
+    recorded_config["resume_identity"] = resume_identity(urls, recorded_config, tmp_path / "output")
+    scan_id = repo.create_scan(conn, urls, recorded_config, str(tmp_path / "output"))
     for url in completed_urls:
         page_id = repo.create_page(conn, scan_id, url)
         conn.execute(
@@ -118,8 +136,11 @@ def test_all_completed_resume_reuses_saved_shapes_without_losing_findings(
     _stub_scan_io(monkeypatch, loaded_urls, checked_urls)
     try:
         result = scan.run_scan(
-            urls, config, authorized={"example.test"},
-            output_dir=tmp_path / "output", mode="axe-only"
+            urls,
+            config,
+            authorized={"example.test"},
+            output_dir=tmp_path / "output",
+            mode="axe-only",
         )
         assert result.scan_id == scan_id
         assert loaded_urls == checked_urls == []
@@ -143,8 +164,11 @@ def test_mixed_resume_compares_new_page_with_saved_completed_page(
     _stub_scan_io(monkeypatch, loaded_urls, checked_urls)
     try:
         scan.run_scan(
-            urls, config, authorized={"example.test"},
-            output_dir=tmp_path / "output", mode="axe-only"
+            urls,
+            config,
+            authorized={"example.test"},
+            output_dir=tmp_path / "output",
+            mode="axe-only",
         )
         assert loaded_urls == checked_urls == urls[1:]
         _assert_duplicate_title_review(conn, scan_id)
@@ -167,8 +191,11 @@ def test_legacy_completed_pages_restore_shapes_through_existing_safe_loader(
     _stub_scan_io(monkeypatch, loaded_urls, checked_urls)
     try:
         scan.run_scan(
-            urls, config, authorized={"example.test"},
-            output_dir=tmp_path / "output", mode="axe-only"
+            urls,
+            config,
+            authorized={"example.test"},
+            output_dir=tmp_path / "output",
+            mode="axe-only",
         )
         assert loaded_urls == urls
         assert checked_urls == []
@@ -218,7 +245,7 @@ def test_new_page_shape_failure_retains_checks_and_previous_comparison_findings(
 ) -> None:
     """Unavailable new-page comparison inputs do not stop results or recommendation stages."""
     urls = ["https://example.test/about", "https://example.test/contact"]
-    conn, config, scan_id = _seed_scan(tmp_path, urls, urls, save_shapes=True)
+    conn, config, scan_id = _seed_scan(tmp_path, urls, urls, save_shapes=True, mode="deterministic")
     page_id = conn.execute("SELECT id FROM pages WHERE url = ?", (urls[1],)).fetchone()[0]
     conn.execute("UPDATE pages SET status = 'pending' WHERE id = ?", (page_id,))
     conn.commit()
@@ -241,23 +268,31 @@ def test_new_page_shape_failure_retains_checks_and_previous_comparison_findings(
     monkeypatch.setattr(scan, "load_page", malformed_page)
     monkeypatch.setattr(scan, "_run_deterministic", deterministic)
     monkeypatch.setattr(
-        scan, "_recommend", lambda database, current_scan_id, *args: recommendation_stages.append(
-            current_scan_id
-        )
+        scan,
+        "_recommend",
+        lambda database, current_scan_id, *args: recommendation_stages.append(current_scan_id),
     )
     progress: list[str] = []
     try:
         result = scan.run_scan(
-            urls, config, authorized={"example.test"}, output_dir=tmp_path / "output",
-            mode="deterministic", progress=progress.append,
+            urls,
+            config,
+            authorized={"example.test"},
+            output_dir=tmp_path / "output",
+            mode="deterministic",
+            progress=progress.append,
         )
         assert result.scan_id == scan_id
-        assert conn.execute("SELECT status FROM scans WHERE id = ?", (scan_id,)).fetchone()[
-            0
-        ] == "completed"
-        assert conn.execute(
-            "SELECT result FROM check_results WHERE page_id = ?", (page_id,)
-        ).fetchone()[0] == "PASS"
+        assert (
+            conn.execute("SELECT status FROM scans WHERE id = ?", (scan_id,)).fetchone()[0]
+            == "completed"
+        )
+        assert (
+            conn.execute(
+                "SELECT result FROM check_results WHERE page_id = ?", (page_id,)
+            ).fetchone()[0]
+            == "PASS"
+        )
         after = [dict(row) for row in conn.execute("SELECT * FROM scan_check_results ORDER BY id")]
         assert after == before
         assert [row["id"] for row in repo.get_findings_for_scan(conn, scan_id)] == prior_ids

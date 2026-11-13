@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <title>Accessibility defects</title>
+  <style>body { color: #aaa; background: #fff; }</style>
+<style id="a11y-evidence-redaction">
+                    input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]),
+                    textarea,
+                    [contenteditable="true"] {
+                        color: transparent !important;
+                        text-shadow: 0 0 8px rgba(0,0,0,0.95) !important;
+                        filter: blur(5px) !important;
+                        background-color: #222222 !important;
+                    }
+                </style></head>
+<body>
+  <img id="missing-alt" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+  <label for="unrelated">Name</label>
+  <input id="unlabeled">
+  <p id="low-contrast">Low contrast text</p>
+
+
+</body></html>

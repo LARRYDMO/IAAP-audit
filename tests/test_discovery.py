@@ -82,6 +82,31 @@ def test_same_domain_handles_www_and_subdomains():
     assert not _same_domain("https://other.com/page", "example.com")
 
 
+def test_discovery_does_not_activate_arbitrary_keyword_buttons(fixture_server, monkeypatch):
+    monkeypatch.setitem(
+        FixtureHandler.pages,
+        "/actions",
+        (
+            '<nav><button type="button" onclick="location.href=\'/danger\'">'
+            "Investor Policy</button>"
+            '<button type="button" aria-controls="panel" aria-expanded="false" '
+            "onclick=\"document.getElementById('panel').innerHTML='<a href=/revealed>Read</a>'\">"
+            'Show documents</button><div id="panel"></div></nav>'
+        ),
+    )
+    url = fixture_server.rstrip("/") + "/actions"
+    urls = discover([url], AppConfig(max_pages_per_site=1, page_delay_seconds=0), {"localhost"})
+    assert urls == [url]
+    # The safe disclosure should expose a candidate while navigation buttons are ignored.
+    timings = SimpleNamespace(operation_durations=[])
+    discover(
+        [url], AppConfig(max_pages_per_site=1, page_delay_seconds=0), {"localhost"}, timings=timings
+    )
+    recorded = {r["url"] for r in timings.crawl_ledger}
+    assert fixture_server.rstrip("/") + "/revealed" in recorded
+    assert fixture_server.rstrip("/") + "/danger" not in recorded
+
+
 def test_discovery_keeps_redirect_query_and_deduplicates_repeated_links(fixture_server):
     """Redirect targets and query variants remain in the crawl inventory once each."""
     config = AppConfig(max_pages_per_site=5, max_depth=0, page_delay_seconds=0)
@@ -93,8 +118,37 @@ def test_discovery_keeps_redirect_query_and_deduplicates_repeated_links(fixture_
     assert urls.count(fixture_server.rstrip("/") + "/items?page=2") == 1
 
 
+def test_disclosure_delayed_post_is_blocked_until_discovery_page_closes(
+    fixture_server, monkeypatch
+):
+    posts = []
+
+    def post(handler):
+        posts.append(handler.path)
+        handler.send_response(204)
+        handler.end_headers()
+
+    monkeypatch.setattr(FixtureHandler, "do_POST", post, raising=False)
+    monkeypatch.setitem(
+        FixtureHandler.pages,
+        "/delayed-action",
+        (
+            '<button type="button" aria-controls="panel" '
+            "onclick=\"setTimeout(() => fetch('/write', {{method:'POST'}}), 100)\">Show</button>"
+            '<div id="panel">Details</div>'
+        ),
+    )
+    discover(
+        [fixture_server.rstrip("/") + "/delayed-action"],
+        AppConfig(max_pages_per_site=1, page_delay_seconds=0),
+        {"localhost"},
+    )
+    assert posts == []
+
+
 def test_sitemap_network_failure_does_not_abort_discovery(caplog, monkeypatch):
     """A transient sitemap failure falls back to normal page-link discovery."""
+
     def fail(*args, **kwargs) -> None:
         raise RuntimeError("APIRequestContext.get: socket hang up")
 

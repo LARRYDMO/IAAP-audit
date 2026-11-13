@@ -1,0 +1,36 @@
+[
+  {
+    "name": "live-targeted-completion",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "G:\\Larry\\IAAP-audit\\output\\master-detection-2026-11-12\\run_live_targeted_completion.py"
+    ],
+    "started_at_utc": "2026-11-13T00:51:43.081853+00:00",
+    "seconds": 79.742,
+    "exit_code": 0
+  },
+  {
+    "name": "ollama-completion",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "eval/run_ollama_smoke.py",
+      "--model",
+      "qwen2.5:7b",
+      "--output",
+      "G:\\Larry\\IAAP-audit\\output\\master-detection-2026-11-12\\ollama-completion"
+    ],
+    "started_at_utc": "2026-11-13T00:53:02.825044+00:00",
+    "seconds": 37.484,
+    "exit_code": 0
+  },
+  {
+    "name": "live-vision-completion",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "G:\\Larry\\IAAP-audit\\output\\master-detection-2026-11-12\\run_live_vision_completion.py"
+    ],
+    "started_at_utc": "2026-11-13T00:53:40.310006+00:00",
+    "seconds": 39.637,
+    "exit_code": 0
+  }
+]

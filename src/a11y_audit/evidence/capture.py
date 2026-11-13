@@ -8,11 +8,13 @@ import sqlite3
 from pathlib import Path
 from time import perf_counter
 from typing import Any
+from uuid import uuid4
 
 from PIL import Image
 
 from ..checks._common import truncate_html_at_tag_boundary
 from ..db import repo
+from .screenshot_ledger import record_capture
 
 LOGGER = logging.getLogger(__name__)
 
@@ -112,6 +114,36 @@ def require_target_capture(locator: Any) -> dict[str, Any]:
     return assessment
 
 
+@contextlib.contextmanager
+def guard_target_capture(locator: Any, *, compare_markup: bool = True):
+    """Bind one capture to the same connected DOM object before and after it."""
+    from playwright.sync_api import ElementHandle
+
+    handle = locator.element_handle(timeout=1000)
+    if not isinstance(handle, ElementHandle):
+        # Lightweight test doubles cannot supply browser object identity.
+        if handle is None:
+            raise TargetCaptureUnavailable({
+                'usable': False, 'reason_code': 'target_state_changed',
+                'reason': 'Target disappeared before capture',
+            })
+        yield
+        return
+    try:
+        markup = handle.evaluate('el => el.outerHTML') if compare_markup else None
+        yield
+        require_unique_target(locator)
+        same_node = locator.evaluate('(el, original) => el === original && el.isConnected', handle)
+        same_markup = not compare_markup or handle.evaluate('el => el.outerHTML') == markup
+        if same_node is not True or not same_markup:
+            raise TargetCaptureUnavailable({
+                'usable': False, 'status': 'unavailable', 'reason_code': 'target_state_changed',
+                'reason': 'Target object or DOM state changed during capture',
+            })
+    finally:
+        handle.dispose()
+
+
 def _is_valid_nonblank_png(path: Path) -> bool:
     """Verify that file exists on disk, is a non-empty, valid PNG, and not blank."""
     if not path.is_file():
@@ -209,17 +241,55 @@ def capture_page(
     screenshot_path = root / f"page-{page_id}.png"
     tree_path = root / f"page-{page_id}.accessibility.json"
 
+    def attempt(purpose: str, operation: Any, path: Path,
+                selector: str = '', finding_id: int | None = None) -> bytes:
+        from datetime import UTC, datetime
+
+        started = datetime.now(UTC).isoformat()
+        try:
+            if selector:
+                with guard_target_capture(page.locator(selector), compare_markup=False):
+                    data = operation()
+            else:
+                data = operation()
+            from .screenshot_ledger import capture_association_error
+
+            if association_error := capture_association_error(conn, page_id, page):
+                raise ValueError(association_error)
+            immutable_path = path.with_name(f'{path.stem}-attempt-{uuid4().hex}.png')
+            _write_artifact(immutable_path, data)
+            _write_artifact(path, data)
+            valid = _is_valid_nonblank_png(immutable_path)
+            record_capture(conn, page_id, page=page, purpose=purpose,
+                           status='CAPTURED' if valid else 'FAILED', attempted=True,
+                           selector=selector, finding_id=finding_id, data=data,
+                           path=str(immutable_path), started_at=started,
+                           reason='' if valid else 'Invalid or blank PNG')
+            return data
+        except Exception as exc:
+            record_capture(conn, page_id, page=page, purpose=purpose,
+                           status=('TIMED_OUT' if 'timeout' in type(exc).__name__.lower()
+                                   else 'FAILED'),
+                           attempted=True, selector=selector, finding_id=finding_id,
+                           reason=f'{type(exc).__name__}: {exc}', started_at=started)
+            raise
+
     if include_page_artifacts:
         html = page.content().encode("utf-8")
         _write_artifact(html_path, html)
         _record_file(conn, page_id, "rendered_html", html_path)
 
         screenshot_started = perf_counter()
-        screenshot_data = page.screenshot(full_page=True)
+        try:
+            screenshot_data = attempt('full_page', lambda: page.screenshot(full_page=True),
+                                      screenshot_path)
+        except Exception as exc:
+            LOGGER.warning('Full-page capture unavailable page_id=%s: %s', page_id, exc)
+            screenshot_data = None
         if stage_timings is not None:
             stage_timings.screenshot_seconds += perf_counter() - screenshot_started
-        _write_artifact(screenshot_path, screenshot_data)
-        _record_file(conn, page_id, "full_page_screenshot", screenshot_path)
+        if screenshot_data and _is_valid_nonblank_png(screenshot_path):
+            _record_file(conn, page_id, "full_page_screenshot", screenshot_path)
 
         tree_bytes = json.dumps(_accessibility_tree(page), indent=2, sort_keys=True).encode("utf-8")
         _write_artifact(tree_path, tree_bytes)
@@ -228,11 +298,13 @@ def capture_page(
     for index, element in enumerate(flagged_elements or []):
         selector = str(element.get("selector") or element.get("target") or "")
         snippet = str(element.get("html") or "")
-        prefix = root / f"page-{page_id}-element-{index}"
+        capture_key = uuid4().hex
+        prefix = root / f"page-{page_id}-element-{index}-{capture_key}"
         finding_id = element.get("finding_id")
         snippet_path = prefix.with_suffix(".html")
         screenshot_element_path = prefix.with_suffix(".png")
-        screenshot_highlight_path = root / f"page-{page_id}-element-{index}-viewport.png"
+        screenshot_highlight_path = root / (
+            f"page-{page_id}-element-{index}-{capture_key}-viewport.png")
 
         clean_snippet = truncate_html_at_tag_boundary(snippet, max_length=400)
         _write_artifact(snippet_path, clean_snippet.encode("utf-8"))
@@ -244,6 +316,12 @@ def capture_page(
             content=selector,
             finding_id=finding_id,
         )
+        if element.get('selector_supported') is False or not selector:
+            record_capture(conn, page_id, page=page, purpose='element_and_highlight',
+                           status='UNSUPPORTED', attempted=False, selector=selector,
+                           finding_id=finding_id, reason='Target path cannot be resolved in '
+                           'the top document; frame/shadow traversal is not implemented')
+            continue
         if selector:
             try:
                 locator = page.locator(selector)
@@ -258,7 +336,7 @@ def capture_page(
                     # Assert element's bounding box is inside the page
                     box = locator.bounding_box()
                     if box is None or box["width"] <= 0 or box["height"] <= 0:
-                        continue
+                        raise TargetCaptureUnavailable({'reason': 'Target has no rendered bounds'})
 
                     # 2. Check if wider than viewport
                     dim_info: dict[str, Any] = {}
@@ -312,14 +390,16 @@ def capture_page(
                                 }"""
                             )
 
-                    elem_data = _capture_element()
+                    elem_data = attempt('element', _capture_element, screenshot_element_path,
+                                        selector, finding_id)
                     _write_artifact(screenshot_element_path, elem_data)
 
                     # 4. Verify file exists, is valid PNG, and is not blank; retry once if failed
                     if not _is_valid_nonblank_png(screenshot_element_path):
                         with contextlib.suppress(Exception):
                             locator.scroll_into_view_if_needed(timeout=2000)
-                        elem_data = _capture_element()
+                        elem_data = attempt('element_retry', _capture_element,
+                                            screenshot_element_path, selector, finding_id)
                         _write_artifact(screenshot_element_path, elem_data)
 
                     if _is_valid_nonblank_png(screenshot_element_path):
@@ -379,10 +459,12 @@ def capture_page(
                                 }"""
                             )
 
-                    hl_data = _capture_viewport_highlight()
+                    hl_data = attempt('viewport_highlight', _capture_viewport_highlight,
+                                      screenshot_highlight_path, selector, finding_id)
                     _write_artifact(screenshot_highlight_path, hl_data)
                     if not _is_valid_nonblank_png(screenshot_highlight_path):
-                        hl_data = _capture_viewport_highlight()
+                        hl_data = attempt('viewport_highlight_retry', _capture_viewport_highlight,
+                                          screenshot_highlight_path, selector, finding_id)
                         _write_artifact(screenshot_highlight_path, hl_data)
 
                     if _is_valid_nonblank_png(screenshot_highlight_path):
@@ -397,17 +479,26 @@ def capture_page(
                             finding_id=finding_id,
                         )
                 else:
+                    record_capture(conn, page_id, page=page, purpose='element_and_highlight',
+                                   status='SKIPPED', attempted=False, selector=selector,
+                                   finding_id=finding_id, reason='Target is hidden')
                     LOGGER.warning(
                         "Skipping hidden element screenshot page_id=%s selector=%s",
                         page_id,
                         selector,
                     )
             except TargetCaptureUnavailable as exc:
+                record_capture(conn, page_id, page=page, purpose='target_preparation',
+                               status='SKIPPED', attempted=False, selector=selector,
+                               finding_id=finding_id, reason=str(exc))
                 repo.add_evidence(
                     conn, evidence_type="element_capture_unavailable", finding_id=finding_id,
                     page_id=page_id, content=json.dumps(exc.assessment),
                 )
             except Exception as exc:  # Playwright errors vary by browser/version.
+                record_capture(conn, page_id, page=page, purpose='target_preparation',
+                               status='FAILED', attempted=False, selector=selector,
+                               finding_id=finding_id, reason=f'{type(exc).__name__}: {exc}')
                 LOGGER.warning(
                     "Skipping element screenshot page_id=%s selector=%s error=%s",
                     page_id,

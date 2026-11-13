@@ -798,6 +798,10 @@ def audit_pdf(
         "issues": issues_list,
     }
 
+    summary['parse_status'] = 'COMPLETED'
+    summary['accessibility_status'] = 'COMPLETED'
+    summary['evaluation_scope'] = 'Supported structural/metadata checks; semantic and visual '
+    summary['evaluation_scope'] += 'reading order, alternatives and assistive use require review.'
     return {"summary": summary, "findings": findings}
 
 
@@ -847,7 +851,7 @@ def load_pdf_stage_counts(conn: sqlite3.Connection, scan_id: int) -> dict[str, i
     """Count transport, parsing and supported-check execution as separate stages."""
     counts = dict.fromkeys((
         "total", "fetched", "failed_fetch", "parsed", "parse_failed", "checks_completed",
-        "partially_tested", "not_tested",
+        "partially_tested", "not_tested", 'fetch_unknown', 'parse_unknown', 'checks_unknown',
     ), 0)
     seen: set[str] = set()
     for row in conn.execute("SELECT * FROM document_audits WHERE scan_id = ?", (scan_id,)):
@@ -855,29 +859,32 @@ def load_pdf_stage_counts(conn: sqlite3.Connection, scan_id: int) -> dict[str, i
             raw = json.loads(row["raw_details"] or "{}")
         except (TypeError, ValueError):
             raw = {}
+        raw = raw if isinstance(raw, dict) else {}
         summary = raw.get("summary", {})
+        summary = summary if isinstance(summary, dict) else {}
         identity = str(summary.get("resource_key") or row["url"] or row["id"])
         if identity in seen:
             continue
         seen.add(identity)
-        fetched = summary.get("fetch_status") == "COMPLETED" or (
-            not summary.get("fetch_status") and (row["file_size_bytes"] or 0) > 0
-            and "could not fetch" not in str(summary.get("error") or "").lower()
-        )
-        parsed = fetched and (summary.get("parse_status") == "COMPLETED" or (
-            not summary.get("parse_status") and summary.get("status") != "NOT_TESTED"
-        ))
+        fetched = summary.get('fetch_status') == 'COMPLETED'
+        fetch_failed = summary.get('fetch_status') == 'FAILED' or 'could not fetch' in str(
+            summary.get('error') or '').lower()
+        parsed = not fetch_failed and summary.get('parse_status') == 'COMPLETED'
+        checks_completed = parsed and summary.get('accessibility_status') == 'COMPLETED'
         partial = parsed and any(finding.get("result") in {
             "NEEDS_REVIEW", "INCONCLUSIVE", "NOT_TESTED"
-        } for finding in raw.get("findings", []))
+        } for finding in raw.get("findings", []) if isinstance(finding, dict))
         counts["total"] += 1
         counts["fetched"] += int(fetched)
-        counts["failed_fetch"] += int(not fetched)
+        counts["failed_fetch"] += int(fetch_failed)
+        counts['fetch_unknown'] += int(not fetched and not fetch_failed)
+        counts['parse_unknown'] += int(not summary.get('parse_status'))
+        counts['checks_unknown'] += int(not summary.get('accessibility_status'))
         counts["parsed"] += int(parsed)
-        counts["parse_failed"] += int(fetched and not parsed)
-        counts["checks_completed"] += int(parsed)
+        counts["parse_failed"] += int(summary.get('parse_status') == 'FAILED')
+        counts["checks_completed"] += int(checks_completed)
         counts["partially_tested"] += int(partial)
-        counts["not_tested"] += int(not parsed)
+        counts["not_tested"] += int(not checks_completed)
     return counts
 
 

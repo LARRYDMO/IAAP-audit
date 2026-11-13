@@ -1,0 +1,8 @@
+[
+  {
+    "rule_id": "color-contrast",
+    "criterion": "1.4.3",
+    "outcome": "FAIL",
+    "severity": "MEDIUM"
+  }
+]

@@ -405,6 +405,7 @@ def capture_padded_screenshot_b64(
     padding: int = 40,
     *,
     capture_metadata: dict[str, Any] | None = None,
+    capture_observer: Any = None,
 ) -> str | None:
     """Capture a screenshot crop of a targeted element expanded by padding pixels.
 
@@ -427,11 +428,33 @@ def capture_padded_screenshot_b64(
     from .capture import (
         TargetCaptureUnavailable,
         apply_evidence_redaction,
+        guard_target_capture,
         require_target_capture,
         require_unique_target,
     )
 
     apply_evidence_redaction(page)
+
+    def shot(operation: Any, method: str) -> bytes:
+        try:
+            with guard_target_capture(locator):
+                data = operation()
+            import io
+
+            from PIL import Image
+
+            # A qualified target can be a solid colour. Low entropy alone is
+            # not proof that its pixels are missing (e.g. a colour swatch).
+            with Image.open(io.BytesIO(data)) as captured:
+                captured.verify()
+            require_target_capture(locator)
+            if capture_observer:
+                capture_observer(method, 'CAPTURED', True, '', data)
+            return data
+        except Exception as exc:
+            if capture_observer:
+                capture_observer(method, 'FAILED', True, f'{type(exc).__name__}: {exc}', None)
+            raise
 
     try:
         locator = page.locator(sel)
@@ -465,7 +488,10 @@ def capture_padded_screenshot_b64(
                             "width": float(clip_w),
                             "height": float(clip_h),
                         }
-                        png_bytes = page.screenshot(clip=clip_rect)
+                        # Default caret hiding leaves style="" on inputs in Chromium.
+                        # Preserve the DOM being qualified by the identity guard.
+                        png_bytes = shot(lambda: page.screenshot(clip=clip_rect, caret='initial'),
+                                         'padded_viewport_clip')
                         metadata.update(require_target_capture(locator))
                         if png_bytes and len(png_bytes) > 0:
                             b64_crop, _, _ = resize_image_crop(png_bytes, max_longest_side=1024)
@@ -479,7 +505,8 @@ def capture_padded_screenshot_b64(
                 pass
 
             try:
-                png_bytes = locator.screenshot(timeout=500)
+                png_bytes = shot(lambda: locator.screenshot(timeout=500, caret='initial'),
+                                 'locator_screenshot')
                 metadata.update(require_target_capture(locator))
                 if png_bytes and len(png_bytes) > 0:
                     b64_crop, _, _ = resize_image_crop(png_bytes, max_longest_side=1024)
@@ -507,6 +534,7 @@ def build_evidence_packet(
     rule: str,
     selector: str,
     fallback_html: str = "",
+    capture_observer: Any = None,
 ) -> EvidencePacket:
     """Build a complete EvidencePacket for an element on a live Playwright page."""
     from ..ai.schemas import ComputedProperties, EvidencePacket
@@ -526,9 +554,11 @@ def build_evidence_packet(
     else:
         crop_b64 = capture_padded_screenshot_b64(
             page, selector, padding=40, capture_metadata=screenshot_capture,
+            capture_observer=capture_observer,
         )
         if screenshot_capture.get("reason_code") in {
             "ambiguous_selector", "selector_not_found", "selector_resolution_unavailable",
+            "target_state_changed",
         }:
             # A selector can become ambiguous after context extraction. Preserve
             # the detector's supplied snippet, but do not attribute live context
@@ -632,12 +662,33 @@ def enrich_page_findings_evidence(
         f_det_raw = row[6] if isinstance(row, tuple) else row["detail"]
 
         selector = (f_sel or "").strip()
+        try:
+            original_detail = json.loads(f_det_raw or '{}')
+        except (TypeError, ValueError):
+            original_detail = {}
+        if isinstance(original_detail, dict) and original_detail.get('selector_supported') is False:
+            from .screenshot_ledger import record_capture
+
+            record_capture(conn, page_id, page=page, purpose='evidence_packet_crop',
+                           status='UNSUPPORTED', attempted=False, selector=selector,
+                           finding_id=f_id, reason='Frame/shadow target path is unsupported')
+            continue
         if not selector:
             continue
         try:
             from time import perf_counter
 
             t_pkt = perf_counter()
+            captures = []
+
+            def observe(method: str, status: str, attempted: bool, reason: str, data: bytes | None,
+                        captures: list = captures, selector: str = selector, f_id: int = f_id):
+                from .screenshot_ledger import record_capture
+
+                captures.append(record_capture(conn, page_id, page=page,
+                    purpose=f'evidence_packet:{method}', status=status, attempted=attempted,
+                    selector=selector, finding_id=f_id, reason=reason, data=data))
+
             packet = build_evidence_packet(
                 page=page,
                 finding_id=str(f_pub or f_id),
@@ -645,7 +696,16 @@ def enrich_page_findings_evidence(
                 rule=str(f_rule or ""),
                 selector=selector,
                 fallback_html=str(f_dom or ""),
+                capture_observer=observe,
             )
+            from .screenshot_ledger import capture_association_error
+
+            if association_error := capture_association_error(conn, page_id, page):
+                raise ValueError(association_error)
+            if not captures:
+                observe('target_preparation', 'SKIPPED', False,
+                        packet.screenshot_capture.get('reason') or 'No target capture attempted',
+                        None)
             if stage_timings is not None:
                 stage_timings.screenshot_seconds += perf_counter() - t_pkt
             detail: dict[str, Any] = {}
@@ -657,6 +717,8 @@ def enrich_page_findings_evidence(
             detail["evidence_packet"] = packet.model_dump()
             detail["screenshot_capture"] = packet.screenshot_capture
             if packet.screenshot_crop_b64:
+                import base64
+
                 detail["screenshot_crop_b64"] = packet.screenshot_crop_b64
                 from ..db import repo
 
@@ -666,6 +728,7 @@ def enrich_page_findings_evidence(
                     page_id=page_id,
                     evidence_type="screenshot_crop",
                     content=f"data:image/png;base64,{packet.screenshot_crop_b64}",
+                    sha256=hashlib.sha256(base64.b64decode(packet.screenshot_crop_b64)).hexdigest(),
                 )
             elif packet.screenshot_capture.get("status") == "unavailable":
                 if detail.get("screenshot_crop_b64"):

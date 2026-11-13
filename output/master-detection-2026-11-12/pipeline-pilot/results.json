@@ -1,0 +1,842 @@
+{
+  "schema_version": 1,
+  "phase": "current",
+  "source_path": "G:\\Larry\\IAAP-audit\\src\\a11y_audit\\__init__.py",
+  "input_url": "http://localhost:51479/",
+  "fixture_hash": "9e4ca5a4c03a902eb409158fe013839b731f70ad3fa6434cd99362910a9487ea",
+  "shared_config": {
+    "ollama_url": "http://localhost:11434",
+    "model": "qwen2.5:7b",
+    "vision_model": null,
+    "ollama_timeout_seconds": 60.0,
+    "ollama_cold_start_timeout_seconds": 180.0,
+    "ai_model_preflight": true,
+    "ai_max_inference_calls": 250,
+    "ai_budget_seconds": 300.0,
+    "ai_max_input_characters": 32000,
+    "ai_max_output_tokens": 1500,
+    "ai_escalation_model": null,
+    "ollama_seed": 42,
+    "max_concurrent_pages": 4,
+    "per_page_budget_seconds": 60.0,
+    "total_budget_seconds": null,
+    "page_delay_seconds": 0.0,
+    "max_pages_per_site": 4,
+    "max_pages_per_cluster": 3,
+    "max_depth": 1,
+    "page_timeout_ms": 5000,
+    "user_agent": "a11y-audit/0.1.0",
+    "confidence_threshold": 0.85,
+    "output_dir": "output",
+    "evaluation_mode": false,
+    "skip_link_max_focusables": 5,
+    "axe_incomplete_cap_per_rule": 20,
+    "ai_analysis_enabled": false,
+    "hosted_vision_model": null,
+    "hosted_vision_api_url": null,
+    "hosted_vision_api_key": null,
+    "use_hosted_vision": false,
+    "redact_evidence": true,
+    "scope_file": null,
+    "scope_only": false,
+    "contrast_safety_margin": 0.5
+  },
+  "runtime_seconds": 58.663,
+  "scan_timings": {
+    "crawl_seconds": 7.82,
+    "browser_init_seconds": 1.22,
+    "axe_core_seconds": 1.88,
+    "custom_heuristics_seconds": 4.93,
+    "evidence_capture_seconds": 2.31,
+    "ai_init_seconds": 0.0,
+    "ai_inference_seconds": 0.0,
+    "aggregation_dedup_seconds": 0.56,
+    "recommendation_seconds": 3.73,
+    "report_generation_seconds": 11.86,
+    "report_html_seconds": 1.45,
+    "report_pdf_seconds": 8.86,
+    "report_json_seconds": 1.12,
+    "database_commit_seconds": 5.65,
+    "page_navigation_seconds": 2.2,
+    "screenshot_seconds": 1.05,
+    "total_seconds": 58.27,
+    "ai_call_count": 0,
+    "ai_cache_lookups": 0,
+    "ai_cache_hits": 0,
+    "ai_cache_misses": 0,
+    "ai_requests_sent": 0,
+    "ai_successful_responses": 0,
+    "ai_total_prompts": 0,
+    "ai_timeouts": 0,
+    "ai_retries": 0,
+    "ai_failures": 0,
+    "ai_model_latency_seconds": 0.0,
+    "ai_suggestions_generated": 0,
+    "ai_suggestions_displayed": 0,
+    "page_durations": [
+      {
+        "page_url": "http://localhost:51479/",
+        "page_id": 1,
+        "navigation_seconds": 0.642,
+        "total_seconds": 11.271
+      },
+      {
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "page_id": 2,
+        "navigation_seconds": 0.761,
+        "total_seconds": 2.903
+      },
+      {
+        "page_url": "http://localhost:51479/dynamic",
+        "page_id": 3,
+        "navigation_seconds": 0.798,
+        "total_seconds": 3.983
+      }
+    ],
+    "operation_durations": [
+      {
+        "stage": "crawler",
+        "operation": "browser_context_startup",
+        "page_url": "",
+        "seconds": 1.4019
+      },
+      {
+        "stage": "crawler_navigation",
+        "operation": "goto_load_settled",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.5833
+      },
+      {
+        "stage": "crawler",
+        "operation": "sitemap_fetch_parse",
+        "page_url": "http://localhost:51479/",
+        "seconds": 2.1176
+      },
+      {
+        "stage": "crawler",
+        "operation": "extract_links",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.1134
+      },
+      {
+        "stage": "crawler",
+        "operation": "rate_limit_delay",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0
+      },
+      {
+        "stage": "crawler_navigation",
+        "operation": "goto_load_settled",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.5988
+      },
+      {
+        "stage": "crawler",
+        "operation": "sitemap_fetch_parse",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0
+      },
+      {
+        "stage": "crawler",
+        "operation": "extract_links",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.4663
+      },
+      {
+        "stage": "crawler",
+        "operation": "rate_limit_delay",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0
+      },
+      {
+        "stage": "crawler_navigation",
+        "operation": "goto_load_settled",
+        "page_url": "http://localhost:51479/failed",
+        "seconds": 0.5261
+      },
+      {
+        "stage": "crawler_navigation",
+        "operation": "goto_load_settled",
+        "page_url": "http://localhost:51479/redirect",
+        "seconds": 0.5297
+      },
+      {
+        "stage": "crawler",
+        "operation": "sitemap_fetch_parse",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0
+      },
+      {
+        "stage": "crawler",
+        "operation": "extract_links",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0612
+      },
+      {
+        "stage": "crawler",
+        "operation": "rate_limit_delay",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0
+      },
+      {
+        "stage": "scan_navigation",
+        "operation": "goto_load_settled",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.5401
+      },
+      {
+        "stage": "axe_core",
+        "operation": "run_axe",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.9079
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_page_metadata",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0204
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_target_size",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0141
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_keyboard",
+        "page_url": "http://localhost:51479/",
+        "seconds": 1.2337
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_contextual_contrast",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.014
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_presentation",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0524
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_accessible_authentication",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0048
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_dragging_movements",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0039
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_redundant_entry",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0059
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_media_and_timing",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0056
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_input_and_context",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0052
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_orientation",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0144
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_meaningful_sequence",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0042
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_sensory_characteristics",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0089
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_forms_and_input_assistance",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0442
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_bypass_blocks",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0058
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_alt_text_quality",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0112
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_link_button_clarity",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0588
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_form_error_helpfulness",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0083
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_images_of_text",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0081
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_heading_label_quality",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.007
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_label_in_name",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0448
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_page_language",
+        "page_url": "http://localhost:51479/",
+        "seconds": 1.0307
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_color_alone",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0095
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_line_height",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0033
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_pseudo_lists",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.004
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_pseudo_headings",
+        "page_url": "http://localhost:51479/",
+        "seconds": 0.0039
+      },
+      {
+        "stage": "document_checks",
+        "operation": "audit_page_pdf_documents",
+        "page_url": "",
+        "seconds": 4.3308
+      },
+      {
+        "stage": "evidence_capture",
+        "operation": "conditional_page_and_element_evidence",
+        "page_url": "http://localhost:51479/",
+        "seconds": 1.141
+      },
+      {
+        "stage": "scan_navigation",
+        "operation": "goto_load_settled",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.5557
+      },
+      {
+        "stage": "axe_core",
+        "operation": "run_axe",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.4262
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_page_metadata",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.009
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_target_size",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0042
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_keyboard",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.121
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_contextual_contrast",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0137
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_presentation",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0738
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_accessible_authentication",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.008
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_dragging_movements",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.007
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_redundant_entry",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0178
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_media_and_timing",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0112
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_input_and_context",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0121
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_orientation",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0278
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_meaningful_sequence",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.008
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_sensory_characteristics",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0099
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_forms_and_input_assistance",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0149
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_bypass_blocks",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0067
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_alt_text_quality",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0123
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_link_button_clarity",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0155
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_form_error_helpfulness",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0102
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_images_of_text",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0068
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_heading_label_quality",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0088
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_label_in_name",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0086
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_page_language",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0335
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_color_alone",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0191
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_line_height",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.008
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_pseudo_lists",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0073
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_pseudo_headings",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.0098
+      },
+      {
+        "stage": "document_checks",
+        "operation": "audit_page_pdf_documents",
+        "page_url": "",
+        "seconds": 0.0112
+      },
+      {
+        "stage": "evidence_capture",
+        "operation": "conditional_page_and_element_evidence",
+        "page_url": "http://localhost:51479/destination?variant=a",
+        "seconds": 0.6683
+      },
+      {
+        "stage": "scan_navigation",
+        "operation": "goto_load_settled",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.5488
+      },
+      {
+        "stage": "axe_core",
+        "operation": "run_axe",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.5407
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_page_metadata",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0119
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_target_size",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0053
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_keyboard",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 1.3545
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_contextual_contrast",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0093
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_presentation",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0639
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_accessible_authentication",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0087
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_dragging_movements",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.005
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_redundant_entry",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0061
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_media_and_timing",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0107
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_input_and_context",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0079
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_orientation",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0345
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_meaningful_sequence",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0068
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_sensory_characteristics",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0076
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_forms_and_input_assistance",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0138
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_bypass_blocks",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0074
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_alt_text_quality",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0094
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_link_button_clarity",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0569
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_form_error_helpfulness",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0417
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_images_of_text",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0068
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_heading_label_quality",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0243
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_label_in_name",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.062
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_page_language",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.023
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_color_alone",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0205
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_line_height",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0075
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_pseudo_lists",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0066
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_pseudo_headings",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.0058
+      },
+      {
+        "stage": "document_checks",
+        "operation": "audit_page_pdf_documents",
+        "page_url": "",
+        "seconds": 0.0119
+      },
+      {
+        "stage": "evidence_capture",
+        "operation": "conditional_page_and_element_evidence",
+        "page_url": "http://localhost:51479/dynamic",
+        "seconds": 0.5044
+      }
+    ],
+    "ai_request_telemetry": []
+  },
+  "page_execution_summary": {
+    "candidate_count": 8,
+    "page_records": 3,
+    "attempted": 3,
+    "loaded": 3,
+    "loaded_unknown": 0,
+    "fully_audited": 1,
+    "partially_audited": 1,
+    "failed": 1,
+    "skipped": 0,
+    "unknown": 0,
+    "not_attempted": 0,
+    "journey_matched": 0,
+    "outside_journey": 3,
+    "meaning": "FULL covers the configured automated pipeline, not all WCAG requirements.",
+    "discovery_states": {
+      "INSPECTED": 3,
+      "SKIPPED": 3,
+      "FAILED": 1,
+      "REDIRECTED": 1
+    },
+    "discovery_failed": 1,
+    "redirects": 1,
+    "duplicates": 0,
+    "excluded_or_skipped_during_discovery": 3
+  },
+  "document_stage_counts": {
+    "total": 2,
+    "fetched": 1,
+    "failed_fetch": 1,
+    "parsed": 0,
+    "parse_failed": 1,
+    "checks_completed": 0,
+    "partially_tested": 0,
+    "not_tested": 2,
+    "fetch_unknown": 0,
+    "parse_unknown": 0,
+    "checks_unknown": 0
+  },
+  "screenshot_summary": {
+    "schema_version": 1,
+    "record_count": 218,
+    "attempted": 24,
+    "captured": 24,
+    "failed_attempts": 0,
+    "not_attempted": 194,
+    "invalid_records": 0,
+    "reconciles": true,
+    "historical_accounting": "RECORDED_ATTEMPTS",
+    "meaning": "Individual screenshot attempts; retries count separately. Content-image inventory has a separate denominator."
+  },
+  "root_cause_count": 1,
+  "occurrences": 1,
+  "provider_calls": [],
+  "http_events": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 404
+    },
+    {
+      "path": "/dynamic",
+      "status": 200
+    },
+    {
+      "path": "/failed",
+      "status": 503
+    },
+    {
+      "path": "/redirect",
+      "status": 302
+    },
+    {
+      "path": "/destination?variant=a",
+      "status": 200
+    },
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/failed.pdf",
+      "status": 503
+    },
+    {
+      "path": "/broken.pdf",
+      "status": 200
+    },
+    {
+      "path": "/destination?variant=a",
+      "status": 200
+    },
+    {
+      "path": "/dynamic",
+      "status": 200
+    }
+  ],
+  "pdf_pages": 12,
+  "assertions": {
+    "zero_provider_calls": true,
+    "failed_fetch_not_audit": true,
+    "failed_parse_not_audit": true,
+    "failure_recorded": true,
+    "redirect_recorded": true,
+    "dynamic_link_recorded": true,
+    "capture_accounting_reconciles": true,
+    "full_execution_measured": false,
+    "all_exports_exist": true,
+    "pdf_has_pages": true
+  },
+  "limitations": [
+    "Synthetic HTTP fixture; independent human adjudication absent.",
+    "Failure counts and execution are separate from detection accuracy.",
+    "The before/current engine versions intentionally differ."
+  ]
+}

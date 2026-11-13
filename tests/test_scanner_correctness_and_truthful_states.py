@@ -75,6 +75,8 @@ def test_truthful_state_model_remediation_and_verification():
         current_failures_by_key={},
         current_check_errors_by_rule={},
         current_successful_checks={("https://example.com/about", "color-contrast")},
+        current_successful_targets={
+            ("https://example.com/about", "color-contrast", ".nav-link")},
     )
     assert status_pass == VerificationState.VERIFICATION_PASSED.value
     assert "no longer reproduces" in details_pass
@@ -151,8 +153,12 @@ def test_recheck_prior_scan_findings_in_db(tmp_path):
     )
     page_2_id = cur.lastrowid
     cur.execute(
-        "INSERT INTO check_results (page_id, rule_id, criterion, result) VALUES (?, ?, ?, ?)",
-        (page_2_id, "link-name", "2.4.4", "PASS"),
+        "INSERT INTO check_results (page_id, rule_id, criterion, result, detail) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (page_2_id, "link-name", "2.4.4", "PASS", json.dumps({
+            "selector": "a.learn-more", "selector_match_count": 1,
+            "validation_scope": "live_page",
+        })),
     )
     conn.commit()
 

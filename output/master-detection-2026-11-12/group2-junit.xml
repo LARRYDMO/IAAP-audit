@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="1" tests="151" time="200.647" timestamp="2026-11-12T21:33:34.239785+00:00" hostname="Leroy"><testcase classname="tests.test_master_detection_regressions" name="test_review_cap_never_truncates_confirmed_axe_violations[0]" time="2.925" /><testcase classname="tests.test_master_detection_regressions" name="test_review_cap_never_truncates_confirmed_axe_violations[2]" time="1.012" /><testcase classname="tests.test_master_detection_regressions" name="test_review_cap_never_truncates_confirmed_axe_violations[20]" time="0.757" /><testcase classname="tests.test_master_detection_regressions" name="test_failed_browser_inspection_never_becomes_a_pass[check_meaningful_sequence]" time="0.002" /><testcase classname="tests.test_master_detection_regressions" name="test_failed_browser_inspection_never_becomes_a_pass[check_orientation]" time="0.004" /><testcase classname="tests.test_master_detection_regressions" name="test_failed_browser_inspection_never_becomes_a_pass[check_sensory_characteristics]" time="0.002" /><testcase classname="tests.test_master_detection_regressions" name="test_numbered_or_styled_content_does_not_erase_measured_contrast[/01 &lt;span&gt;Delhi office&lt;/span&gt;]" time="0.220" /><testcase classname="tests.test_master_detection_regressions" name="test_numbered_or_styled_content_does_not_erase_measured_contrast[1]" time="0.168" /><testcase classname="tests.test_master_detection_regressions" name="test_numbered_or_styled_content_does_not_erase_measured_contrast[Choose office]" time="0.190" /><testcase classname="tests.test_master_detection_regressions" name="test_nested_axe_target_is_not_replaced_with_outer_element[target0]" time="0.017" /><testcase classname="tests.test_master_detection_regressions" name="test_nested_axe_target_is_not_replaced_with_outer_element[target1]" time="0.013" /><testcase classname="tests.test_master_detection_regressions" name="test_newsletter_name_is_valid_while_unlabelled_neighbour_still_fails[aria-label=&quot;Email address for newsletter&quot;]" time="0.253" /><testcase classname="tests.test_master_detection_regressions" name="test_newsletter_name_is_valid_while_unlabelled_neighbour_still_fails[aria-labelledby=&quot;newsletter-name&quot;]" time="0.208" /><testcase classname="tests.test_master_detection_regressions" name="test_traversal_budget_exhaustion_is_review_not_complete_keyboard_pass" time="4.436" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail0]" time="0.007" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail1]" time="0.005" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail2]" time="0.007" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail3]" time="0.007" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail4]" time="0.006" /><testcase classname="tests.test_master_detection_regressions" name="test_newer_exact_unique_live_target_can_verify_source" time="0.005" /><testcase classname="tests.test_master_detection_regressions" name="test_one_passing_page_cannot_resolve_a_group_with_unverified_occurrences[OMITTED]" time="0.006" /><testcase classname="tests.test_master_detection_regressions" name="test_one_passing_page_cannot_resolve_a_group_with_unverified_occurrences[FAIL]" time="0.006" /><testcase classname="tests.test_master_detection_regressions" name="test_one_passing_page_cannot_resolve_a_group_with_unverified_occurrences[PREVIEW]" time="0.006" /><testcase classname="tests.test_master_detection_regressions" name="test_persisted_cache_accepts_valid_recommendation_containing_error_word" time="0.130" /><testcase classname="tests.test_master_detection_regressions" name="test_cache_includes_result_affecting_generation_seed" time="0.004" /><testcase classname="tests.test_master_detection_regressions" name="test_failed_and_pending_pages_are_not_claimed_inspectable" time="0.003" /><testcase classname="tests.test_master_detection_regressions" name="test_omitted_page_is_not_a_fixed_finding" time="0.023" /><testcase classname="tests.test_master_detection_regressions" name="test_database_ids_do_not_match_unrelated_findings" time="0.006" /><testcase classname="tests.test_master_detection_regressions" name="test_same_target_matches_despite_different_database_ids" time="0.007" /><testcase classname="tests.test_master_detection_regressions" name="test_changed_severity_is_not_called_unchanged" time="0.008" /><testcase classname="tests.test_master_detection_regressions" name="test_duplicate_observations_are_preserved_as_ambiguous" time="0.206" /><testcase classname="tests.test_finding_lifecycle" name="test_preview_pass_does_not_mean_source_implemented" time="0.120" /><testcase classname="tests.test_finding_lifecycle" name="test_canonical_columns_are_authoritative_over_legacy_disposition" time="0.126" /><testcase classname="tests.test_finding_lifecycle" name="test_inconsistent_state_combinations_are_invalid[state0]" time="0.001" /><testcase classname="tests.test_finding_lifecycle" name="test_inconsistent_state_combinations_are_invalid[state1]" time="0.001" /><testcase classname="tests.test_finding_lifecycle" name="test_inconsistent_state_combinations_are_invalid[state2]" time="0.001" /><testcase classname="tests.test_finding_lifecycle" name="test_inconsistent_state_combinations_are_invalid[state3]" time="0.001" /><testcase classname="tests.test_finding_lifecycle" name="test_inconsistent_state_combinations_are_invalid[state4]" time="0.001" /><testcase classname="tests.test_finding_lifecycle" name="test_suggestion_cannot_pass_or_resolve_and_invalid_changes_have_no_history" time="0.134" /><testcase classname="tests.test_finding_lifecycle" name="test_explicit_implementation_and_fresh_success_resolve_together" time="0.182" /><testcase classname="tests.test_finding_lifecycle" name="test_verification_requires_fresh_matching_unambiguous_execution[old_scan]" time="0.156" /><testcase classname="tests.test_finding_lifecycle" name="test_verification_requires_fresh_matching_unambiguous_execution[wrong_url]" time="0.162" /><testcase classname="tests.test_finding_lifecycle" name="test_verification_requires_fresh_matching_unambiguous_execution[wrong_rule]" time="0.148" /><testcase classname="tests.test_finding_lifecycle" name="test_verification_requires_fresh_matching_unambiguous_execution[mixed_error]" time="0.143" /><testcase classname="tests.test_finding_lifecycle" name="test_verification_requires_fresh_matching_unambiguous_execution[mixed_fail]" time="0.163" /><testcase classname="tests.test_finding_lifecycle" name="test_failed_verification_keeps_finding_and_original_evidence" time="0.149" /><testcase classname="tests.test_finding_lifecycle" name="test_false_positive_is_a_disposition_not_repair" time="0.126" /><testcase classname="tests.test_finding_lifecycle" name="test_scan_level_finding_can_be_verified_with_fresh_scan_check" time="0.139"><failure message="ValueError: Scan-wide source verification requires explicit page coverage">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x0000023507B30550&gt;
+
+    def test_scan_level_finding_can_be_verified_with_fresh_scan_check(conn):
+        scan = repo.create_scan(conn, [URL], {}, "unused")
+        check = repo.add_scan_check_result(conn, scan, "consistent-navigation", "FAIL")
+        finding = repo.add_finding(
+            conn,
+            "scan-fingerprint",
+            "Inconsistent navigation",
+            scan_check_result_id=check,
+            rule_id="consistent-navigation",
+        )
+        _implemented(conn, finding)
+        retest = repo.create_scan(conn, [URL], {}, "unused")
+        success = repo.add_scan_check_result(conn, retest, "consistent-navigation", "PASS")
+&gt;       state = transition_finding(
+            conn,
+            finding,
+            verification_status="PASSED",
+            actor="scan",
+            reason="Fresh cross-page PASS",
+            verified_scan_id=retest,
+            verification_scan_check_ids=[success],
+        )
+
+tests\test_finding_lifecycle.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\a11y_audit\decision\lifecycle.py:311: in transition_finding
+    _validate_retest(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x0000023507B30550&gt;
+finding = &lt;sqlite3.Row object at 0x000002350A857280&gt;, scan_id = 2
+check_ids = (), scan_check_ids = [2]
+
+    def _validate_retest(
+        conn: sqlite3.Connection,
+        finding: sqlite3.Row,
+        scan_id: int | None,
+        check_ids: Sequence[int],
+        scan_check_ids: Sequence[int],
+    ) -&gt; None:
+        """Require positive same-target/rule execution after the original observation."""
+        if scan_id is None or not (check_ids or scan_check_ids):
+            raise ValueError("A passing verification requires a fresh scan and check evidence")
+        floor = _value(finding, "implementation_scan_floor")
+        if floor is None or scan_id &lt;= floor:
+            raise ValueError("Verification scan must start after the implementation was recorded")
+        origin = conn.execute(
+            "SELECT p.scan_id, p.url, f.selector, "
+            "COALESCE(NULLIF(f.rule_id, ''), cr.rule_id) AS rule_id "
+            "FROM findings f JOIN check_results cr ON f.check_result_id = cr.id "
+            "JOIN pages p ON p.id = cr.page_id WHERE f.id = ?",
+            (finding["id"],),
+        ).fetchone()
+        if origin:
+            if scan_check_ids or not check_ids or scan_id &lt;= origin["scan_id"]:
+                raise ValueError("Verification evidence must come from a later matching page scan")
+            occurrences = conn.execute(
+                "SELECT COALESCE(p.url, o.page_url) AS url, o.selector, o.detail "
+                "FROM finding_occurrences o LEFT JOIN pages p ON p.id = o.page_id "
+                "WHERE o.finding_id = ?", (finding['id'],),
+            ).fetchall()
+            targets = [(origin['url'], origin['selector'], {})]
+            for occurrence in occurrences:
+                try:
+                    detail = json.loads(occurrence['detail'] or '{}')
+                except (TypeError, ValueError):
+                    raise ValueError('Occurrence target evidence is invalid') from None
+                targets.append((occurrence['url'], occurrence['selector'], detail))
+            supplied = set(check_ids)
+            exact_passes = set()
+            rows = []
+            for url, selector, original_detail in targets:
+                if (not url or not selector or not isinstance(original_detail, dict)
+                        or original_detail.get('selector_supported') is False
+                        or (original_detail.get('target_path')
+                            and original_detail['target_path'] != [selector])):
+                    raise ValueError('Occurrence target cannot be verified uniquely')
+                target_rows = conn.execute(
+                    "SELECT cr.id, cr.result, cr.detail FROM check_results cr "
+                    "JOIN pages p ON p.id = cr.page_id "
+                    "WHERE p.scan_id = ? AND p.url = ? AND cr.rule_id = ?",
+                    (scan_id, url, origin['rule_id']),
+                ).fetchall()
+                rows.extend(target_rows)
+                passes = {row['id'] for row in target_rows if row['result'] == 'PASS'
+                          and has_unique_live_target(row['detail'], selector)}
+                if not supplied.intersection(passes):
+                    raise ValueError('Every occurrence requires an exact unique live target '
+                                     'PASS on its original page')
+                exact_passes.update(passes)
+            if not supplied &lt;= exact_passes:
+                raise ValueError('Source verification requires an exact unique live target; '
+                                 'aggregate, wrong-target and preview PASS evidence is insufficient')
+        else:
+            origin = conn.execute(
+                "SELECT scr.scan_id, COALESCE(NULLIF(f.rule_id, ''), scr.rule_id) AS rule_id, s.urls "
+                "FROM findings f JOIN scan_check_results scr ON f.scan_check_result_id = scr.id "
+                "JOIN scans s ON s.id = scr.scan_id WHERE f.id = ?",
+                (finding["id"],),
+            ).fetchone()
+            target = conn.execute("SELECT urls FROM scans WHERE id = ?", (scan_id,)).fetchone()
+            if (
+                not origin
+                or not target
+                or target["urls"] != origin["urls"]
+                or check_ids
+                or not scan_check_ids
+                or scan_id &lt;= origin["scan_id"]
+            ):
+                raise ValueError("Verification evidence must come from a later matching scan")
+            rows = conn.execute(
+                "SELECT id, result, detail FROM scan_check_results WHERE scan_id = ? AND rule_id = ?",
+                (scan_id, origin["rule_id"]),
+            ).fetchall()
+            supplied = set(scan_check_ids)
+            # A scan-wide aggregate has no unique element target. Until its checker
+            # supplies explicit source-rescan coverage, it cannot close occurrences.
+            for check in rows:
+                if check['id'] not in supplied:
+                    continue
+                try:
+                    proof = json.loads(check['detail'] or '{}')
+                except (TypeError, ValueError):
+                    proof = {}
+                original_urls = {r['url'] for r in conn.execute(
+                    'SELECT url FROM pages WHERE scan_id = ?', (origin['scan_id'],))}
+                current_urls = {r['url'] for r in conn.execute(
+                    'SELECT url FROM pages WHERE scan_id = ?', (scan_id,))}
+                if (not isinstance(proof, dict)
+                        or proof.get('validation_scope') not in {'source_rescan', 'deployed_rescan'}
+                        or proof.get('source_applied') is not True
+                        or not original_urls or original_urls != current_urls
+                        or set(proof.get('verified_page_urls') or []) != original_urls):
+&gt;                   raise ValueError('Scan-wide source verification requires explicit page coverage')
+E                   ValueError: Scan-wide source verification requires explicit page coverage
+
+src\a11y_audit\decision\lifecycle.py:215: ValueError</failure></testcase><testcase classname="tests.test_finding_lifecycle" name="test_unrelated_evidence_cannot_change_state_or_history" time="0.159" /><testcase classname="tests.test_finding_lifecycle" name="test_recheck_records_observations_without_promoting_unimplemented_suggestion" time="0.141" /><testcase classname="tests.test_finding_lifecycle" name="test_recheck_can_verify_explicit_implementation" time="0.165" /><testcase classname="tests.test_finding_lifecycle" name="test_legacy_migration_is_idempotent_and_preserves_links_and_evidence" time="0.226" /><testcase classname="tests.test_finding_lifecycle" name="test_implementation_history_has_explicit_reference" time="0.118" /><testcase classname="tests.test_finding_lifecycle" name="test_deferred_transition_respects_caller_rollback" time="0.107" /><testcase classname="tests.test_lifecycle_cli" name="test_cli_implementation_then_fresh_matching_retest" time="0.592" /><testcase classname="tests.test_lifecycle_cli" name="test_removed_intermediate_id_has_actionable_redirect_and_cannot_change_aggregate" time="0.324" /><testcase classname="tests.test_prior_scan_verification" name="test_prior_scan_selection_ignores_newer_unrelated_target" time="0.238" /><testcase classname="tests.test_prior_scan_verification" name="test_without_matching_target_no_prior_findings_are_changed" time="0.112" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[None]" time="0.112" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[FAIL]" time="0.130" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[ERROR]" time="0.134" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[INCONCLUSIVE]" time="0.143" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[NEEDS_REVIEW]" time="0.127" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[NOT_TESTED]" time="0.129" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[SKIPPED]" time="0.148" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[AI_ERROR]" time="0.137" /><testcase classname="tests.test_prior_scan_verification" name="test_only_exact_same_page_target_pass_can_support_resolution[PASS]" time="0.125" /><testcase classname="tests.test_prior_scan_verification" name="test_only_exact_same_page_target_pass_can_support_resolution[NOT_APPLICABLE]" time="0.113" /><testcase classname="tests.test_prior_scan_verification" name="test_success_on_another_page_or_rule_does_not_verify_prior_issue" time="0.123" /><testcase classname="tests.test_prior_scan_verification" name="test_unrelated_page_failure_or_error_does_not_mask_verified_resolution[FAIL]" time="0.126" /><testcase classname="tests.test_prior_scan_verification" name="test_unrelated_page_failure_or_error_does_not_mask_verified_resolution[ERROR]" time="0.133" /><testcase classname="tests.test_prior_scan_verification" name="test_unrelated_page_failure_or_error_does_not_mask_verified_resolution[NEEDS_REVIEW]" time="0.129" /><testcase classname="tests.test_prior_scan_verification" name="test_same_page_prior_failure_is_still_reported[shared-link-fingerprint-a.changed-selector]" time="0.133" /><testcase classname="tests.test_prior_scan_verification" name="test_same_page_prior_failure_is_still_reported[changed-fingerprint-a.learn-more]" time="0.117" /><testcase classname="tests.test_prior_scan_verification" name="test_partial_success_with_incomplete_same_page_execution_is_inconclusive" time="0.114" /><testcase classname="tests.test_prior_scan_verification" name="test_public_evaluator_requires_execution_evidence" time="0.001" /><testcase classname="tests.test_prior_scan_verification" name="test_non_object_legacy_metadata_does_not_break_recheck" time="0.115" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_snippets_across_all_sources[axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_snippets_across_all_sources[heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_snippets_across_all_sources[cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_snippets_across_all_sources[ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[Component-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[Component-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[Component-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[Component-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[element-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[element-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[element-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[element-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;element&gt;-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;element&gt;-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;element&gt;-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;element&gt;-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;component&gt;-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;component&gt;-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;component&gt;-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;component&gt;-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[   -axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[   -heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[   -cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[   -ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[None-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[None-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[None-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[None-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[   -axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[   -heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[   -cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[   -ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[None-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[None-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[None-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[None-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_regenerate_finding_quality_fixes_salvageable_finding" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_generated_pdf_report_contains_zero_placeholders" time="0.001"><skipped type="pytest.skip" message="Fresh scan PDF report not generated yet">G:\Larry\IAAP-audit\tests\test_universal_quality_gate.py:106: Fresh scan PDF report not generated yet</skipped></testcase><testcase classname="tests.test_universal_quality_gate" name="test_legacy_punctuation_hint_cannot_exempt_a_real_content_finding" time="0.002" /><testcase classname="tests.test_report_invariants" name="test_unit_executive_summary_counts_invariant_valid" time="0.001" /><testcase classname="tests.test_report_invariants" name="test_unit_no_url_query_strings_invariant_valid" time="0.001" /><testcase classname="tests.test_report_invariants" name="test_unit_screenshots_exist_and_non_blank_valid" time="0.004" /><testcase classname="tests.test_report_invariants" name="test_unit_no_placeholder_remediations_valid" time="0.001" /><testcase classname="tests.test_report_invariants" name="test_unit_no_pass_matrix_with_open_findings_valid" time="0.001" /><testcase classname="tests.test_report_invariants" name="test_unit_no_pass_matrix_with_open_findings_violation_raises" time="0.001" /><testcase classname="tests.test_report_invariants" name="test_unit_summary_arithmetic_derives_from_one_list" time="0.001" /><testcase classname="tests.test_report_invariants" name="test_scan_invariant_executive_summary_counts" time="14.506" /><testcase classname="tests.test_report_invariants" name="test_scan_invariant_no_query_strings" time="8.666" /><testcase classname="tests.test_report_invariants" name="test_scan_invariant_screenshots_exist_and_non_blank" time="9.764" /><testcase classname="tests.test_report_invariants" name="test_scan_invariant_no_placeholder_remediations" time="9.883" /><testcase classname="tests.test_report_invariants" name="test_unit_contrast_summary_matches_details_valid" time="0.001" /><testcase classname="tests.test_report_invariants" name="test_unit_contrast_summary_matches_details_mismatch_raises" time="0.001" /><testcase classname="tests.test_report_invariants" name="test_unit_truncate_html_at_tag_boundary" time="0.001" /><testcase classname="tests.test_report_invariants" name="test_unit_build_finding_presentation" time="0.002" /><testcase classname="tests.test_report_invariants" name="test_scan_contrast_gold_link_summary_matches_details" time="10.402"><failure message="AssertionError: Invariant violation: contrast summary does not match detail:&#10;  Finding A11Y-2727f61749: summary mentions color #0d1220 not in details {'rgb(172, 138, 58)', 'rgb(255, 255, 255)'}&#10;  Finding A11Y-2727f61749: summary mentions color #000614 not in details {'rgb(172, 138, 58)', 'rgb(255, 255, 255)'}&#10;  Finding A11Y-2727f61749: summary mentions color #0d1220 not in details {'rgb(172, 138, 58)', 'rgb(255, 255, 255)'}&#10;[+4 more lines; full report in element text]">local_server = 54710
+tmp_path = WindowsPath('C:/Users/Leroy Dmonte/AppData/Local/Temp/pytest-of-Leroy Dmonte/pytest-208/test_scan_contrast_gold_link_s0')
+
+    def test_scan_contrast_gold_link_summary_matches_details(local_server: int, tmp_path: Path) -&gt; None:
+        """contrast_gold_link.html produces consistent numbers across summary and detail."""
+        url = f"http://127.0.0.1:{local_server}/contrast_gold_link.html"
+        cfg = load_config()
+        cfg.max_pages_per_site = 1
+        cfg.database_path = str(tmp_path / "scan.db")
+    
+        scan_res = run_scan(
+            [url],
+            cfg,
+            authorized={"127.0.0.1", "localhost"},
+            output_dir=str(tmp_path / "out"),
+            no_ai=True,
+            clean=True,
+        )
+    
+        conn = sqlite3.connect(cfg.database_path)
+        conn.row_factory = sqlite3.Row
+        f_data = _finding_data(conn, scan_res.scan_id)
+        conn.close()
+    
+        findings = f_data[0]
+        contrast_findings = [f for f in findings if "contrast" in str(f.get("rule_id") or "").lower()]
+        assert len(contrast_findings) &gt;= 2, (
+            f"Expected at least 2 contrast findings, got {len(contrast_findings)}"
+        )
+    
+        # Invariant check: any color/ratio in summary equals details
+&gt;       assert_contrast_summary_matches_details(contrast_findings)
+
+tests\test_report_invariants.py:765: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+findings = [{'id': 'A11Y-2727f61749', 'public_id': 'A11Y-2727f61749', 'occurrence_id': 'OCC-000001', 'check_result_id': '77', ...}, {'id': 'A11Y-dbfc6f9b0d', 'public_id': 'A11Y-dbfc6f9b0d', 'occurrence_id': 'OCC-000001', 'check_result_id': '2', ...}]
+
+    def assert_contrast_summary_matches_details(findings: list[dict[str, Any]]) -&gt; None:
+        """Invariant 5: Any color/ratio in the summary must equal the one in details."""
+        violations: list[str] = []
+    
+        for f in findings:
+            rule_id = str(f.get("rule_id") or f.get("cr_rule_id") or "").lower()
+            if "contrast" not in rule_id:
+                continue
+    
+            fid = f.get("public_id") or f.get("id") or "contrast-finding"
+            detail = f.get("finding_detail")
+            if not detail and "detail" in f:
+                raw_d = f.get("detail")
+                if isinstance(raw_d, str):
+                    try:
+                        detail = json.loads(raw_d)
+                    except Exception:
+                        detail = {}
+                elif isinstance(raw_d, dict):
+                    detail = raw_d
+            if not isinstance(detail, dict):
+                detail = {}
+    
+            # Detail values
+            detail_fg = str(detail.get("fg_color") or "").lower().strip()
+            detail_bg = str(detail.get("bg_color") or "").lower().strip()
+            detail_ratio = detail.get("contrast_ratio")
+            detail_ratio_float = None
+            if detail_ratio is not None:
+                with contextlib.suppress(ValueError):
+                    detail_ratio_float = round(float(detail_ratio), 2)
+    
+            fields_to_check = [
+                str(f.get("title") or ""),
+                str(f.get("description") or ""),
+                str(f.get("observed_condition") or ""),
+                str(f.get("reproduction_steps") or ""),
+                str(f.get("severity_rationale") or ""),
+            ]
+            combined_text = " ".join(fields_to_check)
+    
+            # Check hex colors in summary text against detail colors
+            hex_colors = [c.lower() for c in re.findall(r"#[0-9a-fA-F]{3,8}\b", combined_text)]
+            allowed_colors = {c for c in (detail_fg, detail_bg) if c}
+            for color in hex_colors:
+                if (
+                    allowed_colors
+                    and color not in allowed_colors
+                    and color not in {"#ffffff", "#000000"}
+                ):
+                    violations.append(
+                        f"Finding {fid}: summary mentions color {color} not in details {allowed_colors}"
+                    )
+    
+            # Check measured ratios in summary text against detail ratio
+            ratio_matches = re.findall(
+                r"(?:ratio|of|observed)\s+([0-9]+\.[0-9]+)(?::1)?", combined_text, re.IGNORECASE
+            )
+            standard_thresholds = {3.0, 4.5, 7.0}
+            for r_str in ratio_matches:
+                with contextlib.suppress(ValueError):
+                    r_val = round(float(r_str), 2)
+                    if (
+                        r_val not in standard_thresholds
+                        and detail_ratio_float is not None
+                        and abs(r_val - detail_ratio_float) &gt; 0.05
+                    ):
+                        violations.append(
+                            f"Finding {fid}: summary ratio {r_val} != detail ratio {detail_ratio_float}"
+                        )
+    
+&gt;       assert not violations, (
+            "Invariant violation: contrast summary does not match detail:\n"
+            + "\n".join(violations[:10])
+        )
+E       AssertionError: Invariant violation: contrast summary does not match detail:
+E         Finding A11Y-2727f61749: summary mentions color #0d1220 not in details {'rgb(172, 138, 58)', 'rgb(255, 255, 255)'}
+E         Finding A11Y-2727f61749: summary mentions color #000614 not in details {'rgb(172, 138, 58)', 'rgb(255, 255, 255)'}
+E         Finding A11Y-2727f61749: summary mentions color #0d1220 not in details {'rgb(172, 138, 58)', 'rgb(255, 255, 255)'}
+E         Finding A11Y-2727f61749: summary mentions color #000614 not in details {'rgb(172, 138, 58)', 'rgb(255, 255, 255)'}
+E         Finding A11Y-2727f61749: summary ratio 1.08 != detail ratio 3.26
+E         Finding A11Y-2727f61749: summary ratio 1.08 != detail ratio 3.26
+E       assert not ["Finding A11Y-2727f61749: summary mentions color #0d1220 not in details {'rgb(172, 138, 58)', 'rgb(255, 255, 255)'}",...27f61749: summary ratio 1.08 != detail ratio 3.26', 'Finding A11Y-2727f61749: summary ratio 1.08 != detail ratio 3.26']
+
+tests\test_report_invariants.py:272: AssertionError</failure></testcase><testcase classname="tests.test_report_invariants" name="test_cross_page_findings_evidence_is_page_level_never_label" time="14.811" /><testcase classname="tests.test_report_invariants" name="test_empty_name_button_matrix_412_fail" time="9.443" /><testcase classname="tests.test_report_invariants" name="test_duplicate_titles_matrix_review" time="15.599" /><testcase classname="tests.test_report_invariants" name="test_policy_viewer_safe_identifier" time="0.001" /><testcase classname="tests.test_report_invariants" name="test_two_consecutive_scans_produce_identical_ids_and_order" time="17.088" /><testcase classname="tests.test_report_invariants" name="test_secret_scanner_regex_on_artifacts" time="30.209" /><testcase classname="tests.test_report_invariants" name="test_no_ai_mode_suppression" time="18.117" /><testcase classname="tests.test_report_invariants" name="test_diff_scans_command" time="0.030" /><testcase classname="tests.test_report_invariants" name="test_remediation_contrast_gold_link" time="11.154" /><testcase classname="tests.test_report_invariants" name="test_remediation_carousel_arrows_icon_inference" time="10.302" /><testcase classname="tests.test_report_invariants" name="test_remediation_keyboard_trap_manual_fix_no_code" time="0.377" /></testsuite></testsuites>

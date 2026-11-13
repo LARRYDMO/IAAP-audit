@@ -54,8 +54,13 @@ def test_valid_model_output_is_schema_validated_and_prompt_is_untrusted():
             validation_criteria=["Run the image-alt axe rule."],
         )
     )
+    ambiguous = {
+        **_finding(), "rule_id": "alt-text-quality", "selector": "#chart",
+        "dom_snippet": '<img id="chart" src="chart.png">',
+        "detail": '{"requires_context": true}',
+    }
     result = suggest_for_findings(
-        [_finding()],
+        [ambiguous],
         "<div data-reactroot><img src='chart.png'></div>",
         {},
         client,

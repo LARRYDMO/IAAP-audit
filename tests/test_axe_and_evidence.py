@@ -1,5 +1,7 @@
 """End-to-end deterministic audit and evidence tests."""
 
+import hashlib
+import json
 import sqlite3
 from pathlib import Path
 
@@ -43,9 +45,12 @@ def test_bad_fixture_produces_axe_findings_and_hashed_evidence(
     rule_ids = {finding["rule_id"] for finding in findings}
     assert {"image-alt", "label", "color-contrast"} <= rule_ids
     evidence = conn.execute("SELECT * FROM evidence WHERE page_id = ?", (page_id,)).fetchall()
-    assert len(evidence) >= 3
-    for row in evidence:
-        assert row["file_path"]
+    artifacts = [row for row in evidence if row['evidence_type'] != 'capture_attempt']
+    attempts = [json.loads(row['content']) for row in evidence
+                if row['evidence_type'] == 'capture_attempt']
+    assert len(artifacts) >= 3
+    assert attempts and all(attempt['page_id'] == page_id for attempt in attempts)
+    for row in artifacts:
         assert Path(row["file_path"]).is_file()
-        assert row["sha256"]
+        assert hashlib.sha256(Path(row['file_path']).read_bytes()).hexdigest() == row['sha256']
     conn.close()

@@ -1,0 +1,8 @@
+﻿{
+    "exit_code":  1,
+    "finished_at_utc":  "2026-11-12T22:34:00.8482713Z",
+    "started_at_utc":  "2026-11-12T22:02:28.8991468Z",
+    "pytest_addopts":  "--junitxml=output/master-detection-2026-11-12/validation-junit.xml --basetemp=output/master-detection-2026-11-12/validation-suite-artifacts",
+    "command":  ".venv\\Scripts\\python.exe scripts/check_project.py",
+    "seconds":  1891.9491245
+}

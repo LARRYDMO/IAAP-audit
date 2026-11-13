@@ -101,7 +101,10 @@ def transition_crawl_url(
 
 def load_crawl_ledger(conn: sqlite3.Connection, scan_id: int) -> dict[str, Any]:
     """Return a report-ready ledger and counts with no inferred successful inspection."""
-    _ensure_table(conn)
+    if not conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='crawl_url_ledger'"
+    ).fetchone():
+        return {'items': [], 'counts': {}, 'total': 0, 'inspected': 0, 'not_inspected': 0}
     columns = [
         "url_key", "url", "state", "category", "reason", "final_url", "http_status", "loaded",
         "referrers",
@@ -115,6 +118,14 @@ def load_crawl_ledger(conn: sqlite3.Connection, scan_id: int) -> dict[str, Any]:
         item["loaded"] = bool(item["loaded"])
         item["referrers"] = json.loads(item["referrers"] or "[]")
         items.append(item)
+    from .execution import load_page_execution
+
+    executions = {value['requested_url_hash']: value
+                  for value in load_page_execution(conn, scan_id).values()}
+    for item in items:
+        execution = executions.get(item['url_key'])
+        item['audit_completeness'] = execution['coverage'] if execution else 'NOT_ATTEMPTED'
+        item['audit_mode'] = execution.get('audit_mode') if execution else None
     counts = dict(Counter(item["state"] for item in items))
     return {"items": items, "counts": counts, "total": len(items),
             "inspected": counts.get("INSPECTED", 0),

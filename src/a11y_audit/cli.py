@@ -6,6 +6,7 @@ from pathlib import Path
 import typer
 
 from . import config as cfg
+from .advisory_cli import app as advisory_app
 from .lifecycle_cli import app as lifecycle_app
 from .manual_cli import app as register_app
 from .safety import is_domain_authorized, load_authorized_domains
@@ -19,6 +20,7 @@ app = typer.Typer(
 )
 app.add_typer(register_app, name="register")
 app.add_typer(lifecycle_app, name="finding-state")
+app.add_typer(advisory_app, name='advice')
 
 
 @app.callback()
@@ -189,7 +191,7 @@ def diff(
     scan_b: str = typer.Argument(..., help="Path to second scan JSON file (subsequent)."),
     json_output: bool = typer.Option(False, "--json", help="Output comparison result as JSON."),
 ) -> None:
-    """Compare two scans by stable finding ID and report new, fixed, and unchanged issues."""
+    """Compare scan scope and observations; disappearance alone never proves a repair."""
     from .report.diff import diff_scans, format_diff_report
 
     try:

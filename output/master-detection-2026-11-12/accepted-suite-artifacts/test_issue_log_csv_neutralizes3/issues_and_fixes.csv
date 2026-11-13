@@ -1,0 +1,8 @@
+record_type,id,scope,rule_id,criterion,detection_status,count,title,description,selector,affected_urls,recommendation,browser_preview,application_status,finding_status,remediation_status,verification_status,lifecycle_updated_at
+finding,A11Y-stable-id,page,button-name,4.1.2,FAIL,2,"'@SUM(1,2)","'@SUM(1,2)","'@SUM(1,2)","[""https://example.test/a""]","'@SUM(1,2)","{""details"": ""@SUM(1,2)"", ""scope"": ""temporary_browser_preview"", ""status"": ""PASS"", ""verification_status"": ""VERIFIED"", ""verified_by_rescan"": null}",not_applied_to_source,OPEN,SUGGESTED,NOT_VERIFIED,2026-11-12T23:56:30.462890+00:00
+check_summary,,page,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NEEDS_REVIEW,0,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NOT_TESTED,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NEEDS_REVIEW,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NOT_TESTED,0,,,,,,,not_applied_to_source,,,,

@@ -89,6 +89,18 @@ def _matches_any_pattern(value: str, patterns: list[str]) -> bool:
     return False
 
 
+def _matches_selector_pattern(value: str, patterns: list[str]) -> bool:
+    """Match literal CSS fragments without treating attributes as regex/glob syntax."""
+    for pattern in patterns:
+        if not value or not pattern:
+            continue
+        before = r"(?<![\w-])" if pattern[0].isalnum() else ""
+        after = r"(?![\w-])" if pattern[-1].isalnum() else ""
+        if re.search(before + re.escape(pattern) + after, value, re.IGNORECASE):
+            return True
+    return False
+
+
 @dataclass
 class ScopeProfile:
     """Profile containing journey definitions for a pre-audit."""
@@ -142,12 +154,12 @@ class ScopeProfile:
     def is_shared_component(self, selector: str = "", component_id: str = "") -> bool:
         """Check if an element or component is part of a shared header/footer/navigation."""
         cid = (component_id or "").lower()
-        if any(token in cid for token in ("header", "footer", "nav", "banner", "contentinfo")):
+        if _matches_selector_pattern(cid, ["header", "footer", "nav", "banner", "contentinfo"]):
             return True
         sel = (selector or "").lower()
         if not sel:
             return False
-        return any(shared in sel for shared in SHARED_COMPONENT_SELECTORS)
+        return _matches_selector_pattern(sel, list(SHARED_COMPONENT_SELECTORS))
 
     def match_page(self, url: str, title: str = "", html: str = "") -> list[str]:
         """Return names of journeys that match the given page URL or content."""
@@ -185,7 +197,7 @@ class ScopeProfile:
 
         matched: list[str] = []
         for j in self.journeys:
-            if selector and _matches_any_pattern(selector, j.selectors):
+            if selector and _matches_selector_pattern(selector, j.selectors):
                 matched.append(j.name)
 
         if not matched and page_journeys:
@@ -471,10 +483,17 @@ def apply_scope_to_scan(
         if profile.is_shared_component(selector, cid):
             f_journeys = [j.name for j in profile.journeys]
         else:
-            f_journeys = []
+            f_journeys = list(page_journey_map.get(f['page_id'], []))
+            for occurrence in conn.execute(
+                'SELECT DISTINCT page_id FROM finding_occurrences WHERE finding_id=?', (fid,)
+            ):
+                for name in page_journey_map.get(occurrence['page_id'], []):
+                    if name not in f_journeys:
+                        f_journeys.append(name)
             # Match journey selectors
             for j in profile.journeys:
-                if selector and _matches_any_pattern(selector, j.selectors):
+                if (selector and _matches_selector_pattern(selector, j.selectors)
+                        and j.name not in f_journeys):
                     f_journeys.append(j.name)
 
             # Match affected URLs / page URLs

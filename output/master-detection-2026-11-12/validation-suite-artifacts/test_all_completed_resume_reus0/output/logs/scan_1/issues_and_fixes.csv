@@ -1,0 +1,15 @@
+record_type,id,scope,rule_id,criterion,detection_status,count,title,description,selector,affected_urls,recommendation,browser_preview,application_status,finding_status,remediation_status,verification_status,lifecycle_updated_at
+finding,A11Y-dd9f375ccf,scan,unique-page-title,2.4.2,NEEDS_REVIEW,2,Duplicate page titles detected across distinct pages,"Duplicate title(s) ['Example'] detected on 2 pages. Auditor should verify if each title sufficiently describes topic or purpose.
+
+Proposed unique page titles:
+
+| Page URL | Current Title | Proposed Title |
+| :--- | :--- | :--- |
+| `https://example.test/about` | Example | **Example – Example Test** |
+| `https://example.test/contact` | Example | **Example – Example Test** | (affects 2 URLs)",:root,"[""https://example.test/about"", ""https://example.test/contact""]",,"{""scope"": ""temporary_browser_preview"", ""status"": ""NOT_TESTED"", ""verification_status"": ""UNVERIFIED"", ""verified_by_rescan"": null}",not_applied_to_source,NEEDS_REVIEW,NOT_STARTED,NOT_VERIFIED,2026-11-12T22:31:09.230600+00:00
+check_summary,,page,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NEEDS_REVIEW,0,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NOT_TESTED,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NEEDS_REVIEW,1,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NOT_TESTED,0,,,,,,,not_applied_to_source,,,,

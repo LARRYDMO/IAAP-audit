@@ -1,0 +1,118 @@
+[
+  {
+    "id": "OCC-9641b15cc08e81ea5d81",
+    "finding_id": 1,
+    "check_result_id": 1,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://example.test/",
+    "selector": "button.cta-btn",
+    "html": "",
+    "detail": {
+      "title": "Insufficient contrast",
+      "impact": "serious",
+      "fg_color": "#767676",
+      "bg_color": "#ffffff",
+      "contrast_ratio": 4.48,
+      "required_ratio": 4.5,
+      "font_size": "14px",
+      "font_weight": "normal",
+      "text_classification": "normal text",
+      "expected_condition": "Contrast ratio >= 4.5:1 (normal text)",
+      "observed_condition": "Measured contrast ratio 4.48:1 (fg: #767676, bg: #ffffff, size: 14px)"
+    },
+    "evidence_ids": [
+      1
+    ],
+    "created_at": "2026-11-12 22:23:17",
+    "page_url_key": "f1e2c7da767e6e0fc3eac0819fdd3a622967f18748c6f0a875c3a5b0a165031e",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "NOT_STARTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-12T22:23:17.041145+00:00",
+    "public_id": "A11Y-4e632c550e",
+    "rule_id": "color-contrast",
+    "criterion": "1.4.3",
+    "recommendation": null,
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 1,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"bg_color\": \"#ffffff\", \"contrast_ratio\": 4.48, \"expected_condition\": \"Contrast ratio >= 4.5:1 (normal text)\", \"fg_color\": \"#767676\", \"font_size\": \"14px\", \"font_weight\": \"normal\", \"impact\": \"serious\", \"observed_condition\": \"Measured contrast ratio 4.48:1 (fg: #767676, bg: #ffffff, size: 14px)\", \"required_ratio\": 4.5, \"text_classification\": \"normal text\", \"title\": \"Insufficient contrast\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-12 22:23:17"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-9641b15cc08e81ea5d81",
+        "finding_id": 1,
+        "check_result_id": 1,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://example.test/",
+        "selector": "button.cta-btn",
+        "html": "",
+        "detail": {
+          "title": "Insufficient contrast",
+          "impact": "serious",
+          "fg_color": "#767676",
+          "bg_color": "#ffffff",
+          "contrast_ratio": 4.48,
+          "required_ratio": 4.5,
+          "font_size": "14px",
+          "font_weight": "normal",
+          "text_classification": "normal text",
+          "expected_condition": "Contrast ratio >= 4.5:1 (normal text)",
+          "observed_condition": "Measured contrast ratio 4.48:1 (fg: #767676, bg: #ffffff, size: 14px)"
+        },
+        "evidence_ids": [
+          1
+        ],
+        "created_at": "2026-11-12 22:23:17",
+        "page_url_key": "f1e2c7da767e6e0fc3eac0819fdd3a622967f18748c6f0a875c3a5b0a165031e",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "NOT_STARTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-12T22:23:17.041145+00:00",
+        "public_id": "A11Y-4e632c550e",
+        "rule_id": "color-contrast",
+        "criterion": "1.4.3",
+        "recommendation": null,
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 1,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"bg_color\": \"#ffffff\", \"contrast_ratio\": 4.48, \"expected_condition\": \"Contrast ratio >= 4.5:1 (normal text)\", \"fg_color\": \"#767676\", \"font_size\": \"14px\", \"font_weight\": \"normal\", \"impact\": \"serious\", \"observed_condition\": \"Measured contrast ratio 4.48:1 (fg: #767676, bg: #ffffff, size: 14px)\", \"required_ratio\": 4.5, \"text_classification\": \"normal text\", \"title\": \"Insufficient contrast\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-12 22:23:17"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "button.cta-btn"
+    ],
+    "root_cause_id": "A11Y-4e632c550e",
+    "wcag_criterion": "1.4.3",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Insufficient contrast",
+    "occurrence_public_id": "A11Y-4e632c550e",
+    "evidence_id": null
+  }
+]

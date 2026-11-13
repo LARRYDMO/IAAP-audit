@@ -1,0 +1,23 @@
+{
+  "items": [
+    {
+      "url_key": "c4339593a75cf5660a5075f04020ac2aa09be4cf6296f74fc70e44e35f79efe0",
+      "url": "https://audit-fixture.example/home",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": null,
+      "loaded": true,
+      "referrers": [],
+      "audit_completeness": "FULL",
+      "audit_mode": "deterministic"
+    }
+  ],
+  "counts": {
+    "INSPECTED": 1
+  },
+  "total": 1,
+  "inspected": 1,
+  "not_inspected": 0
+}

@@ -1,0 +1,2 @@
+id,criterion,priority,URL(sanitized),selector,fix,verification,in_scope,journey,rule_id,finding_status,remediation_status,verification_status,triage_verdict
+A11Y-7c8d06578f,2.4.4,P4,http://localhost:51661/semantic-fixture,#ambiguous,Manual fix required,NOT_VERIFIED,false,unscoped,link-button-clarity,OPEN,SUGGESTED,NOT_VERIFIED,needs_human

@@ -1,0 +1,731 @@
+{
+  "items": [
+    {
+      "url_key": "0219e5da097a86138f6a5eca5756da2f390505df82125a6392648eefd75c8038",
+      "url": "/policy-viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "205cb12314e746207271d0000f1c381c675ab7e4070a6272b4bd67f27e898e40",
+      "url": "/policy-viewer",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "FULL",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "2cc06505cb475569315b82561d272812416a3ecf614b58b726609cfa9f80e045",
+      "url": "/policy-viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "338c9b8453745e37bdbbd181c34b97668673e47b9a87668ceeb66a903e2c9327",
+      "url": "/policy-viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "368d7ccf85c749090f5c905acbc497543774c4dd7c70cc86c946182667d642e4",
+      "url": "/policy-viewer",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "FULL",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "4dfe8655284ad3f4288250a71c7c470e88a5b649eef25c596b9ed6417c449978",
+      "url": "/policy-viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "6fbe475e126e304cfacf0d0eccaf715b911ed29e14a0900bcefbfc4747f19fd4",
+      "url": "/policy-viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "8ce6459991f5792de81c8331ffef617ac7521997acf6cbf00d440d45c7ddb2a3",
+      "url": "/policy-viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "953b602aa06a43a6096c08201374b4ff4006deb6e56bbfc3c01b806e479b4002",
+      "url": "/policy-viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "a6838f92a671ee4901d14342af06d38f88043c02c89ad8af7581adfda8d59a64",
+      "url": "/policy-viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "b80304397758587e103dfc9d852be4d394dab7001dadf427cc5c830c7cbf3db8",
+      "url": "/policy-viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "c14f7dd497ec10fca5d677f9e690073985af3e4fff8af7c13484e4110c8a1b29",
+      "url": "/policy-viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "cc2ed76be523dda980ca409ddf4094081a937a13983b40558960400ed24f0734",
+      "url": "/policy-viewer",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "FULL",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "e3f7216a601e94264a42a11f1f2ffee0d714365f280e7b9dd8618d946ad935b7",
+      "url": "/policy-viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "efebf340edba782e4df9744edcbbe4ecfe726e2a0e3634a888466d133bc069c5",
+      "url": "/policy-viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "f0c4d4173400488f362cc69703669b708583d767848b7eb53a342002782ed4c0",
+      "url": "/policy-viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "738b99fc975ca7158ffd17c1f9c93203a5c39464ff50d13999f35f8f3176292a",
+      "url": "http://127.0.0.1:54906/files/policy_1.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "90d7dd9ec36ee0845722a4e6b17e22948df4b2ed296da7144cab0b9ffa6305bd",
+      "url": "http://127.0.0.1:54906/files/policy_10.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "0b465fe8e193fca669397fa6681a4b5cde4fe63067cf26f04748726e9e07a42c",
+      "url": "http://127.0.0.1:54906/files/policy_11.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "d8813610fb949536e5a12aab018af22069587a4eb61c235bdde7a76efbf8748f",
+      "url": "http://127.0.0.1:54906/files/policy_12.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "cccacc6c0e15af42f849faf55ea16a8e4b26a87edf19cb80eee88886c8e70eba",
+      "url": "http://127.0.0.1:54906/files/policy_13.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "dd10e8602eafd3d3d0b4f4791b55f701b60f667b81743b54b705f482687a1df7",
+      "url": "http://127.0.0.1:54906/files/policy_14.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "df7dbdd60aea23bf4025911ac579842001c01ea3372c2f0f06c768bb135f95a0",
+      "url": "http://127.0.0.1:54906/files/policy_15.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "fe8952eb6c4f542c4212c7d768089bc6de152228e259e4ddbfe2849a2f96c7b5",
+      "url": "http://127.0.0.1:54906/files/policy_16.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "de3783526bca6a0cfc0ce60996399b1191ab0bda422bc73e6316998e868a20a1",
+      "url": "http://127.0.0.1:54906/files/policy_2.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "d8d2a5000052cf6f57c2c02b5efb9a0f897578eaf141c1ad7d6c652bf9d975e5",
+      "url": "http://127.0.0.1:54906/files/policy_3.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "a2174fafc45cae46081a78dd14f442ae1266294f7fd7f50c433cc3b51d676976",
+      "url": "http://127.0.0.1:54906/files/policy_4.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "abdd2547c39e162276c7ae9bf30d10ea89caa901c6241a02e83fe19632df81d8",
+      "url": "http://127.0.0.1:54906/files/policy_5.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "2229786251262890f41af15b293a4cf03a23765b58b909b465c779b193e8c04b",
+      "url": "http://127.0.0.1:54906/files/policy_6.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "3f92ad4d74d16d9d374db27aa145d31ac7565d2a6c7050d5669eeaf678886c53",
+      "url": "http://127.0.0.1:54906/files/policy_7.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "a26dc4292418c788bdb0ddf86d37a0d172b5789a10a4fecc9bae2d20c06f237a",
+      "url": "http://127.0.0.1:54906/files/policy_8.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "b86fe3424d3a4e324ac576e4d934d3728e07e84f458de28cd9e05d6ff437417c",
+      "url": "http://127.0.0.1:54906/files/policy_9.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "063fdf8c9689e789f60701582b6a2d2fe5c0b1e9ce21e1da37e77363aa3c13e6",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "0f948d3d71ce47c341e8d1d96f3824d04a17e6c5250b17d7ebf6ec3353b09da0",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "1b381255e6fb9bbfdc1bea96e64a069d66cf8419a871c6216900661792e925a9",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "1b9f344d32636596d0bab0d47c1a3e84ced53412d1b344c39e02394f0447457d",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "2e05e0c14c5efb2f025ab2a40c0c3e1a05e471b45c761a89825a3192a92ab8a8",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "35cdf022dc0be595f07a42b08990bd20170f4ef9b0a993bfe2b5131f5805bb15",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "4ef5a55b2ce625d5df1c32d30f44128c9f750093b3e645df6b41b52427f6b946",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "75e62a77f6bad5c0c8e65e4a772ba33a2fa9b240461f231cad93029bb907e4ee",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "FAILED",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "a1d9b5289701788ff9251a609b2fc26601de8432834b59caf381748baf4cffbf",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "b300628918235aa593133ba937abbf9c1362a4483cb5c7ae32a2ec040532cd60",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "c5a0ffa123d8d4b09300a8f6daa8293d97fe6ffb5d2dcc05d6b08a3e5985d066",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "d0031c44e07379ab77f5eeb4138b082b8168379fcc19164c9b64b72b53111272",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "FAILED",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "d360ceba38fe0219453fb3207062a2e2109db3037718af99a51be694989617c3",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "e4ac37b91d3a23da13a76b2fb4bb37d141f0c6fc0275516ac65eca141178b667",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "e4e9a97aa01d9db1324be953eb41479e1b27936de6cec4610dd70674d0a84164",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "FAILED",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "e8789b47b67024a8026563a17e088abae5d43505ab0283249e08d5963195e35a",
+      "url": "http://127.0.0.1:54906/viewer",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Template sampling: this URL did not receive page checks.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "/policy-viewer"
+      ],
+      "audit_completeness": "SKIPPED",
+      "audit_mode": "UNKNOWN"
+    }
+  ],
+  "counts": {
+    "SKIPPED": 42,
+    "INSPECTED": 6
+  },
+  "total": 48,
+  "inspected": 6,
+  "not_inspected": 42
+}

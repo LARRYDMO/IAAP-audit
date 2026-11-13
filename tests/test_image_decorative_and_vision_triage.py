@@ -562,7 +562,7 @@ def test_classify_review_queue_images_reduces_queue(tmp_path: Path):
 
 
 def test_human_accept_reject_and_report_rendering(tmp_path: Path):
-    """Human auditor decisions are recorded and rendered in the report review section."""
+    """Unbound legacy reviews remain stored without implying a bound current decision."""
     db_path = tmp_path / "test_report.db"
     conn = init_db(db_path)
 
@@ -607,4 +607,5 @@ def test_human_accept_reject_and_report_rendering(tmp_path: Path):
     html = render_report_html(conn, scan_id=1)
     assert "AI-suggested: decorative" in html
     assert "Visual ornament next to navigation header." in html
-    assert "Auditor ACCEPT" in html
+    assert "Auditor ACCEPT" not in html
+    assert get_human_decisions(conn)["201"]["decision"] == "ACCEPT"

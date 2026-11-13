@@ -39,6 +39,12 @@ def _scan(conn: sqlite3.Connection, target: str = TARGET) -> int:
     return repo.create_scan(conn, [target], {}, "unused-output")
 
 
+def _target_pass(conn: sqlite3.Connection, page_id: int) -> int:
+    return repo.add_check_result(conn, page_id, RULE, 'PASS', detail=json.dumps({
+        'selector': SELECTOR, 'selector_match_count': 1, 'validation_scope': 'live_page',
+    }))
+
+
 def _finding(
     conn: sqlite3.Connection,
     page_id: int,
@@ -82,7 +88,7 @@ def test_prior_scan_selection_ignores_newer_unrelated_target(
     unrelated_id = _finding(connection, unrelated_page)
     current_scan = _scan(connection)
     page_id = repo.create_page(connection, current_scan, PAGE)
-    repo.add_check_result(connection, page_id, RULE, "PASS")
+    _target_pass(connection, page_id)
 
     stats = recheck_prior_scan_findings(connection, current_scan)
 
@@ -127,18 +133,24 @@ def test_absence_of_a_finding_requires_successful_rule_execution(
 
 
 @pytest.mark.parametrize("result", ["PASS", "NOT_APPLICABLE"])
-def test_successful_same_page_rule_execution_can_confirm_resolution(
+def test_only_exact_same_page_target_pass_can_support_resolution(
     connection: sqlite3.Connection, result: str,
 ) -> None:
-    """Positive same-page rule evidence can support an absent prior violation."""
+    """N/A is not evidence that the original element was re-tested successfully."""
     _, prior_id = _prior_finding(connection)
     current_scan = _scan(connection)
     page_id = repo.create_page(connection, current_scan, PAGE)
-    repo.add_check_result(connection, page_id, RULE, result)
+    if result == 'PASS':
+        _target_pass(connection, page_id)
+    else:
+        repo.add_check_result(connection, page_id, RULE, result)
 
-    assert recheck_prior_scan_findings(connection, current_scan)["passed"] == 1
+    stats = recheck_prior_scan_findings(connection, current_scan)
+    assert stats['passed'] == int(result == 'PASS')
+    assert stats['inconclusive'] == int(result != 'PASS')
     assert _metadata(connection, prior_id)["verification_status"] == (
-        VerificationState.VERIFICATION_PASSED.value
+        VerificationState.VERIFICATION_PASSED.value if result == 'PASS'
+        else VerificationState.VERIFICATION_INCONCLUSIVE.value
     )
 
 
@@ -168,7 +180,7 @@ def test_unrelated_page_failure_or_error_does_not_mask_verified_resolution(
     current_scan = _scan(connection)
     page_id = repo.create_page(connection, current_scan, PAGE)
     other_page_id = repo.create_page(connection, current_scan, OTHER_PAGE)
-    repo.add_check_result(connection, page_id, RULE, "PASS")
+    _target_pass(connection, page_id)
     if other_result == "FAIL":
         _finding(connection, other_page_id)
     else:
@@ -226,7 +238,7 @@ def test_non_object_legacy_metadata_does_not_break_recheck(
     prior_id = _finding(connection, prior_page, metadata="[]")
     current_scan = _scan(connection)
     current_page = repo.create_page(connection, current_scan, PAGE)
-    repo.add_check_result(connection, current_page, RULE, "PASS")
+    _target_pass(connection, current_page)
 
     assert recheck_prior_scan_findings(connection, current_scan)["passed"] == 1
     assert _metadata(connection, prior_id)["verification_status"] == (

@@ -1,0 +1,22 @@
+{
+  "baseline_files_checked": 223,
+  "archive_hash_mismatches": [],
+  "protected_artifacts_at_validation": [
+    {
+      "path": "data\\a11y_audit.db",
+      "sha256": "2144a1e3d7c541beb83bf723552055aa681e0382e227f94010764c674580b701"
+    },
+    {
+      "path": "eval\\golden_dataset.json",
+      "sha256": "6dd0f2ff5f0d0e5d714282659b853da073cb26ca07a3f2177c27646bd6803668"
+    },
+    {
+      "path": "eval\\expected_findings.json",
+      "sha256": "081c24e5bbe49adc6773cb73ae700c4ba1d6f880109b9d8eea3e1c97231d9f8c"
+    },
+    {
+      "path": "eval\\benchmark\\expected_findings.json",
+      "sha256": "081c24e5bbe49adc6773cb73ae700c4ba1d6f880109b9d8eea3e1c97231d9f8c"
+    }
+  ]
+}

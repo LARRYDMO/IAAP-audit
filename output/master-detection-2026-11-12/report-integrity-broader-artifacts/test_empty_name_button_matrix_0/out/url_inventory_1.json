@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "url_key": "8611645f7ac6d45522154feed57cfe0f64bb7e12d7357a61f928b9c86e077ea9",
+      "url": "http://127.0.0.1:63731/carousel_arrows.html",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "http://127.0.0.1:63731/carousel_arrows.html"
+      ],
+      "audit_completeness": "FULL",
+      "audit_mode": "deterministic"
+    }
+  ],
+  "counts": {
+    "INSPECTED": 1
+  },
+  "total": 1,
+  "inspected": 1,
+  "not_inspected": 0
+}

@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "url_key": "e7e1210570d71673f3edd9bcb9c1a9b3350dd5b3ada388f8447bc55f5a5ba3e4",
+      "url": "http://127.0.0.1:53821/blank_pdf_viewer.html",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [],
+      "audit_completeness": "PARTIAL",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "aff59e22402823167fe651a87f9a49b9987fd2536f6867c7e264b9c2e5654ae2",
+      "url": "http://127.0.0.1:53821/sample.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "http://127.0.0.1:53821/blank_pdf_viewer.html"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    }
+  ],
+  "counts": {
+    "INSPECTED": 1,
+    "SKIPPED": 1
+  },
+  "total": 2,
+  "inspected": 1,
+  "not_inspected": 1
+}

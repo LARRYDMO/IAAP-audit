@@ -1,5 +1,14 @@
 # Project Handoff — Accessibility Pre-Audit Tool
 
+## Detection engineering — 2026-11-12
+
+The user's master engineering prompt authorizes the current investigation and fixes.
+Use [the detection dossier](docs/DETECTION_ENGINEERING_2026-11-12.md) and the separate
+issue/fix log for the active acceptance state. The older validation and release
+assessments below describe the earlier source snapshot.
+
+Delivery validation: **966 passed, 8 optional-artifact skips, zero failures**. Controlled fixtures retain 27/27 unnamed-button targets and both contrast targets; 9/9 detection and 11/11 pipeline checks pass. Live local Qwen and persistent cache checks pass. See the dossier for blocked production accuracy/historical comparisons and remaining limits.
+
 ## Current accuracy upgrade — 2026-11-11
 
 The user's `README_New.md` authorizes implementation, testing and documentation;

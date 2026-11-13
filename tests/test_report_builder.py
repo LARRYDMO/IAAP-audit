@@ -4,6 +4,7 @@ import re
 import sqlite3
 
 import pytest
+from PIL import Image
 
 from a11y_audit.db.models import init_db
 from a11y_audit.db.repo import (
@@ -143,7 +144,7 @@ def test_evidence_images_embedded_as_data_uris(tmp_path):
         wcag_criterion="1.1.1",
     )
     img_file = tmp_path / "element-0.png"
-    img_file.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDRtest")
+    Image.new("RGB", (30, 20), "red").save(img_file, format="PNG")
     add_evidence(
         conn,
         "element_screenshot",

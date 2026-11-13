@@ -8,6 +8,7 @@ independent. Reports consume :func:`get_finding_lifecycle`; writers use
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
@@ -76,6 +77,45 @@ def validate_finding_lifecycle(state: Mapping[str, Any]) -> None:
         raise ValueError("Failed remediation verification requires explicit implementation")
 
 
+def has_unique_live_target(detail: Any, selector: str) -> bool:
+    """Require recorded source inspection of the exact, uniquely matched target.
+
+    An aggregate rule PASS, snapshot preview or absent selector is insufficient.
+    Axe PASS records may include several independently resolved target nodes.
+    """
+    if isinstance(detail, str):
+        try:
+            detail = json.loads(detail)
+        except (TypeError, ValueError):
+            return False
+    if not isinstance(detail, dict) or not selector:
+        return False
+    if re.search(r":(?:nth(?:-last)?|first|last)-(?:child|of-type)|\[data-a11y-[^\]]*index",
+                 selector, re.I):
+        return False
+    if detail.get('validation_scope') not in {'live_page', 'source_rescan', 'deployed_rescan'}:
+        return False
+    if 'source_applied' in detail and detail['source_applied'] is not True:
+        return False
+    if detail.get('selector_supported') is False:
+        return False
+    if detail.get('target_path') and detail['target_path'] != [selector]:
+        return False
+    if detail.get('selector') == selector:
+        return (type(detail.get('selector_match_count')) is int
+                and detail['selector_match_count'] == 1)
+    nodes = detail.get('nodes')
+    if not isinstance(nodes, list):
+        return False
+    return any(
+        isinstance(node, dict) and node.get('target') == [selector]
+        and node.get('selector_supported') is not False
+        and type(node.get('selector_match_count')) is int
+        and node['selector_match_count'] == 1
+        for node in nodes
+    )
+
+
 def _validate_retest(
     conn: sqlite3.Connection,
     finding: sqlite3.Row,
@@ -90,7 +130,8 @@ def _validate_retest(
     if floor is None or scan_id <= floor:
         raise ValueError("Verification scan must start after the implementation was recorded")
     origin = conn.execute(
-        "SELECT p.scan_id, p.url, COALESCE(NULLIF(f.rule_id, ''), cr.rule_id) AS rule_id "
+        "SELECT p.scan_id, p.url, f.selector, "
+        "COALESCE(NULLIF(f.rule_id, ''), cr.rule_id) AS rule_id "
         "FROM findings f JOIN check_results cr ON f.check_result_id = cr.id "
         "JOIN pages p ON p.id = cr.page_id WHERE f.id = ?",
         (finding["id"],),
@@ -98,12 +139,43 @@ def _validate_retest(
     if origin:
         if scan_check_ids or not check_ids or scan_id <= origin["scan_id"]:
             raise ValueError("Verification evidence must come from a later matching page scan")
-        rows = conn.execute(
-            "SELECT cr.id, cr.result FROM check_results cr JOIN pages p ON p.id = cr.page_id "
-            "WHERE p.scan_id = ? AND p.url = ? AND cr.rule_id = ?",
-            (scan_id, origin["url"], origin["rule_id"]),
+        occurrences = conn.execute(
+            "SELECT COALESCE(p.url, o.page_url) AS url, o.selector, o.detail "
+            "FROM finding_occurrences o LEFT JOIN pages p ON p.id = o.page_id "
+            "WHERE o.finding_id = ?", (finding['id'],),
         ).fetchall()
+        targets = [(origin['url'], origin['selector'], {})]
+        for occurrence in occurrences:
+            try:
+                detail = json.loads(occurrence['detail'] or '{}')
+            except (TypeError, ValueError):
+                raise ValueError('Occurrence target evidence is invalid') from None
+            targets.append((occurrence['url'], occurrence['selector'], detail))
         supplied = set(check_ids)
+        exact_passes = set()
+        rows = []
+        for url, selector, original_detail in targets:
+            if (not url or not selector or not isinstance(original_detail, dict)
+                    or original_detail.get('selector_supported') is False
+                    or (original_detail.get('target_path')
+                        and original_detail['target_path'] != [selector])):
+                raise ValueError('Occurrence target cannot be verified uniquely')
+            target_rows = conn.execute(
+                "SELECT cr.id, cr.result, cr.detail FROM check_results cr "
+                "JOIN pages p ON p.id = cr.page_id "
+                "WHERE p.scan_id = ? AND p.url = ? AND cr.rule_id = ?",
+                (scan_id, url, origin['rule_id']),
+            ).fetchall()
+            rows.extend(target_rows)
+            passes = {row['id'] for row in target_rows if row['result'] == 'PASS'
+                      and has_unique_live_target(row['detail'], selector)}
+            if not supplied.intersection(passes):
+                raise ValueError('Every occurrence requires an exact unique live target '
+                                 'PASS on its original page')
+            exact_passes.update(passes)
+        if not supplied <= exact_passes:
+            raise ValueError('Source verification requires an exact unique live target; '
+                             'aggregate, wrong-target and preview PASS evidence is insufficient')
     else:
         origin = conn.execute(
             "SELECT scr.scan_id, COALESCE(NULLIF(f.rule_id, ''), scr.rule_id) AS rule_id, s.urls "
@@ -122,10 +194,29 @@ def _validate_retest(
         ):
             raise ValueError("Verification evidence must come from a later matching scan")
         rows = conn.execute(
-            "SELECT id, result FROM scan_check_results WHERE scan_id = ? AND rule_id = ?",
+            "SELECT id, result, detail FROM scan_check_results WHERE scan_id = ? AND rule_id = ?",
             (scan_id, origin["rule_id"]),
         ).fetchall()
         supplied = set(scan_check_ids)
+        # A scan-wide aggregate has no unique element target. Until its checker
+        # supplies explicit source-rescan coverage, it cannot close occurrences.
+        for check in rows:
+            if check['id'] not in supplied:
+                continue
+            try:
+                proof = json.loads(check['detail'] or '{}')
+            except (TypeError, ValueError):
+                proof = {}
+            original_urls = {r['url'] for r in conn.execute(
+                'SELECT url FROM pages WHERE scan_id = ?', (origin['scan_id'],))}
+            current_urls = {r['url'] for r in conn.execute(
+                'SELECT url FROM pages WHERE scan_id = ?', (scan_id,))}
+            if (not isinstance(proof, dict)
+                    or proof.get('validation_scope') not in {'source_rescan', 'deployed_rescan'}
+                    or proof.get('source_applied') is not True
+                    or not original_urls or original_urls != current_urls
+                    or set(proof.get('verified_page_urls') or []) != original_urls):
+                raise ValueError('Scan-wide source verification requires explicit page coverage')
     successful = {row["id"] for row in rows if row["result"] == "PASS"}
     if (
         not supplied

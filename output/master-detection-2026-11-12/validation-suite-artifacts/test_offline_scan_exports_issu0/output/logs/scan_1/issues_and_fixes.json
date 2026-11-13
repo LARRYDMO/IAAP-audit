@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 1,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 0
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 4
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-89e564095e",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T22:32:20.865283+00:00",
+      "scope": "page",
+      "rule_id": "button-name",
+      "criterion": "4.1.2",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Buttons must have discernible text",
+      "description": "Ensure buttons have discernible text",
+      "selector": "#unnamed",
+      "affected_urls": [
+        "https://audit-fixture.example/home"
+      ],
+      "recommendation": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NOT_TESTED",
+        "verification_status": "UNVERIFIED",
+        "verified_by_rescan": null
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

@@ -18,6 +18,7 @@ import sqlite3
 import threading
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from pathlib import Path
 from time import perf_counter
 from typing import TYPE_CHECKING, Any, TypeVar
 
@@ -110,10 +111,12 @@ def summarize_persisted_calls(conn: sqlite3.Connection, scan_id: int) -> dict[st
         "cache_lookups": 0, "cache_hits": 0, "cache_misses": 0,
         "requests_sent_to_provider": 0, "successful_responses": 0,
         "failed_attempts": 0, "blocked_without_request": 0, "total_retries": 0,
-        "timeout_count": 0, "summed_latency_seconds": 0.0,
+        "timeout_count": 0, "summed_latency_seconds": 0.0, 'cache_invalidations': 0,
+        'token_usage': {'prompt_eval_count': 0, 'eval_count': 0, 'requests_with_usage': 0},
+        'models_sent_to_provider': set(),
     }
     for row in conn.execute(
-        "SELECT parsed_decision, final_state, cache_hit, retried, latency_seconds "
+        "SELECT parsed_decision, final_state, cache_hit, retried, latency_seconds, model_name "
         "FROM ai_runs WHERE scan_id = ?", (scan_id,)
     ):
         try:
@@ -123,6 +126,13 @@ def summarize_persisted_calls(conn: sqlite3.Connection, scan_id: int) -> dict[st
         parsed = parsed if isinstance(parsed, dict) else {}
         audit = parsed.get("_audit", {})
         audit = audit if isinstance(audit, dict) else {}
+        usage = audit.get('token_usage')
+        if isinstance(usage, dict) and audit.get('request_sent') and not row[2]:
+            summary['token_usage']['requests_with_usage'] += 1
+            for key in ('prompt_eval_count', 'eval_count'):
+                if type(usage.get(key)) is int:
+                    summary['token_usage'][key] += usage[key]
+        summary['cache_invalidations'] += int(audit.get('cache_invalidations') or 0)
         cached = bool(row[2])
         errored = row[1] in {"ERROR", "AI_ERROR"}
         sent = bool(audit.get("request_sent", parsed.get("request_sent", not cached)))
@@ -135,9 +145,15 @@ def summarize_persisted_calls(conn: sqlite3.Connection, scan_id: int) -> dict[st
         summary["blocked_without_request"] += int(not sent and not cached)
         summary["total_retries"] += int(retry)
         summary["timeout_count"] += int(bool(parsed.get("timed_out")))
-        summary["summed_latency_seconds"] += float(row[4] or 0.0)
+        if sent and not cached:
+            summary["summed_latency_seconds"] += float(row[4] or 0.0)
+            if row[5]:
+                summary['models_sent_to_provider'].add(row[5])
     summary["cache_misses"] = summary["cache_lookups"] - summary["cache_hits"]
     summary["inference_attempts"] = summary["requests_sent_to_provider"]
+    if not summary['token_usage']['requests_with_usage']:
+        summary['token_usage'] = None
+    summary['models_sent_to_provider'] = sorted(summary['models_sent_to_provider'])
     return summary
 
 
@@ -160,6 +176,9 @@ class AICallWrapper:
         deadline: float | None = None,
     ) -> None:
         self.config = config
+        rule_files = sorted((Path(__file__).parent.parent / 'checks').glob('*'))
+        self.rule_fingerprint = hashlib.sha256(b''.join(
+            p.read_bytes() for p in rule_files if p.suffix in {'.py', '.js'})).hexdigest()
         self.conn = conn
         self.scan_id = scan_id
         self.client = client
@@ -167,7 +186,7 @@ class AICallWrapper:
         self.escalate_model = (
             escalate_model
             or os.getenv("A11Y_ESCALATE_MODEL")
-            or getattr(config, "vision_model", None)
+            or getattr(config, "ai_escalation_model", None)
         )
         self.max_calls = max_calls if max_calls is not None else getattr(
             config, "ai_max_inference_calls", 250
@@ -191,6 +210,7 @@ class AICallWrapper:
         self.cache_lookups: int = 0
         self.cache_hits: int = 0
         self.cache_misses: int = 0
+        self.cache_invalidations: int = 0
         self.requests_sent_to_provider: int = 0
         self.successful_responses: int = 0
         self.total_prompts: int = 0
@@ -302,7 +322,6 @@ class AICallWrapper:
             "capture failed",
             "not captured",
             "unavailable",
-            "error",
             "invalid json",
             "fallback",
         )
@@ -322,6 +341,7 @@ class AICallWrapper:
         input_hash: str,
         schema_cls: type[T] | None,
         expected_model: str | None = None,
+        expected_prompt_version: str = "cached",
     ) -> AICallResult | None:
         """Look up result in memory or SQLite cache."""
         if input_hash in self._memory_cache:
@@ -331,6 +351,7 @@ class AICallWrapper:
                 or (expected_model and hit.model and hit.model != expected_model)
             ):
                 del self._memory_cache[input_hash]
+                self.cache_invalidations += 1
             else:
                 if not hit.cached:
                     hit = AICallResult(
@@ -366,10 +387,8 @@ class AICallWrapper:
                         for bp in (
                             "no pixels",
                             "no context",
-                            "pixels captured",
                             "capture failed",
                             "not captured",
-                            "error",
                         )
                     ):
                         LOGGER.debug(
@@ -379,6 +398,7 @@ class AICallWrapper:
                             "DELETE FROM ai_decision_cache WHERE cache_key = ?", (input_hash,)
                         )
                         self.conn.commit()
+                        self.cache_invalidations += 1
                         return None
 
                     if schema_cls:
@@ -392,13 +412,14 @@ class AICallWrapper:
                             "DELETE FROM ai_decision_cache WHERE cache_key = ?", (input_hash,)
                         )
                         self.conn.commit()
+                        self.cache_invalidations += 1
                         return None
 
                     conf, reported_conf = _confidence_values(parsed)
                     cached_res = AICallResult(
                         data=parsed,
-                        model=self.model,
-                        prompt_version="cached",
+                        model=stored_model or expected_model or self.model,
+                        prompt_version=expected_prompt_version,
                         input_hash=input_hash,
                         confidence=conf,
                         created_at=datetime.now(UTC).isoformat(),
@@ -460,7 +481,8 @@ class AICallWrapper:
             ],
             "stream": False,
             "keep_alive": "5m",
-            "options": {"temperature": 0, "seed": seed, "num_ctx": 16384},
+            "options": {"temperature": 0, "seed": seed, "num_ctx": 16384,
+                        "num_predict": getattr(self.config, 'ai_max_output_tokens', 1500)},
         }
         if schema_cls is not None:
             payload["format"] = schema_cls.model_json_schema()
@@ -537,7 +559,7 @@ class AICallWrapper:
         except ImportError as exc:
             raise AICallError("Anthropic SDK is not installed.") from exc
 
-        client = anthropic.Anthropic()
+        client = anthropic.Anthropic(timeout=self._attempt_timeout_seconds, max_retries=0)
         content: list[dict[str, Any]] = []
         if image_b64:
             clean_b64 = re.sub(r"^data:image/[^;]+;base64,", "", image_b64.strip())
@@ -555,7 +577,7 @@ class AICallWrapper:
 
         resp = client.messages.create(
             model=model or self.model,
-            max_tokens=1500,
+            max_tokens=getattr(self.config, 'ai_max_output_tokens', 1500),
             system=system,
             messages=[{"role": "user", "content": content}],
         )
@@ -627,20 +649,40 @@ class AICallWrapper:
             target_model = self.model
 
         self.cache_lookups += 1
-        versioned_schema = f"{schema_name}:{prompt_version}:{target_model}"
+        schema_context = {
+            'cache_version': 2, 'schema_name': schema_name,
+            'schema': schema_cls.model_json_schema() if schema_cls else None,
+            'prompt_version': prompt_version, 'model': target_model,
+            'seed': getattr(self.config, 'ollama_seed', 42),
+            'confidence_threshold': getattr(self.config, 'confidence_threshold', 0.85),
+            'max_output_tokens': getattr(self.config, 'ai_max_output_tokens', 1500),
+            'provider': self.provider,
+            'policy_version': 3,
+            'rule_fingerprint': self.rule_fingerprint,
+            'resolved_provider': ('anthropic' if self.provider == 'anthropic' or (
+                self.provider == 'auto' and os.getenv('ANTHROPIC_API_KEY')
+                and 'claude' in target_model.lower()) else 'ollama'),
+            'configuration': (self.config.model_dump(exclude={
+                'database_path', 'output_dir', 'hosted_vision_api_key'}) if self.config else {}),
+        }
+        versioned_schema = json.dumps(schema_context, sort_keys=True, separators=(',', ':'))
         if cache_key_override:
             input_hash = compute_input_hash(
-                full_system, cache_key_override, image_b64, versioned_schema
+                full_system, json.dumps([cache_key_override, user_text]), image_b64,
+                versioned_schema
             )
         else:
             input_hash = compute_input_hash(
                 full_system,
                 user_text,
                 image_b64,
-                f"{versioned_schema}:{prompt_version}:{target_model}",
+                versioned_schema,
             )
 
-        cached_hit = self._read_cache(input_hash, schema_cls, expected_model=target_model)
+        invalidations_before = self.cache_invalidations
+        cached_hit = self._read_cache(input_hash, schema_cls, expected_model=target_model,
+                                      expected_prompt_version=prompt_version)
+        lookup_invalidations = self.cache_invalidations - invalidations_before
         if cached_hit:
             self.cache_hits += 1
             self.models_used.add(cached_hit.model)
@@ -655,6 +697,7 @@ class AICallWrapper:
                     "retried": False,
                     "latency": 0.0,
                     "cache_hit": 1,
+                    'cache_invalidations': lookup_invalidations,
                 }
             )
             return cached_hit
@@ -675,7 +718,13 @@ class AICallWrapper:
             reported_confidence: float | None = None
             raw_output = ""
             parsed_data = None
+            if self._transport is not None:
+                self._transport.last_usage = None
             try:
+                if len(full_system) + len(current_text) > getattr(
+                    self.config, 'ai_max_input_characters', 32000
+                ):
+                    raise AICallBudgetExceeded('Bounded AI input character limit exceeded')
                 self._prepare_attempt(target_model)
                 if attempt:
                     self.total_retries += 1
@@ -730,8 +779,8 @@ class AICallWrapper:
             finally:
                 attempt_latency = perf_counter() - attempt_started
                 latency += attempt_latency
-                self.total_inference_seconds += attempt_latency
                 if request_sent:
+                    self.total_inference_seconds += attempt_latency
                     self.per_request_latency.append(attempt_latency)
                     self.model_init_seconds.setdefault(target_model, attempt_latency)
                 self.recorded_calls.append({
@@ -746,6 +795,9 @@ class AICallWrapper:
                     "retried": attempt > 0, "latency": attempt_latency, "cache_hit": 0,
                     "final_state": "AI_ERROR" if error else "COMPLETED",
                     "request_sent": request_sent,
+                    'token_usage': (getattr(self._transport, 'last_usage', None)
+                                    if request_sent else None),
+                    'cache_invalidations': lookup_invalidations if attempt == 0 else 0,
                 })
 
         confidence = attempt_confidence
@@ -790,6 +842,7 @@ class AICallWrapper:
             "cache_lookups": self.cache_lookups,
             "cache_hits": self.cache_hits,
             "cache_misses": self.cache_misses,
+            "cache_invalidations": self.cache_invalidations,
             "requests_sent_to_provider": self.requests_sent_to_provider,
             "inference_attempts": self.requests_sent_to_provider,
             "calls_made": self.calls_made,
@@ -822,6 +875,8 @@ class AICallWrapper:
                 parsed_dict["_audit"] = {
                     "request_sent": bool(call.get("request_sent", not call.get("cache_hit"))),
                     "model_reported_confidence": parsed_dict.get("confidence"),
+                    'token_usage': call.get('token_usage'),
+                    'cache_invalidations': call.get('cache_invalidations', 0),
                 }
                 parsed_str = json.dumps(parsed_dict)
                 conn.execute(

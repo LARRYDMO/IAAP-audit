@@ -1,0 +1,11 @@
+{
+  "command": [
+    "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+    "scripts/check_project.py"
+  ],
+  "pytest_addopts": "-vv --durations=25 --junitxml=output/master-detection-2026-11-12/release-validation-junit.xml --basetemp=output/master-detection-2026-11-12/release-suite-artifacts",
+  "started_at_utc": "2026-11-12T23:08:36.574582+00:00",
+  "finished_at_utc": "2026-11-12T23:12:03.374073+00:00",
+  "seconds": 206.8,
+  "exit_code": 1
+}

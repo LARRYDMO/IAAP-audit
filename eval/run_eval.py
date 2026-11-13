@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import platform
 import shutil
 import subprocess
 import threading
@@ -697,7 +698,11 @@ def main() -> None:
     config = AppConfig()
     payload = {
         "created_at": timestamp,
-        "hardware": "RTX 5050 / 24 GB system RAM",
+        "hardware": {
+            "platform": platform.platform(), "processor": platform.processor() or None,
+            "gpu": VRAMSampler.gpu_name(), "system_memory_bytes": None,
+            "memory_status": "NOT_MEASURED",
+        },
         "ollama": {
             "version": _ollama_json(f"{config.ollama_url}/api/version"),
             "tags": _ollama_json(f"{config.ollama_url}/api/tags"),

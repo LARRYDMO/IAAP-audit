@@ -57,6 +57,7 @@ class OllamaClient:
         self._unavailable_models: set[str] = set()
         self._loaded_models: set[str] = set()
         self._lock = threading.RLock()
+        self.last_usage: dict[str, int] | None = None
 
     def ensure_model(self, model: str, *, timeout: float | None = None) -> None:
         """Check installed models once per client without downloading anything."""
@@ -99,8 +100,12 @@ class OllamaClient:
         """Send one inference attempt; callers own retries and scan budgets."""
         with self._lock:
             model = str(payload["model"])
+            self.last_usage = None
             self._active_model = model
             response = self._post("/api/chat", payload, timeout=timeout)
+            usage = {key: response[key] for key in ('prompt_eval_count', 'eval_count')
+                     if type(response.get(key)) is int and response[key] >= 0}
+            self.last_usage = usage or None
             self._loaded_models.add(model)
             content = response.get("message", {}).get("content")
             if not isinstance(content, str):
@@ -149,99 +154,47 @@ class OllamaClient:
         self.prepare_model(model)
         self._active_model = model
 
+    def _bounded_caller(self):
+        """All public inference paths share this client's finite budget/deadline."""
+        from .call_wrapper import AICallWrapper
+
+        if not hasattr(self, '_caller'):
+            self._caller = AICallWrapper(self.config, client=self, provider='ollama',
+                                         timeout_seconds=self.config.ollama_timeout_seconds)
+        return self._caller
+
     def _request_decision(
-        self,
-        model: str,
-        system_prompt: str,
-        user_prompt: str,
+        self, model: str, system_prompt: str, user_prompt: str,
     ) -> DecisionResponse:
-        """Request and validate one decision, including one bounded retry."""
+        """Use the same bounded transport, validation and telemetry as scan inference."""
+        from .call_wrapper import AICallBudgetExceeded, AICallError
+
         started = perf_counter()
-        self._activate(model)
-        payload = {
-            "model": model,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            "format": _schema(),
-            "stream": False,
-            "keep_alive": "5m",
-            "options": {"temperature": 0, "seed": self.config.ollama_seed},
-        }
-        last_error: Exception | None = None
-        raw_output: str | None = None
-        for attempt in range(2):
-            try:
-                response = self._post(
-                    "/api/chat", payload,
-                    timeout=(self.config.ollama_cold_start_timeout_seconds
-                             if model not in self._loaded_models
-                             else self.config.ollama_timeout_seconds),
-                )
-                self._loaded_models.add(model)
-            except OllamaError as exc:
-                last_error = exc
-                if attempt == 0 and not isinstance(exc, OllamaModelUnavailable):
-                    continue
-                break
-            content = response.get("message", {}).get("content", "")
-            raw_output = content
-            try:
-                result = DecisionResponse(
-                    decision=AIDecision.model_validate_json(content),
-                    original_decision=AIDecision.model_validate_json(content),
-                    model_name=model,
-                    raw_output=content,
-                    malformed=attempt > 0,
-                    retried=attempt > 0,
-                    latency_seconds=perf_counter() - started,
-                )
-                if model not in self.first_request_latency:
-                    self.first_request_latency[model] = result.latency_seconds
-                return result
-            except (TypeError, ValueError) as exc:
-                last_error = exc
-                if attempt == 0:
-                    payload["messages"].append(
-                        {
-                            "role": "user",
-                            "content": (
-                                "Your previous response was invalid. Return only valid JSON "
-                                "matching the supplied schema."
-                            ),
-                        }
-                    )
-        result = DecisionResponse(
-            decision=AIDecision(
-                decision="INCONCLUSIVE",
-                confidence=0.0,
-                criterion="unknown",
-                severity="INFO",
-                reason=f"Model call failed or malformed output after retry: {last_error}",
-                evidence_refs=[],
-                evidence=[],
-                remediation={"description": "Manual review required.", "code": None},
-            ),
-            original_decision=AIDecision(
-                decision="INCONCLUSIVE",
-                confidence=0.0,
-                criterion="unknown",
-                severity="INFO",
-                reason=f"Malformed Ollama output after one retry: {last_error}",
-                evidence_refs=[],
-                evidence=[],
-                remediation={"description": "Manual review required.", "code": None},
-            ),
-            model_name=model,
-            raw_output=raw_output,
-            malformed=True,
-            retried=True,
-            latency_seconds=perf_counter() - started,
-        )
-        if model not in self.first_request_latency:
-            self.first_request_latency[model] = result.latency_seconds
-        return result
+        caller = self._bounded_caller()
+        first = len(caller.recorded_calls)
+        try:
+            response = caller.ask(system_prompt, user_prompt, schema_cls=AIDecision,
+                                  model_override=model, prompt_version='contextual-decision-v2',
+                                  task_name='contextual_decision')
+            decision = response.data
+            raw = response.raw_output
+        except (AICallError, AICallBudgetExceeded, OllamaError) as exc:
+            raw = None
+            decision = AIDecision(
+                decision='INCONCLUSIVE', confidence=0.0, criterion='unknown', severity='INFO',
+                reason=f'Model unavailable, blocked or malformed output: {type(exc).__name__}',
+                evidence_refs=[], evidence=[],
+                remediation={'description': 'Review the retained evidence.', 'code': None})
+        attempts = caller.recorded_calls[first:]
+        sent = [attempt for attempt in attempts if attempt.get('request_sent')]
+        latency = perf_counter() - started
+        if sent:
+            self.first_request_latency.setdefault(model, latency)
+        return DecisionResponse(decision=decision, original_decision=decision, model_name=model,
+                                raw_output=raw, malformed=any(
+                                    a.get('final_state') == 'AI_ERROR' and a.get('request_sent')
+                                    for a in attempts), retried=len(sent) > 1,
+                                latency_seconds=latency)
 
     def decide_with_metadata(
         self,
@@ -280,37 +233,10 @@ class OllamaClient:
         return self.decide_with_metadata(system_prompt, user_prompt, vision=vision).decision
 
     def suggest(self, system_prompt: str, user_prompt: str):
-        """Request a schema-validated recommendation using the configured text model."""
-        from ..remediation.suggest import RemediationSuggestion
-
+        """Recommendations share the bounded client budget and schema validator."""
         started = perf_counter()
         self.suggestion_calls += 1
-        self._activate(self.config.model)
-        payload = {
-            "model": self.config.model,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            "format": RemediationSuggestion.model_json_schema(),
-            "stream": False,
-            "keep_alive": "5m",
-            "options": {"temperature": 0, "seed": self.config.ollama_seed},
-        }
         try:
-            for attempt in range(2):
-                response = self._post("/api/chat", payload)
-                content = response.get("message", {}).get("content", "")
-                try:
-                    return RemediationSuggestion.model_validate_json(content)
-                except (TypeError, ValueError):
-                    if attempt == 0:
-                        payload["messages"].append(
-                            {
-                                "role": "user",
-                                "content": "Return only valid JSON matching the supplied schema.",
-                            }
-                        )
-            return None
+            return self._bounded_caller().suggest(system_prompt, user_prompt)
         finally:
             self.suggestion_elapsed_seconds += perf_counter() - started

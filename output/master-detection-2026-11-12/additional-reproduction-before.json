@@ -1,0 +1,95 @@
+{
+  "page_counts": {
+    "discovered_count": 4,
+    "sampled_count": 3,
+    "inherited_count": 0,
+    "opaque_count": 0,
+    "inspectable_count": 3,
+    "summary_label": "3 inspected of 4 discovered (including start URL)",
+    "start_url_included": true,
+    "discovered_urls": [
+      "https://fixture.test/failed",
+      "https://fixture.test/pending",
+      "https://fixture.test/done",
+      "https://fixture.test/"
+    ],
+    "sampled_urls": [
+      "https://fixture.test/failed",
+      "https://fixture.test/pending",
+      "https://fixture.test/done"
+    ],
+    "inherited_urls": [],
+    "opaque_urls": [],
+    "inspectable_urls": [
+      "https://fixture.test/failed",
+      "https://fixture.test/pending",
+      "https://fixture.test/done"
+    ]
+  },
+  "numbered_card_contrast": {
+    "results": [
+      {
+        "result": "FAIL",
+        "selector": "#card",
+        "finding_id": null
+      },
+      {
+        "result": "FAIL",
+        "selector": "[data-a11y-contrast-index=\"1\"]",
+        "finding_id": null
+      }
+    ],
+    "recorded_findings": 0
+  },
+  "bounded_keyboard": {
+    "seconds": 3.939,
+    "results": [
+      {
+        "rule": "keyboard-reachable",
+        "result": "PASS",
+        "detail": {
+          "description": "All eligible controls were reached via Tab navigation."
+        }
+      },
+      {
+        "rule": "keyboard-trap",
+        "result": "PASS",
+        "detail": {
+          "description": "Focus moved sequentially through components without trapping; reverse navigation and modal dismissals function properly."
+        }
+      },
+      {
+        "rule": "focus-visible",
+        "result": "NEEDS_REVIEW",
+        "detail": {
+          "description": "Missing baselines, animation, clipping, or unconfirmed rendered changes prevent a reliable visibility decision. No pass or failure is inferred for those controls.",
+          "sampling_limit": 300
+        }
+      },
+      {
+        "rule": "focus-not-obscured",
+        "result": "PASS",
+        "detail": {
+          "description": "No sampled control was confirmed entirely hidden by an opaque rectangular fixed/sticky overlay. Partial coverage is informational for 2.4.11; translucent, clipped, and unsupported shapes need review.",
+          "sampling_limit": 300
+        }
+      },
+      {
+        "rule": "focus-order",
+        "result": "NEEDS_REVIEW",
+        "detail": {
+          "description": "Focus moves from '[data-a11y-findex=\"17\"]' backwards to '[data-a11y-findex=\"18\"]' (delta Y: -21px). Review whether sequential navigation preserves meaning and operability (WCAG 2.4.3)."
+        }
+      }
+    ]
+  },
+  "historical_scan_availability": {
+    "ids": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "requested_ids": []
+  }
+}

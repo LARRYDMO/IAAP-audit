@@ -1,0 +1,4 @@
+id,criterion,priority,URL(sanitized),selector,fix,verification,in_scope,journey,rule_id,finding_status,remediation_status,verification_status,triage_verdict
+A11Y-42ff505034,1.4.3,P3,http://127.0.0.1:63731/contrast_gold_link.html,a,Manual fix required,NOT_VERIFIED,true,"Read policies and disclosures, Grievance redressal, Contact and support, Financial reporting",color-contrast,OPEN,SUGGESTED,NOT_VERIFIED,
+A11Y-dbfc6f9b0d,1.4.3,P3,http://127.0.0.1:63731/contrast_gold_link.html,label,Manual fix required,NOT_VERIFIED,true,"Read policies and disclosures, Grievance redressal, Contact and support, Financial reporting",color-contrast,OPEN,SUGGESTED,NOT_VERIFIED,
+A11Y-2727f61749,1.4.3,P3,http://127.0.0.1:63731/contrast_gold_link.html,"[data-a11y-contrast-index=""0""]",Manual fix required,NOT_VERIFIED,true,"Read policies and disclosures, Grievance redressal, Contact and support, Financial reporting",contextual-contrast,OPEN,SUGGESTED,NOT_VERIFIED,

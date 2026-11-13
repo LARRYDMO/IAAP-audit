@@ -1,0 +1,16 @@
+[
+  {
+    "caret": "default",
+    "before": "<input id=\"target\" aria-label=\"Newsletter email\">",
+    "after": "<input id=\"target\" aria-label=\"Newsletter email\" style=\"\">",
+    "png_bytes": 4383,
+    "unchanged": false
+  },
+  {
+    "caret": "initial",
+    "before": "<input id=\"target\" aria-label=\"Newsletter email\">",
+    "after": "<input id=\"target\" aria-label=\"Newsletter email\">",
+    "png_bytes": 4383,
+    "unchanged": true
+  }
+]

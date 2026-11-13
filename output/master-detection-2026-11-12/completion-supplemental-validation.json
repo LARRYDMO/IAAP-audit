@@ -1,0 +1,54 @@
+{
+  "recorded_at": "2026-11-13T00:54:38.564825+00:00",
+  "commands": [
+    {
+      "command": [
+        "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+        "-m",
+        "compileall",
+        "-q",
+        "src",
+        "scripts",
+        "eval"
+      ],
+      "exit_code": 0,
+      "seconds": 0.502,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "uv",
+        "pip",
+        "check",
+        "--python",
+        ".venv/Scripts/python.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 0.321,
+      "stdout": "",
+      "stderr": "Checked 28 packages in 5ms\nAll installed packages are compatible\n"
+    },
+    {
+      "command": [
+        "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+        "scripts/check_wcag_anchors.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.939,
+      "stdout": "Fetched 1271 element IDs from https://www.w3.org/TR/WCAG22/\nChecked 55 configured source_url anchors\nMissing anchors: none\nFound 55 W3C A/AA success criteria\nMissing criteria: none\nExtra criteria: none\nMetadata mismatches: none\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.173,
+      "stdout": "",
+      "stderr": "warning: in the working copy of 'ISSUE_FIX_LOG.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/crawler/ledger.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/decision/lifecycle.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/decision/occurrences.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/report/diff.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/report/privacy.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/scan.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_accuracy_report_contract.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_ai_runtime_reliability.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_ai_triage_summary_lifecycle.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_evidence_capture_obstruction.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_finding_lifecycle.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_lifecycle_cli.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_prior_scan_verification.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_resume_cross_page_shapes.py', LF will be replaced by CRLF the next time Git touches it\n"
+    }
+  ]
+}

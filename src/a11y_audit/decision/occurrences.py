@@ -215,6 +215,17 @@ def load_finding_occurrences(conn: sqlite3.Connection, finding_id: int) -> list[
         item = dict(row)
         item["evidence_ids"] = json.loads(item["evidence_ids"])
         item["detail"] = json.loads(item["detail"])
+        if item.get('page_id'):
+            actual_page = conn.execute('SELECT url FROM pages WHERE id=?',
+                                       (item['page_id'],)).fetchone()
+            if actual_page:
+                from ..crawler.execution import url_identity
+
+                item['page_url_key'] = url_identity(actual_page[0])
+        if item['detail'].get('selector_supported') is False:
+            item['frame_context'] = {'unsupported_target_path': item['detail'].get('target_path')}
+        elif finding['rule_engine'] in {'custom-heuristic', 'axe-core'}:
+            item['frame_context'] = 'top'
         item.update(lifecycle)
         item.update(
             public_id=finding["public_id"] or str(finding_id),

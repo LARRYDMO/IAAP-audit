@@ -1,0 +1,2 @@
+id,criterion,priority,URL(sanitized),selector,fix,verification,in_scope,journey,rule_id,finding_status,remediation_status,verification_status,triage_verdict
+A11Y-TEST-001,2.4.2,P3,https://example.com/,body,Manual fix required,NOT_VERIFIED,true,,unique-page-title,OPEN,NOT_STARTED,NOT_VERIFIED,

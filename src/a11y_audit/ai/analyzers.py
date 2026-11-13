@@ -48,6 +48,10 @@ class Candidate:
     def cache_key(self) -> str:
         """Return a stable hash of the rule and compact evidence context."""
         payload = {
+            'policy_version': 2,
+            'criterion': self.criterion,
+            'vision': self.vision,
+            'evidence_refs': self.evidence_refs,
             "rule": self.rule_id,
             "selector": self.selector,
             "element": self.element_html,
@@ -120,7 +124,7 @@ def _candidate(
 def _is_undecided(element: dict[str, Any]) -> bool:
     """Allow AI only when deterministic checks did not decide the case."""
     result = str(element.get("deterministic_result", element.get("result", ""))).upper()
-    return result in {"", "INCONCLUSIVE", "NOT_APPLICABLE"}
+    return result in {"INCONCLUSIVE", "NEEDS_REVIEW", "REVIEW"}
 
 
 class AIAnalyzers:
@@ -142,7 +146,7 @@ class AIAnalyzers:
         self.evaluation_mode = evaluation_mode
         self.confidence_threshold = confidence_threshold
 
-    def _evidence_resolves(self, candidate: Candidate) -> bool:
+    def _evidence_resolves(self, candidate: Candidate, page_id: int | None = None) -> bool:
         """Require every cited evidence reference to resolve to this page's evidence."""
         if self.conn is None:
             return bool(candidate.evidence_refs)
@@ -153,11 +157,25 @@ class AIAnalyzers:
             if not token.isdigit():
                 return False
             row = self.conn.execute(
-                "SELECT id FROM evidence WHERE id = ?", (int(token),)
+                "SELECT id,page_id FROM evidence WHERE id = ?", (int(token),)
             ).fetchone()
-            if row is None:
+            if row is None or (page_id is not None and row['page_id'] != page_id):
                 return False
         return True
+
+    def _cache_key(self, candidate: Candidate) -> str:
+        config = getattr(self.client, 'config', None)
+        configuration = config.model_dump() if hasattr(config, 'model_dump') else {}
+        evidence = []
+        if self.conn is not None:
+            for reference in candidate.evidence_refs:
+                token = reference.rsplit('/', 1)[-1].rsplit(':', 1)[-1]
+                row = self.conn.execute('SELECT page_id,content,sha256 FROM evidence WHERE id=?',
+                                        (int(token),)).fetchone() if token.isdigit() else None
+                evidence.append(tuple(row) if row else None)
+        payload = [candidate.cache_key(), configuration, self.confidence_threshold,
+                   _SYSTEM_PROMPT, candidate.prompt(), AIDecision.model_json_schema(), evidence]
+        return hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
 
     def _cached(self, candidate: Candidate) -> AIDecision | None:
         """Load a previously validated decision from SQLite."""
@@ -165,25 +183,16 @@ class AIAnalyzers:
             return None
         row = self.conn.execute(
             "SELECT decision_json FROM ai_decision_cache WHERE cache_key = ?",
-            (candidate.cache_key(),),
+            (self._cache_key(candidate),),
         ).fetchone()
         if not row:
             return None
         try:
             decision = AIDecision.model_validate_json(row[0])
-            if decision.decision in ("INCONCLUSIVE", "ERROR") or any(
-                bp in (decision.reason or "").lower()
-                for bp in (
-                    "no pixels",
-                    "no context",
-                    "error",
-                    "capture failed",
-                    "not captured",
-                    "unavailable",
-                )
-            ):
+            if decision.decision in ("INCONCLUSIVE", "ERROR"):
                 self.conn.execute(
-                    "DELETE FROM ai_decision_cache WHERE cache_key = ?", (candidate.cache_key(),)
+                    "DELETE FROM ai_decision_cache WHERE cache_key = ?",
+                    (self._cache_key(candidate),)
                 )
                 self.conn.commit()
                 return None
@@ -195,23 +204,11 @@ class AIAnalyzers:
         """Store a validated decision for reuse only if successful and definitive."""
         if decision.decision in ("INCONCLUSIVE", "ERROR"):
             return
-        if any(
-            bp in (decision.reason or "").lower()
-            for bp in (
-                "no pixels",
-                "no context",
-                "error",
-                "capture failed",
-                "not captured",
-                "unavailable",
-            )
-        ):
-            return
         if self.conn is not None:
             self.conn.execute(
                 "INSERT OR REPLACE INTO ai_decision_cache "
                 "(cache_key, rule_id, decision_json) VALUES (?, ?, ?)",
-                (candidate.cache_key(), candidate.rule_id, decision.model_dump_json()),
+                (self._cache_key(candidate), candidate.rule_id, decision.model_dump_json()),
             )
             self.conn.commit()
 
@@ -235,12 +232,7 @@ class AIAnalyzers:
         analyzer: str,
     ) -> AIDecision:
         """Run one candidate through cache, model, and evidence validation."""
-        cached = self._cached(candidate)
-        if cached:
-            self.stats.cache_hits += 1
-            self._record_run(candidate, page_id, analyzer, cached, cache_hit=True, response=None)
-            return cached
-        if not self._evidence_resolves(candidate):
+        if not self._evidence_resolves(candidate, page_id):
             self.stats.invalid_evidence_ref_count += 1
             decision = self._inconclusive(
                 candidate, "One or more evidence references do not resolve."
@@ -255,6 +247,11 @@ class AIAnalyzers:
                 evidence_rejected=True,
             )
             return decision
+        cached = self._cached(candidate)
+        if cached:
+            self.stats.cache_hits += 1
+            self._record_run(candidate, page_id, analyzer, cached, cache_hit=True, response=None)
+            return cached
         if hasattr(self.client, "decide_with_metadata"):
             response = self.client.decide_with_metadata(
                 _SYSTEM_PROMPT, candidate.prompt(), vision=candidate.vision

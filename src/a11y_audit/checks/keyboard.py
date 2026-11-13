@@ -682,9 +682,26 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
     comparison_selectors: set[str] = set()
     comparison_records: dict[str, dict[str, Any]] = {}
     previous_focus_bounds = initial_state.get("bounding_box") or {}
+
+    def capture_frame(purpose: str, selector: str, step: int) -> bytes | None:
+        frame = _capture_focus_frame(page)
+        if conn is not None and page_id is not None:
+            from ..evidence.screenshot_ledger import capture_association_error, record_capture
+
+            association_error = capture_association_error(conn, page_id, page)
+            if association_error:
+                frame = None
+            record_capture(conn, page_id, page=page, purpose=purpose, selector=selector,
+                           state={'step': step, 'action': 'Tab', 'capture_phase': purpose},
+                           status='CAPTURED' if frame else 'FAILED', attempted=True,
+                           reason=association_error or (
+                               '' if frame else 'Focus screenshot unavailable'), data=frame)
+        return frame
+
     for step_idx in range(max_tabs):
         before_frame = (
-            _capture_focus_frame(page) if expected and len(comparison_selectors) < 3 else None
+            capture_frame('keyboard_before_tab', seen[-1] if seen else initial_focus, step_idx + 1)
+            if expected and len(comparison_selectors) < 3 else None
         )
         page.keyboard.press("Tab")
         state = _focus_state(page)
@@ -708,7 +725,7 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
 
         if sel and sel not in comparison_selectors and len(comparison_selectors) < 3:
             comparison_selectors.add(sel)
-            after_frame = _capture_focus_frame(page)
+            after_frame = capture_frame('keyboard_after_tab', sel, step_idx + 1)
             comparison = _compare_focus_frames(before_frame, after_frame, state)
             state["pixel_focus_comparison"] = comparison
             if after_frame:
@@ -760,7 +777,7 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
             and not state.get("focused_screenshot_b64")
         ):
             try:
-                frame = _capture_focus_frame(page)
+                frame = capture_frame('keyboard_missing_focus', sel, step_idx + 1)
                 if frame:
                     state["focused_screenshot_b64"] = base64.b64encode(frame).decode("ascii")
             except Exception as exc:
@@ -1125,6 +1142,25 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
                 },
             )
         )
+    elif candidate_missing:
+        results.append(
+            persist_result(
+                conn, page_id, rule_id=KEYBOARD_REACHABLE, result="NEEDS_REVIEW",
+                criterion="2.1.1", detail={
+                    "title": "Keyboard traversal coverage is incomplete",
+                    "description": (
+                        "Some eligible controls were not observed during bounded Tab traversal. "
+                        "Programmatic focus does not prove sequential keyboard reachability."
+                    ),
+                    "eligible_controls": len(eligible_expected),
+                    "visited_controls": len(eligible_expected) - len(candidate_missing),
+                    "traversal_complete": False,
+                    "sampling_limit": max_tabs,
+                    "unreached_selectors": [item['selector'] for item in candidate_missing],
+                    "focus_trace": focus_trace,
+                },
+            )
+        )
     else:
         results.append(
             persist_result(
@@ -1136,6 +1172,10 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
                 detail={
                     "title": "Keyboard reachability passed",
                     "description": "All eligible controls were reached via Tab navigation.",
+                    "eligible_controls": len(eligible_expected),
+                    "visited_controls": len(eligible_expected),
+                    "traversal_complete": True,
+                    "sampling_limit": max_tabs,
                 },
             )
         )

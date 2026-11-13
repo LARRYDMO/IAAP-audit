@@ -246,16 +246,43 @@ def discover(
                 # Reveal dynamic routes in SPAs with interactive tabs / disclosure buttons
                 try:
                     tab_locators = page.locator(
-                        '[role="tab"], button[aria-controls], button[aria-expanded], nav button, '
-                        'button:has-text("Policy"), button:has-text("Policies"), '
-                        'button:has-text("Reporting"), button:has-text("Interest"), '
-                        'button:has-text("Overview"), button:has-text("Investor")'
+                        '[role="tab"][aria-controls], button[aria-controls]'
                     )
                     tab_count = min(tab_locators.count(), 10)
                     for i in range(tab_count):
                         try:
-                            tab_locators.nth(i).click(timeout=1000)
+                            disclosure = tab_locators.nth(i)
+                            allowed = disclosure.evaluate(r"""el => {
+                                const ids = (el.getAttribute('aria-controls') || '')
+                                    .trim().split(/\s+/);
+                                return el.isConnected && !el.disabled &&
+                                    !(el.tagName === 'BUTTON' && el.form && el.type === 'submit') &&
+                                    ids.length > 0 && ids.every(
+                                        id => id && document.getElementById(id));
+                            }""")
+                            if not allowed:
+                                continue
+                            original_url = page.url
+
+                            def guard_action(route, current_page=page):
+                                request = route.request
+                                if (request.method not in {'GET', 'HEAD'} or
+                                    (request.is_navigation_request() and
+                                     request.frame == current_page.main_frame)):
+                                    route.abort()
+                                else:
+                                    route.continue_()
+
+                            page.route('**/*', guard_action)
+                            # Delayed callbacks can run after click() returns.
+                            # Keep this guard until the discovery page closes.
+                            disclosure.click(timeout=1000)
                             page.wait_for_timeout(350)
+                            if page.url != original_url:
+                                record(final_url, 'DISCOVERED',
+                                       'Disclosure changed the URL; dynamic extraction stopped',
+                                       loaded=True, final_url=normalize_url(page.url))
+                                break
                             more = page.locator("a[href]").evaluate_all(
                                 "(links) => links.map((link) => link.href)"
                             )

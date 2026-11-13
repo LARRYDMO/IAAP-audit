@@ -1,0 +1,4768 @@
+{
+  "schema_version": 1,
+  "phase": "current",
+  "fixture_hash": "1c468df0ee86ba40ca5df4e17c6457c1f11d9b1b429dba9e75a8fcd21cf351e5",
+  "source_path": "G:\\Larry\\IAAP-audit\\src\\a11y_audit\\__init__.py",
+  "source_hashes": {
+    "a11y_audit\\__init__.py": "5222847f6e2c10f31cf7167264abafae2f431001dc48ea9bbd9122a7df054ea6",
+    "a11y_audit\\__main__.py": "c5e06d31798cf180ca596d90ad9b07b19955e1a115b1d61a2531eb9753be627b",
+    "a11y_audit\\advisory_cli.py": "8d8f0703d3367912793fdb6327af3f95da86c36bdb684f4e99a71a6f8d086569",
+    "a11y_audit\\ai\\__init__.py": "1ef7df07fb232e521e4c0248e5c7a753ae9638d64bfa45c739c794cd8155bef4",
+    "a11y_audit\\ai\\advisories.py": "62c6b7905b8fc399864d2ecb6b6ae545cdb709261b1b00e9b472ff07b60c2321",
+    "a11y_audit\\ai\\analyzers.py": "c0d86befb466300a672f29be1f0e185647decf9ef2070cc49745b80454f0e2bd",
+    "a11y_audit\\ai\\call_wrapper.py": "935b2fd2051e48124a26af6f3488bbe762d5416ff517db78c1e15edfd5bc6b0e",
+    "a11y_audit\\ai\\decorative.py": "852219870c80d7799b3718e5cd2534cb2bf3db8ca4948d1ac48abbd776d52792",
+    "a11y_audit\\ai\\ground_rules.py": "5550a5bdecc87891df0721756ebe797583f004ad46dfeaf91ddf0761844506b6",
+    "a11y_audit\\ai\\manual_review.py": "36b755d4f40acc5a50a1195ba0a8f1cf52a89c166c915c253c3dc69931c01110",
+    "a11y_audit\\ai\\ollama_client.py": "7abe3688701cdf0331c30401b3dee1809ac1b90ffb6d673d79996b1ac635db59",
+    "a11y_audit\\ai\\prompts.py": "b9c57e10e9eba179cc382c16e03ac493eeab02bb94f78ea9f694e1b5a6e99124",
+    "a11y_audit\\ai\\schemas.py": "4550d3985f507f34abdb080a432fc48f549be3769186ffe0cf0841a4f7bafffe",
+    "a11y_audit\\ai\\tool_bug.py": "8d190726c2f2c09d9b8ad843baa981ae80764e25efffd34d0a0eba652fef2769",
+    "a11y_audit\\ai\\triage.py": "bffafcf17298f1cb90e312e8c571098f12a0d0c0dbdaa66e2b9b4b0667ee58a6",
+    "a11y_audit\\benchmark.py": "07e12e550e4b557dd655efe21d3cfcf51b94f5fe4f13a7172b8aabd7697325b1",
+    "a11y_audit\\checks\\__init__.py": "50250858d3e96b5f0d8ad8ea89460fb34cd85b3c6bf17b07107dd26b046b726d",
+    "a11y_audit\\checks\\_common.py": "fea5479b31f5949e328ecf4465cb11cdfcf19b0bc1673a6a735f7601f665013d",
+    "a11y_audit\\checks\\accessible_name.py": "de3c00bcf33c13d134d491ff93bc99c095778317236fba56685d2706425ac630",
+    "a11y_audit\\checks\\axe_runner.py": "75882f7b763fded1d1f49445f74f27fac1be6accd64c6bc358a9b716ba0f5159",
+    "a11y_audit\\checks\\behavioral.py": "af106752e89c39a08b1b5fe2bbaf59ad879defc0bbb72ecd28b20b95d5834187",
+    "a11y_audit\\checks\\contrast.py": "5656cb6bbf1a4389bb153e2e100eb850b022cede797c6b87c23e12b20787123e",
+    "a11y_audit\\checks\\cross_page.py": "b2a43dd7f92429ef181e8a2fb8fc37a789998764fb572b9041ee0378feec8841",
+    "a11y_audit\\checks\\extended.py": "80a7dc7005426e7a2107f57a06fbbf0647c46812ed7acd9e73e19713aca4beab",
+    "a11y_audit\\checks\\keyboard.py": "0474f27151b81b6a73bc452d7b7c6239158ec988e69da80b317193bcfd9b67d6",
+    "a11y_audit\\checks\\pdf_checker.py": "f574d5275060844120daf2f7e260fc1b0f7c8a166221fd68ee49a3d92f90c89b",
+    "a11y_audit\\checks\\rules.py": "3c81b92c3564b5a23a5140f4887489679b5dd267c78c6cb00f69fb5cf44dcbb7",
+    "a11y_audit\\checks\\semantic.py": "d6d2456afdc968ef0bd342ad7fe7854665f9a77885ecd574f454e042db2f7f2d",
+    "a11y_audit\\checks\\target_size.py": "bfcc00585103b6d9c95436cc80f2f622c8f8bd7a8a60d0ec4547bbde56c0f073",
+    "a11y_audit\\checks\\wcag22.py": "b83147a7ac9b77ddd4a354881b5eb3c532ecd0c4e732fc6bfe20f7a74a36effe",
+    "a11y_audit\\cli.py": "e5d9ee605749ad4cfd116044da96d3e7c16827ac8edb742127c3dc9e12887a56",
+    "a11y_audit\\config.py": "b6e864f84fe8e603c6502bd460aa3063ed5289ab09ef2c4abd36d0f65076c714",
+    "a11y_audit\\coverage\\__init__.py": "26b2e7a79caa95af3eee18e016025c2e2daabb4c28b28a74625a0bbde1d6acf1",
+    "a11y_audit\\coverage\\checklist.py": "79dbf21f7c96c2574ec83b0ddfb20c4dee8b2800e679a26e7e2fca7203486b1b",
+    "a11y_audit\\coverage\\matrix.py": "34d89b550232537c983b737feceb544ceddd1594cef63a6836454483678fd457",
+    "a11y_audit\\crawler\\__init__.py": "9ad4249a1d8a4a5b251a1b13232eb4c1e4a6cfd1aab852ef7865f15963dc37cd",
+    "a11y_audit\\crawler\\browser.py": "40b2efe6b53263673446f3e873b98bdd95d61e83b43beac832edec5c6933aa09",
+    "a11y_audit\\crawler\\clustering.py": "d411ba9febece03741bca252f0096e814f580aba6d838e8a2807e2dc843286cc",
+    "a11y_audit\\crawler\\discovery.py": "e0896ef298090a959260be6e3ea9030af3899759bf9e168453eb6ff4138d775a",
+    "a11y_audit\\crawler\\execution.py": "ba41b0e571221ab807dd0a4b8f9ee18ff9c1d7775cbe0587efed5595bcb9df43",
+    "a11y_audit\\crawler\\finalize.py": "7f3b1b7541ace50ed89b6cf1299c3096768ef471a240e70bc7ef8ebc368cc8dd",
+    "a11y_audit\\crawler\\ledger.py": "1335a53f8dc5b752579e865ecb1f1f5f9eb616f5b1f18ce4a8e938c1830133a5",
+    "a11y_audit\\crawler\\render_quality.py": "073d699c6e08837d55191155c1e30f3fe017691ed5877709dfa588306458bea9",
+    "a11y_audit\\crawler\\safe_fetch.py": "847a54ab09480cee415691c2bed2f995bb89646176e08df3d7835d8f79296384",
+    "a11y_audit\\criteria_map.py": "34df3a6be0812f5b46299cb4e8b9378d517002814de588511f2b26e2646dc7be",
+    "a11y_audit\\db\\__init__.py": "7f8c942d2ba29b963ce2d365cb5141576117d49e5f35d3f3ed9283aba2069ea0",
+    "a11y_audit\\db\\models.py": "3b92f383fc1f3394806d3d53915a3d9f5dfc133b454075b22002d571d7781f31",
+    "a11y_audit\\db\\repo.py": "6acf3cc4ec6bff5bbb80b12d542435bcbf0c8310d028f9043bc054dc0533a3c5",
+    "a11y_audit\\decision\\__init__.py": "6ecfa5cdef0d1bf65142e051fb911aa794551f5ef3fda0ba593b9f95e5acccef",
+    "a11y_audit\\decision\\clustering.py": "db6bdfb24001b0b97bd84165b4f7da1f356866caccf28ea12c32a44dc995bdfe",
+    "a11y_audit\\decision\\engine.py": "270863f4a88c9e6a9d355c755eb4ccf720cc61150d4bcdc30ae457007b17dcd1",
+    "a11y_audit\\decision\\fingerprint.py": "42c82daf634abc820aa76f5bbe82426f9c46d204dc8c1b885eb0436ab0e51c71",
+    "a11y_audit\\decision\\lifecycle.py": "de96e8a78d3a429a7288db6deda2b2b17718baedddb48f0e9ea892d1aa1b1feb",
+    "a11y_audit\\decision\\manual_register.py": "dc6bffb7bf2d00a65fa9a378af954067fe8015b5e52b481e9b986f44cb5de8e8",
+    "a11y_audit\\decision\\occurrences.py": "3ed28263320828b9610262ad07f16cb798c50e175d753c12187a4bcc95c6f964",
+    "a11y_audit\\decision\\quality_gate.py": "8094537b1e2b280c9e5c9b1aaacd5805c1fd86fa8e2db95faf4af98559055961",
+    "a11y_audit\\decision\\severity.py": "b144387de649e46a3594e9f86bf281bf116e0a79befb07cc9a9eb79d720b38e4",
+    "a11y_audit\\decision\\severity_rubric.py": "a97effcb92950ef17bb710df78113b50ec1971412620628fe0e4772152a5a2fe",
+    "a11y_audit\\decision\\status.py": "be67ad885d1f13162d7fd207e205efb212bcbef07e90261b0763e85b2f973b3f",
+    "a11y_audit\\decision\\verification.py": "a15c5ff040ac2cb1d36297db65f1e41d0080f00d6b9cea7b37f31fa04519b76b",
+    "a11y_audit\\evidence\\__init__.py": "2f5a4f611d2ebc1a005bcba17fd89fe6710cb98feac9fd0e023d72fa2bee3705",
+    "a11y_audit\\evidence\\capture.py": "2c159e606fd5080d0cf07a987c04d85b80669b1e7aca469e5da37d4ec96359c9",
+    "a11y_audit\\evidence\\image.py": "b6908541b02ce54a747babb1fca401d553de8ee8d49b3e15b2510865679108c3",
+    "a11y_audit\\evidence\\inventory.py": "45342383df04294aa7cb0f20b159fb7894e365b425e2328b058457ead484b4b4",
+    "a11y_audit\\evidence\\packet.py": "f620b746edd0e86ab1c48e3b7db9842053dc0377d9c8111e8308d65ee149da04",
+    "a11y_audit\\evidence\\screenshot_ledger.py": "0aa34ba77986a5830e08969b46e88deb3331873044c1de12720f66bd0f2c6049",
+    "a11y_audit\\lifecycle_cli.py": "97e7b8bda961a90afd79bfc72a6a3ba01883c56f0702830d61c35cc5de87a2cd",
+    "a11y_audit\\manual_cli.py": "a60dbce02aa8cac97e0c4614111506974669f4fa04eee4b364acfbf314c7a0ef",
+    "a11y_audit\\pageset.py": "b0eeb625ae3f8f7f347f552ed3be223574577cce177abbe6ed9a302c91446ea3",
+    "a11y_audit\\provenance.py": "b4129eeedca824c4ea9831893ade20f98eb3f102f8b09e9db55f4f4017bc1c04",
+    "a11y_audit\\remediation\\__init__.py": "54548e1c1ee22bdce840ae0dcfd1224af828860d0f3ed2b64182d0610a4341cb",
+    "a11y_audit\\remediation\\colors.py": "ee9ef23c53d93fd86605a259f250df7052e2469a00933a9b2aaf5d97da8b7122",
+    "a11y_audit\\remediation\\framework_detect.py": "2fbf4aee19165a8d1912045340459bbb760faa160bcd7a0b3106923c9d847f8e",
+    "a11y_audit\\remediation\\icon_inference.py": "df350eb36112a894227dc92604ce3ca9966e4b318b2633be35af0832c1d6f3e5",
+    "a11y_audit\\remediation\\selectors.py": "4db198cdb9a99e0d5ef848ed4b6f7ec1b5d15fe1c7e96a42d483c8929fe9bd68",
+    "a11y_audit\\remediation\\suggest.py": "efd765d2222aaf1934cab4fa805ceddd55f3717807b08adf2f1f6fd8051405a2",
+    "a11y_audit\\remediation\\templates.py": "6d04c9ba597dd1f9476cf0ca5183eb2b964ada32af66bb1778e9825c3b4a6f41",
+    "a11y_audit\\remediation\\validated_fix.py": "33589fc617d178236e36204212881da12ed1750138ecfa3d80d89972e02ee490",
+    "a11y_audit\\report\\__init__.py": "ee26bc94d832a287d34cddb5cd15abf041172b8407e9978ac5e03f20e65e987b",
+    "a11y_audit\\report\\builder.py": "979031d91f76cdc32b0c7a1dadf1afbc7f6fdab2fcf6b02ff7371358c29916b5",
+    "a11y_audit\\report\\diff.py": "c7b15bd91375929021258124d0c8ee8fa1c541d8b264e62fbc37f5c28ed68a62",
+    "a11y_audit\\report\\issue_log.py": "85a2d8cda8c1a263c80e90be12e525063453f376a6ccf056c7aa9453b723ed9d",
+    "a11y_audit\\report\\occurrences.py": "ea35948e84a38039674f35199f38f1b30c18c496fde83cf0676e34a6383d53d0",
+    "a11y_audit\\report\\privacy.py": "a3a11362187f447d95c99509f0b1de7cb154c8f4f439264271fda708cf05e71c",
+    "a11y_audit\\safety.py": "3df568b97744d640978c4163b2db5b292576ebeab9b76510319f6f73fd47c228",
+    "a11y_audit\\scan.py": "8d97283cd5c568c79512ae99ae732664b53ce120e01ede845b361429e90f5fd2",
+    "a11y_audit\\scope.py": "bdd6f490d7469422b6bb47064977b8163253255fcf832943d61f7480b36a80d7",
+    "a11y_audit\\ui.py": "1d050a2956379b56304dfe586ef35053b44cc999f7025a835b6d51c3deb25c96",
+    "a11y_audit\\url_utils.py": "982c34c98b6ec6ee72af47fd59e3e64d223de02706405debf2bdd7654d4559ee"
+  },
+  "fixture_urls": [
+    "https://benchmark.test/detection",
+    "https://benchmark.test/keyboard"
+  ],
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "shared_configuration": {
+    "axe_incomplete_cap_per_rule": 20
+  },
+  "configuration_defaults": {
+    "ollama_url": "http://localhost:11434",
+    "model": "qwen2.5:7b",
+    "vision_model": null,
+    "ollama_timeout_seconds": 60.0,
+    "ollama_cold_start_timeout_seconds": 180.0,
+    "ai_model_preflight": true,
+    "ai_max_inference_calls": 250,
+    "ai_budget_seconds": 300.0,
+    "ai_max_input_characters": 32000,
+    "ai_max_output_tokens": 1500,
+    "ai_escalation_model": null,
+    "ollama_seed": 42,
+    "max_concurrent_pages": 4,
+    "per_page_budget_seconds": 60.0,
+    "total_budget_seconds": null,
+    "page_delay_seconds": 1.0,
+    "max_pages_per_site": 50,
+    "max_pages_per_cluster": 3,
+    "max_depth": 3,
+    "page_timeout_ms": 30000,
+    "user_agent": "a11y-audit/0.1.0",
+    "confidence_threshold": 0.85,
+    "database_path": "data/a11y_audit.db",
+    "output_dir": "output",
+    "evaluation_mode": false,
+    "skip_link_max_focusables": 5,
+    "axe_incomplete_cap_per_rule": 20,
+    "ai_analysis_enabled": false,
+    "hosted_vision_model": null,
+    "hosted_vision_api_url": null,
+    "hosted_vision_api_key": null,
+    "use_hosted_vision": false,
+    "redact_evidence": true,
+    "scope_file": null,
+    "scope_only": false,
+    "contrast_safety_margin": 0.5
+  },
+  "metrics": {
+    "button_name_detections": 27,
+    "button_name_selectors": [
+      "#empty-0",
+      "#empty-1",
+      "#empty-10",
+      "#empty-11",
+      "#empty-12",
+      "#empty-13",
+      "#empty-14",
+      "#empty-15",
+      "#empty-16",
+      "#empty-17",
+      "#empty-18",
+      "#empty-19",
+      "#empty-2",
+      "#empty-20",
+      "#empty-21",
+      "#empty-22",
+      "#empty-23",
+      "#empty-24",
+      "#empty-25",
+      "#empty-26",
+      "#empty-3",
+      "#empty-4",
+      "#empty-5",
+      "#empty-6",
+      "#empty-7",
+      "#empty-8",
+      "#empty-9"
+    ],
+    "button_name_persisted_occurrences": 27,
+    "newsletter_missing_name": false,
+    "unlabeled_neighbor_detected": true,
+    "image_missing_alt_detected": true,
+    "decorative_empty_alt_failed": false,
+    "duplicate_selector_matches": 2,
+    "numbered_contrast_failed_checks": 2,
+    "numbered_contrast_findings": 1,
+    "numbered_contrast_persisted_occurrences": 2,
+    "form_check_outcomes": {
+      "form-field-multiple-labels": "NEEDS_REVIEW",
+      "error-prevention-transactional": "NOT_APPLICABLE",
+      "form-error-identification": "NOT_TESTED",
+      "form-error-helpfulness": "NOT_TESTED"
+    },
+    "bounded_keyboard_outcome": "NEEDS_REVIEW",
+    "bounded_keyboard_detail": {
+      "title": "Keyboard traversal coverage is incomplete",
+      "description": "Some eligible controls were not observed during bounded Tab traversal. Programmatic focus does not prove sequential keyboard reachability.",
+      "eligible_controls": 305,
+      "visited_controls": 300,
+      "traversal_complete": false,
+      "sampling_limit": 300,
+      "unreached_selectors": [
+        "#k300",
+        "#k301",
+        "#k302",
+        "#k303",
+        "#k304"
+      ],
+      "focus_trace": [
+        {
+          "step": 1,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"0\"]",
+          "tag": "button",
+          "name": "Action 0",
+          "bounding_box": {
+            "x": 8,
+            "y": 8,
+            "width": 64,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 2,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"1\"]",
+          "tag": "button",
+          "name": "Action 1",
+          "bounding_box": {
+            "x": 72,
+            "y": 8,
+            "width": 64,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 3,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"2\"]",
+          "tag": "button",
+          "name": "Action 2",
+          "bounding_box": {
+            "x": 136,
+            "y": 8,
+            "width": 64,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 4,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"3\"]",
+          "tag": "button",
+          "name": "Action 3",
+          "bounding_box": {
+            "x": 201,
+            "y": 8,
+            "width": 64,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 5,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"4\"]",
+          "tag": "button",
+          "name": "Action 4",
+          "bounding_box": {
+            "x": 265,
+            "y": 8,
+            "width": 64,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 6,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"5\"]",
+          "tag": "button",
+          "name": "Action 5",
+          "bounding_box": {
+            "x": 329,
+            "y": 8,
+            "width": 64,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 7,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"6\"]",
+          "tag": "button",
+          "name": "Action 6",
+          "bounding_box": {
+            "x": 393,
+            "y": 8,
+            "width": 64,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 8,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"7\"]",
+          "tag": "button",
+          "name": "Action 7",
+          "bounding_box": {
+            "x": 457,
+            "y": 8,
+            "width": 64,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 9,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"8\"]",
+          "tag": "button",
+          "name": "Action 8",
+          "bounding_box": {
+            "x": 521,
+            "y": 8,
+            "width": 64,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 10,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"9\"]",
+          "tag": "button",
+          "name": "Action 9",
+          "bounding_box": {
+            "x": 586,
+            "y": 8,
+            "width": 64,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 11,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"10\"]",
+          "tag": "button",
+          "name": "Action 10",
+          "bounding_box": {
+            "x": 650,
+            "y": 8,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 12,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"11\"]",
+          "tag": "button",
+          "name": "Action 11",
+          "bounding_box": {
+            "x": 721,
+            "y": 8,
+            "width": 71,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 13,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"12\"]",
+          "tag": "button",
+          "name": "Action 12",
+          "bounding_box": {
+            "x": 792,
+            "y": 8,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 14,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"13\"]",
+          "tag": "button",
+          "name": "Action 13",
+          "bounding_box": {
+            "x": 864,
+            "y": 8,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 15,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"14\"]",
+          "tag": "button",
+          "name": "Action 14",
+          "bounding_box": {
+            "x": 935,
+            "y": 8,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 16,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"15\"]",
+          "tag": "button",
+          "name": "Action 15",
+          "bounding_box": {
+            "x": 1007,
+            "y": 8,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 17,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"16\"]",
+          "tag": "button",
+          "name": "Action 16",
+          "bounding_box": {
+            "x": 1078,
+            "y": 8,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 18,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"17\"]",
+          "tag": "button",
+          "name": "Action 17",
+          "bounding_box": {
+            "x": 1150,
+            "y": 8,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 19,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"18\"]",
+          "tag": "button",
+          "name": "Action 18",
+          "bounding_box": {
+            "x": 8,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 20,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"19\"]",
+          "tag": "button",
+          "name": "Action 19",
+          "bounding_box": {
+            "x": 80,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 21,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"20\"]",
+          "tag": "button",
+          "name": "Action 20",
+          "bounding_box": {
+            "x": 151,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 22,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"21\"]",
+          "tag": "button",
+          "name": "Action 21",
+          "bounding_box": {
+            "x": 223,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 23,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"22\"]",
+          "tag": "button",
+          "name": "Action 22",
+          "bounding_box": {
+            "x": 294,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 24,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"23\"]",
+          "tag": "button",
+          "name": "Action 23",
+          "bounding_box": {
+            "x": 366,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 25,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"24\"]",
+          "tag": "button",
+          "name": "Action 24",
+          "bounding_box": {
+            "x": 438,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 26,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"25\"]",
+          "tag": "button",
+          "name": "Action 25",
+          "bounding_box": {
+            "x": 509,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 27,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"26\"]",
+          "tag": "button",
+          "name": "Action 26",
+          "bounding_box": {
+            "x": 581,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 28,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"27\"]",
+          "tag": "button",
+          "name": "Action 27",
+          "bounding_box": {
+            "x": 652,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 29,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"28\"]",
+          "tag": "button",
+          "name": "Action 28",
+          "bounding_box": {
+            "x": 724,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 30,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"29\"]",
+          "tag": "button",
+          "name": "Action 29",
+          "bounding_box": {
+            "x": 796,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 31,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"30\"]",
+          "tag": "button",
+          "name": "Action 30",
+          "bounding_box": {
+            "x": 867,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 32,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"31\"]",
+          "tag": "button",
+          "name": "Action 31",
+          "bounding_box": {
+            "x": 939,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 33,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"32\"]",
+          "tag": "button",
+          "name": "Action 32",
+          "bounding_box": {
+            "x": 1010,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 34,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"33\"]",
+          "tag": "button",
+          "name": "Action 33",
+          "bounding_box": {
+            "x": 1082,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 35,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"34\"]",
+          "tag": "button",
+          "name": "Action 34",
+          "bounding_box": {
+            "x": 1154,
+            "y": 29,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 36,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"35\"]",
+          "tag": "button",
+          "name": "Action 35",
+          "bounding_box": {
+            "x": 8,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 37,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"36\"]",
+          "tag": "button",
+          "name": "Action 36",
+          "bounding_box": {
+            "x": 80,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 38,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"37\"]",
+          "tag": "button",
+          "name": "Action 37",
+          "bounding_box": {
+            "x": 151,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 39,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"38\"]",
+          "tag": "button",
+          "name": "Action 38",
+          "bounding_box": {
+            "x": 223,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 40,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"39\"]",
+          "tag": "button",
+          "name": "Action 39",
+          "bounding_box": {
+            "x": 294,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 41,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"40\"]",
+          "tag": "button",
+          "name": "Action 40",
+          "bounding_box": {
+            "x": 366,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 42,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"41\"]",
+          "tag": "button",
+          "name": "Action 41",
+          "bounding_box": {
+            "x": 438,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 43,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"42\"]",
+          "tag": "button",
+          "name": "Action 42",
+          "bounding_box": {
+            "x": 509,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 44,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"43\"]",
+          "tag": "button",
+          "name": "Action 43",
+          "bounding_box": {
+            "x": 581,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 45,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"44\"]",
+          "tag": "button",
+          "name": "Action 44",
+          "bounding_box": {
+            "x": 652,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 46,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"45\"]",
+          "tag": "button",
+          "name": "Action 45",
+          "bounding_box": {
+            "x": 724,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 47,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"46\"]",
+          "tag": "button",
+          "name": "Action 46",
+          "bounding_box": {
+            "x": 796,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 48,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"47\"]",
+          "tag": "button",
+          "name": "Action 47",
+          "bounding_box": {
+            "x": 867,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 49,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"48\"]",
+          "tag": "button",
+          "name": "Action 48",
+          "bounding_box": {
+            "x": 939,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 50,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"49\"]",
+          "tag": "button",
+          "name": "Action 49",
+          "bounding_box": {
+            "x": 1010,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 51,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"50\"]",
+          "tag": "button",
+          "name": "Action 50",
+          "bounding_box": {
+            "x": 1082,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 52,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"51\"]",
+          "tag": "button",
+          "name": "Action 51",
+          "bounding_box": {
+            "x": 1154,
+            "y": 50,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 53,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"52\"]",
+          "tag": "button",
+          "name": "Action 52",
+          "bounding_box": {
+            "x": 8,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 54,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"53\"]",
+          "tag": "button",
+          "name": "Action 53",
+          "bounding_box": {
+            "x": 80,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 55,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"54\"]",
+          "tag": "button",
+          "name": "Action 54",
+          "bounding_box": {
+            "x": 151,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 56,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"55\"]",
+          "tag": "button",
+          "name": "Action 55",
+          "bounding_box": {
+            "x": 223,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 57,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"56\"]",
+          "tag": "button",
+          "name": "Action 56",
+          "bounding_box": {
+            "x": 294,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 58,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"57\"]",
+          "tag": "button",
+          "name": "Action 57",
+          "bounding_box": {
+            "x": 366,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 59,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"58\"]",
+          "tag": "button",
+          "name": "Action 58",
+          "bounding_box": {
+            "x": 438,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 60,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"59\"]",
+          "tag": "button",
+          "name": "Action 59",
+          "bounding_box": {
+            "x": 509,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 61,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"60\"]",
+          "tag": "button",
+          "name": "Action 60",
+          "bounding_box": {
+            "x": 581,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 62,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"61\"]",
+          "tag": "button",
+          "name": "Action 61",
+          "bounding_box": {
+            "x": 652,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 63,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"62\"]",
+          "tag": "button",
+          "name": "Action 62",
+          "bounding_box": {
+            "x": 724,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 64,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"63\"]",
+          "tag": "button",
+          "name": "Action 63",
+          "bounding_box": {
+            "x": 796,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 65,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"64\"]",
+          "tag": "button",
+          "name": "Action 64",
+          "bounding_box": {
+            "x": 867,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 66,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"65\"]",
+          "tag": "button",
+          "name": "Action 65",
+          "bounding_box": {
+            "x": 939,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 67,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"66\"]",
+          "tag": "button",
+          "name": "Action 66",
+          "bounding_box": {
+            "x": 1010,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 68,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"67\"]",
+          "tag": "button",
+          "name": "Action 67",
+          "bounding_box": {
+            "x": 1082,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 69,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"68\"]",
+          "tag": "button",
+          "name": "Action 68",
+          "bounding_box": {
+            "x": 1154,
+            "y": 71,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 70,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"69\"]",
+          "tag": "button",
+          "name": "Action 69",
+          "bounding_box": {
+            "x": 8,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 71,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"70\"]",
+          "tag": "button",
+          "name": "Action 70",
+          "bounding_box": {
+            "x": 80,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 72,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"71\"]",
+          "tag": "button",
+          "name": "Action 71",
+          "bounding_box": {
+            "x": 151,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 73,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"72\"]",
+          "tag": "button",
+          "name": "Action 72",
+          "bounding_box": {
+            "x": 223,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 74,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"73\"]",
+          "tag": "button",
+          "name": "Action 73",
+          "bounding_box": {
+            "x": 294,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 75,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"74\"]",
+          "tag": "button",
+          "name": "Action 74",
+          "bounding_box": {
+            "x": 366,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 76,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"75\"]",
+          "tag": "button",
+          "name": "Action 75",
+          "bounding_box": {
+            "x": 438,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 77,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"76\"]",
+          "tag": "button",
+          "name": "Action 76",
+          "bounding_box": {
+            "x": 509,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 78,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"77\"]",
+          "tag": "button",
+          "name": "Action 77",
+          "bounding_box": {
+            "x": 581,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 79,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"78\"]",
+          "tag": "button",
+          "name": "Action 78",
+          "bounding_box": {
+            "x": 652,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 80,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"79\"]",
+          "tag": "button",
+          "name": "Action 79",
+          "bounding_box": {
+            "x": 724,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 81,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"80\"]",
+          "tag": "button",
+          "name": "Action 80",
+          "bounding_box": {
+            "x": 796,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 82,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"81\"]",
+          "tag": "button",
+          "name": "Action 81",
+          "bounding_box": {
+            "x": 867,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 83,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"82\"]",
+          "tag": "button",
+          "name": "Action 82",
+          "bounding_box": {
+            "x": 939,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 84,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"83\"]",
+          "tag": "button",
+          "name": "Action 83",
+          "bounding_box": {
+            "x": 1010,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 85,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"84\"]",
+          "tag": "button",
+          "name": "Action 84",
+          "bounding_box": {
+            "x": 1082,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 86,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"85\"]",
+          "tag": "button",
+          "name": "Action 85",
+          "bounding_box": {
+            "x": 1154,
+            "y": 92,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 87,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"86\"]",
+          "tag": "button",
+          "name": "Action 86",
+          "bounding_box": {
+            "x": 8,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 88,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"87\"]",
+          "tag": "button",
+          "name": "Action 87",
+          "bounding_box": {
+            "x": 80,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 89,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"88\"]",
+          "tag": "button",
+          "name": "Action 88",
+          "bounding_box": {
+            "x": 151,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 90,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"89\"]",
+          "tag": "button",
+          "name": "Action 89",
+          "bounding_box": {
+            "x": 223,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 91,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"90\"]",
+          "tag": "button",
+          "name": "Action 90",
+          "bounding_box": {
+            "x": 294,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 92,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"91\"]",
+          "tag": "button",
+          "name": "Action 91",
+          "bounding_box": {
+            "x": 366,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 93,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"92\"]",
+          "tag": "button",
+          "name": "Action 92",
+          "bounding_box": {
+            "x": 438,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 94,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"93\"]",
+          "tag": "button",
+          "name": "Action 93",
+          "bounding_box": {
+            "x": 509,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 95,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"94\"]",
+          "tag": "button",
+          "name": "Action 94",
+          "bounding_box": {
+            "x": 581,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 96,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"95\"]",
+          "tag": "button",
+          "name": "Action 95",
+          "bounding_box": {
+            "x": 652,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 97,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"96\"]",
+          "tag": "button",
+          "name": "Action 96",
+          "bounding_box": {
+            "x": 724,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 98,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"97\"]",
+          "tag": "button",
+          "name": "Action 97",
+          "bounding_box": {
+            "x": 796,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 99,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"98\"]",
+          "tag": "button",
+          "name": "Action 98",
+          "bounding_box": {
+            "x": 867,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 100,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"99\"]",
+          "tag": "button",
+          "name": "Action 99",
+          "bounding_box": {
+            "x": 939,
+            "y": 113,
+            "width": 72,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 101,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"100\"]",
+          "tag": "button",
+          "name": "Action 100",
+          "bounding_box": {
+            "x": 1010,
+            "y": 113,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 102,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"101\"]",
+          "tag": "button",
+          "name": "Action 101",
+          "bounding_box": {
+            "x": 1089,
+            "y": 113,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 103,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"102\"]",
+          "tag": "button",
+          "name": "Action 102",
+          "bounding_box": {
+            "x": 1168,
+            "y": 113,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 104,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"103\"]",
+          "tag": "button",
+          "name": "Action 103",
+          "bounding_box": {
+            "x": 8,
+            "y": 134,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 105,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"104\"]",
+          "tag": "button",
+          "name": "Action 104",
+          "bounding_box": {
+            "x": 87,
+            "y": 134,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 106,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"105\"]",
+          "tag": "button",
+          "name": "Action 105",
+          "bounding_box": {
+            "x": 166,
+            "y": 134,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 107,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"106\"]",
+          "tag": "button",
+          "name": "Action 106",
+          "bounding_box": {
+            "x": 245,
+            "y": 134,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 108,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"107\"]",
+          "tag": "button",
+          "name": "Action 107",
+          "bounding_box": {
+            "x": 324,
+            "y": 134,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 109,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"108\"]",
+          "tag": "button",
+          "name": "Action 108",
+          "bounding_box": {
+            "x": 403,
+            "y": 134,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 110,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"109\"]",
+          "tag": "button",
+          "name": "Action 109",
+          "bounding_box": {
+            "x": 482,
+            "y": 134,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 111,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"110\"]",
+          "tag": "button",
+          "name": "Action 110",
+          "bounding_box": {
+            "x": 561,
+            "y": 134,
+            "width": 78,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 112,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"111\"]",
+          "tag": "button",
+          "name": "Action 111",
+          "bounding_box": {
+            "x": 639,
+            "y": 134,
+            "width": 77,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 113,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"112\"]",
+          "tag": "button",
+          "name": "Action 112",
+          "bounding_box": {
+            "x": 716,
+            "y": 134,
+            "width": 78,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 114,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"113\"]",
+          "tag": "button",
+          "name": "Action 113",
+          "bounding_box": {
+            "x": 794,
+            "y": 134,
+            "width": 78,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 115,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"114\"]",
+          "tag": "button",
+          "name": "Action 114",
+          "bounding_box": {
+            "x": 872,
+            "y": 134,
+            "width": 78,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 116,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"115\"]",
+          "tag": "button",
+          "name": "Action 115",
+          "bounding_box": {
+            "x": 950,
+            "y": 134,
+            "width": 78,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 117,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"116\"]",
+          "tag": "button",
+          "name": "Action 116",
+          "bounding_box": {
+            "x": 1028,
+            "y": 134,
+            "width": 78,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 118,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"117\"]",
+          "tag": "button",
+          "name": "Action 117",
+          "bounding_box": {
+            "x": 1106,
+            "y": 134,
+            "width": 78,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 119,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"118\"]",
+          "tag": "button",
+          "name": "Action 118",
+          "bounding_box": {
+            "x": 1184,
+            "y": 134,
+            "width": 78,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 120,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"119\"]",
+          "tag": "button",
+          "name": "Action 119",
+          "bounding_box": {
+            "x": 8,
+            "y": 155,
+            "width": 78,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 121,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"120\"]",
+          "tag": "button",
+          "name": "Action 120",
+          "bounding_box": {
+            "x": 86,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 122,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"121\"]",
+          "tag": "button",
+          "name": "Action 121",
+          "bounding_box": {
+            "x": 165,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 123,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"122\"]",
+          "tag": "button",
+          "name": "Action 122",
+          "bounding_box": {
+            "x": 244,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 124,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"123\"]",
+          "tag": "button",
+          "name": "Action 123",
+          "bounding_box": {
+            "x": 323,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 125,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"124\"]",
+          "tag": "button",
+          "name": "Action 124",
+          "bounding_box": {
+            "x": 402,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 126,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"125\"]",
+          "tag": "button",
+          "name": "Action 125",
+          "bounding_box": {
+            "x": 481,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 127,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"126\"]",
+          "tag": "button",
+          "name": "Action 126",
+          "bounding_box": {
+            "x": 560,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 128,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"127\"]",
+          "tag": "button",
+          "name": "Action 127",
+          "bounding_box": {
+            "x": 639,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 129,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"128\"]",
+          "tag": "button",
+          "name": "Action 128",
+          "bounding_box": {
+            "x": 718,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 130,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"129\"]",
+          "tag": "button",
+          "name": "Action 129",
+          "bounding_box": {
+            "x": 797,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 131,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"130\"]",
+          "tag": "button",
+          "name": "Action 130",
+          "bounding_box": {
+            "x": 876,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 132,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"131\"]",
+          "tag": "button",
+          "name": "Action 131",
+          "bounding_box": {
+            "x": 955,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 133,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"132\"]",
+          "tag": "button",
+          "name": "Action 132",
+          "bounding_box": {
+            "x": 1034,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 134,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"133\"]",
+          "tag": "button",
+          "name": "Action 133",
+          "bounding_box": {
+            "x": 1113,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 135,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"134\"]",
+          "tag": "button",
+          "name": "Action 134",
+          "bounding_box": {
+            "x": 1192,
+            "y": 155,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 136,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"135\"]",
+          "tag": "button",
+          "name": "Action 135",
+          "bounding_box": {
+            "x": 8,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 137,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"136\"]",
+          "tag": "button",
+          "name": "Action 136",
+          "bounding_box": {
+            "x": 87,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 138,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"137\"]",
+          "tag": "button",
+          "name": "Action 137",
+          "bounding_box": {
+            "x": 166,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 139,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"138\"]",
+          "tag": "button",
+          "name": "Action 138",
+          "bounding_box": {
+            "x": 245,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 140,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"139\"]",
+          "tag": "button",
+          "name": "Action 139",
+          "bounding_box": {
+            "x": 324,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 141,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"140\"]",
+          "tag": "button",
+          "name": "Action 140",
+          "bounding_box": {
+            "x": 403,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 142,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"141\"]",
+          "tag": "button",
+          "name": "Action 141",
+          "bounding_box": {
+            "x": 482,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 143,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"142\"]",
+          "tag": "button",
+          "name": "Action 142",
+          "bounding_box": {
+            "x": 561,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 144,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"143\"]",
+          "tag": "button",
+          "name": "Action 143",
+          "bounding_box": {
+            "x": 640,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 145,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"144\"]",
+          "tag": "button",
+          "name": "Action 144",
+          "bounding_box": {
+            "x": 719,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 146,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"145\"]",
+          "tag": "button",
+          "name": "Action 145",
+          "bounding_box": {
+            "x": 798,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 147,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"146\"]",
+          "tag": "button",
+          "name": "Action 146",
+          "bounding_box": {
+            "x": 877,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 148,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"147\"]",
+          "tag": "button",
+          "name": "Action 147",
+          "bounding_box": {
+            "x": 956,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 149,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"148\"]",
+          "tag": "button",
+          "name": "Action 148",
+          "bounding_box": {
+            "x": 1035,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 150,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"149\"]",
+          "tag": "button",
+          "name": "Action 149",
+          "bounding_box": {
+            "x": 1114,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 151,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"150\"]",
+          "tag": "button",
+          "name": "Action 150",
+          "bounding_box": {
+            "x": 1193,
+            "y": 176,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 152,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"151\"]",
+          "tag": "button",
+          "name": "Action 151",
+          "bounding_box": {
+            "x": 8,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 153,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"152\"]",
+          "tag": "button",
+          "name": "Action 152",
+          "bounding_box": {
+            "x": 87,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 154,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"153\"]",
+          "tag": "button",
+          "name": "Action 153",
+          "bounding_box": {
+            "x": 166,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 155,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"154\"]",
+          "tag": "button",
+          "name": "Action 154",
+          "bounding_box": {
+            "x": 245,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 156,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"155\"]",
+          "tag": "button",
+          "name": "Action 155",
+          "bounding_box": {
+            "x": 324,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 157,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"156\"]",
+          "tag": "button",
+          "name": "Action 156",
+          "bounding_box": {
+            "x": 403,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 158,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"157\"]",
+          "tag": "button",
+          "name": "Action 157",
+          "bounding_box": {
+            "x": 482,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 159,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"158\"]",
+          "tag": "button",
+          "name": "Action 158",
+          "bounding_box": {
+            "x": 561,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 160,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"159\"]",
+          "tag": "button",
+          "name": "Action 159",
+          "bounding_box": {
+            "x": 640,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 161,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"160\"]",
+          "tag": "button",
+          "name": "Action 160",
+          "bounding_box": {
+            "x": 719,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 162,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"161\"]",
+          "tag": "button",
+          "name": "Action 161",
+          "bounding_box": {
+            "x": 798,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 163,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"162\"]",
+          "tag": "button",
+          "name": "Action 162",
+          "bounding_box": {
+            "x": 877,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 164,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"163\"]",
+          "tag": "button",
+          "name": "Action 163",
+          "bounding_box": {
+            "x": 956,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 165,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"164\"]",
+          "tag": "button",
+          "name": "Action 164",
+          "bounding_box": {
+            "x": 1035,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 166,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"165\"]",
+          "tag": "button",
+          "name": "Action 165",
+          "bounding_box": {
+            "x": 1114,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 167,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"166\"]",
+          "tag": "button",
+          "name": "Action 166",
+          "bounding_box": {
+            "x": 1193,
+            "y": 197,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 168,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"167\"]",
+          "tag": "button",
+          "name": "Action 167",
+          "bounding_box": {
+            "x": 8,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 169,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"168\"]",
+          "tag": "button",
+          "name": "Action 168",
+          "bounding_box": {
+            "x": 87,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 170,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"169\"]",
+          "tag": "button",
+          "name": "Action 169",
+          "bounding_box": {
+            "x": 166,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 171,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"170\"]",
+          "tag": "button",
+          "name": "Action 170",
+          "bounding_box": {
+            "x": 245,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 172,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"171\"]",
+          "tag": "button",
+          "name": "Action 171",
+          "bounding_box": {
+            "x": 324,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 173,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"172\"]",
+          "tag": "button",
+          "name": "Action 172",
+          "bounding_box": {
+            "x": 403,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 174,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"173\"]",
+          "tag": "button",
+          "name": "Action 173",
+          "bounding_box": {
+            "x": 482,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 175,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"174\"]",
+          "tag": "button",
+          "name": "Action 174",
+          "bounding_box": {
+            "x": 561,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 176,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"175\"]",
+          "tag": "button",
+          "name": "Action 175",
+          "bounding_box": {
+            "x": 640,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 177,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"176\"]",
+          "tag": "button",
+          "name": "Action 176",
+          "bounding_box": {
+            "x": 719,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 178,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"177\"]",
+          "tag": "button",
+          "name": "Action 177",
+          "bounding_box": {
+            "x": 798,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 179,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"178\"]",
+          "tag": "button",
+          "name": "Action 178",
+          "bounding_box": {
+            "x": 877,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 180,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"179\"]",
+          "tag": "button",
+          "name": "Action 179",
+          "bounding_box": {
+            "x": 956,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 181,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"180\"]",
+          "tag": "button",
+          "name": "Action 180",
+          "bounding_box": {
+            "x": 1035,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 182,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"181\"]",
+          "tag": "button",
+          "name": "Action 181",
+          "bounding_box": {
+            "x": 1114,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 183,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"182\"]",
+          "tag": "button",
+          "name": "Action 182",
+          "bounding_box": {
+            "x": 1193,
+            "y": 218,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 184,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"183\"]",
+          "tag": "button",
+          "name": "Action 183",
+          "bounding_box": {
+            "x": 8,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 185,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"184\"]",
+          "tag": "button",
+          "name": "Action 184",
+          "bounding_box": {
+            "x": 87,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 186,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"185\"]",
+          "tag": "button",
+          "name": "Action 185",
+          "bounding_box": {
+            "x": 166,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 187,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"186\"]",
+          "tag": "button",
+          "name": "Action 186",
+          "bounding_box": {
+            "x": 245,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 188,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"187\"]",
+          "tag": "button",
+          "name": "Action 187",
+          "bounding_box": {
+            "x": 324,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 189,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"188\"]",
+          "tag": "button",
+          "name": "Action 188",
+          "bounding_box": {
+            "x": 403,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 190,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"189\"]",
+          "tag": "button",
+          "name": "Action 189",
+          "bounding_box": {
+            "x": 482,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 191,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"190\"]",
+          "tag": "button",
+          "name": "Action 190",
+          "bounding_box": {
+            "x": 561,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 192,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"191\"]",
+          "tag": "button",
+          "name": "Action 191",
+          "bounding_box": {
+            "x": 640,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 193,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"192\"]",
+          "tag": "button",
+          "name": "Action 192",
+          "bounding_box": {
+            "x": 719,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 194,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"193\"]",
+          "tag": "button",
+          "name": "Action 193",
+          "bounding_box": {
+            "x": 798,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 195,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"194\"]",
+          "tag": "button",
+          "name": "Action 194",
+          "bounding_box": {
+            "x": 877,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 196,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"195\"]",
+          "tag": "button",
+          "name": "Action 195",
+          "bounding_box": {
+            "x": 956,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 197,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"196\"]",
+          "tag": "button",
+          "name": "Action 196",
+          "bounding_box": {
+            "x": 1035,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 198,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"197\"]",
+          "tag": "button",
+          "name": "Action 197",
+          "bounding_box": {
+            "x": 1114,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 199,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"198\"]",
+          "tag": "button",
+          "name": "Action 198",
+          "bounding_box": {
+            "x": 1193,
+            "y": 239,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 200,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"199\"]",
+          "tag": "button",
+          "name": "Action 199",
+          "bounding_box": {
+            "x": 8,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 201,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"200\"]",
+          "tag": "button",
+          "name": "Action 200",
+          "bounding_box": {
+            "x": 87,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 202,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"201\"]",
+          "tag": "button",
+          "name": "Action 201",
+          "bounding_box": {
+            "x": 166,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 203,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"202\"]",
+          "tag": "button",
+          "name": "Action 202",
+          "bounding_box": {
+            "x": 245,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 204,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"203\"]",
+          "tag": "button",
+          "name": "Action 203",
+          "bounding_box": {
+            "x": 324,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 205,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"204\"]",
+          "tag": "button",
+          "name": "Action 204",
+          "bounding_box": {
+            "x": 403,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 206,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"205\"]",
+          "tag": "button",
+          "name": "Action 205",
+          "bounding_box": {
+            "x": 482,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 207,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"206\"]",
+          "tag": "button",
+          "name": "Action 206",
+          "bounding_box": {
+            "x": 561,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 208,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"207\"]",
+          "tag": "button",
+          "name": "Action 207",
+          "bounding_box": {
+            "x": 640,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 209,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"208\"]",
+          "tag": "button",
+          "name": "Action 208",
+          "bounding_box": {
+            "x": 719,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 210,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"209\"]",
+          "tag": "button",
+          "name": "Action 209",
+          "bounding_box": {
+            "x": 798,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 211,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"210\"]",
+          "tag": "button",
+          "name": "Action 210",
+          "bounding_box": {
+            "x": 877,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 212,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"211\"]",
+          "tag": "button",
+          "name": "Action 211",
+          "bounding_box": {
+            "x": 956,
+            "y": 260,
+            "width": 78,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 213,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"212\"]",
+          "tag": "button",
+          "name": "Action 212",
+          "bounding_box": {
+            "x": 1034,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 214,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"213\"]",
+          "tag": "button",
+          "name": "Action 213",
+          "bounding_box": {
+            "x": 1113,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 215,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"214\"]",
+          "tag": "button",
+          "name": "Action 214",
+          "bounding_box": {
+            "x": 1192,
+            "y": 260,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 216,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"215\"]",
+          "tag": "button",
+          "name": "Action 215",
+          "bounding_box": {
+            "x": 8,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 217,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"216\"]",
+          "tag": "button",
+          "name": "Action 216",
+          "bounding_box": {
+            "x": 87,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 218,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"217\"]",
+          "tag": "button",
+          "name": "Action 217",
+          "bounding_box": {
+            "x": 166,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 219,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"218\"]",
+          "tag": "button",
+          "name": "Action 218",
+          "bounding_box": {
+            "x": 245,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 220,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"219\"]",
+          "tag": "button",
+          "name": "Action 219",
+          "bounding_box": {
+            "x": 324,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 221,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"220\"]",
+          "tag": "button",
+          "name": "Action 220",
+          "bounding_box": {
+            "x": 403,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 222,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"221\"]",
+          "tag": "button",
+          "name": "Action 221",
+          "bounding_box": {
+            "x": 482,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 223,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"222\"]",
+          "tag": "button",
+          "name": "Action 222",
+          "bounding_box": {
+            "x": 561,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 224,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"223\"]",
+          "tag": "button",
+          "name": "Action 223",
+          "bounding_box": {
+            "x": 640,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 225,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"224\"]",
+          "tag": "button",
+          "name": "Action 224",
+          "bounding_box": {
+            "x": 719,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 226,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"225\"]",
+          "tag": "button",
+          "name": "Action 225",
+          "bounding_box": {
+            "x": 798,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 227,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"226\"]",
+          "tag": "button",
+          "name": "Action 226",
+          "bounding_box": {
+            "x": 877,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 228,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"227\"]",
+          "tag": "button",
+          "name": "Action 227",
+          "bounding_box": {
+            "x": 956,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 229,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"228\"]",
+          "tag": "button",
+          "name": "Action 228",
+          "bounding_box": {
+            "x": 1035,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 230,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"229\"]",
+          "tag": "button",
+          "name": "Action 229",
+          "bounding_box": {
+            "x": 1114,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 231,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"230\"]",
+          "tag": "button",
+          "name": "Action 230",
+          "bounding_box": {
+            "x": 1193,
+            "y": 281,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 232,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"231\"]",
+          "tag": "button",
+          "name": "Action 231",
+          "bounding_box": {
+            "x": 8,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 233,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"232\"]",
+          "tag": "button",
+          "name": "Action 232",
+          "bounding_box": {
+            "x": 87,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 234,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"233\"]",
+          "tag": "button",
+          "name": "Action 233",
+          "bounding_box": {
+            "x": 166,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 235,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"234\"]",
+          "tag": "button",
+          "name": "Action 234",
+          "bounding_box": {
+            "x": 245,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 236,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"235\"]",
+          "tag": "button",
+          "name": "Action 235",
+          "bounding_box": {
+            "x": 324,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 237,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"236\"]",
+          "tag": "button",
+          "name": "Action 236",
+          "bounding_box": {
+            "x": 403,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 238,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"237\"]",
+          "tag": "button",
+          "name": "Action 237",
+          "bounding_box": {
+            "x": 482,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 239,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"238\"]",
+          "tag": "button",
+          "name": "Action 238",
+          "bounding_box": {
+            "x": 561,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 240,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"239\"]",
+          "tag": "button",
+          "name": "Action 239",
+          "bounding_box": {
+            "x": 640,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 241,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"240\"]",
+          "tag": "button",
+          "name": "Action 240",
+          "bounding_box": {
+            "x": 719,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 242,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"241\"]",
+          "tag": "button",
+          "name": "Action 241",
+          "bounding_box": {
+            "x": 798,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 243,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"242\"]",
+          "tag": "button",
+          "name": "Action 242",
+          "bounding_box": {
+            "x": 877,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 244,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"243\"]",
+          "tag": "button",
+          "name": "Action 243",
+          "bounding_box": {
+            "x": 956,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 245,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"244\"]",
+          "tag": "button",
+          "name": "Action 244",
+          "bounding_box": {
+            "x": 1035,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 246,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"245\"]",
+          "tag": "button",
+          "name": "Action 245",
+          "bounding_box": {
+            "x": 1114,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 247,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"246\"]",
+          "tag": "button",
+          "name": "Action 246",
+          "bounding_box": {
+            "x": 1193,
+            "y": 302,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 248,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"247\"]",
+          "tag": "button",
+          "name": "Action 247",
+          "bounding_box": {
+            "x": 8,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 249,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"248\"]",
+          "tag": "button",
+          "name": "Action 248",
+          "bounding_box": {
+            "x": 87,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 250,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"249\"]",
+          "tag": "button",
+          "name": "Action 249",
+          "bounding_box": {
+            "x": 166,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 251,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"250\"]",
+          "tag": "button",
+          "name": "Action 250",
+          "bounding_box": {
+            "x": 245,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 252,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"251\"]",
+          "tag": "button",
+          "name": "Action 251",
+          "bounding_box": {
+            "x": 324,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 253,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"252\"]",
+          "tag": "button",
+          "name": "Action 252",
+          "bounding_box": {
+            "x": 403,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 254,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"253\"]",
+          "tag": "button",
+          "name": "Action 253",
+          "bounding_box": {
+            "x": 482,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 255,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"254\"]",
+          "tag": "button",
+          "name": "Action 254",
+          "bounding_box": {
+            "x": 561,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 256,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"255\"]",
+          "tag": "button",
+          "name": "Action 255",
+          "bounding_box": {
+            "x": 640,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 257,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"256\"]",
+          "tag": "button",
+          "name": "Action 256",
+          "bounding_box": {
+            "x": 719,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 258,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"257\"]",
+          "tag": "button",
+          "name": "Action 257",
+          "bounding_box": {
+            "x": 798,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 259,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"258\"]",
+          "tag": "button",
+          "name": "Action 258",
+          "bounding_box": {
+            "x": 877,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 260,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"259\"]",
+          "tag": "button",
+          "name": "Action 259",
+          "bounding_box": {
+            "x": 956,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 261,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"260\"]",
+          "tag": "button",
+          "name": "Action 260",
+          "bounding_box": {
+            "x": 1035,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 262,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"261\"]",
+          "tag": "button",
+          "name": "Action 261",
+          "bounding_box": {
+            "x": 1114,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 263,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"262\"]",
+          "tag": "button",
+          "name": "Action 262",
+          "bounding_box": {
+            "x": 1193,
+            "y": 323,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 264,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"263\"]",
+          "tag": "button",
+          "name": "Action 263",
+          "bounding_box": {
+            "x": 8,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 265,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"264\"]",
+          "tag": "button",
+          "name": "Action 264",
+          "bounding_box": {
+            "x": 87,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 266,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"265\"]",
+          "tag": "button",
+          "name": "Action 265",
+          "bounding_box": {
+            "x": 166,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 267,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"266\"]",
+          "tag": "button",
+          "name": "Action 266",
+          "bounding_box": {
+            "x": 245,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 268,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"267\"]",
+          "tag": "button",
+          "name": "Action 267",
+          "bounding_box": {
+            "x": 324,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 269,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"268\"]",
+          "tag": "button",
+          "name": "Action 268",
+          "bounding_box": {
+            "x": 403,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 270,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"269\"]",
+          "tag": "button",
+          "name": "Action 269",
+          "bounding_box": {
+            "x": 482,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 271,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"270\"]",
+          "tag": "button",
+          "name": "Action 270",
+          "bounding_box": {
+            "x": 561,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 272,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"271\"]",
+          "tag": "button",
+          "name": "Action 271",
+          "bounding_box": {
+            "x": 640,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 273,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"272\"]",
+          "tag": "button",
+          "name": "Action 272",
+          "bounding_box": {
+            "x": 719,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 274,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"273\"]",
+          "tag": "button",
+          "name": "Action 273",
+          "bounding_box": {
+            "x": 798,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 275,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"274\"]",
+          "tag": "button",
+          "name": "Action 274",
+          "bounding_box": {
+            "x": 877,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 276,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"275\"]",
+          "tag": "button",
+          "name": "Action 275",
+          "bounding_box": {
+            "x": 956,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 277,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"276\"]",
+          "tag": "button",
+          "name": "Action 276",
+          "bounding_box": {
+            "x": 1035,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 278,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"277\"]",
+          "tag": "button",
+          "name": "Action 277",
+          "bounding_box": {
+            "x": 1114,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 279,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"278\"]",
+          "tag": "button",
+          "name": "Action 278",
+          "bounding_box": {
+            "x": 1193,
+            "y": 344,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 280,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"279\"]",
+          "tag": "button",
+          "name": "Action 279",
+          "bounding_box": {
+            "x": 8,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 281,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"280\"]",
+          "tag": "button",
+          "name": "Action 280",
+          "bounding_box": {
+            "x": 87,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 282,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"281\"]",
+          "tag": "button",
+          "name": "Action 281",
+          "bounding_box": {
+            "x": 166,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 283,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"282\"]",
+          "tag": "button",
+          "name": "Action 282",
+          "bounding_box": {
+            "x": 245,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 284,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"283\"]",
+          "tag": "button",
+          "name": "Action 283",
+          "bounding_box": {
+            "x": 324,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 285,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"284\"]",
+          "tag": "button",
+          "name": "Action 284",
+          "bounding_box": {
+            "x": 403,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 286,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"285\"]",
+          "tag": "button",
+          "name": "Action 285",
+          "bounding_box": {
+            "x": 482,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 287,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"286\"]",
+          "tag": "button",
+          "name": "Action 286",
+          "bounding_box": {
+            "x": 561,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 288,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"287\"]",
+          "tag": "button",
+          "name": "Action 287",
+          "bounding_box": {
+            "x": 640,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 289,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"288\"]",
+          "tag": "button",
+          "name": "Action 288",
+          "bounding_box": {
+            "x": 719,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 290,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"289\"]",
+          "tag": "button",
+          "name": "Action 289",
+          "bounding_box": {
+            "x": 798,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 291,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"290\"]",
+          "tag": "button",
+          "name": "Action 290",
+          "bounding_box": {
+            "x": 877,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 292,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"291\"]",
+          "tag": "button",
+          "name": "Action 291",
+          "bounding_box": {
+            "x": 956,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 293,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"292\"]",
+          "tag": "button",
+          "name": "Action 292",
+          "bounding_box": {
+            "x": 1035,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 294,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"293\"]",
+          "tag": "button",
+          "name": "Action 293",
+          "bounding_box": {
+            "x": 1114,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 295,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"294\"]",
+          "tag": "button",
+          "name": "Action 294",
+          "bounding_box": {
+            "x": 1193,
+            "y": 365,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 296,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"295\"]",
+          "tag": "button",
+          "name": "Action 295",
+          "bounding_box": {
+            "x": 8,
+            "y": 386,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 297,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"296\"]",
+          "tag": "button",
+          "name": "Action 296",
+          "bounding_box": {
+            "x": 87,
+            "y": 386,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 298,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"297\"]",
+          "tag": "button",
+          "name": "Action 297",
+          "bounding_box": {
+            "x": 166,
+            "y": 386,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 299,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"298\"]",
+          "tag": "button",
+          "name": "Action 298",
+          "bounding_box": {
+            "x": 245,
+            "y": 386,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        },
+        {
+          "step": 300,
+          "key": "Tab",
+          "path": "[data-a11y-findex=\"299\"]",
+          "tag": "button",
+          "name": "Action 299",
+          "bounding_box": {
+            "x": 324,
+            "y": 386,
+            "width": 79,
+            "height": 21
+          },
+          "inside_iframe": false,
+          "document_url": "https://benchmark.test/keyboard"
+        }
+      ]
+    },
+    "browser_version": "158.0.8127.18",
+    "runtime_seconds": 20.7955
+  },
+  "assertions": {
+    "button_name_detections": {
+      "expected": 27,
+      "actual": 27,
+      "passed": true
+    },
+    "button_name_persisted_occurrences": {
+      "expected": 27,
+      "actual": 27,
+      "passed": true
+    },
+    "newsletter_missing_name": {
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    "unlabeled_neighbor_detected": {
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    "image_missing_alt_detected": {
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    "decorative_empty_alt_failed": {
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    "duplicate_selector_matches": {
+      "expected": 2,
+      "actual": 2,
+      "passed": true
+    },
+    "bounded_keyboard_outcome": {
+      "expected": "NEEDS_REVIEW",
+      "actual": "NEEDS_REVIEW",
+      "passed": true
+    },
+    "numbered_contrast_retained": {
+      "passed": true,
+      "expected": "Both measured target occurrences retained, with grouping allowed",
+      "actual": 2
+    }
+  },
+  "ai_provider_calls": 0,
+  "ground_truth_status": "Engineering-authored regression expectations; no independent human adjudication",
+  "accuracy_metrics": null,
+  "limitations": [
+    "Controlled synthetic DOM; no production accuracy estimate.",
+    "Focus pixels intentionally unavailable in the traversal-cap case.",
+    "Engine/rule changes are the treatment under test; production scan comparability must still reject changed fingerprints."
+  ]
+}

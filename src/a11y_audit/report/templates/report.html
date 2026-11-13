@@ -353,6 +353,25 @@
       <p><strong>Scan Reference:</strong> Scan #{{ scan.id }} &bull; <strong>Date:</strong> {{ scan.created_at or "On Demand" }}</p>
       <p><strong>Target URL(s):</strong> <code>{{ scan.urls }}</code></p>
       <p><strong>Scope Evaluated:</strong> {{ crawl_scope_label }} &bull; Full inventory listed in Appendix</p>
+      <p><strong>Page execution:</strong> {{ page_execution_summary.loaded }} loaded;
+        {{ page_execution_summary.fully_audited }} full automated pipelines;
+        {{ page_execution_summary.partially_audited }} partial;
+        {{ page_execution_summary.failed }} failed;
+        {{ page_execution_summary.skipped }} skipped;
+        {{ page_execution_summary.not_attempted }} not attempted.
+        Discovery recorded {{ page_execution_summary.discovery_failed }} failures or blocks,
+        {{ page_execution_summary.redirects }} redirects and
+        {{ page_execution_summary.duplicates }} duplicates separately.
+        Full automated execution does not establish WCAG conformance.</p>
+      <p><strong>Screenshot attempts:</strong> {{ screenshot_accounting.attempted }} attempted /
+        {{ screenshot_accounting.captured }} captured / {{ screenshot_accounting.failed_attempts }} failed;
+        {{ screenshot_accounting.not_attempted }} unavailable or skipped before capture.
+        {% if screenshot_accounting.historical_accounting == 'UNKNOWN' %}Historical attempt accounting is unknown.{% endif %}
+        Image inventory counts use a separate denominator.</p>
+      <p><strong>AI advisories:</strong> {{ ai_advisories.generated }} generated;
+        {{ ai_advisories.review_decisions }} review decisions recorded.
+        {% for state, count in ai_advisories.state_counts.items() %}{{ state }}: {{ count }}. {% endfor %}
+        Suggestions do not resolve deterministic findings or verify source changes.</p>
       <p><strong>Audit duration:</strong> {{ scan_metrics.runtime_display or "n/a" }} (report export measured separately in performance_profile.json)</p>
       <p><strong>Accessibility Standard:</strong> WCAG 2.2 Level A & AA (55 Success Criteria Inventory)</p>
       <p><strong>Evaluation Engines:</strong> {{ evaluation_engines or "axe-core 4.10.2 + WCAG Semantic Heuristics (Deterministic Suite • AI: disabled)" }}</p>
@@ -447,7 +466,8 @@
 
       <div style="font-size: 8pt; color: #475569; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
         <div><strong>Journey-matched pages:</strong> {{ scope_method_box.pages_covered_count }} scanned page(s) matching the scope profile</div>
-        <div><strong>Documents Covered:</strong> {{ scope_method_box.docs_covered_count }} document(s) in audited scope</div>
+        <div><strong>Documents in scope:</strong> {{ scope_method_box.docs_covered_count }} discovered document(s).
+          Retrieval and audit outcomes are listed separately below.</div>
         {% if scope_method_box.pages_not_covered_count > 0 %}
         <div style="grid-column: 1 / -1;"><strong>Other scanned pages:</strong> {{ scope_method_box.pages_not_covered_count }} page(s) outside the journey profile</div>
         {% endif %}
@@ -1290,10 +1310,10 @@
             </div>
             <div style="margin-top: 3px; font-size: 7.5pt;">
               <span class="meta">Content:</span>
-              {% if doc.is_image_only %}
-                <span class="badge badge-critical">Image-only</span>
-              {% elif doc.audit_outcome == 'NOT_TESTED' %}
+              {% if doc.audit_outcome == 'NOT_TESTED' %}
                 <span style="color: var(--muted);">{{ doc.content_type }}</span>
+              {% elif doc.is_image_only %}
+                <span class="badge badge-critical">Image-only</span>
               {% else %}
                 <span style="font-weight: 600;">{{ doc.content_type or "TEXT" }}</span>
               {% endif %}

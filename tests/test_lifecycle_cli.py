@@ -19,7 +19,7 @@ def test_cli_implementation_then_fresh_matching_retest(tmp_path):
     page = repo.create_page(conn, scan, "https://example.test")
     check = repo.add_check_result(conn, page, "link-name", "FAIL")
     finding = repo.add_finding(
-        conn, "fp", "Missing name", check_result_id=check, rule_id="link-name"
+        conn, "fp", "Missing name", check_result_id=check, rule_id="link-name", selector='#link'
     )
     rejected = runner.invoke(
         app,
@@ -56,7 +56,9 @@ def test_cli_implementation_then_fresh_matching_retest(tmp_path):
     assert implemented.exit_code == 0, implemented.output
     new_scan = repo.create_scan(conn, ["https://example.test"], {}, "unused")
     new_page = repo.create_page(conn, new_scan, "https://example.test")
-    new_check = repo.add_check_result(conn, new_page, "link-name", "PASS")
+    new_check = repo.add_check_result(conn, new_page, "link-name", "PASS", detail=json.dumps({
+        'selector': '#link', 'selector_match_count': 1, 'validation_scope': 'live_page',
+    }))
     verified = runner.invoke(
         app,
         [

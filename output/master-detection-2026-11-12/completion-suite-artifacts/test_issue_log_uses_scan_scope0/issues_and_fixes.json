@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 1,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 0
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-5885edabed",
+      "finding_status": "OPEN",
+      "remediation_status": "NOT_STARTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-13T00:30:16.842350+00:00",
+      "scope": "scan",
+      "rule_id": "unique-page-title",
+      "criterion": "2.4.2",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Duplicate titles",
+      "description": "",
+      "selector": "",
+      "affected_urls": [
+        "https://example.test/a",
+        "https://example.test/b"
+      ],
+      "recommendation": "",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "UNVERIFIED",
+        "verified_by_rescan": null,
+        "details": "Stored browser preview verification could not be read."
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

@@ -118,7 +118,14 @@ def test_preview_success_never_resolves_a_finding():
             "remediation_status": "SUGGESTED",
             "verification_status": "NOT_VERIFIED",
             "recommendation": "Name the Save button.",
-            "remediation_verification": json.dumps({"status": "PASS", "verified_by_rescan": True}),
+            "remediation_verification": json.dumps(
+                {
+                    "status": "PASS",
+                    "verified_by_rescan": True,
+                    "validation_scope": "browser_snapshot",
+                    "source_applied": False,
+                }
+            ),
         }
     )
     assert item["finding_status"] == "OPEN"
@@ -235,12 +242,18 @@ def test_report_scope_uses_all_recorded_url_candidates(tmp_path):
     from a11y_audit.report.builder import _report_context
 
     conn, scan_id, _ = _finding_database(tmp_path)
-    persist_crawl_ledger(conn, scan_id, [
-        {"url": "https://example.com", "state": "INSPECTED", "reason": "Checks completed"},
-        {"url": "https://example.com/extra", "state": "SKIPPED", "reason": "Page limit"},
-    ])
+    persist_crawl_ledger(
+        conn,
+        scan_id,
+        [
+            {"url": "https://example.com", "state": "INSPECTED", "reason": "Checks completed"},
+            {"url": "https://example.com/extra", "state": "SKIPPED", "reason": "Page limit"},
+        ],
+    )
     context = _report_context(conn, scan_id, [], [])
-    assert context["crawl_scope_label"] == "1 inspected of 2 URL candidates recorded"
+    assert "2 URL candidates recorded" in context["crawl_scope_label"]
+    assert context["page_execution_summary"]["fully_audited"] == 0
+    assert "historical completeness unknown" in context["crawl_scope_label"]
     assert context["confidence_and_limitations"]["page_set_summary"] == context["crawl_scope_label"]
     conn.close()
 

@@ -569,6 +569,16 @@ def generate_rule_fix(
     """Generate precise remediation advice matching WCAG rules and banned advice constraints."""
     clean_rule = (rule_id or "").lower().strip()
     det = detail or {}
+    if det.get('selector_supported') is False:
+        return RemediationSuggestion(
+            root_cause='The detector recorded a frame or shadow target path.',
+            recommended_change='Review the recorded target path in its original document context.',
+            before_code=dom_snippet, after_code='',
+            implementation_instructions='Resolve the full target path uniquely before proposing '
+                                        'or previewing a source change.',
+            validation_criteria=['Confirm the original frame/shadow target and unique match.',
+                                 'Repeat the original rule in that document context.'],
+        )
 
     # 1. Color Contrast
     if clean_rule in {"color-contrast", "contextual-contrast", "non-text-contrast"}:
@@ -1617,6 +1627,8 @@ def sanitize_or_generate_fix(
     candidate_suggestion: RemediationSuggestion | None = None,
 ) -> RemediationSuggestion:
     """Enforce supported advice safeguards, replacing unsafe candidates with rule guidance."""
+    if (detail or {}).get('selector_supported') is False:
+        return generate_rule_fix(rule_id, selector, dom_snippet, detail, framework_name, page_url)
     scoped_sel = resolve_scoped_selector(selector, dom_snippet)
     if candidate_suggestion is not None:
         ok, reason = is_advice_compliant(rule_id, candidate_suggestion, scoped_sel)
@@ -2282,6 +2294,7 @@ def regenerate_scan_remediations(
             rule_id = r_dict["rule_id"] or ""
             scoped_sel = r_dict["selector"] or ""
             dom_snippet = r_dict["dom_snippet"] or ""
+            original_dom_snippet = dom_snippet
             prio = r_dict.get("priority") or "P4"
             sev = r_dict.get("severity") or "UNKNOWN"
             factors: dict[str, Any] = {}
@@ -2310,7 +2323,10 @@ def regenerate_scan_remediations(
                 )
                 clean_rec = clean_fix_text(fix.recommended_change)
 
-                if browser is not None:
+                if detail.get('selector_supported') is False:
+                    verification_info = _unverified_preview(
+                        rule_id, scoped_sel, 'Frame/shadow target resolution is unsupported.')
+                elif browser is not None:
                     try:
                         evidence_row = conn.execute(
                             "SELECT file_path, content FROM evidence WHERE page_id = ? "
@@ -2402,7 +2418,7 @@ def regenerate_scan_remediations(
                     """,
                     (
                         scoped_sel,
-                        dom_snippet,
+                        original_dom_snippet,
                         prio,
                         sev,
                         clean_rationale,

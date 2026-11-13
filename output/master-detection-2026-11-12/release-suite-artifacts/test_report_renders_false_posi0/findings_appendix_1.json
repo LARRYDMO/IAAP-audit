@@ -1,0 +1,54 @@
+[
+  {
+    "page_url": "https://example.com/",
+    "selector": "body",
+    "root_cause_selector": "body",
+    "public_id": "A11Y-01",
+    "finding_id": "1",
+    "page_id": null,
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "html": "",
+    "evidence": [],
+    "recommendation": "Add an underline or border to the inline link scoped to 'element' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "finding_status": "OPEN",
+    "remediation_status": "NOT_STARTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "",
+    "legacy_affected_urls": [
+      "https://example.com/"
+    ],
+    "observations": [
+      {
+        "page_url": "https://example.com/",
+        "selector": "body",
+        "root_cause_selector": "body",
+        "public_id": "A11Y-01",
+        "finding_id": "1",
+        "page_id": null,
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "html": "",
+        "evidence": [],
+        "recommendation": "Add an underline or border to the inline link scoped to 'element' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "finding_status": "OPEN",
+        "remediation_status": "NOT_STARTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "",
+        "legacy_affected_urls": [
+          "https://example.com/"
+        ]
+      }
+    ],
+    "selectors": [
+      "body"
+    ],
+    "root_cause_id": "A11Y-01",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Active finding",
+    "occurrence_public_id": "A11Y-01",
+    "evidence_id": null
+  }
+]

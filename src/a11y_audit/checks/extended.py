@@ -1,6 +1,5 @@
 """Deterministic checks for media, timing, motion, input modalities, and form context."""
 
-import contextlib
 import sqlite3
 from typing import Any
 
@@ -797,10 +796,14 @@ def check_orientation(
     ]
 
     orientation_issues = []
+    inspection_errors = []
     for ori in orientations:
         if hasattr(page, "set_viewport_size"):
-            with contextlib.suppress(Exception):
+            try:
                 page.set_viewport_size({"width": ori["width"], "height": ori["height"]})
+            except Exception as exc:
+                inspection_errors.append(f"{ori['name']} viewport inspection: {type(exc).__name__}")
+                continue
 
         try:
             res = page.evaluate(
@@ -851,8 +854,9 @@ def check_orientation(
                     };
                 }"""
             )
-        except Exception:
-            res = {"textMatches": [], "isHidden": False, "bodyHeight": 800}
+        except Exception as exc:
+            inspection_errors.append(f"{ori['name']} browser inspection: {type(exc).__name__}")
+            continue
 
         if res.get("textMatches"):
             orientation_issues.append(
@@ -881,8 +885,10 @@ def check_orientation(
 
     # Restore original viewport
     if hasattr(page, "set_viewport_size") and orig_viewport:
-        with contextlib.suppress(Exception):
+        try:
             page.set_viewport_size(orig_viewport)
+        except Exception as exc:
+            inspection_errors.append(f"Viewport restoration failed: {type(exc).__name__}")
 
     if orientation_issues:
         issue = orientation_issues[0]
@@ -899,6 +905,7 @@ def check_orientation(
                     "title": f"Content restricted in {issue['orientation']} orientation",
                     "description": issue["reason"],
                     "observed_condition": issue["reason"],
+                    "inspection_errors": inspection_errors,
                     "expected_condition": (
                         "Content does not restrict its view to a single display "
                         "orientation (WCAG 1.3.4)."
@@ -911,6 +918,14 @@ def check_orientation(
                 },
             )
         ]
+
+    if inspection_errors:
+        return [persist_result(
+            conn, page_id, rule_id=ORIENTATION, criterion='1.3.4', result='NEEDS_REVIEW',
+            detail={'title': 'Orientation inspection incomplete',
+                    'inspection_errors': inspection_errors,
+                    'description': 'Unavailable browser inspection cannot establish a pass.'},
+        )]
 
     return [
         persist_result(
@@ -992,8 +1007,12 @@ def check_meaningful_sequence(
                 };
             }"""
         ) or {}
-    except Exception:
-        eval_res = {"candidateCount": 0, "reordered": []}
+    except Exception as exc:
+        return [persist_result(
+            conn, page_id, rule_id=MEANINGFUL_SEQUENCE, criterion='1.3.2', result='NEEDS_REVIEW',
+            detail={'title': 'Reading sequence inspection unavailable',
+                    'inspection_error': type(exc).__name__},
+        )]
 
     reordered = eval_res.get("reordered", [])
     if not reordered and eval_res.get("hasReorderedElements"):
@@ -1120,8 +1139,13 @@ def check_sensory_characteristics(
                 return results;
             }"""
         ) or []
-    except Exception:
-        matches = []
+    except Exception as exc:
+        return [persist_result(
+            conn, page_id, rule_id=SENSORY_CHARACTERISTICS,
+            criterion='1.3.3', result='NEEDS_REVIEW',
+            detail={'title': 'Sensory instruction inspection unavailable',
+                    'inspection_error': type(exc).__name__},
+        )]
 
     if isinstance(matches, dict):
         matches = matches.get("matches", [])

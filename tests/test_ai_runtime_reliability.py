@@ -110,10 +110,15 @@ def test_timeout_attempts_preserve_latency_errors_and_deterministic_status(tmp_p
     assert all(row["raw_model_output"] is None for row in rows)
     original = {"id": 1, "status": "OPEN", "result": "FAIL"}
     active, dismissed, errors = route_triaged_findings(
-        [original], {"1": TriageResult(
-            verdict="needs_human", confidence=0, reason="ai_error: unavailable",
-            missing_evidence="ai_error",
-        )},
+        [original],
+        {
+            "1": TriageResult(
+                verdict="needs_human",
+                confidence=0,
+                reason="ai_error: unavailable",
+                missing_evidence="ai_error",
+            )
+        },
     )
     assert errors == 1 and not dismissed
     assert active[0]["status"] == "OPEN" and active[0]["result"] == "FAIL"
@@ -130,16 +135,25 @@ def test_model_switch_unloads_before_inference_and_cold_timeout_is_bounded(monke
         return _reply({"message": {"content": _triage()}})
 
     monkeypatch.setattr("a11y_audit.ai.ollama_client.urlopen", http)
-    config = AppConfig(model="text", vision_model="vision", ai_budget_seconds=None,
-                       ollama_timeout_seconds=2, ollama_cold_start_timeout_seconds=10)
+    config = AppConfig(
+        model="text",
+        vision_model="vision",
+        ai_budget_seconds=None,
+        ollama_timeout_seconds=2,
+        ollama_cold_start_timeout_seconds=10,
+    )
     transport = OllamaClient(config)
-    wrapper = AICallWrapper(config, client=transport, timeout_seconds=2,
-                            deadline=perf_counter() + 5)
+    wrapper = AICallWrapper(
+        config, client=transport, timeout_seconds=2, deadline=perf_counter() + 5
+    )
     wrapper.ask("system", "text", schema_cls=TriageResult)
     wrapper.ask("system", "vision", schema_cls=TriageResult, model_override="vision")
     wrapper.unload()
     assert [(model, keep) for model, keep, _ in events] == [
-        ("text", "5m"), ("text", 0), ("vision", "5m"), ("vision", 0),
+        ("text", "5m"),
+        ("text", 0),
+        ("vision", "5m"),
+        ("vision", 0),
     ]
     assert all(0 < timeout <= 5 for _, _, timeout in events)
     assert wrapper.calls_made == 2
@@ -148,8 +162,11 @@ def test_model_switch_unloads_before_inference_and_cold_timeout_is_bounded(monke
 def test_recommendations_share_attempt_budget_and_are_cacheable():
     wrapper = AICallWrapper(max_calls=1)
     suggestion = RemediationSuggestion(
-        root_cause="Missing name", recommended_change="Add a name", before_code="",
-        after_code='<button aria-label="Close">', implementation_instructions="Update markup",
+        root_cause="Missing name",
+        recommended_change="Add a name",
+        before_code="",
+        after_code='<button aria-label="Close">',
+        implementation_instructions="Update markup",
         validation_criteria=["Check accessible name"],
     )
     wrapper.set_custom_caller(lambda *args: suggestion.model_dump_json())
@@ -163,16 +180,23 @@ def test_recommendations_share_attempt_budget_and_are_cacheable():
 
 def test_six_verdict_adapter_requires_grounded_evidence_and_bounds_confidence():
     assessment = TriageAssessment(
-        verdict="FALSE_POSITIVE", confidence=0.95, reasoning="Navigation context",
-        evidence_used=["invented_screenshot"], manual_review_required=False,
+        verdict="FALSE_POSITIVE",
+        confidence=0.95,
+        reasoning="Navigation context",
+        evidence_used=["invented_screenshot"],
+        manual_review_required=False,
         wcag_relevance="1.4.1",
     )
     assert assessment.to_legacy({"computed"}).verdict == "needs_human"
     assessment.evidence_used = ["computed"]
     assert assessment.to_legacy({"computed"}).verdict == "likely_false_positive"
-    old = TriageAssessment.model_validate({
-        "verdict": "likely_false_positive", "confidence": 0.95, "reason": "Legacy advice",
-    })
+    old = TriageAssessment.model_validate(
+        {
+            "verdict": "likely_false_positive",
+            "confidence": 0.95,
+            "reason": "Legacy advice",
+        }
+    )
     assert old.to_legacy({"computed"}).verdict == "needs_human"
     with pytest.raises(ValidationError):
         ImageAnalysisVerdict(verdict="informative", confidence=1.1, reason="Unsupported score")
@@ -209,22 +233,28 @@ def test_confidence_is_not_invented_in_fresh_memory_or_sqlite_results(tmp_path, 
 @pytest.mark.parametrize("reported", [None, 1.0])
 def test_unavailable_or_uncalibrated_score_cannot_dismiss_a_finding(reported):
     assessment = TriageAssessment(
-        verdict="FALSE_POSITIVE", confidence=reported, reasoning="Grounded advisory result",
-        evidence_used=["target_html"], manual_review_required=False, wcag_relevance="1.1.1",
+        verdict="FALSE_POSITIVE",
+        confidence=reported,
+        reasoning="Grounded advisory result",
+        evidence_used=["target_html"],
+        manual_review_required=False,
+        wcag_relevance="1.1.1",
     )
     triage = assessment.to_legacy({"target_html"})
     assert triage.confidence is None
     assert triage.model_reported_confidence == reported
     active, dismissed, errors = route_triaged_findings(
-        [{"id": 1, "status": "OPEN", "result": "FAIL"}], {"1": triage},
+        [{"id": 1, "status": "OPEN", "result": "FAIL"}],
+        {"1": triage},
     )
     assert not dismissed and errors == 0
     assert active[0]["status"] == "OPEN" and active[0]["result"] == "FAIL"
     assert active[0]["model_reported_confidence"] == reported
 
 
-@pytest.mark.parametrize("raw", ['{"confidence":100}', '{"confidence":NaN}',
-                                  '{"confidence":{"unsupported":1}}'])
+@pytest.mark.parametrize(
+    "raw", ['{"confidence":100}', '{"confidence":NaN}', '{"confidence":{"unsupported":1}}']
+)
 def test_out_of_range_confidence_is_rejected_without_normalization(raw):
     wrapper = AICallWrapper()
     wrapper.set_custom_caller(lambda *args: raw)
@@ -243,8 +273,10 @@ def test_distinct_image_context_and_failed_suggestion_accounting(tmp_path):
     conn.execute("INSERT INTO pages (id, scan_id, url) VALUES (1, 1, 'https://example.test')")
     for heading in ("Brand identity", "Remove selected item"):
         detail = {
-            "html": '<img src="icon.png" alt="">', "screenshot_crop_b64": png_crop_b64(),
-            "heading_text": heading, "surrounding_text": heading,
+            "html": '<img src="icon.png" alt="">',
+            "screenshot_crop_b64": png_crop_b64(),
+            "heading_text": heading,
+            "surrounding_text": heading,
         }
         conn.execute(
             "INSERT INTO check_results (page_id, rule_id, criterion, result, detail) "
@@ -267,8 +299,11 @@ def test_image_name_keywords_do_not_prove_a_false_positive(label):
     from a11y_audit.ai.schemas import ComputedProperties, EvidencePacket
 
     packet = EvidencePacket(
-        finding_id="image", rule="alt-text-quality", wcag="1.1.1",
-        page_url="https://example.test", target_html=f'<img src="image.png" alt="{label}">',
+        finding_id="image",
+        rule="alt-text-quality",
+        wcag="1.1.1",
+        page_url="https://example.test",
+        target_html=f'<img src="image.png" alt="{label}">',
         computed=ComputedProperties(accessible_name=label, role="img"),
     )
     assert can_code_triage(packet) is None
@@ -279,7 +314,10 @@ def test_skip_link_markup_never_dismisses_measured_behavior(rule):
     from a11y_audit.ai.schemas import ComputedProperties, EvidencePacket
 
     packet = EvidencePacket(
-        finding_id="skip", rule=rule, wcag="2.1.1", page_url="https://example.test",
+        finding_id="skip",
+        rule=rule,
+        wcag="2.1.1",
+        page_url="https://example.test",
         target_html='<a class="skip-link" href="#main">Skip to main content</a>',
         computed=ComputedProperties(accessible_name="Skip to main content", role="link"),
     )
@@ -289,11 +327,15 @@ def test_skip_link_markup_never_dismisses_measured_behavior(rule):
 @pytest.mark.parametrize("verdict", ["confirmed", "likely_false_positive", "needs_human"])
 def test_triage_routes_keep_actual_model_and_source_metadata(verdict):
     decision = TriageResult(
-        verdict=verdict, confidence=0.91 if verdict != "needs_human" else 0,
-        source="ai-triage", model_name="actual-text-model", reason="Observed context",
+        verdict=verdict,
+        confidence=0.91 if verdict != "needs_human" else 0,
+        source="ai-triage",
+        model_name="actual-text-model",
+        reason="Observed context",
     )
     active, collapsed, _ = route_triaged_findings(
-        [{"id": 4, "status": "OPEN", "source": "heuristic"}], {"4": decision},
+        [{"id": 4, "status": "OPEN", "source": "heuristic"}],
+        {"4": decision},
     )
     routed = (active or collapsed)[0]
     assert routed["triage_source"] == routed["source"] == "ai-triage"
@@ -302,12 +344,16 @@ def test_triage_routes_keep_actual_model_and_source_metadata(verdict):
 
 def test_failed_triage_retains_model_provenance_and_detector_status():
     decision = TriageResult(
-        verdict="needs_human", confidence=0, source="ai-triage",
-        model_name="unavailable-model", reason="ai_error: model unavailable",
+        verdict="needs_human",
+        confidence=0,
+        source="ai-triage",
+        model_name="unavailable-model",
+        reason="ai_error: model unavailable",
         missing_evidence="ai_error",
     )
     active, collapsed, errors = route_triaged_findings(
-        [{"id": 5, "status": "OPEN"}], {"5": decision},
+        [{"id": 5, "status": "OPEN"}],
+        {"5": decision},
     )
     assert errors == 1 and not collapsed and active[0]["status"] == "OPEN"
     assert active[0]["triage_source"] == "ai-triage"
@@ -316,11 +362,15 @@ def test_failed_triage_retains_model_provenance_and_detector_status():
 
 @pytest.mark.parametrize(
     ("assessment_verdict", "manual_required", "expected"),
-    [("INSUFFICIENT_EVIDENCE", True, "needs_human"),
-     ("LIKELY_FALSE_POSITIVE", False, "likely_false_positive")],
+    [
+        ("INSUFFICIENT_EVIDENCE", True, "needs_human"),
+        ("LIKELY_FALSE_POSITIVE", False, "likely_false_positive"),
+    ],
 )
 def test_informative_purpose_does_not_prove_existing_alt_is_wrong(
-    assessment_verdict, manual_required, expected,
+    assessment_verdict,
+    manual_required,
+    expected,
 ):
     from a11y_audit.ai.schemas import ComputedProperties, EvidencePacket
 
@@ -329,23 +379,34 @@ def test_informative_purpose_does_not_prove_existing_alt_is_wrong(
     def backend(system, user, image, schema):
         if schema is ImageAnalysisVerdict:
             return ImageAnalysisVerdict(
-                verdict="informative", confidence=0.95, reason="Synthetic informative purpose",
+                verdict="informative",
+                confidence=0.95,
+                reason="Synthetic informative purpose",
             ).model_dump_json()
         assert schema is TriageAssessment
         return TriageAssessment(
-            verdict=assessment_verdict, confidence=0.9, reasoning="Synthetic adequacy assessment",
+            verdict=assessment_verdict,
+            confidence=0.9,
+            reasoning="Synthetic adequacy assessment",
             evidence_used=["target_html", "screenshot_crop_b64"],
-            manual_review_required=manual_required, wcag_relevance="1.1.1",
+            manual_review_required=manual_required,
+            wcag_relevance="1.1.1",
         ).model_dump_json()
 
     caller.set_custom_caller(backend)
     packet = EvidencePacket(
-        finding_id="existing-alt", rule="alt-text-quality", wcag="1.1.1",
-        page_url="https://example.test", target_html='<img src="mark.png" alt="Company emblem">',
-        ancestor_chain=["header", "img"], surrounding_text="Organization identity",
+        finding_id="existing-alt",
+        rule="alt-text-quality",
+        wcag="1.1.1",
+        page_url="https://example.test",
+        target_html='<img src="mark.png" alt="Company emblem">',
+        ancestor_chain=["header", "img"],
+        surrounding_text="Organization identity",
         screenshot_crop_b64=png_crop_b64(),
         computed=ComputedProperties(
-            accessible_name="Company emblem", role="img", color="rgb(0,0,0)",
+            accessible_name="Company emblem",
+            role="img",
+            color="rgb(0,0,0)",
             parent_text_color="rgb(255,255,255)",
         ),
     )
@@ -353,3 +414,41 @@ def test_informative_purpose_does_not_prove_existing_alt_is_wrong(
     assert result.verdict == expected
     assert caller.calls_made == 2
     assert result.source == "ai-triage" and result.model_name == "vision"
+    assert caller.recorded_calls[-1]["model"] == "vision"
+
+
+@pytest.mark.parametrize("cited_field", ["target_html", "screenshot_crop_b64"])
+def test_nonvisual_triage_keeps_crop_out_of_text_model_payload(cited_field):
+    from a11y_audit.ai.schemas import ComputedProperties, EvidencePacket
+
+    caller = AICallWrapper(AppConfig(model="text-only", vision_model="vision"))
+    images = []
+
+    def backend(system, user, image, schema):
+        images.append(image)
+        return TriageAssessment(
+            verdict="CONFIRMED",
+            confidence=0.5,
+            reasoning="Context needs review",
+            evidence_used=[cited_field],
+            manual_review_required=False,
+            wcag_relevance="2.4.4",
+        ).model_dump_json()
+
+    caller.set_custom_caller(backend)
+    packet = EvidencePacket(
+        finding_id="semantic",
+        rule="link-button-clarity",
+        wcag="2.4.4",
+        page_url="https://fixture.test/",
+        target_html='<a href="/item">Click here</a>',
+        ancestor_chain=["main", "body"],
+        surrounding_text="A resource catalog",
+        screenshot_crop_b64=png_crop_b64(),
+        computed=ComputedProperties(
+            accessible_name="Click here", role="link", color="#000000", parent_text_color="#000000"
+        ),
+    )
+    result = triage_finding(caller, packet)
+    assert result.verdict == ("confirmed" if cited_field == "target_html" else "needs_human")
+    assert images == [None]

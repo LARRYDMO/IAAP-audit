@@ -1,0 +1,8 @@
+record_type,id,scope,rule_id,criterion,detection_status,count,title,description,selector,affected_urls,recommendation,browser_preview,application_status,finding_status,remediation_status,verification_status,lifecycle_updated_at
+finding,A11Y-87c9feac7e,page,focus-visible,2.4.7,FAIL,1,Missing visible focus indicator,"Interactive form control '[data-a11y-findex=""1""]' lacks a visible focus indicator when receiving keyboard focus.","[data-a11y-findex=""1""]","[""http://127.0.0.1:60176/iframe_no_focus_style.html""]",Measure adjacent backgrounds and add a visible keyboard focus indicator. Choose and retest its color in each rendered state; the current evidence does not establish a safe outline color.,"{""details"": ""Browser preview only; website source was not changed. Manual fix required: Measure adjacent backgrounds and add a visible keyboard focus indicator. Choose and retest its color in each rendered state; the current evidence does not establish a safe outline color. Not verifiable via automated injection."", ""scope"": ""temporary_browser_preview"", ""selector"": ""[data-a11y-findex=\""1\""]"", ""status"": ""NEEDS_REVIEW"", ""verification_status"": ""NOT_VERIFIABLE"", ""verified_by_rescan"": false}",not_applied_to_source,OPEN,SUGGESTED,NOT_VERIFIED,2026-11-12T22:12:15.536615+00:00
+check_summary,,page,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NEEDS_REVIEW,2,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NOT_TESTED,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NEEDS_REVIEW,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NOT_TESTED,4,,,,,,,not_applied_to_source,,,,

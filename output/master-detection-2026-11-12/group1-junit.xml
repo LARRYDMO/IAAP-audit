@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="25" time="14.153" timestamp="2026-11-12T21:22:10.041946+00:00" hostname="Leroy"><testcase classname="tests.test_master_detection_regressions" name="test_review_cap_never_truncates_confirmed_axe_violations[0]" time="4.975"><failure message="assert 54 == 27">page = &lt;Page url='about:blank'&gt;
+conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x0000017451D64250&gt;
+review_cap = 0
+
+    @pytest.mark.parametrize("review_cap", [0, 2, 20])
+    def test_review_cap_never_truncates_confirmed_axe_violations(page, conn, review_cap):
+        _html(page, "".join(f'&lt;button id="empty-{i}"&gt;&lt;/button&gt;' for i in range(27)))
+        pid = _page(conn)
+        rows = run_axe(page, conn, pid, incomplete_cap=review_cap)
+        failures = [row for row in rows
+                    if row["rule_id"] == "button-name" and row["result"] == "FAIL"]
+        assert len(failures) == 27
+        assert {row["selector"] for row in failures} == {f"#empty-{i}" for i in range(27)}
+        assert all(row["finding_id"] for row in failures)
+&gt;       assert conn.execute("SELECT COUNT(*) FROM finding_occurrences").fetchone()[0] == 27
+E       assert 54 == 27
+
+tests\test_master_detection_regressions.py:76: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_review_cap_never_truncates_confirmed_axe_violations[2]" time="0.706"><failure message="assert 54 == 27">page = &lt;Page url='about:blank'&gt;
+conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x0000017451D66550&gt;
+review_cap = 2
+
+    @pytest.mark.parametrize("review_cap", [0, 2, 20])
+    def test_review_cap_never_truncates_confirmed_axe_violations(page, conn, review_cap):
+        _html(page, "".join(f'&lt;button id="empty-{i}"&gt;&lt;/button&gt;' for i in range(27)))
+        pid = _page(conn)
+        rows = run_axe(page, conn, pid, incomplete_cap=review_cap)
+        failures = [row for row in rows
+                    if row["rule_id"] == "button-name" and row["result"] == "FAIL"]
+        assert len(failures) == 27
+        assert {row["selector"] for row in failures} == {f"#empty-{i}" for i in range(27)}
+        assert all(row["finding_id"] for row in failures)
+&gt;       assert conn.execute("SELECT COUNT(*) FROM finding_occurrences").fetchone()[0] == 27
+E       assert 54 == 27
+
+tests\test_master_detection_regressions.py:76: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_review_cap_never_truncates_confirmed_axe_violations[20]" time="0.688"><failure message="assert 54 == 27">page = &lt;Page url='about:blank'&gt;
+conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x0000017451DA0550&gt;
+review_cap = 20
+
+    @pytest.mark.parametrize("review_cap", [0, 2, 20])
+    def test_review_cap_never_truncates_confirmed_axe_violations(page, conn, review_cap):
+        _html(page, "".join(f'&lt;button id="empty-{i}"&gt;&lt;/button&gt;' for i in range(27)))
+        pid = _page(conn)
+        rows = run_axe(page, conn, pid, incomplete_cap=review_cap)
+        failures = [row for row in rows
+                    if row["rule_id"] == "button-name" and row["result"] == "FAIL"]
+        assert len(failures) == 27
+        assert {row["selector"] for row in failures} == {f"#empty-{i}" for i in range(27)}
+        assert all(row["finding_id"] for row in failures)
+&gt;       assert conn.execute("SELECT COUNT(*) FROM finding_occurrences").fetchone()[0] == 27
+E       assert 54 == 27
+
+tests\test_master_detection_regressions.py:76: AssertionError</failure></testcase><testcase classname="tests.test_master_detection_regressions" name="test_numbered_or_styled_content_does_not_erase_measured_contrast[/01 &lt;span&gt;Delhi office&lt;/span&gt;]" time="0.210" /><testcase classname="tests.test_master_detection_regressions" name="test_numbered_or_styled_content_does_not_erase_measured_contrast[1]" time="0.161" /><testcase classname="tests.test_master_detection_regressions" name="test_numbered_or_styled_content_does_not_erase_measured_contrast[Choose office]" time="0.148" /><testcase classname="tests.test_master_detection_regressions" name="test_nested_axe_target_is_not_replaced_with_outer_element[target0]" time="0.018" /><testcase classname="tests.test_master_detection_regressions" name="test_nested_axe_target_is_not_replaced_with_outer_element[target1]" time="0.013" /><testcase classname="tests.test_master_detection_regressions" name="test_newsletter_name_is_valid_while_unlabelled_neighbour_still_fails[aria-label=&quot;Email address for newsletter&quot;]" time="0.526" /><testcase classname="tests.test_master_detection_regressions" name="test_newsletter_name_is_valid_while_unlabelled_neighbour_still_fails[aria-labelledby=&quot;newsletter-name&quot;]" time="0.166" /><testcase classname="tests.test_master_detection_regressions" name="test_traversal_budget_exhaustion_is_review_not_complete_keyboard_pass" time="3.526" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail0]" time="0.011" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail1]" time="0.009" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail2]" time="0.007" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail3]" time="0.012" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail4]" time="0.007" /><testcase classname="tests.test_master_detection_regressions" name="test_newer_exact_unique_live_target_can_verify_source" time="0.007" /><testcase classname="tests.test_master_detection_regressions" name="test_persisted_cache_accepts_valid_recommendation_containing_error_word" time="0.574" /><testcase classname="tests.test_master_detection_regressions" name="test_cache_includes_result_affecting_generation_seed" time="0.007" /><testcase classname="tests.test_master_detection_regressions" name="test_failed_and_pending_pages_are_not_claimed_inspectable" time="0.004" /><testcase classname="tests.test_master_detection_regressions" name="test_omitted_page_is_not_a_fixed_finding" time="0.027" /><testcase classname="tests.test_master_detection_regressions" name="test_database_ids_do_not_match_unrelated_findings" time="0.009" /><testcase classname="tests.test_master_detection_regressions" name="test_same_target_matches_despite_different_database_ids" time="0.008" /><testcase classname="tests.test_master_detection_regressions" name="test_changed_severity_is_not_called_unchanged" time="0.008" /><testcase classname="tests.test_master_detection_regressions" name="test_duplicate_observations_are_preserved_as_ambiguous" time="0.245" /></testsuite></testsuites>

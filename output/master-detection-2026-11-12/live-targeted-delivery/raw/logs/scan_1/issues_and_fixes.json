@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 1,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 4,
+      "NOT_TESTED": 0
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 4
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-7c8d06578f",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:18:29.401706+00:00",
+      "scope": "page",
+      "rule_id": "link-button-clarity",
+      "criterion": "2.4.4",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Generic link or button text lacks context (WCAG 2.4.4)",
+      "description": "Element '#ambiguous' fails link-button-clarity: Generic link or button text lacks context (WCAG 2.4.4).",
+      "selector": "#ambiguous",
+      "affected_urls": [
+        "http://localhost:51661/semantic-fixture"
+      ],
+      "recommendation": "Provide clear, descriptive text or aria-label for '#ambiguous' indicating action or destination (e.g., aria-label=\"Navigate to Resource\") to satisfy WCAG 2.4.4 Link Purpose.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "PASS",
+        "verification_status": "VERIFIED",
+        "verified_by_rescan": true,
+        "details": "Browser preview only; website source was not changed. Before: FAIL, After: PASS. Unique accessible name 'Navigate to Resource' applied to link. Re-scan verified.",
+        "selector": "#ambiguous"
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

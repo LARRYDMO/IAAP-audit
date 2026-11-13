@@ -1,0 +1,24 @@
+{
+  "recorded_at": "2026-11-12T23:26:39.771759+00:00",
+  "baseline_files_checked": 223,
+  "archive_hash_mismatches": [],
+  "pdf_visual_review": {
+    "pipeline-after-delivery": {
+      "rendered_pages": 10,
+      "reviewed_contact_sheet_pages": 10,
+      "reviewed_full_size": [
+        2,
+        6
+      ],
+      "result": "PASS",
+      "notes": "Unmatched finding retained; failed PDF content unknown; no observed overlap or clipping."
+    },
+    "live-targeted-delivery": {
+      "rendered_pages": 8,
+      "reviewed_contact_sheet_pages": 8,
+      "result": "PASS",
+      "notes": "FAIL remains OPEN; source verification absent; pending advisory separate from zero human decisions."
+    }
+  },
+  "meaning": "Presentation and artifact QA, not human adjudication of accessibility outcomes."
+}

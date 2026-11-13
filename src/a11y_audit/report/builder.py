@@ -3,7 +3,9 @@
 import base64
 import contextlib
 import csv
+import hashlib
 import html
+import io
 import json
 import logging
 import math
@@ -29,7 +31,6 @@ from ..decision.lifecycle import get_finding_lifecycle
 from ..decision.occurrences import load_finding_occurrence_data
 from ..decision.quality_gate import (
     _extract_selector_from_html,
-    regenerate_finding_quality,
     validate_finding_quality,
 )
 from ..pageset import PageSet
@@ -418,6 +419,30 @@ def format_check_detail_table(content: str) -> dict[str, str] | None:
         return None
 
 
+def _verified_evidence_bytes(item: dict[str, Any], data: bytes | None) -> bool:
+    """Qualify bytes against the recorded digest before embedding them."""
+    expected_hash = item.get("sha256")
+    if data and expected_hash and hashlib.sha256(data).hexdigest() != expected_hash:
+        item.update(
+            data_uri=None, evidence_type="note", integrity_status="HASH_MISMATCH",
+            content="Screenshot unavailable (recorded hash mismatch)",
+        )
+        return False
+    from PIL import Image
+
+    try:
+        with Image.open(io.BytesIO(data or b"")) as screenshot:
+            screenshot.verify()
+    except (OSError, ValueError, TypeError):
+        item.update(
+            data_uri=None, evidence_type="note", integrity_status="INVALID_IMAGE",
+            content="Screenshot unavailable (invalid image bytes)",
+        )
+        return False
+    item["integrity_status"] = "VERIFIED" if data and expected_hash else "UNKNOWN"
+    return True
+
+
 def _load_evidence(
     conn: sqlite3.Connection,
     finding_id: Any,
@@ -501,11 +526,16 @@ def _load_evidence(
         )
 
         raw_bytes: bytes | None = None
+
         if content.startswith("data:image"):
             if ";base64," in content:
                 with contextlib.suppress(Exception):
                     raw_bytes = base64.b64decode(content.split(";base64,", 1)[1])
-            if raw_bytes and is_blank_screenshot_bytes(raw_bytes):
+            if not _verified_evidence_bytes(ev_dict, raw_bytes):
+                evidence_list.append(ev_dict)
+                continue
+            if (raw_bytes and etype not in {"screenshot_crop", "element_screenshot"}
+                    and is_blank_screenshot_bytes(raw_bytes)):
                 ev_dict["data_uri"] = None
                 ev_dict["evidence_type"] = "note"
                 ev_dict["content"] = "Screenshot unavailable (blank render)"
@@ -528,7 +558,13 @@ def _load_evidence(
                     with contextlib.suppress(OSError):
                         raw_bytes = p.read_bytes()
 
-                    if is_screenshot and raw_bytes and is_blank_screenshot_bytes(raw_bytes):
+                    if not _verified_evidence_bytes(ev_dict, raw_bytes):
+                        evidence_list.append(ev_dict)
+                        continue
+
+                    if (is_screenshot and raw_bytes
+                            and etype not in {"screenshot_crop", "element_screenshot"}
+                            and is_blank_screenshot_bytes(raw_bytes)):
                         ev_dict["data_uri"] = None
                         ev_dict["evidence_type"] = "note"
                         ev_dict["content"] = "Screenshot unavailable (blank render)"
@@ -555,7 +591,14 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
     rule_id = str(item.get("rule_id") or item.get("cr_rule_id") or "")
     item["rule_id"] = rule_id
     selector = str(item.get("selector") or "").strip()
-    if selector.lower() in {"component", "element", ""}:
+    raw_detail = item.get('detail') or {}
+    try:
+        raw_detail = json.loads(raw_detail) if isinstance(raw_detail, str) else raw_detail
+    except (ValueError, TypeError):
+        raw_detail = {}
+    supported_target = (not isinstance(raw_detail, dict)
+                        or raw_detail.get('selector_supported') is not False)
+    if supported_target and selector.lower() in {"component", "element", ""}:
         extracted = _extract_selector_from_html(
             str(item.get("dom_snippet") or item.get("html") or item.get("before_code") or "")
         )
@@ -578,6 +621,10 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
         ratio = detail_dict.get("contrast_ratio")
         if fg and bg and ratio and (not observed or "Measured contrast ratio" not in observed):
             observed = f"Measured contrast ratio {ratio}:1 (fg: {fg}, bg: {bg})."
+        from ..decision.severity_rubric import describe_actual_defect
+
+        item['original_description'] = item.get('description')
+        item['description'] = describe_actual_defect(rule_id, selector, detail=detail_dict)
     if observed:
         item["observed_condition"] = observed
 
@@ -648,7 +695,14 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
         try:
             parsed_v = json.loads(verif_val)
             if isinstance(parsed_v, dict):
-                item["preview_verification"] = {**parsed_v, "scope": "temporary_browser_preview"}
+                if parsed_v.get('verification_scope') == 'live_target_rescan':
+                    item['rescan_observation'] = parsed_v
+                elif (parsed_v.get('validation_scope') == 'browser_snapshot'
+                      or parsed_v.get('source_applied') is False):
+                    item['preview_verification'] = {
+                        **parsed_v, 'scope': 'temporary_browser_preview'}
+                else:
+                    item['legacy_verification_observation'] = {**parsed_v, 'scope': 'UNKNOWN'}
                 if parsed_v.get("details"):
                     item["remediation_verification"] = parsed_v["details"]
         except Exception:
@@ -921,9 +975,6 @@ def _finding_data(
     for f in merged_items:
         valid, _ = validate_finding_quality(f)
         if not valid:
-            f = regenerate_finding_quality(f)
-            valid, _ = validate_finding_quality(f)
-        if not valid:
             f["quality_warning"] = (
                 "The original finding is retained, but its presentation/evidence needs review."
             )
@@ -1181,21 +1232,9 @@ def _finding_data(
             item["detail"] = sanitize_text(item["detail"])
 
     manual_reviews: list[dict[str, Any]] = []
-    with contextlib.suppress(Exception):
-        from ..ai.manual_review import get_human_decisions
-
-        human_decisions = get_human_decisions(conn)
-        for g_item in inconclusive_grouped.values():
-            item_id = str(g_item.get("id") or "")
-            rule_id = str(g_item.get("rule_id") or "")
-            dec = human_decisions.get(item_id) or human_decisions.get(rule_id)
-            if dec:
-                g_item["human_decision"] = dec["decision"]
-                g_item["human_reviewer"] = dec["reviewer"]
-                g_item["human_notes"] = dec.get("notes")
-
-        m_rows = conn.execute("SELECT * FROM human_review_decisions ORDER BY id DESC").fetchall()
-        manual_reviews = [_row_dict(r) for r in m_rows]
+    # Legacy review IDs have no scan/evidence binding. Keep their records intact,
+    # but do not apply a decision from another audit to a matching rule/public ID.
+    # New reviews use append-only, finding-bound ai_advisory_review evidence.
 
     return findings, list(inconclusive_grouped.values()), likely_false_positives, manual_reviews
 
@@ -2205,6 +2244,8 @@ def export_jira_csv(findings: list[dict[str, Any]], output_path: str | Path) -> 
         "verification",
         "in_scope",
         "journey",
+        'rule_id', 'finding_status', 'remediation_status', 'verification_status',
+        'triage_verdict',
     ]
     rows = []
     for f in public_report_data(findings):
@@ -2238,6 +2279,11 @@ def export_jira_csv(findings: list[dict[str, Any]], output_path: str | Path) -> 
                 "verification": verif,
                 "in_scope": "true" if in_scope else "false",
                 "journey": j_val or ("unscoped" if not in_scope else ""),
+                'rule_id': str(f.get('rule_id') or ''),
+                'finding_status': str(f.get('finding_status') or 'OPEN'),
+                'remediation_status': str(f.get('remediation_status') or 'NOT_STARTED'),
+                'verification_status': str(f.get('verification_status') or 'NOT_VERIFIED'),
+                'triage_verdict': str(f.get('triage_verdict') or ''),
             }
         )
     with path.open("w", newline="", encoding="utf-8") as handle:
@@ -2364,21 +2410,46 @@ def _report_context(
     from ..crawler.ledger import load_crawl_ledger
 
     crawl_ledger = load_crawl_ledger(conn, scan_id)
+    from ..ai.advisories import load_advisories
+    from ..crawler.execution import load_page_execution, summarize_page_execution, url_identity
+    from ..evidence.screenshot_ledger import load_capture_accounting
+
+    page_execution = load_page_execution(conn, scan_id)
+    page_execution_summary = summarize_page_execution(page_execution, crawl_ledger['total'])
+    page_execution_summary.update({
+        'discovery_states': crawl_ledger['counts'],
+        'discovery_failed': sum(crawl_ledger['counts'].get(key, 0)
+                                for key in ('FAILED', 'BLOCKED')),
+        'redirects': crawl_ledger['counts'].get('REDIRECTED', 0),
+        'duplicates': crawl_ledger['counts'].get('DUPLICATE', 0),
+        'excluded_or_skipped_during_discovery': crawl_ledger['counts'].get('SKIPPED', 0),
+    })
+    comparison_execution = {}
+    for page_id, record in page_execution.items():
+        comparison_execution[record['requested_url_hash']] = {
+            'coverage': record['coverage'], 'audit_mode': record.get('audit_mode'),
+            'executed_rules': sorted({r[0] for r in conn.execute(
+                "SELECT DISTINCT rule_id FROM check_results WHERE page_id=? "
+                "AND result IN ('PASS','FAIL','NEEDS_REVIEW','INCONCLUSIVE','NOT_APPLICABLE')",
+                (page_id,))}),
+            'failed_stages': sorted(record.get('failed_stages') or {}),
+        }
+    screenshot_accounting = load_capture_accounting(conn, scan_id)
+    ai_advisories = load_advisories(conn, scan_id)
     resolved_findings = [f for f in findings if f.get("finding_status") == "RESOLVED"]
     findings = [f for f in findings if f.get("finding_status") != "RESOLVED"]
     page_set = PageSet.from_db(conn, scan_id)
-    # The inspected pages (sampled in full)
-    pages = (
-        [p for p in page_set.sampled]
-        if page_set.sampled
-        else [
+    # Include failed, pending and skipped resources with explicit completeness.
+    pages = [
             _row_dict(row)
             for row in conn.execute(
                 "SELECT * FROM pages WHERE scan_id = ? ORDER BY id", (scan_id,)
             ).fetchall()
         ]
-    )
     for p in pages:
+        p['page_url_key'] = url_identity(p['url'])
+        p['execution'] = page_execution[int(p['id'])]
+        p['audit_completeness'] = p['execution']['coverage']
         p["url"] = sanitize_url(p.get("url"))
 
     # Core metrics and matrices
@@ -2559,9 +2630,15 @@ def _report_context(
         check_result_counts.setdefault(result, 0)
     _validate_check_accounting(metrics, check_result_counts)
 
+    if not page_execution_summary['candidate_count']:
+        page_execution_summary['candidate_count'] = page_set.discovered_count
     crawl_scope_label = (
-        f"{crawl_ledger['inspected']} inspected of {crawl_ledger['total']} URL candidates recorded"
-        if crawl_ledger["total"] else page_set.summary_label
+        f"{page_execution_summary['attempted']} attempted; "
+        f"{page_execution_summary['fully_audited']} full automated pipelines, "
+        f"{page_execution_summary['partially_audited']} partial, "
+        f"{page_execution_summary['failed']} failed, "
+        f"{page_execution_summary['unknown']} historical completeness unknown; "
+        f"{page_execution_summary['candidate_count']} URL candidates recorded"
     )
 
     scan_dict = _row_dict(scan)
@@ -2787,11 +2864,7 @@ def _report_context(
 
     ai_runs_count = cache_misses
 
-    models_row = conn.execute(
-        "SELECT DISTINCT model_name FROM ai_runs WHERE scan_id = ? AND model_name IS NOT NULL",
-        (scan_id,),
-    ).fetchall()
-    models_list = [r[0] for r in models_row if r[0]]
+    models_list = persisted_ai['models_sent_to_provider']
     try:
         scan_config = json.loads(scan["config_json"] or "{}")
     except (TypeError, ValueError):
@@ -2913,20 +2986,8 @@ def _report_context(
         resolution_rate = None
         resolution_rate_display = "n/a (0 current AI-attributed triage dispositions)"
 
-    try:
-        dec_row = conn.execute(
-            """
-            SELECT
-                SUM(CASE WHEN UPPER(decision) = 'ACCEPT' THEN 1 ELSE 0 END),
-                SUM(CASE WHEN UPPER(decision) = 'REJECT' THEN 1 ELSE 0 END)
-            FROM human_review_decisions
-            """
-        ).fetchone()
-        suggestions_accepted = int(dec_row[0] or 0) if dec_row else 0
-        suggestions_rejected = int(dec_row[1] or 0) if dec_row else 0
-    except Exception:
-        suggestions_accepted = 0
-        suggestions_rejected = 0
+    suggestions_accepted = ai_advisories['state_counts'].get('ACCEPTED', 0)
+    suggestions_rejected = ai_advisories['state_counts'].get('REJECTED', 0)
 
     review_items_resolved = suggestions_accepted + suggestions_rejected
     total_ai_lookups = cache_hits + cache_misses
@@ -2983,6 +3044,10 @@ def _report_context(
             else None
         ),
     }
+    ai_metrics['advisory_state_counts'] = ai_advisories['state_counts']
+    ai_metrics['advisory_review_decisions'] = ai_advisories['review_decisions']
+    ai_metrics['cache_invalidations'] = persisted_ai.get('cache_invalidations', 0)
+    ai_metrics['token_usage'] = persisted_ai.get('token_usage')
 
     # Total runtime
     runtime_seconds = None
@@ -3136,15 +3201,19 @@ def _report_context(
 
     document_stage_counts = load_pdf_stage_counts(conn, scan_id)
     for r in doc_rows:
-        dd = _row_dict(r)
+        # Stringifying SQLite 0 flags makes them truthy and changes PDF findings.
+        dd = {key: _safe_text(value) if isinstance(value, str) else value
+              for key, value in dict(r).items()}
         raw_res: dict[str, Any] = {}
         if dd.get("raw_details"):
             with contextlib.suppress(Exception):
                 raw_res = json.loads(dd["raw_details"])
+        raw_res = raw_res if isinstance(raw_res, dict) else {}
         summary = raw_res.get("summary", {})
+        summary = summary if isinstance(summary, dict) else {}
         dd["download_status"] = summary.get("fetch_status", "LEGACY_UNRECORDED")
         dd["parse_status"] = summary.get("parse_status", "LEGACY_UNRECORDED")
-        dd["accessibility_status"] = summary.get("accessibility_status", "PARTIALLY_TESTED")
+        dd["accessibility_status"] = summary.get("accessibility_status", "UNKNOWN")
 
         # Handle documents that could not be downloaded/fetched
         is_fetch_failed = (
@@ -3154,8 +3223,12 @@ def _report_context(
             or "could not fetch" in str(summary.get("error") or "").lower()
         )
         parse_failed = summary.get("parse_status") == "FAILED"
-        if is_fetch_failed or parse_failed:
-            fetch_err = summary.get("error") or "could not fetch document"
+        stage_unknown = (summary.get('parse_status') != 'COMPLETED'
+                         or summary.get('accessibility_status') != 'COMPLETED')
+        if is_fetch_failed or parse_failed or stage_unknown:
+            fetch_err = summary.get("error") or (
+                'Parsing or accessibility execution proof was not recorded'
+                if stage_unknown and not is_fetch_failed else 'could not fetch document')
             clean_doc_url = sanitize_url(dd.get("url") or summary.get("url"))
             raw_file_name = (
                 dd.get("file_name")
@@ -3176,12 +3249,21 @@ def _report_context(
             dd["page_url"] = sanitize_url(host_page)
             dd["audit_outcome"] = "NOT_TESTED"
             dd["issues_list"] = [fetch_err]
-            dd["content_type"] = "Parsing failed" if parse_failed else "Not fetched"
+            dd["content_type"] = ('Parsing failed' if parse_failed else 'Execution unknown'
+                                  if stage_unknown and not is_fetch_failed else 'Not fetched')
             dd["forms_display"] = "N/A"
             dd["bookmarks_display"] = "N/A"
             dd["is_tagged"] = False
             dd["lang"] = ""
             dd["detected_lang"] = ""
+            if is_fetch_failed or summary.get("parse_status") != "COMPLETED":
+                # Storage defaults or failed extraction cannot establish content type.
+                dd["is_image_only"] = None
+                dd["is_tagged"] = None
+                dd["extraction_method"] = "Not tested"
+                dd["tagging_source"] = "Not tested"
+                dd["text_pages_display"] = "Unknown"
+                dd["language_source"] = "Not tested"
             document_audits.append(dd)
             continue
 
@@ -3473,6 +3555,15 @@ def _report_context(
     section_b_findings = list(out_of_scope_findings)
 
     return {
+        'report_schema_version': 3,
+        'page_execution_summary': page_execution_summary,
+        'page_execution': list(page_execution.values()),
+        'screenshot_accounting': screenshot_accounting,
+        'ai_advisories': ai_advisories,
+        'comparison_provenance': scan_config.get('engine_provenance') or {
+            'engine_fingerprint': None, 'rule_fingerprint': None,
+            'browser_fingerprint': None, 'historical_provenance': 'UNKNOWN'},
+        'comparison_execution': comparison_execution,
         "scope_profile": scope_profile.to_dict() if scope_profile else None,
         "scope_method_box": scope_method_box,
         "executive_summary_counts": executive_summary_counts,

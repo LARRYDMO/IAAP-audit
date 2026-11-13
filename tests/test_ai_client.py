@@ -76,7 +76,12 @@ def test_malformed_output_retries_once_then_is_inconclusive():
         result = client.decide("system", "user")
         assert result.decision == "INCONCLUSIVE"
         assert len(OllamaHandler.requests) == 2
-        assert OllamaHandler.requests[0]["options"] == {"temperature": 0, "seed": 42}
+        assert OllamaHandler.requests[0]["options"] == {
+            "temperature": 0,
+            "seed": 42,
+            "num_ctx": 16384,
+            "num_predict": 1500,
+        }
         assert "properties" in OllamaHandler.requests[0]["format"]
     finally:
         server.shutdown()

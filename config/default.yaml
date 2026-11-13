@@ -9,6 +9,9 @@ ollama_cold_start_timeout_seconds: 180
 ai_model_preflight: true
 ai_max_inference_calls: 250
 ai_budget_seconds: 300
+ai_max_input_characters: 32000
+ai_max_output_tokens: 1500
+ai_escalation_model: null
 ollama_seed: 42
 
 # Crawler settings

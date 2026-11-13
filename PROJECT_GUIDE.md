@@ -1,5 +1,9 @@
 # Accessibility Pre-Audit Tool: Project Guide
 
+Current detection/evidence changes and acceptance evidence are in
+[`docs/DETECTION_ENGINEERING_2026-11-12.md`](docs/DETECTION_ENGINEERING_2026-11-12.md).
+Read its schema/migration contract before comparing new and historical reports.
+
 For the current accuracy architecture, lifecycle commands, configuration,
 evidence inventories and validation results, read
 [`docs/ACCURACY_UPGRADE_2026-11-11.md`](docs/ACCURACY_UPGRADE_2026-11-11.md).
@@ -400,3 +404,5 @@ This repository implements a one-time pre-audit. It does not include:
 
 Those features would require separate authorization, threat modeling, product
 decisions, and operational infrastructure.
+
+Current detection validation: Delivery validation: **966 passed, 8 optional-artifact skips, zero failures**. Controlled fixtures retain 27/27 unnamed-button targets and both contrast targets; 9/9 detection and 11/11 pipeline checks pass. Live local Qwen and persistent cache checks pass. See the dossier for blocked production accuracy/historical comparisons and remaining limits.

@@ -1,0 +1,1 @@
+{"findings": [{"id": "A11Y-1111111111", "rule_id": "color-contrast", "severity": "HIGH", "title": "Contrast"}, {"id": "A11Y-2222222222", "rule_id": "image-alt", "severity": "MEDIUM", "title": "Alt"}]}

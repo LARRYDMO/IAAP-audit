@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="14" skipped="1" tests="171" time="23.959" timestamp="2026-11-12T21:26:17.583581+00:00" hostname="Leroy"><testcase classname="tests.test_master_detection_regressions" name="test_review_cap_never_truncates_confirmed_axe_violations[0]" time="1.568" /><testcase classname="tests.test_master_detection_regressions" name="test_review_cap_never_truncates_confirmed_axe_violations[2]" time="0.594" /><testcase classname="tests.test_master_detection_regressions" name="test_review_cap_never_truncates_confirmed_axe_violations[20]" time="0.554" /><testcase classname="tests.test_master_detection_regressions" name="test_failed_browser_inspection_never_becomes_a_pass[check_meaningful_sequence]" time="0.002" /><testcase classname="tests.test_master_detection_regressions" name="test_failed_browser_inspection_never_becomes_a_pass[check_orientation]" time="0.004" /><testcase classname="tests.test_master_detection_regressions" name="test_failed_browser_inspection_never_becomes_a_pass[check_sensory_characteristics]" time="0.003" /><testcase classname="tests.test_master_detection_regressions" name="test_numbered_or_styled_content_does_not_erase_measured_contrast[/01 &lt;span&gt;Delhi office&lt;/span&gt;]" time="0.163" /><testcase classname="tests.test_master_detection_regressions" name="test_numbered_or_styled_content_does_not_erase_measured_contrast[1]" time="0.253" /><testcase classname="tests.test_master_detection_regressions" name="test_numbered_or_styled_content_does_not_erase_measured_contrast[Choose office]" time="0.317" /><testcase classname="tests.test_master_detection_regressions" name="test_nested_axe_target_is_not_replaced_with_outer_element[target0]" time="0.025" /><testcase classname="tests.test_master_detection_regressions" name="test_nested_axe_target_is_not_replaced_with_outer_element[target1]" time="0.024" /><testcase classname="tests.test_master_detection_regressions" name="test_newsletter_name_is_valid_while_unlabelled_neighbour_still_fails[aria-label=&quot;Email address for newsletter&quot;]" time="0.209" /><testcase classname="tests.test_master_detection_regressions" name="test_newsletter_name_is_valid_while_unlabelled_neighbour_still_fails[aria-labelledby=&quot;newsletter-name&quot;]" time="0.191" /><testcase classname="tests.test_master_detection_regressions" name="test_traversal_budget_exhaustion_is_review_not_complete_keyboard_pass" time="3.602" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail0]" time="0.011" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail1]" time="0.012" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail2]" time="0.010" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail3]" time="0.009" /><testcase classname="tests.test_master_detection_regressions" name="test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail4]" time="0.006" /><testcase classname="tests.test_master_detection_regressions" name="test_newer_exact_unique_live_target_can_verify_source" time="0.008" /><testcase classname="tests.test_master_detection_regressions" name="test_persisted_cache_accepts_valid_recommendation_containing_error_word" time="0.037" /><testcase classname="tests.test_master_detection_regressions" name="test_cache_includes_result_affecting_generation_seed" time="0.007" /><testcase classname="tests.test_master_detection_regressions" name="test_failed_and_pending_pages_are_not_claimed_inspectable" time="0.005" /><testcase classname="tests.test_master_detection_regressions" name="test_omitted_page_is_not_a_fixed_finding" time="0.018" /><testcase classname="tests.test_master_detection_regressions" name="test_database_ids_do_not_match_unrelated_findings" time="0.008" /><testcase classname="tests.test_master_detection_regressions" name="test_same_target_matches_despite_different_database_ids" time="0.008" /><testcase classname="tests.test_master_detection_regressions" name="test_changed_severity_is_not_called_unchanged" time="0.009" /><testcase classname="tests.test_master_detection_regressions" name="test_duplicate_observations_are_preserved_as_ambiguous" time="0.232" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;input id=&quot;target&quot; aria-label=&quot;Email address for newsletter&quot;&gt;-Email address for newsletter]" time="0.945" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;label for=&quot;target&quot;&gt;Email address&lt;/label&gt;&lt;input id=&quot;target&quot;&gt;-Email address]" time="0.199" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;label&gt;Email address&lt;input id=&quot;target&quot;&gt;&lt;/label&gt;-Email address]" time="0.150" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;label for=&quot;target&quot;&gt;First&lt;/label&gt;&lt;label for=&quot;target&quot;&gt;Second&lt;/label&gt;&lt;input id=&quot;target&quot;&gt;-First Second]" time="0.162" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[html4-Hidden reference]" time="0.197" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[html5-First Second]" time="0.183" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;button id=&quot;target&quot;&gt;&lt;img alt=&quot;Save&quot;&gt;&lt;img alt=&quot;document&quot;&gt;&lt;/button&gt;-Save document]" time="0.218" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;a id=&quot;target&quot; href=&quot;#&quot;&gt;&lt;svg&gt;&lt;title&gt;Search&lt;/title&gt;&lt;/svg&gt;&lt;/a&gt;-Search]" time="0.164" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;button id=&quot;target&quot;&gt;&lt;span style=&quot;display:none&quot;&gt;Wrong&lt;/span&gt;Save&lt;/button&gt;-Save]" time="0.143" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;button id=&quot;target&quot;&gt;&lt;span style=&quot;position:absolute;clip-path:inset(50%)&quot;&gt;Save&lt;/span&gt;&lt;/button&gt;-Save]" time="0.181" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;input id=&quot;target&quot; type=&quot;submit&quot; value=&quot;Send message&quot;&gt;-Send message]" time="0.165" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;input id=&quot;target&quot; type=&quot;reset&quot;&gt;-Reset]" time="0.163" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;input id=&quot;target&quot; type=&quot;image&quot; alt=&quot;Search&quot;&gt;-Search]" time="0.164" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;input id=&quot;target&quot; title=&quot;Search documents&quot;&gt;-Search documents]" time="0.397" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;input id=&quot;target&quot; placeholder=&quot;Search documents&quot;&gt;-Search documents]" time="0.185" /><testcase classname="tests.test_accessible_name_regressions" name="test_shared_names_confirmed_by_browser[&lt;div id=&quot;target&quot; role=&quot;button&quot;&gt;&lt;img alt=&quot;Open menu&quot;&gt;&lt;/div&gt;-Open menu]" time="0.203" /><testcase classname="tests.test_accessible_name_regressions" name="test_bad_idrefs_are_diagnostics_even_with_usable_fallback[missing-invalid_name_reference:missing-Save]" time="0.187" /><testcase classname="tests.test_accessible_name_regressions" name="test_bad_idrefs_are_diagnostics_even_with_usable_fallback[-empty_aria_labelledby-Save]" time="0.130" /><testcase classname="tests.test_accessible_name_regressions" name="test_bad_idrefs_are_diagnostics_even_with_usable_fallback[name name-duplicate_name_reference-Save Save]" time="0.122" /><testcase classname="tests.test_accessible_name_regressions" name="test_empty_valid_reference_does_not_invent_name_from_attribute_presence" time="0.182" /><testcase classname="tests.test_accessible_name_regressions" name="test_unresolved_idref_with_fallback_is_reviewed_instead_of_false_pass" time="0.135" /><testcase classname="tests.test_accessible_name_regressions" name="test_duplicate_ids_and_self_reference_are_kept_as_diagnostics" time="0.175" /><testcase classname="tests.test_accessible_name_regressions" name="test_nested_interactive_controls_are_separate_structure_review" time="0.170" /><testcase classname="tests.test_accessible_name_regressions" name="test_duplicate_preexisting_name_indices_do_not_create_ambiguous_selectors" time="0.265" /><testcase classname="tests.test_accessible_name_regressions" name="test_dom_fallback_is_explicit_and_keeps_invalid_reference_diagnostics" time="0.003" /><testcase classname="tests.test_accessible_name_regressions" name="test_named_interactive_parent_prevents_empty_alt_false_failure[aria-label=&quot;Home&quot;]" time="0.178" /><testcase classname="tests.test_accessible_name_regressions" name="test_named_interactive_parent_prevents_empty_alt_false_failure[aria-labelledby=&quot;home&quot;]" time="0.158" /><testcase classname="tests.test_accessible_name_regressions" name="test_unnamed_interactive_image_records_same_missing_name_root_cause" time="0.201" /><testcase classname="tests.test_accessible_name_regressions" name="test_form_evidence_targets_actual_unlabelled_control_after_named_newsletter" time="0.206" /><testcase classname="tests.test_accessible_name_regressions" name="test_programmatic_name_alone_does_not_prove_visible_instructions[placeholder=&quot;Email&quot;]" time="0.168" /><testcase classname="tests.test_accessible_name_regressions" name="test_programmatic_name_alone_does_not_prove_visible_instructions[title=&quot;Email&quot;]" time="0.160" /><testcase classname="tests.test_accessible_name_regressions" name="test_programmatic_name_alone_does_not_prove_visible_instructions[aria-label=&quot;Email&quot;]" time="0.149" /><testcase classname="tests.test_accessible_name_regressions" name="test_visible_native_label_pass_is_scoped_and_label_in_name_uses_shared_name" time="0.175" /><testcase classname="tests.test_accessible_name_regressions" name="test_native_value_text_is_not_invented_as_visible_label[control0]" time="0.191" /><testcase classname="tests.test_accessible_name_regressions" name="test_native_value_text_is_not_invented_as_visible_label[&lt;textarea id=&quot;target&quot; aria-label=&quot;Your message&quot;&gt;A current draft value&lt;/textarea&gt;]" time="0.134" /><testcase classname="tests.test_accessible_name_regressions" name="test_native_value_text_is_not_invented_as_visible_label[&lt;input id=&quot;target&quot; aria-label=&quot;Your name&quot; value=&quot;Current entered value&quot;&gt;]" time="0.131" /><testcase classname="tests.test_accessible_name_regressions" name="test_select_visible_label_excludes_every_option_from_2_5_3_advice[False]" time="0.144" /><testcase classname="tests.test_accessible_name_regressions" name="test_select_visible_label_excludes_every_option_from_2_5_3_advice[True]" time="0.158" /><testcase classname="tests.test_accessible_name_regressions" name="test_labelled_select_compares_label_to_name_not_selected_option" time="0.127" /><testcase classname="tests.test_accessible_name_regressions" name="test_legend_is_recorded_as_instructions_without_inventing_option_labels" time="0.145" /><testcase classname="tests.test_accessible_name_regressions" name="test_visually_hidden_name_does_not_prove_visible_form_instructions" time="0.127" /><testcase classname="tests.test_accessible_name_regressions" name="test_supplemental_hidden_button_text_is_not_required_in_visible_label" time="0.131" /><testcase classname="tests.test_accessible_name_regressions" name="test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[&lt;span aria-hidden=&quot;true&quot;&gt;Save&lt;/span&gt;]" time="0.122" /><testcase classname="tests.test_accessible_name_regressions" name="test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[&lt;span style=&quot;clip-path:inset(0 round 4px)&quot;&gt;Save&lt;/span&gt;]" time="0.132" /><testcase classname="tests.test_accessible_name_regressions" name="test_visible_label_is_preserved_despite_ax_hiding_or_nonempty_paint_clip[&lt;span style=&quot;color:transparent&quot;&gt;&lt;span style=&quot;color:black&quot;&gt;Save&lt;/span&gt;&lt;/span&gt;]" time="0.113" /><testcase classname="tests.test_accessible_name_regressions" name="test_image_only_named_links_and_repeated_descriptive_links_are_not_missing_names" time="0.137" /><testcase classname="tests.test_accessible_name_regressions" name="test_native_action_input_names_are_checked_in_collector" time="0.148" /><testcase classname="tests.test_accessible_name_regressions" name="test_unnamed_native_input_button_is_correctly_attributed_to_4_1_2" time="0.146" /><testcase classname="tests.test_accessible_name_regressions" name="test_link_descendant_underline_is_rendered_non_color_cue" time="0.125" /><testcase classname="tests.test_accessible_name_regressions" name="test_partial_descendant_underline_does_not_overclaim_entire_link_distinction" time="0.106" /><testcase classname="tests.test_accessible_name_regressions" name="test_hover_and_keyboard_focus_cues_are_checked_without_dispatching_handlers" time="0.221" /><testcase classname="tests.test_accessible_name_regressions" name="test_hover_only_cue_retains_review_for_missing_keyboard_focus_evidence" time="0.247" /><testcase classname="tests.test_finding_lifecycle" name="test_preview_pass_does_not_mean_source_implemented" time="0.110" /><testcase classname="tests.test_finding_lifecycle" name="test_canonical_columns_are_authoritative_over_legacy_disposition" time="0.110" /><testcase classname="tests.test_finding_lifecycle" name="test_inconsistent_state_combinations_are_invalid[state0]" time="0.001" /><testcase classname="tests.test_finding_lifecycle" name="test_inconsistent_state_combinations_are_invalid[state1]" time="0.001" /><testcase classname="tests.test_finding_lifecycle" name="test_inconsistent_state_combinations_are_invalid[state2]" time="0.001" /><testcase classname="tests.test_finding_lifecycle" name="test_inconsistent_state_combinations_are_invalid[state3]" time="0.001" /><testcase classname="tests.test_finding_lifecycle" name="test_inconsistent_state_combinations_are_invalid[state4]" time="0.001" /><testcase classname="tests.test_finding_lifecycle" name="test_suggestion_cannot_pass_or_resolve_and_invalid_changes_have_no_history" time="0.096" /><testcase classname="tests.test_finding_lifecycle" name="test_explicit_implementation_and_fresh_success_resolve_together" time="0.113"><failure message="ValueError: Source verification requires an exact unique live target; aggregate, wrong-target and preview PASS evidence is insufficient">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001C7FE623650&gt;
+
+    def test_explicit_implementation_and_fresh_success_resolve_together(conn):
+        _, finding = _finding(conn)
+        evidence = repo.add_evidence(
+            conn, "html_snippet", finding_id=finding, content="Original failure"
+        )
+        _implemented(conn, finding)
+        scan, check = _retest(conn)
+&gt;       state = transition_finding(
+            conn,
+            finding,
+            verification_status="PASSED",
+            actor="scan",
+            reason="Fresh rule PASS",
+            verified_scan_id=scan,
+            verification_check_ids=[check],
+            evidence_ids=[evidence],
+        )
+
+tests\test_finding_lifecycle.py:149: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\a11y_audit\decision\lifecycle.py:265: in transition_finding
+    _validate_retest(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001C7FE623650&gt;
+finding = &lt;sqlite3.Row object at 0x000001C7FFB02D70&gt;, scan_id = 2
+check_ids = [2], scan_check_ids = ()
+
+    def _validate_retest(
+        conn: sqlite3.Connection,
+        finding: sqlite3.Row,
+        scan_id: int | None,
+        check_ids: Sequence[int],
+        scan_check_ids: Sequence[int],
+    ) -&gt; None:
+        """Require positive same-target/rule execution after the original observation."""
+        if scan_id is None or not (check_ids or scan_check_ids):
+            raise ValueError("A passing verification requires a fresh scan and check evidence")
+        floor = _value(finding, "implementation_scan_floor")
+        if floor is None or scan_id &lt;= floor:
+            raise ValueError("Verification scan must start after the implementation was recorded")
+        origin = conn.execute(
+            "SELECT p.scan_id, p.url, f.selector, "
+            "COALESCE(NULLIF(f.rule_id, ''), cr.rule_id) AS rule_id "
+            "FROM findings f JOIN check_results cr ON f.check_result_id = cr.id "
+            "JOIN pages p ON p.id = cr.page_id WHERE f.id = ?",
+            (finding["id"],),
+        ).fetchone()
+        if origin:
+            if scan_check_ids or not check_ids or scan_id &lt;= origin["scan_id"]:
+                raise ValueError("Verification evidence must come from a later matching page scan")
+            rows = conn.execute(
+                "SELECT cr.id, cr.result, cr.detail FROM check_results cr "
+                "JOIN pages p ON p.id = cr.page_id "
+                "WHERE p.scan_id = ? AND p.url = ? AND cr.rule_id = ?",
+                (scan_id, origin["url"], origin["rule_id"]),
+            ).fetchall()
+            supplied = set(check_ids)
+            exact_passes = {
+                row['id'] for row in rows if row['result'] == 'PASS'
+                and has_unique_live_target(row['detail'], origin['selector'])
+            }
+            if not supplied &lt;= exact_passes:
+&gt;               raise ValueError('Source verification requires an exact unique live target; '
+                                 'aggregate, wrong-target and preview PASS evidence is insufficient')
+E               ValueError: Source verification requires an exact unique live target; aggregate, wrong-target and preview PASS evidence is insufficient
+
+src\a11y_audit\decision\lifecycle.py:146: ValueError</failure></testcase><testcase classname="tests.test_finding_lifecycle" name="test_verification_requires_fresh_matching_unambiguous_execution[old_scan]" time="0.123" /><testcase classname="tests.test_finding_lifecycle" name="test_verification_requires_fresh_matching_unambiguous_execution[wrong_url]" time="0.122" /><testcase classname="tests.test_finding_lifecycle" name="test_verification_requires_fresh_matching_unambiguous_execution[wrong_rule]" time="0.113" /><testcase classname="tests.test_finding_lifecycle" name="test_verification_requires_fresh_matching_unambiguous_execution[mixed_error]" time="0.125" /><testcase classname="tests.test_finding_lifecycle" name="test_verification_requires_fresh_matching_unambiguous_execution[mixed_fail]" time="0.130" /><testcase classname="tests.test_finding_lifecycle" name="test_failed_verification_keeps_finding_and_original_evidence" time="0.134" /><testcase classname="tests.test_finding_lifecycle" name="test_false_positive_is_a_disposition_not_repair" time="0.115" /><testcase classname="tests.test_finding_lifecycle" name="test_scan_level_finding_can_be_verified_with_fresh_scan_check" time="0.142" /><testcase classname="tests.test_finding_lifecycle" name="test_unrelated_evidence_cannot_change_state_or_history" time="0.114" /><testcase classname="tests.test_finding_lifecycle" name="test_recheck_records_observations_without_promoting_unimplemented_suggestion" time="0.110"><failure message="assert 0 == 1">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001C7FE621250&gt;
+
+    def test_recheck_records_observations_without_promoting_unimplemented_suggestion(conn):
+        _, finding = _finding(conn, recommendation="Add a name")
+        scan, _ = _retest(conn)
+&gt;       assert recheck_prior_scan_findings(conn, scan)["passed"] == 1
+E       assert 0 == 1
+
+tests\test_finding_lifecycle.py:283: AssertionError</failure></testcase><testcase classname="tests.test_finding_lifecycle" name="test_recheck_can_verify_explicit_implementation" time="0.130"><failure message="assert 0 == 1">conn = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001C7FE622650&gt;
+
+    def test_recheck_can_verify_explicit_implementation(conn):
+        _, finding = _finding(conn)
+        _implemented(conn, finding)
+        scan, _ = _retest(conn)
+&gt;       assert recheck_prior_scan_findings(conn, scan)["passed"] == 1
+E       assert 0 == 1
+
+tests\test_finding_lifecycle.py:295: AssertionError</failure></testcase><testcase classname="tests.test_finding_lifecycle" name="test_legacy_migration_is_idempotent_and_preserves_links_and_evidence" time="0.167" /><testcase classname="tests.test_finding_lifecycle" name="test_implementation_history_has_explicit_reference" time="0.100" /><testcase classname="tests.test_finding_lifecycle" name="test_deferred_transition_respects_caller_rollback" time="0.103" /><testcase classname="tests.test_prior_scan_verification" name="test_prior_scan_selection_ignores_newer_unrelated_target" time="0.139"><failure message="AssertionError: assert {'rechecked':...onclusive': 1} == {'rechecked':...onclusive': 0}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'passed': 0} != {'passed': 1}&#10;  {'inconclusive': 1} != {'inconclusive': 0}&#10;  Use -v to get more diff">connection = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001C7FE622E50&gt;
+
+    def test_prior_scan_selection_ignores_newer_unrelated_target(
+        connection: sqlite3.Connection,
+    ) -&gt; None:
+        """An intervening scan for another target cannot overwrite its audit history."""
+        _, prior_id = _prior_finding(connection)
+        unrelated_scan = _scan(connection, "https://unrelated.test")
+        unrelated_page = repo.create_page(connection, unrelated_scan, "https://unrelated.test")
+        unrelated_id = _finding(connection, unrelated_page)
+        current_scan = _scan(connection)
+        page_id = repo.create_page(connection, current_scan, PAGE)
+        repo.add_check_result(connection, page_id, RULE, "PASS")
+    
+        stats = recheck_prior_scan_findings(connection, current_scan)
+    
+&gt;       assert stats == {"rechecked": 1, "passed": 1, "failed": 0, "inconclusive": 0}
+E       AssertionError: assert {'rechecked':...onclusive': 1} == {'rechecked':...onclusive': 0}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'passed': 0} != {'passed': 1}
+E         {'inconclusive': 1} != {'inconclusive': 0}
+E         Use -v to get more diff
+
+tests\test_prior_scan_verification.py:89: AssertionError</failure></testcase><testcase classname="tests.test_prior_scan_verification" name="test_without_matching_target_no_prior_findings_are_changed" time="0.109" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[None]" time="0.105" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[FAIL]" time="0.111" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[ERROR]" time="0.107" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[INCONCLUSIVE]" time="0.119" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[NEEDS_REVIEW]" time="0.108" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[NOT_TESTED]" time="0.121" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[SKIPPED]" time="0.117" /><testcase classname="tests.test_prior_scan_verification" name="test_absence_of_a_finding_requires_successful_rule_execution[AI_ERROR]" time="0.122" /><testcase classname="tests.test_prior_scan_verification" name="test_successful_same_page_rule_execution_can_confirm_resolution[PASS]" time="0.108"><failure message="assert 0 == 1">connection = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001C7FF794150&gt;
+result = 'PASS'
+
+    @pytest.mark.parametrize("result", ["PASS", "NOT_APPLICABLE"])
+    def test_successful_same_page_rule_execution_can_confirm_resolution(
+        connection: sqlite3.Connection, result: str,
+    ) -&gt; None:
+        """Positive same-page rule evidence can support an absent prior violation."""
+        _, prior_id = _prior_finding(connection)
+        current_scan = _scan(connection)
+        page_id = repo.create_page(connection, current_scan, PAGE)
+        repo.add_check_result(connection, page_id, RULE, result)
+    
+&gt;       assert recheck_prior_scan_findings(connection, current_scan)["passed"] == 1
+E       assert 0 == 1
+
+tests\test_prior_scan_verification.py:139: AssertionError</failure></testcase><testcase classname="tests.test_prior_scan_verification" name="test_successful_same_page_rule_execution_can_confirm_resolution[NOT_APPLICABLE]" time="0.112"><failure message="assert 0 == 1">connection = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001C7FF794450&gt;
+result = 'NOT_APPLICABLE'
+
+    @pytest.mark.parametrize("result", ["PASS", "NOT_APPLICABLE"])
+    def test_successful_same_page_rule_execution_can_confirm_resolution(
+        connection: sqlite3.Connection, result: str,
+    ) -&gt; None:
+        """Positive same-page rule evidence can support an absent prior violation."""
+        _, prior_id = _prior_finding(connection)
+        current_scan = _scan(connection)
+        page_id = repo.create_page(connection, current_scan, PAGE)
+        repo.add_check_result(connection, page_id, RULE, result)
+    
+&gt;       assert recheck_prior_scan_findings(connection, current_scan)["passed"] == 1
+E       assert 0 == 1
+
+tests\test_prior_scan_verification.py:139: AssertionError</failure></testcase><testcase classname="tests.test_prior_scan_verification" name="test_success_on_another_page_or_rule_does_not_verify_prior_issue" time="0.117" /><testcase classname="tests.test_prior_scan_verification" name="test_unrelated_page_failure_or_error_does_not_mask_verified_resolution[FAIL]" time="0.130"><failure message="AssertionError: assert {'rechecked':...onclusive': 1} == {'rechecked':...onclusive': 0}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'passed': 0} != {'passed': 1}&#10;  {'inconclusive': 1} != {'inconclusive': 0}&#10;  Use -v to get more diff">connection = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001C7FF794750&gt;
+other_result = 'FAIL'
+
+    @pytest.mark.parametrize("other_result", ["FAIL", "ERROR", "NEEDS_REVIEW"])
+    def test_unrelated_page_failure_or_error_does_not_mask_verified_resolution(
+        connection: sqlite3.Connection, other_result: str,
+    ) -&gt; None:
+        """Identical rule/selector/fingerprint failures on another page stay separate."""
+        _prior_finding(connection)
+        current_scan = _scan(connection)
+        page_id = repo.create_page(connection, current_scan, PAGE)
+        other_page_id = repo.create_page(connection, current_scan, OTHER_PAGE)
+        repo.add_check_result(connection, page_id, RULE, "PASS")
+        if other_result == "FAIL":
+            _finding(connection, other_page_id)
+        else:
+            repo.add_check_result(connection, other_page_id, RULE, other_result)
+    
+&gt;       assert recheck_prior_scan_findings(connection, current_scan) == {
+            "rechecked": 1, "passed": 1, "failed": 0, "inconclusive": 0,
+        }
+E       AssertionError: assert {'rechecked':...onclusive': 1} == {'rechecked':...onclusive': 0}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'passed': 0} != {'passed': 1}
+E         {'inconclusive': 1} != {'inconclusive': 0}
+E         Use -v to get more diff
+
+tests\test_prior_scan_verification.py:177: AssertionError</failure></testcase><testcase classname="tests.test_prior_scan_verification" name="test_unrelated_page_failure_or_error_does_not_mask_verified_resolution[ERROR]" time="0.133"><failure message="AssertionError: assert {'rechecked':...onclusive': 1} == {'rechecked':...onclusive': 0}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'passed': 0} != {'passed': 1}&#10;  {'inconclusive': 1} != {'inconclusive': 0}&#10;  Use -v to get more diff">connection = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001C7FF794C50&gt;
+other_result = 'ERROR'
+
+    @pytest.mark.parametrize("other_result", ["FAIL", "ERROR", "NEEDS_REVIEW"])
+    def test_unrelated_page_failure_or_error_does_not_mask_verified_resolution(
+        connection: sqlite3.Connection, other_result: str,
+    ) -&gt; None:
+        """Identical rule/selector/fingerprint failures on another page stay separate."""
+        _prior_finding(connection)
+        current_scan = _scan(connection)
+        page_id = repo.create_page(connection, current_scan, PAGE)
+        other_page_id = repo.create_page(connection, current_scan, OTHER_PAGE)
+        repo.add_check_result(connection, page_id, RULE, "PASS")
+        if other_result == "FAIL":
+            _finding(connection, other_page_id)
+        else:
+            repo.add_check_result(connection, other_page_id, RULE, other_result)
+    
+&gt;       assert recheck_prior_scan_findings(connection, current_scan) == {
+            "rechecked": 1, "passed": 1, "failed": 0, "inconclusive": 0,
+        }
+E       AssertionError: assert {'rechecked':...onclusive': 1} == {'rechecked':...onclusive': 0}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'passed': 0} != {'passed': 1}
+E         {'inconclusive': 1} != {'inconclusive': 0}
+E         Use -v to get more diff
+
+tests\test_prior_scan_verification.py:177: AssertionError</failure></testcase><testcase classname="tests.test_prior_scan_verification" name="test_unrelated_page_failure_or_error_does_not_mask_verified_resolution[NEEDS_REVIEW]" time="0.132"><failure message="AssertionError: assert {'rechecked':...onclusive': 1} == {'rechecked':...onclusive': 0}&#10;  &#10;  Omitting 2 identical items, use -vv to show&#10;  Differing items:&#10;  {'passed': 0} != {'passed': 1}&#10;  {'inconclusive': 1} != {'inconclusive': 0}&#10;  Use -v to get more diff">connection = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001C7FF795050&gt;
+other_result = 'NEEDS_REVIEW'
+
+    @pytest.mark.parametrize("other_result", ["FAIL", "ERROR", "NEEDS_REVIEW"])
+    def test_unrelated_page_failure_or_error_does_not_mask_verified_resolution(
+        connection: sqlite3.Connection, other_result: str,
+    ) -&gt; None:
+        """Identical rule/selector/fingerprint failures on another page stay separate."""
+        _prior_finding(connection)
+        current_scan = _scan(connection)
+        page_id = repo.create_page(connection, current_scan, PAGE)
+        other_page_id = repo.create_page(connection, current_scan, OTHER_PAGE)
+        repo.add_check_result(connection, page_id, RULE, "PASS")
+        if other_result == "FAIL":
+            _finding(connection, other_page_id)
+        else:
+            repo.add_check_result(connection, other_page_id, RULE, other_result)
+    
+&gt;       assert recheck_prior_scan_findings(connection, current_scan) == {
+            "rechecked": 1, "passed": 1, "failed": 0, "inconclusive": 0,
+        }
+E       AssertionError: assert {'rechecked':...onclusive': 1} == {'rechecked':...onclusive': 0}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'passed': 0} != {'passed': 1}
+E         {'inconclusive': 1} != {'inconclusive': 0}
+E         Use -v to get more diff
+
+tests\test_prior_scan_verification.py:177: AssertionError</failure></testcase><testcase classname="tests.test_prior_scan_verification" name="test_same_page_prior_failure_is_still_reported[shared-link-fingerprint-a.changed-selector]" time="0.116"><failure message="assert 0 == 1">connection = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001C7FF795450&gt;
+fingerprint = 'shared-link-fingerprint', selector = 'a.changed-selector'
+
+    @pytest.mark.parametrize(
+        ("fingerprint", "selector"),
+        [(FINGERPRINT, "a.changed-selector"), ("changed-fingerprint", SELECTOR)],
+    )
+    def test_same_page_prior_failure_is_still_reported(
+        connection: sqlite3.Connection, fingerprint: str, selector: str,
+    ) -&gt; None:
+        """Either a matching fingerprint or selector reproduces a same-page defect."""
+        _prior_finding(connection)
+        current_scan = _scan(connection)
+        page_id = repo.create_page(connection, current_scan, PAGE)
+        _finding(connection, page_id, fingerprint=fingerprint, selector=selector)
+    
+&gt;       assert recheck_prior_scan_findings(connection, current_scan)["failed"] == 1
+E       assert 0 == 1
+
+tests\test_prior_scan_verification.py:195: AssertionError</failure></testcase><testcase classname="tests.test_prior_scan_verification" name="test_same_page_prior_failure_is_still_reported[changed-fingerprint-a.learn-more]" time="0.116"><failure message="assert 0 == 1">connection = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001C7FF795850&gt;
+fingerprint = 'changed-fingerprint', selector = 'a.learn-more'
+
+    @pytest.mark.parametrize(
+        ("fingerprint", "selector"),
+        [(FINGERPRINT, "a.changed-selector"), ("changed-fingerprint", SELECTOR)],
+    )
+    def test_same_page_prior_failure_is_still_reported(
+        connection: sqlite3.Connection, fingerprint: str, selector: str,
+    ) -&gt; None:
+        """Either a matching fingerprint or selector reproduces a same-page defect."""
+        _prior_finding(connection)
+        current_scan = _scan(connection)
+        page_id = repo.create_page(connection, current_scan, PAGE)
+        _finding(connection, page_id, fingerprint=fingerprint, selector=selector)
+    
+&gt;       assert recheck_prior_scan_findings(connection, current_scan)["failed"] == 1
+E       assert 0 == 1
+
+tests\test_prior_scan_verification.py:195: AssertionError</failure></testcase><testcase classname="tests.test_prior_scan_verification" name="test_partial_success_with_incomplete_same_page_execution_is_inconclusive" time="0.112" /><testcase classname="tests.test_prior_scan_verification" name="test_public_evaluator_requires_execution_evidence" time="0.001"><failure message="assert 'No successful execution' in &quot;No successful unique live-target execution of 'link-name' on 'a.learn-more' was recorded for page 'https://example.test/about'.&quot;">def test_public_evaluator_requires_execution_evidence() -&gt; None:
+        """External callers cannot infer success from empty finding/error collections."""
+        prior = {"rule_id": RULE, "selector": SELECTOR, "url": PAGE}
+        status, reason = evaluate_finding_verification(prior, {PAGE}, {}, {})
+    
+        assert status == VerificationState.VERIFICATION_INCONCLUSIVE.value
+&gt;       assert "No successful execution" in reason
+E       assert 'No successful execution' in "No successful unique live-target execution of 'link-name' on 'a.learn-more' was recorded for page 'https://example.test/about'."
+
+tests\test_prior_scan_verification.py:217: AssertionError</failure></testcase><testcase classname="tests.test_prior_scan_verification" name="test_non_object_legacy_metadata_does_not_break_recheck" time="0.110"><failure message="assert 0 == 1">connection = &lt;a11y_audit.db.models.InstrumentedConnection object at 0x000001C7FE622E50&gt;
+
+    def test_non_object_legacy_metadata_does_not_break_recheck(
+        connection: sqlite3.Connection,
+    ) -&gt; None:
+        """Malformed legacy metadata cannot prevent recording a valid verification."""
+        prior_scan = _scan(connection)
+        prior_page = repo.create_page(connection, prior_scan, PAGE)
+        prior_id = _finding(connection, prior_page, metadata="[]")
+        current_scan = _scan(connection)
+        current_page = repo.create_page(connection, current_scan, PAGE)
+        repo.add_check_result(connection, current_page, RULE, "PASS")
+    
+&gt;       assert recheck_prior_scan_findings(connection, current_scan)["passed"] == 1
+E       assert 0 == 1
+
+tests\test_prior_scan_verification.py:231: AssertionError</failure></testcase><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_snippets_across_all_sources[axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_snippets_across_all_sources[heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_snippets_across_all_sources[cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_snippets_across_all_sources[ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[Component-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[Component-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[Component-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[Component-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[element-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[element-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[element-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[element-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;element&gt;-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;element&gt;-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;element&gt;-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;element&gt;-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;component&gt;-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;component&gt;-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;component&gt;-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_placeholder_selectors[&lt;component&gt;-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[   -axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[   -heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[   -cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[   -ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[None-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[None-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[None-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_blank_titles[None-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[   -axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[   -heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[   -cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[   -ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[None-axe]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[None-heuristic]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[None-cross-page]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_rejects_empty_rule_names[None-ai-suggested]" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_regenerate_finding_quality_fixes_salvageable_finding" time="0.001" /><testcase classname="tests.test_universal_quality_gate" name="test_generated_pdf_report_contains_zero_placeholders" time="0.416"><skipped type="pytest.skip" message="Fresh scan PDF report not generated yet">G:\Larry\IAAP-audit\tests\test_universal_quality_gate.py:106: Fresh scan PDF report not generated yet</skipped></testcase><testcase classname="tests.test_universal_quality_gate" name="test_quality_gate_exempts_decorative_punctuation_and_index_prefixes" time="0.001"><failure message="assert not True">def test_quality_gate_exempts_decorative_punctuation_and_index_prefixes():
+        """Verify quality gate ignores decorative punctuation, separators, and index prefixes."""
+        from a11y_audit.decision.quality_gate import (
+            is_decorative_punctuation_or_index,
+            validate_finding_quality,
+        )
+    
+        # Unit checks for is_decorative_punctuation_or_index
+        assert is_decorative_punctuation_or_index(html="&lt;span class='divider'&gt;/&lt;/span&gt;")
+        assert is_decorative_punctuation_or_index(html="&lt;span&gt;.&lt;/span&gt;")
+        assert is_decorative_punctuation_or_index(html="&lt;span&gt;•&lt;/span&gt;")
+        assert is_decorative_punctuation_or_index(html="&lt;span&gt;|&lt;/span&gt;")
+        assert is_decorative_punctuation_or_index(html="&lt;span&gt;-&lt;/span&gt;")
+        assert is_decorative_punctuation_or_index(html="&lt;span&gt;/01&lt;/span&gt;")
+        delhi_card = '&lt;div class="svelte-1aj2swe"&gt;/01 &lt;span&gt;Delhi, DL&lt;/span&gt;&lt;/div&gt;'
+        assert is_decorative_punctuation_or_index(
+            html=delhi_card,
+            selector="div:nth-child(1) &gt; .radio-card2:nth-child(1) &gt; div",
+        )
+        assert not is_decorative_punctuation_or_index(html="&lt;h2&gt;DO GOOD&lt;/h2&gt;", selector=".dogood")
+        assert not is_decorative_punctuation_or_index(html="&lt;input type='email' name='email'&gt;")
+    
+        # Finding quality gate rejection for decorative contrast/index prefix findings
+        dec_finding = {
+            "rule_id": "color-contrast",
+            "title": "Elements must meet minimum color contrast ratio thresholds",
+            "selector": "div:nth-child(1) &gt; .radio-card2:nth-child(1) &gt; div",
+            "dom_snippet": delhi_card,
+            "source": "axe",
+        }
+        is_valid, reason = validate_finding_quality(dec_finding)
+&gt;       assert not is_valid
+E       assert not True
+
+tests\test_universal_quality_gate.py:170: AssertionError</failure></testcase></testsuite></testsuites>

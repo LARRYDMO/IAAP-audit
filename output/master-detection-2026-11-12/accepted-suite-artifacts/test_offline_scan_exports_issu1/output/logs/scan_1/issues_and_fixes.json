@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 2,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 2,
+      "NOT_TESTED": 0
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 4
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-89e564095e",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-13T00:12:55.401588+00:00",
+      "scope": "page",
+      "rule_id": "button-name",
+      "criterion": "4.1.2",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Buttons must have discernible text",
+      "description": "Button '#unnamed' has no discernible accessible name or label.",
+      "selector": "#unnamed",
+      "affected_urls": [
+        "https://audit-fixture.example/home"
+      ],
+      "recommendation": "Manual fix required: Provide an explicit, descriptive accessible name (via aria-label or visible inner text) for button '#unnamed' (matches 1 element on page) (WCAG 4.1.2).",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NEEDS_REVIEW",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Manual fix required: Provide an explicit, descriptive accessible name (via aria-label or visible inner text) for button '#unnamed' (matches 1 element on page) (WCAG 4.1.2). Not verifiable via automated injection.",
+        "selector": "#unnamed"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-89e564095e",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-13T00:12:59.910505+00:00",
+      "scope": "page",
+      "rule_id": "button-name",
+      "criterion": "4.1.2",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Button has empty accessible name",
+      "description": "Button '#unnamed' has no discernible accessible name or label.",
+      "selector": "#unnamed",
+      "affected_urls": [
+        "https://audit-fixture.example/home"
+      ],
+      "recommendation": "Manual fix required: Provide an explicit, descriptive accessible name (via aria-label or visible inner text) for button '#unnamed' (matches 1 element on page) (WCAG 4.1.2).",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NEEDS_REVIEW",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Manual fix required: Provide an explicit, descriptive accessible name (via aria-label or visible inner text) for button '#unnamed' (matches 1 element on page) (WCAG 4.1.2). Not verifiable via automated injection.",
+        "selector": "#unnamed"
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "purpose": "Real browser -> deterministic semantic finding -> bounded local AI -> all exports.\n\nLoopback authorization is confined to this fixture. No production policy changes.\nThis is a synthetic integration test, not an accuracy evaluation.\n",
+  "runtime_seconds": 57.856,
+  "engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "295bb292e3fee7cb618359932bc83a3ca7137f23ad8f646788c9250868eaac23",
+    "rule_fingerprint": "10f90a3f5be83439d431892932dd81b08bdd045ce6fb114877c823093659ebad",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "model": "qwen2.5:7b",
+  "telemetry": {
+    "cache_lookups": 1,
+    "cache_hits": 0,
+    "cache_misses": 1,
+    "requests_sent_to_provider": 1,
+    "successful_responses": 0,
+    "failed_attempts": 1,
+    "blocked_without_request": 1,
+    "total_retries": 0,
+    "timeout_count": 0,
+    "summed_latency_seconds": 22.705283499963116,
+    "cache_invalidations": 0,
+    "token_usage": null,
+    "models_sent_to_provider": [
+      "qwen2.5:7b"
+    ],
+    "inference_attempts": 1
+  },
+  "assertions": {
+    "actual_successful_provider_response": false,
+    "one_request_budget_respected": true,
+    "original_failure_remains_open": true,
+    "zero_invented_human_reviews": true,
+    "all_exports_exist": true,
+    "page_pipeline_completed": true,
+    "captures_reconcile": true
+  },
+  "advisory_states": {
+    "PENDING_REVIEW": 1
+  },
+  "observations": [
+    {
+      "finding_status": "OPEN",
+      "result": "FAIL",
+      "rule_id": "link-button-clarity"
+    }
+  ],
+  "pdf_pages": 8,
+  "timings": {
+    "crawl_seconds": 4.4,
+    "browser_init_seconds": 1.03,
+    "axe_core_seconds": 0.47,
+    "custom_heuristics_seconds": 2.19,
+    "evidence_capture_seconds": 1.23,
+    "ai_init_seconds": 0.01,
+    "ai_inference_seconds": 23.65,
+    "aggregation_dedup_seconds": 2.83,
+    "recommendation_seconds": 2.76,
+    "report_generation_seconds": 7.08,
+    "report_html_seconds": 0.47,
+    "report_pdf_seconds": 5.83,
+    "report_json_seconds": 0.18,
+    "database_commit_seconds": 5.27,
+    "page_navigation_seconds": 0.73,
+    "screenshot_seconds": 0.36,
+    "total_seconds": 57.74,
+    "ai_call_count": 1,
+    "ai_cache_lookups": 1,
+    "ai_cache_hits": 0,
+    "ai_cache_misses": 1,
+    "ai_requests_sent": 1,
+    "ai_successful_responses": 0,
+    "ai_total_prompts": 1,
+    "ai_timeouts": 0,
+    "ai_retries": 0,
+    "ai_failures": 1,
+    "ai_model_latency_seconds": 22.71,
+    "ai_suggestions_generated": 0,
+    "ai_suggestions_displayed": 0,
+    "page_durations": [
+      {
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "page_id": 1,
+        "navigation_seconds": 0.73,
+        "total_seconds": 5.813
+      }
+    ],
+    "operation_durations": [
+      {
+        "stage": "crawler",
+        "operation": "browser_context_startup",
+        "page_url": "",
+        "seconds": 0.7228
+      },
+      {
+        "stage": "crawler_navigation",
+        "operation": "goto_load_settled",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.5738
+      },
+      {
+        "stage": "crawler",
+        "operation": "sitemap_fetch_parse",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 2.1105
+      },
+      {
+        "stage": "crawler",
+        "operation": "extract_links",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.1418
+      },
+      {
+        "stage": "crawler",
+        "operation": "rate_limit_delay",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0001
+      },
+      {
+        "stage": "scan_navigation",
+        "operation": "goto_load_settled",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.5481
+      },
+      {
+        "stage": "axe_core",
+        "operation": "run_axe",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.474
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_page_metadata",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.013
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_target_size",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0364
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_keyboard",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 1.2143
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_contextual_contrast",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0078
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_presentation",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0503
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_accessible_authentication",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0026
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_dragging_movements",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0034
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_redundant_entry",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0038
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_media_and_timing",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0056
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_input_and_context",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0076
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_orientation",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0133
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_meaningful_sequence",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0042
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_sensory_characteristics",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0036
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_forms_and_input_assistance",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0048
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_bypass_blocks",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0026
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_alt_text_quality",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0059
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_link_button_clarity",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0519
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_form_error_helpfulness",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0045
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_images_of_text",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0036
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_heading_label_quality",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.004
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_label_in_name",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0164
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_page_language",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.7123
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_color_alone",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0076
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_line_height",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0024
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_pseudo_lists",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0033
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_pseudo_headings",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 0.0025
+      },
+      {
+        "stage": "document_checks",
+        "operation": "audit_page_pdf_documents",
+        "page_url": "",
+        "seconds": 0.004
+      },
+      {
+        "stage": "evidence_capture",
+        "operation": "conditional_page_and_element_evidence",
+        "page_url": "http://localhost:60960/semantic-fixture",
+        "seconds": 1.2276
+      }
+    ],
+    "ai_request_telemetry": [
+      {
+        "task_name": "triage_finding",
+        "model": "qwen2.5:7b",
+        "prompt_version": "triage-v3",
+        "latency_seconds": 22.705,
+        "cache_hit": false,
+        "retried": false,
+        "final_state": "AI_ERROR",
+        "request_sent": true
+      },
+      {
+        "task_name": "triage_finding",
+        "model": "qwen2.5:7b",
+        "prompt_version": "triage-v3",
+        "latency_seconds": 0.001,
+        "cache_hit": false,
+        "retried": true,
+        "final_state": "AI_ERROR",
+        "request_sent": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+[
+  {
+    "rule_id": "keyboard-trap",
+    "criterion": "2.1.2",
+    "outcome": "FAIL",
+    "severity": "CRITICAL"
+  }
+]

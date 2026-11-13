@@ -5,6 +5,42 @@ unattended. It describes changes to the tool, not repairs to client websites.
 Run-specific finding inventories are exported separately under
 `<output-dir>/logs/scan_<id>/`.
 
+## Detection reliability investigation — 2026-11-12
+
+The updated master engineering instructions, baseline, architecture, DET-01 through
+DET-31 defect register, changed module/test map and acceptance evidence are in
+[`docs/DETECTION_ENGINEERING_2026-11-12.md`](docs/DETECTION_ENGINEERING_2026-11-12.md).
+Reproductions, isolated test artifacts, source archives and measured benchmarks are
+preserved under `output/master-detection-2026-11-12/`.
+
+Confirmed defects included truncated axe failures, decorative heuristics suppressing
+real text contrast findings, incomplete keyboard traversal reported as PASS, invalid
+source verification, grouped occurrences omitted during rechecks, AI advice changing
+canonical states, stale/incomplete cache keys, overwritten/unverified screenshots,
+failed inspections becoming PASS, and invented coverage/contrast evidence.
+
+Repairs preserve deterministic observations, require positive unique target proof
+for every occurrence, separate advisory reviews from repairs, bind resume/cache
+identity to the actual implementation and evidence, and report page/document/capture
+execution separately. Report JSON is schema 3; comparison JSON is schema 2.
+
+Final integration and visual review additionally found and reproduced text triage
+attaching pixels to a text-only Ollama model (HTTP 400), delayed disclosure POSTs
+escaping the discovery guard, and PDF report flags becoming truthy strings.
+Routing is now explicit, the request guard survives delayed callbacks, numeric
+PDF flags retain their types, and unparsed content remains unknown. The dossier
+records failed attempts separately from corrected validation results.
+
+The original 294/296 exports and independently adjudicated production ground truth
+are absent. Their counts and production accuracy claims remain unverified. No
+website source or deployment is repaired by this audit-tool work.
+
+Delivery validation: **966 passed, 8 optional-artifact skips, zero failures**. Controlled fixtures retain 27/27 unnamed-button targets and both contrast targets; 9/9 detection and 11/11 pipeline checks pass. Live local Qwen and persistent cache checks pass. See the dossier for blocked production accuracy/historical comparisons and remaining limits.
+
+Final exact commands, test counts, source receipts, benchmark limitations and all
+acceptance states are in the detection dossier. No historical DB or golden dataset
+was changed; final hashes match their recorded validation references.
+
 ## Accuracy upgrade — 2026-11-11 to 2026-11-12
 
 Implementation details and file paths are recorded in

@@ -25,7 +25,7 @@ class PageSet:
 
     @property
     def sampled_count(self) -> int:
-        """Total number of pages sampled and inspected in full."""
+        """Page audit attempts, including partial or failed attempts."""
         return len(self.sampled)
 
     @property
@@ -51,10 +51,10 @@ class PageSet:
         k = self.inherited_count
         if k > 0:
             return (
-                f"{n} inspected of {m} discovered (including start URL); "
+                f"{n} audit attempts of {m} discovered (including start URL); "
                 f"{k} skipped as same template"
             )
-        return f"{n} inspected of {m} discovered (including start URL)"
+        return f"{n} audit attempts of {m} discovered (including start URL)"
 
     def to_dict(self) -> dict[str, Any]:
         """Convert PageSet metadata to a serializable dictionary."""
@@ -96,6 +96,10 @@ class PageSet:
         opaque: list[dict[str, Any]] = []
         inspectable: list[dict[str, Any]] = []
         discovered_set: set[str] = set()
+        observed_pages = {row[0] for row in conn.execute(
+            'SELECT DISTINCT cr.page_id FROM check_results cr JOIN pages p ON p.id=cr.page_id '
+            'WHERE p.scan_id=?', (scan_id,),
+        )}
 
         for p in page_rows:
             url = p.get("url")
@@ -104,13 +108,13 @@ class PageSet:
             status = str(p.get("status") or "").lower()
             if status == "skipped_template_cluster":
                 inherited.append(p)
-            else:
+            elif status != 'pending' or p['id'] in observed_pages:
                 sampled.append(p)
                 rq = str(p.get("render_quality") or "OK").upper()
                 if rq in {"EMBEDDED_DOCUMENT_OPAQUE", "OPAQUE", "BLANK", "BLANK_CANVAS_ONLY"}:
                     opaque.append(p)
                 # Two-layer inspection: shell DOM is inspectable unless page is completely blank
-                if rq not in {"BLANK", "BLANK_CANVAS_ONLY"}:
+                if status != 'error' and rq not in {"BLANK", "BLANK_CANVAS_ONLY", "BLOCKED_ERROR"}:
                     inspectable.append(p)
 
         # Incorporate cluster URLs into discovered set

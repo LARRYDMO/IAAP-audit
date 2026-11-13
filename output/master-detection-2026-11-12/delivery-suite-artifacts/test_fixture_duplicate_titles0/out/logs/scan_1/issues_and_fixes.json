@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 1,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 12,
+      "NOT_TESTED": 0
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 1,
+      "NOT_TESTED": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-dd9f375ccf",
+      "finding_status": "NEEDS_REVIEW",
+      "remediation_status": "NOT_STARTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:30:02.340649+00:00",
+      "scope": "scan",
+      "rule_id": "unique-page-title",
+      "criterion": "2.4.2",
+      "detection_status": "NEEDS_REVIEW",
+      "count": 3,
+      "title": "Duplicate page titles detected across distinct pages",
+      "description": "Duplicate title(s) ['Acme Global Corporation Portal'] detected on 3 pages. Auditor should verify if each title sufficiently describes topic or purpose.\n\nProposed unique page titles:\n\n| Page URL | Current Title | Proposed Title |\n| :--- | :--- | :--- |\n| `http://127.0.0.1:49367/duplicate_titles/dup1.html` | Acme Global Corporation Portal | **Product Catalog – 127 0 0 1** |\n| `http://127.0.0.1:49367/duplicate_titles/dup2.html` | Acme Global Corporation Portal | **Customer Support – 127 0 0 1** |\n| `http://127.0.0.1:49367/duplicate_titles/dup3.html` | Acme Global Corporation Portal | **Corporate Overview – 127 0 0 1** | (affects 3 URLs)",
+      "selector": ":root",
+      "affected_urls": [
+        "http://127.0.0.1:49367/duplicate_titles/dup1.html",
+        "http://127.0.0.1:49367/duplicate_titles/dup2.html",
+        "http://127.0.0.1:49367/duplicate_titles/dup3.html"
+      ],
+      "recommendation": "",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NOT_TESTED",
+        "verification_status": "UNVERIFIED",
+        "verified_by_rescan": null
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

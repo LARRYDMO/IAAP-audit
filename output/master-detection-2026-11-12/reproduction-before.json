@@ -1,0 +1,98 @@
+{
+  "phase": "before_changes",
+  "cases": {
+    "violation_cap": {
+      "raw_violation_nodes": {
+        "button-name": 27
+      },
+      "persisted_fail_nodes": {
+        "button-name": 20
+      },
+      "seconds": 1.31
+    },
+    "numbered_contrast": {
+      "raw_violation_nodes": {},
+      "persisted_fail_nodes": {},
+      "seconds": 0.563
+    },
+    "radio_card_name": {
+      "raw_violation_nodes": {
+        "link-name": 1
+      },
+      "persisted_fail_nodes": {
+        "link-name": 2
+      },
+      "seconds": 0.552
+    },
+    "newsletter": {
+      "raw_violation_nodes": {
+        "label": 1
+      },
+      "persisted_fail_nodes": {
+        "label": 2
+      },
+      "seconds": 0.57,
+      "form_observations": [
+        {
+          "selector": "#newsletter",
+          "result": "NEEDS_REVIEW",
+          "title": "Verify visible label or instructions"
+        },
+        {
+          "selector": "#unlabelled",
+          "result": "FAIL",
+          "title": "Form control has no accessible name"
+        }
+      ]
+    },
+    "wrong_target_preview_verification": {
+      "incorrectly_accepted": true,
+      "state": {
+        "finding_status": "RESOLVED",
+        "remediation_status": "VERIFIED",
+        "verification_status": "PASSED",
+        "lifecycle_updated_at": "2026-11-12T21:07:59.635998+00:00"
+      }
+    },
+    "omitted_page_comparison": {
+      "scan_a": "C:\\Users\\LEROYD~1\\AppData\\Local\\Temp\\tmp8c761pk4\\a.json",
+      "scan_b": "C:\\Users\\LEROYD~1\\AppData\\Local\\Temp\\tmp8c761pk4\\b.json",
+      "summary": {
+        "total_a": 1,
+        "total_b": 0,
+        "new_count": 0,
+        "fixed_count": 1,
+        "unchanged_count": 0
+      },
+      "counts": {
+        "total_a": 1,
+        "total_b": 0,
+        "new": 0,
+        "fixed": 1,
+        "unchanged": 0
+      },
+      "new": [],
+      "fixed": [
+        {
+          "id": 1,
+          "public_id": "A-1",
+          "rule_id": "link-name",
+          "selector": "#x",
+          "page_url": "https://fixture.test/omitted"
+        }
+      ],
+      "unchanged": [],
+      "new_ids": [],
+      "fixed_ids": [
+        "1"
+      ],
+      "unchanged_ids": []
+    },
+    "persisted_cache_error_word": {
+      "first_requests": 1,
+      "second_requests": 1,
+      "second_cache_hits": 0
+    }
+  },
+  "probe_setup_correction": "Initial probe lacked required remediation schema fields; corrected probe uses the complete declared schema."
+}

@@ -75,28 +75,6 @@ def can_code_triage(packet: EvidencePacket) -> TriageResult | None:
     if "keyboard" in rule or rule in {"focus-visible", "focus-not-obscured", "skip-link"}:
         return None
 
-    # 0. Decorative punctuation, separators, and index prefixes (e.g. '/', '/01', '.', '•', '|')
-    from ..decision.quality_gate import is_decorative_punctuation_or_index
-
-    if is_decorative_punctuation_or_index(
-        html=packet.target_html,
-        selector=getattr(packet, "selector", "") or getattr(comp, "tag", "") or comp.role or "",
-        text=comp.accessible_name or comp.role or "",
-    ):
-        return TriageResult(
-            verdict="likely_false_positive",
-            confidence=None,
-            source="code-rule",
-            model_name=None,
-            reason=(
-                "Element represents decorative punctuation, separator, or index prefix "
-                "(e.g. '/', '/01', '.', '•', '|', '-'); exempt from accessibility defects under "
-                "WCAG 1.4.3 (Incidental) and WCAG 1.1.1 (Decorative)."
-            ),
-            missing_evidence=None,
-            suggested_severity="low",
-        )
-
     # 1. 1.4.1 (color-alone): links in nav, footer, header, buttons, cards are fine
     if "color-alone" in rule or packet.wcag == "1.4.1":
         is_text = comp.in_text_block or comp.is_inside_text_block
@@ -433,19 +411,32 @@ def triage_finding(
     )
 
     semantic_cache_key = f"triage:{packet.rule.lower()}:{compute_triage_dedup_hash(packet)}"
+    image_model = None
+    if is_image_dependent:
+        from .decorative import configured_vision_model
+
+        image_model = configured_vision_model(caller)
+        if not image_model or has_hosted_vision:
+            return TriageResult(
+                verdict="needs_human", confidence=None, source="evidence-preflight",
+                model_name=None,
+                reason="Existing alternative text requires a supported visual adequacy "
+                       "assessment; image-purpose classification alone is insufficient.",
+            )
 
     try:
         call_res = caller.ask(
             system=system_instruction,
             user_text=user_prompt,
-            image_b64=packet.screenshot_crop_b64,
+            image_b64=packet.screenshot_crop_b64 if image_model else None,
+            model_override=image_model,
             schema_cls=TriageAssessment,
-            prompt_version="triage-v3",
+            prompt_version="triage-v4",
             task_name="triage_finding",
             cache_key_override=semantic_cache_key,
         )
         allowed = {"target_html", "ancestor_chain", "surrounding_text", "computed"}
-        if packet.screenshot_crop_b64:
+        if image_model and packet.screenshot_crop_b64:
             allowed.add("screenshot_crop_b64")
         res = call_res.data.to_legacy(allowed)
         res.source = "ai-triage"
@@ -635,7 +626,7 @@ def retriage_color_alone_items(
     Populates context fields: in_nav, in_footer, in_text_block, in_card,
     parent_link_button_name, src_filename.
     """
-    from ..decision.lifecycle import get_finding_lifecycle, transition_finding
+    from ..decision.lifecycle import get_finding_lifecycle
     from ..evidence.packet import extract_element_context
 
     if scan_id is not None:
@@ -737,8 +728,9 @@ def retriage_color_alone_items(
                 )
             )
             reason = (
-                f"Skipped color-alone: link is located within {loc}; "
-                "WCAG 1.4.1 non-color cues only apply to links inside blocks of text."
+                f"Contextual review suggested: link is located within {loc}. "
+                "Inspect its non-color cues and function; location alone cannot dismiss "
+                "the recorded detector observation."
             )
             det["triage_verdict"] = "likely_false_positive"
             det["source"] = "code-rule"
@@ -761,15 +753,12 @@ def retriage_color_alone_items(
             for f_row in finding_rows:
                 if get_finding_lifecycle(f_row)["finding_status"] not in {"OPEN", "NEEDS_REVIEW"}:
                     continue
-                transition_finding(
-                    conn, f_row["id"], finding_status="FALSE_POSITIVE",
-                    actor="color_alone_code_triage", reason=reason, commit=False,
-                )
+                # Context hints remain advisory. Location in a navigation or
+                # card alone is not an independently reviewed dismissal.
                 conn.execute(
                     """
                     UPDATE findings
-                    SET quality_gate_passed = 0,
-                        triage_verdict = 'likely_false_positive',
+                    SET triage_verdict = 'likely_false_positive',
                         triage_confidence = NULL,
                         triage_reason = ?, source = 'code-rule', model_name = NULL
                     WHERE id = ?

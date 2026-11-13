@@ -385,12 +385,6 @@ def check_alt_text_quality(
             continue
 
         effective_alt = el.get("accessibleName", labelled_by or aria_label or alt)
-        from ..decision.quality_gate import is_decorative_punctuation_or_index
-
-        # Decorative punctuation/separator alt text (e.g. alt='/') is treated as decorative
-        if effective_alt and is_decorative_punctuation_or_index(text=effective_alt):
-            effective_alt = ""
-
         # 2. Decorative image with non-empty alt text
         if is_decorative:
             is_ignorable = el.get("isAutoDecorative") or el.get("isHidden")
@@ -849,11 +843,6 @@ def check_link_button_clarity(
         evidence = name_evidence(item)
 
         # Ignore purely visual separator glyphs or punctuation delimiters (e.g. '/', '.', '•', '>')
-        from ..decision.quality_gate import is_decorative_punctuation_or_index
-
-        if is_decorative_punctuation_or_index(html=html, selector=selector, text=name):
-            continue
-
         # 1. Empty accessible name on interactive control -> FAIL
         # Buttons belong to 4.1.2 (Name, Role, Value); links belong to 2.4.4
         if not name:

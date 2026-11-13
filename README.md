@@ -4,13 +4,20 @@ A command-line tool and local audit engine that evaluates websites against **WCA
 
 Designed to run **100% locally** on a laptop without external cloud dependencies.
 
+The detection investigation requested in `iaap_audit_master_engineering_prompt (1).md`
+is recorded in [the current engineering dossier](docs/DETECTION_ENGINEERING_2026-11-12.md).
+It records reproduced defects, report schema changes, controlled benchmarks and
+acceptance evidence. Validation statements for the earlier upgrade below are dated history.
+
+Delivery validation: **966 passed, 8 optional-artifact skips, zero failures**. Controlled fixtures retain 27/27 unnamed-button targets and both contrast targets; 9/9 detection and 11/11 pipeline checks pass. Live local Qwen and persistent cache checks pass. See the dossier for blocked production accuracy/historical comparisons and remaining limits.
+
 The accuracy upgrade requested in `README_New.md` is documented in
 [`docs/ACCURACY_UPGRADE_2026-11-11.md`](docs/ACCURACY_UPGRADE_2026-11-11.md).
 That document records the assessment, implementation, measured validation,
 Scan #294 comparison limits, and release limitations. The separate
 [`ISSUE_FIX_LOG.md`](ISSUE_FIX_LOG.md) records tool defects and repairs.
 
-Verified 2026-11-12: **877 tests passed, 8 optional-artifact tests skipped**;
+Earlier accuracy-upgrade validation (historical snapshot, 2026-11-12): **877 tests passed, 8 optional-artifact tests skipped**;
 lint, dependency, compilation and W3C source checks passed. Fresh no-AI and
 ten-page Ollama-assisted runs completed. See the
 [latest validation report](output/engineering-upgrade-2026-11-11/live-neo-release/report.pdf)

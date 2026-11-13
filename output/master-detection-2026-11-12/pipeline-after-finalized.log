@@ -1,0 +1,5 @@
+Sitemap fetch failed for http://localhost:51479/sitemap.xml; continuing with page-link discovery: FetchError
+PDF download not tested for http://localhost:51479/failed.pdf: HTTP 503
+EOF marker not found
+Could not parse PDF http://localhost:51479/broken.pdf: Stream has ended unexpectedly
+{"phase": "current", "runtime_seconds": 46.233, "pdf_pages": 10, "assertions": {"zero_provider_calls": true, "failed_fetch_not_audit": true, "failed_parse_not_audit": true, "failure_recorded": true, "redirect_recorded": true, "dynamic_link_recorded": true, "capture_accounting_reconciles": true, "execution_partition_measured": true, "all_exports_exist": true, "pdf_has_pages": true, "unmatched_finding_retained_outside_journeys": true}}

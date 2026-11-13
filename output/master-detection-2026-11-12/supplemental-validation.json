@@ -1,0 +1,14 @@
+﻿[
+    {
+        "exit_code":  0,
+        "command":  ".venv\\Scripts\\python.exe -m compileall -q src scripts eval"
+    },
+    {
+        "exit_code":  0,
+        "command":  "uv pip check --python .venv/Scripts/python.exe"
+    },
+    {
+        "exit_code":  0,
+        "command":  ".venv\\Scripts\\python.exe scripts/check_wcag_anchors.py"
+    }
+]

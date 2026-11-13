@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 1,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 5,
+      "NOT_TESTED": 2
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 4
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-e5ca159d62",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T22:10:57.396000+00:00",
+      "scope": "page",
+      "rule_id": "keyboard-trap",
+      "criterion": "2.1.2",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Keyboard trap detected",
+      "description": "Element '[data-a11y-findex=\"1\"]' fails keyboard-trap: Keyboard trap detected.",
+      "selector": "[data-a11y-findex=\"1\"]",
+      "affected_urls": [
+        "http://127.0.0.1:60176/true_keyboard_trap.html"
+      ],
+      "recommendation": "Manual fix required: Ensure keyboard focus can leave '#trap-input' via Tab/Shift+Tab without getting trapped. Remove event.preventDefault() on Tab, or implement an Escape key handler that closes modal overlays and restores focus.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NEEDS_REVIEW",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Manual fix required: Ensure keyboard focus can leave '#trap-input' via Tab/Shift+Tab without getting trapped. Remove event.preventDefault() on Tab, or implement an Escape key handler that closes modal overlays and restores focus. Not verifiable via automated injection.",
+        "selector": "[data-a11y-findex=\"1\"]"
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 10,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 43,
+      "NOT_TESTED": 32
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 2,
+      "NOT_TESTED": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-471d674f39",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:15:20.141393+00:00",
+      "scope": "page",
+      "rule_id": "document-title",
+      "criterion": "2.4.2",
+      "detection_status": "FAIL",
+      "count": 3,
+      "title": "Documents must have <title> element to aid in navigation",
+      "description": "Element 'html' fails document-title: Documents must have <title> element to aid in navigation.",
+      "selector": "html",
+      "affected_urls": [
+        "http://127.0.0.1:51424/viewer"
+      ],
+      "recommendation": "Update page title to descriptive pattern 'Viewer – 127 0 0 1' to satisfy WCAG 2.4.2 Page Titled.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NEEDS_REVIEW",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Check 'document-title' is not automated-injectable. Verification requires manual test.",
+        "selector": "html"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-bf8b8e440f",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:15:20.144930+00:00",
+      "scope": "page",
+      "rule_id": "html-has-lang",
+      "criterion": "3.1.1",
+      "detection_status": "FAIL",
+      "count": 3,
+      "title": "<html> element must have a lang attribute",
+      "description": "Element 'html' fails html-has-lang: <html> element must have a lang attribute.",
+      "selector": "html",
+      "affected_urls": [
+        "http://127.0.0.1:51424/viewer"
+      ],
+      "recommendation": "Manual fix required: Document language cannot be reliably determined. Confirm primary language with content author.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NEEDS_REVIEW",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Manual fix required: Document language cannot be reliably determined. Confirm primary language with content author. Not verifiable via automated injection.",
+        "selector": "html"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-18eac8fc56",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:16:35.469735+00:00",
+      "scope": "page",
+      "rule_id": "page-title",
+      "criterion": "2.4.2",
+      "detection_status": "FAIL",
+      "count": 3,
+      "title": "Page has no title",
+      "description": "Element '' fails page-title: Page has no title.",
+      "selector": "",
+      "affected_urls": [
+        "http://127.0.0.1:51424/viewer"
+      ],
+      "recommendation": "Update page title to descriptive pattern 'Viewer – 127 0 0 1' to satisfy WCAG 2.4.2 Page Titled.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. The recorded selector matched 0 elements; exactly one is required.",
+        "selector": ""
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-8c4b8eb88c",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:16:36.751395+00:00",
+      "scope": "page",
+      "rule_id": "page-language",
+      "criterion": "3.1.1",
+      "detection_status": "FAIL",
+      "count": 3,
+      "title": "Missing language attribute on html element",
+      "description": "Element 'html' fails page-language: Missing language attribute on html element.",
+      "selector": "html",
+      "affected_urls": [
+        "http://127.0.0.1:51424/viewer"
+      ],
+      "recommendation": "Manual fix required: Document language cannot be reliably determined. Confirm primary language with content author.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NEEDS_REVIEW",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Manual fix required: Document language cannot be reliably determined. Confirm primary language with content author. Not verifiable via automated injection.",
+        "selector": "html"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "F-PDF-LANG-GROUPED",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:16:31.259426+00:00",
+      "scope": "page",
+      "rule_id": "pdf-lang",
+      "criterion": "3.1.1",
+      "detection_status": "FAIL",
+      "count": 16,
+      "title": "16 of 16 documents have no document language (hosted on 16 pages)",
+      "description": "Element '' fails pdf-lang: Missing natural language identifier: policy_1.pdf.",
+      "selector": "",
+      "affected_urls": [
+        "/policy-viewer"
+      ],
+      "recommendation": "Manual fix required: Update 'element' to satisfy requirements for Missing natural language identifier: policy_1.pdf.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. The recorded selector matched 0 elements; exactly one is required.",
+        "selector": ""
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "F-PDF-TITLE-GROUPED",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:16:31.559427+00:00",
+      "scope": "page",
+      "rule_id": "pdf-title",
+      "criterion": "2.4.2",
+      "detection_status": "FAIL",
+      "count": 16,
+      "title": "16 of 16 documents lack document title or DisplayDocTitle (hosted on 16 pages)",
+      "description": "Element '' fails pdf-title: Missing or unconfigured document title: policy_1.pdf.",
+      "selector": "",
+      "affected_urls": [
+        "/policy-viewer"
+      ],
+      "recommendation": "Manual fix required: Set the /Title document metadata property and enable DisplayDocTitle in viewer preferences for 'element'.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. The recorded selector matched 0 elements; exactly one is required.",
+        "selector": ""
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "F-PDF-TAGGED-GROUPED",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:16:32.230724+00:00",
+      "scope": "page",
+      "rule_id": "pdf-tagged",
+      "criterion": "1.3.1",
+      "detection_status": "FAIL",
+      "count": 16,
+      "title": "16 of 16 documents untagged (hosted on 16 pages)",
+      "description": "Element '' fails pdf-tagged: Untagged PDF document: policy_1.pdf.",
+      "selector": "",
+      "affected_urls": [
+        "/policy-viewer"
+      ],
+      "recommendation": "Manual fix required: Export or regenerate the PDF document for 'element' with structural tags enabled so headings, lists, and reading order are accessible.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. The recorded selector matched 0 elements; exactly one is required.",
+        "selector": ""
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "F-PDF-IMAGE-ONLY-GROUPED",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:16:32.876400+00:00",
+      "scope": "page",
+      "rule_id": "pdf-image-only",
+      "criterion": "1.1.1",
+      "detection_status": "FAIL",
+      "count": 16,
+      "title": "16 of 16 documents are image-only scans without text layer (hosted on 16 pages)",
+      "description": "Element '' fails pdf-image-only: Scanned or image-only document lacks text layer: policy_1.pdf.",
+      "selector": "",
+      "affected_urls": [
+        "/policy-viewer"
+      ],
+      "recommendation": "Manual fix required: Update 'element' to satisfy requirements for Scanned or image-only document lacks text layer: policy_1.pdf.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. The recorded selector matched 0 elements; exactly one is required.",
+        "selector": ""
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-177dbe5119",
+      "finding_status": "NEEDS_REVIEW",
+      "remediation_status": "NOT_STARTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:16:33.158101+00:00",
+      "scope": "scan",
+      "rule_id": "consistent-navigation",
+      "criterion": "3.2.3",
+      "detection_status": "NEEDS_REVIEW",
+      "count": 2,
+      "title": "Navigation order requires review",
+      "description": "affects 2 URLs",
+      "selector": ":root",
+      "affected_urls": [
+        "/policy-viewer",
+        "http://127.0.0.1:51424/viewer"
+      ],
+      "recommendation": "",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NOT_TESTED",
+        "verification_status": "UNVERIFIED",
+        "verified_by_rescan": null
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-dc4daede01",
+      "finding_status": "NEEDS_REVIEW",
+      "remediation_status": "NOT_STARTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:16:33.827952+00:00",
+      "scope": "scan",
+      "rule_id": "consistent-identification",
+      "criterion": "3.2.4",
+      "detection_status": "NEEDS_REVIEW",
+      "count": 2,
+      "title": "Repeated controls require review",
+      "description": "affects 2 URLs",
+      "selector": ":root",
+      "affected_urls": [
+        "/policy-viewer",
+        "http://127.0.0.1:51424/viewer"
+      ],
+      "recommendation": "",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NOT_TESTED",
+        "verification_status": "UNVERIFIED",
+        "verified_by_rescan": null
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

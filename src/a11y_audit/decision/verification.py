@@ -16,7 +16,7 @@ import logging
 import sqlite3
 from typing import Any
 
-from .lifecycle import get_finding_lifecycle, transition_finding
+from .lifecycle import get_finding_lifecycle, has_unique_live_target, transition_finding
 from .status import VerificationState
 
 LOGGER = logging.getLogger(__name__)
@@ -29,6 +29,7 @@ def evaluate_finding_verification(
     current_check_errors_by_rule: dict[str, bool],
     *,
     current_successful_checks: set[tuple[str, str]] | None = None,
+    current_successful_targets: set[tuple[str, str, str]] | None = None,
 ) -> tuple[str, str]:
     """Evaluate whether a prior finding passed, failed, or is inconclusive on rescan.
 
@@ -50,13 +51,6 @@ def evaluate_finding_verification(
             f"Page '{url}' was not re-crawled in subsequent scan.",
         )
 
-    # Check if the check failed with an error
-    if current_check_errors_by_rule.get(rule_id, False):
-        return (
-            VerificationState.VERIFICATION_INCONCLUSIVE.value,
-            f"Check '{rule_id}' could not be completed successfully on page '{url}'.",
-        )
-
     # Keep matches on the same page even if a caller supplies unfiltered rows.
     matching_failures = (
         current_failures_by_key.get((rule_id, fingerprint)),
@@ -73,10 +67,20 @@ def evaluate_finding_verification(
             f"Issue '{rule_id}' on '{selector}' remains present in subsequent scan.",
         )
 
-    if (url, rule_id) not in (current_successful_checks or set()):
+    if current_check_errors_by_rule.get(rule_id, False):
         return (
             VerificationState.VERIFICATION_INCONCLUSIVE.value,
-            f"No successful execution of check '{rule_id}' was recorded for page '{url}'.",
+            f"Check '{rule_id}' could not be completed successfully on page '{url}'.",
+        )
+
+    if (
+        (url, rule_id) not in (current_successful_checks or set())
+        or (url, rule_id, selector) not in (current_successful_targets or set())
+    ):
+        return (
+            VerificationState.VERIFICATION_INCONCLUSIVE.value,
+            f"No successful execution of '{rule_id}' on the exact unique live target "
+            f"'{selector}' was recorded for page '{url}'.",
         )
 
     # A successful execution on this page supports the absence of the prior defect.
@@ -148,22 +152,19 @@ def recheck_prior_scan_findings(
     # skipped and error outcomes prevent a success claim even beside a PASS row.
     execution_rows = conn.execute(
         """
-        SELECT cr.id, p.url, cr.rule_id, cr.result FROM check_results cr
+        SELECT cr.id, p.url, cr.rule_id, cr.result, cr.detail FROM check_results cr
         JOIN pages p ON cr.page_id = p.id
         WHERE p.scan_id = ?
         """,
         (current_scan_id,),
     ).fetchall()
     successful_checks: set[tuple[str, str]] = set()
-    successful_check_ids: dict[tuple[str, str], list[int]] = {}
     errors_by_page: dict[str, dict[str, bool]] = {}
     for row in execution_rows:
         result = str(row["result"]).upper()
         if result in {"PASS", "NOT_APPLICABLE"}:
             successful_checks.add((row["url"], row["rule_id"]))
-            if result == "PASS":
-                successful_check_ids.setdefault((row["url"], row["rule_id"]), []).append(row["id"])
-        elif result != "FAIL":
+        else:
             errors_by_page.setdefault(row["url"], {})[row["rule_id"]] = True
 
     # 5. Fetch open prior findings
@@ -182,13 +183,44 @@ def recheck_prior_scan_findings(
     for pf in prior_findings:
         p_dict = dict(pf)
         p_dict["rule_id"] = p_dict.pop("verification_rule_id")
-        status, details = evaluate_finding_verification(
-            prior_finding=p_dict,
-            tested_pages=current_pages,
-            current_failures_by_key=failures_by_page.get(p_dict["url"], {}),
-            current_check_errors_by_rule=errors_by_page.get(p_dict["url"], {}),
-            current_successful_checks=successful_checks,
-        )
+        locations = [(p_dict['url'], p_dict.get('selector') or '', {})]
+        for location in conn.execute(
+            'SELECT COALESCE(p.url,o.page_url) AS url,o.selector,o.detail '
+            'FROM finding_occurrences o LEFT JOIN pages p ON p.id=o.page_id '
+            'WHERE o.finding_id=?', (p_dict['id'],)):
+            try:
+                original_detail = json.loads(location['detail'] or '{}')
+            except (TypeError, ValueError):
+                original_detail = {'selector_supported': False}
+            locations.append((location['url'], location['selector'], original_detail))
+        observations = []
+        target_check_ids = []
+        for url, selector, original_detail in locations:
+            ids = [row['id'] for row in execution_rows
+                   if row['url'] == url and row['rule_id'] == p_dict['rule_id']
+                   and row['result'] == 'PASS' and has_unique_live_target(row['detail'], selector)]
+            if (not isinstance(original_detail, dict)
+                    or original_detail.get('selector_supported') is False
+                    or (original_detail.get('target_path')
+                        and original_detail['target_path'] != [selector])):
+                ids = []
+            target_check_ids.extend(ids)
+            observations.append(evaluate_finding_verification(
+                prior_finding={**p_dict, 'url': url, 'selector': selector},
+                tested_pages=current_pages,
+                current_failures_by_key=failures_by_page.get(url, {}),
+                current_check_errors_by_rule=errors_by_page.get(url, {}),
+                current_successful_checks=successful_checks,
+                current_successful_targets={(url, p_dict['rule_id'], selector)} if ids else set(),
+            ))
+        outcomes = {outcome for outcome, _ in observations}
+        status = (VerificationState.VERIFICATION_FAILED.value
+                  if VerificationState.VERIFICATION_FAILED.value in outcomes
+                  else VerificationState.VERIFICATION_INCONCLUSIVE.value
+                  if VerificationState.VERIFICATION_INCONCLUSIVE.value in outcomes
+                  else VerificationState.VERIFICATION_PASSED.value)
+        details = ' '.join(dict.fromkeys(message for _, message in observations))
+        target_check_ids = sorted(set(target_check_ids))
 
         stats["rechecked"] += 1
         if status == VerificationState.VERIFICATION_PASSED.value:
@@ -210,7 +242,10 @@ def recheck_prior_scan_findings(
         existing_verif["verification_status"] = status
         existing_verif["details"] = details
         existing_verif["rechecked_in_scan_id"] = current_scan_id
-        check_ids = successful_check_ids.get((p_dict["url"], p_dict["rule_id"]), [])
+        existing_verif['verification_scope'] = 'live_target_rescan'
+        existing_verif['source_revision'] = None
+        existing_verif['deployment_identifier'] = None
+        check_ids = target_check_ids
         conn.execute(
             "INSERT INTO finding_verification_observations "
             "(finding_id, scan_id, outcome, details, check_ids) VALUES (?, ?, ?, ?, ?)",

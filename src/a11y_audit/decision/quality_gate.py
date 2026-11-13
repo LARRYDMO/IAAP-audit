@@ -30,12 +30,10 @@ INDEX_CONTAINER_PATTERN = re.compile(r"^[/\#•·–—\-]\s*\d{1,4}\b")
 
 
 def is_decorative_punctuation_or_index(html: str = "", selector: str = "", text: str = "") -> bool:
-    """Check if an element represents purely decorative punctuation, separators, or index prefixes.
+    """Recognize legacy punctuation/index patterns, without establishing an exemption.
 
-    Under WCAG 1.4.3 (Incidental / Decoration) and WCAG 1.1.1 (Decoration), purely visual
-    separators (e.g. '/', '.', '•', '|', '-'), breadcrumb delimiters, and decorative index
-    counters (e.g. '/01', '01/', '1.') do not convey critical content and are exempt from
-    color-contrast and accessible name defects.
+    Kept for API compatibility only. Numeric controls and numbered content may
+    convey meaning; this lexical hint must never suppress a detector finding.
     """
     if not html and not text and not selector:
         return False
@@ -252,12 +250,9 @@ def validate_finding_quality(finding: dict[str, Any]) -> tuple[bool, str]:
 
     # Exempt decorative punctuation, separators, and index prefixes (e.g. '/', '/01', '.', '•', '|')
     # from contrast and text quality findings (WCAG 1.4.3 Incidental / WCAG 1.1.1 Decorative)
-    if is_decorative_punctuation_or_index_finding(finding):
-        return (
-            False,
-            "Finding was triggered on decorative punctuation, separator, or index prefix "
-            "(e.g. '/', '/01', '.', '•', '|', '-'); exempt from accessibility defects.",
-        )
+    # Text shape and styling classes do not establish an accessibility exemption.
+    # Numeric controls, numbered cards and punctuation can convey real meaning.
+    # Rule implementations, rather than this presentation gate, decide applicability.
 
     # Strict gate for AI-generated / AI-suggested findings
     source = str(finding.get("source") or "").lower()

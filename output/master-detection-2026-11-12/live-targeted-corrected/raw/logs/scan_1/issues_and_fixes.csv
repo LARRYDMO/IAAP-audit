@@ -1,0 +1,8 @@
+record_type,id,scope,rule_id,criterion,detection_status,count,title,description,selector,affected_urls,recommendation,browser_preview,application_status,finding_status,remediation_status,verification_status,lifecycle_updated_at
+finding,A11Y-7c8d06578f,page,link-button-clarity,2.4.4,FAIL,1,Generic link or button text lacks context (WCAG 2.4.4),Element '#ambiguous' fails link-button-clarity: Generic link or button text lacks context (WCAG 2.4.4).,#ambiguous,"[""http://localhost:49296/semantic-fixture""]","Provide clear, descriptive text or aria-label for '#ambiguous' indicating action or destination (e.g., aria-label=""Navigate to Resource"") to satisfy WCAG 2.4.4 Link Purpose.","{""details"": ""Browser preview only; website source was not changed. Before: FAIL, After: PASS. Unique accessible name 'Navigate to Resource' applied to link. Re-scan verified."", ""scope"": ""temporary_browser_preview"", ""selector"": ""#ambiguous"", ""status"": ""PASS"", ""verification_status"": ""VERIFIED"", ""verified_by_rescan"": true}",not_applied_to_source,OPEN,SUGGESTED,NOT_VERIFIED,2026-11-12T23:04:43.882858+00:00
+check_summary,,page,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NEEDS_REVIEW,4,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NOT_TESTED,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NEEDS_REVIEW,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NOT_TESTED,4,,,,,,,not_applied_to_source,,,,

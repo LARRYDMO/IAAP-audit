@@ -1,0 +1,12 @@
+[
+  {
+    "folder": "pipeline-after-finalized",
+    "expected_pages": 10,
+    "rendered_pages": 10
+  },
+  {
+    "folder": "live-targeted-corrected",
+    "expected_pages": 8,
+    "rendered_pages": 8
+  }
+]

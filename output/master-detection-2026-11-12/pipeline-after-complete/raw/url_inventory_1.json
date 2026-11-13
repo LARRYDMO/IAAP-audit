@@ -1,0 +1,129 @@
+{
+  "items": [
+    {
+      "url_key": "a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe",
+      "url": "http://localhost:51479/",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [],
+      "audit_completeness": "FULL",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "2f885533fdf31248af9a1385d84a9a7177b7655020a0aed60b2f1dbcbe9c0bde",
+      "url": "http://localhost:51479/broken.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "http://localhost:51479/"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "5258a29cae1b38f4ddd983d7b9b8c6a9ab50896bf19df718bb3e7732101b05be",
+      "url": "http://localhost:51479/destination",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [],
+      "audit_completeness": "FULL",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "dfcf154bfd2574e0baa0bbb47936c3d814e43aeb2eb263e2fcd7da6a329189be",
+      "url": "http://localhost:51479/dynamic",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "http://localhost:51479/"
+      ],
+      "audit_completeness": "FULL",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "855745bd7d4ba036990eaba87f6e1cdf8d641c923dd51cd832a8f8131e688d68",
+      "url": "http://localhost:51479/failed",
+      "state": "FAILED",
+      "category": "FAILED",
+      "reason": "Server error (503)",
+      "final_url": "",
+      "http_status": 503,
+      "loaded": true,
+      "referrers": [
+        "http://localhost:51479/"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "8bafb58cc3ab54ac69c72b2a6c72ebb98c159557101595a5b0322e6de6ebcac7",
+      "url": "http://localhost:51479/failed.pdf",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTML",
+      "reason": "Resource is not an HTML page",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "http://localhost:51479/"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "4596399a1b5fe27a9ec778b7e915956719092e560e1ca52bb0f189c421114ecd",
+      "url": "http://localhost:51479/redirect",
+      "state": "REDIRECTED",
+      "category": "REDIRECTED",
+      "reason": "Redirected during discovery",
+      "final_url": "http://localhost:51479/destination",
+      "http_status": 200,
+      "loaded": false,
+      "referrers": [
+        "http://localhost:51479/"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "73736a60f26bbaad985de848289ac9cddc142a920a89cbcb91182e70fcc2e7df",
+      "url": "http://localhost:51479/revealed",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "http://localhost:51479/dynamic"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    }
+  ],
+  "counts": {
+    "INSPECTED": 3,
+    "SKIPPED": 3,
+    "FAILED": 1,
+    "REDIRECTED": 1
+  },
+  "total": 8,
+  "inspected": 3,
+  "not_inspected": 5
+}

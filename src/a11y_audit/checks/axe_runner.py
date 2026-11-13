@@ -58,9 +58,9 @@ def _criteria(result: dict[str, Any]) -> list[str]:
 
 
 def _node_selector(node: dict[str, Any]) -> str:
-    """Return a usable selector from an axe node target."""
+    """Return CSS only for a single top-document target, preserving nested paths."""
     target = node.get("target", [])
-    return str(target[0]) if target else ""
+    return target[0] if len(target) == 1 and isinstance(target[0], str) else ""
 
 
 def _extract_axe_contrast_evidence(node: dict[str, Any]) -> dict[str, Any]:
@@ -98,28 +98,6 @@ def _extract_axe_contrast_evidence(node: dict[str, Any]) -> dict[str, Any]:
     return {}
 
 
-def _is_decorative_axe_node(node: dict[str, Any], rule_id: str) -> bool:
-    """Check if an axe violation node is decorative punctuation, separator, or index prefix."""
-    if rule_id not in {"color-contrast", "link-name"}:
-        return False
-    from ..decision.quality_gate import is_decorative_punctuation_or_index
-
-    selector = _node_selector(node)
-    node_html = node.get("html", "")
-    if is_decorative_punctuation_or_index(html=node_html, selector=selector):
-        return True
-
-    # Also check relatedNodes (parent/ancestor card or container context)
-    checks = node.get("any", []) + node.get("all", []) + node.get("none", [])
-    for chk in checks:
-        for rel in chk.get("relatedNodes", []):
-            rel_html = rel.get("html", "")
-            rel_target = (rel.get("target") or [""])[0]
-            if rel_html and is_decorative_punctuation_or_index(html=rel_html, selector=rel_target):
-                return True
-    return False
-
-
 def run_axe(
     page: Any,
     conn: sqlite3.Connection,
@@ -132,6 +110,22 @@ def run_axe(
     results = page.evaluate(
         """async (tags) => {
             const result = await axe.run(document, {runOnly: {type: "tag", values: tags}});
+            for (const category of ['violations', 'incomplete', 'passes']) {
+                for (const rule of result[category]) {
+                    for (const node of rule.nodes || []) {
+                        const target = node.target || [];
+                        node.selector_match_count = null;
+                        node.selector_supported = target.length === 1 &&
+                            typeof target[0] === 'string';
+                        if (node.selector_supported) {
+                            try {
+                                node.selector_match_count =
+                                    document.querySelectorAll(target[0]).length;
+                            } catch (_) { node.selector_supported = false; }
+                        }
+                    }
+                }
+            }
             return {
                 violations: result.violations,
                 incomplete: result.incomplete,
@@ -154,10 +148,12 @@ def run_axe(
             criteria = _criteria(result)
             nodes = result.get("nodes", [])
             stored_result = dict(result)
+            stored_result['validation_scope'] = 'live_page'
             if result_state == "NEEDS_REVIEW":
                 stored_result["occurrence_count"] = len(nodes)
                 stored_result["occurrence_cap"] = incomplete_cap
                 stored_result["nodes"] = nodes[:incomplete_cap]
+                stored_result["omitted_occurrence_count"] = max(0, len(nodes) - incomplete_cap)
             detail = json.dumps(stored_result, sort_keys=True)
 
             for criterion in criteria or [None]:
@@ -208,11 +204,12 @@ def run_axe(
                     )
                     continue
 
-                for node in nodes[:incomplete_cap]:
-                    if _is_decorative_axe_node(node, result["id"]):
-                        continue
-
+                # A review display limit must never truncate confirmed violations.
+                # Axe already applies its rule-specific applicability/exemption logic.
+                for node in nodes:
                     selector = _node_selector(node)
+                    target_path = node.get('target', [])
+                    selector_supported = bool(selector) and node.get('selector_supported', True)
                     title = result.get("help", result["id"])
                     raw_impact = node.get("impact") or result.get("impact")
                     severity = map_engine_impact(raw_impact, engine="axe-core")
@@ -239,6 +236,10 @@ def run_axe(
                         or f"Violation of rule '{result['id']}' detected on element.",
                         **contrast_info,
                         **node_detail,
+                        'target_path': target_path,
+                        'selector_supported': selector_supported,
+                        'selector_match_count': node.get('selector_match_count'),
+                        'validation_scope': 'live_page',
                     }
 
                     node_check_id = repo.add_check_result(
@@ -276,6 +277,8 @@ def run_axe(
                             "selector": selector,
                             "html": node.get("html", ""),
                             "criterion": criterion,
+                            "target_path": target_path,
+                            "selector_supported": selector_supported,
                         }
                     )
     return persisted

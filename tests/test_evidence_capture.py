@@ -44,4 +44,9 @@ def test_hidden_flagged_elements_do_not_block_capture(tmp_path: Path) -> None:
         "SELECT evidence_type FROM evidence WHERE page_id = ? ORDER BY id",
         (page_id,),
     ).fetchall()
-    assert [row["evidence_type"] for row in evidence] == ["element_snippet"]
+    assert [row["evidence_type"] for row in evidence] == ['element_snippet', 'capture_attempt']
+    import json
+
+    capture = json.loads(conn.execute("SELECT content FROM evidence WHERE "
+                                      "evidence_type='capture_attempt'").fetchone()[0])
+    assert capture['status'] == 'SKIPPED' and capture['attempted'] is False

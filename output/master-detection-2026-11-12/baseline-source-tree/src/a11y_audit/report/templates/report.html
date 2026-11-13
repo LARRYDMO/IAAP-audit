@@ -1,0 +1,1522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>WCAG 2.2 AA Automated Pre-Audit Report</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --accent-light: #e0f2fe;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --bg-card: #f8fafc;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --info: #2563eb;
+      --purple: #7c3aed;
+    }
+    * { box-sizing: border-box; }
+    body {
+      color: var(--ink);
+      background: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+    }
+    h1, h2, h3, h4 { color: #0f172a; page-break-after: avoid; }
+    h1 { font-size: 22pt; margin-top: 10mm; line-height: 1.2; }
+    h2 {
+      font-size: 13pt;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 4px;
+      margin-top: 10mm;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    h3 { font-size: 11pt; margin-bottom: 4px; margin-top: 10px; }
+    h4 { font-size: 9.5pt; margin-bottom: 2px; color: var(--muted); }
+    p, li { max-width: 95ch; }
+    
+    .cover {
+      min-height: 220mm;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 15mm 8mm;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-size: 9pt;
+      margin-bottom: 6px;
+    }
+    .cover-meta {
+      margin: 20px 0;
+      padding: 14px;
+      background: var(--bg-card);
+      border-left: 4px solid var(--accent);
+      font-size: 9pt;
+    }
+    .notice {
+      background: var(--accent-light);
+      border-left: 5px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 4px 4px 0;
+      margin: 10px 0;
+      font-size: 9pt;
+    }
+    .notice-warning {
+      background: #fffbeb;
+      border-left-color: var(--warning);
+    }
+    
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      background: var(--bg-card);
+      text-align: center;
+    }
+    .metric strong {
+      display: block;
+      font-size: 18pt;
+      color: var(--accent-dark);
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .metric-sub {
+      font-size: 8pt;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      font-weight: 700;
+      display: block;
+    }
+    .metric-detail {
+      font-size: 7.5pt;
+      color: var(--muted);
+      display: block;
+      margin-top: 3px;
+    }
+    
+    /* Split Panel */
+    .split-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+      page-break-inside: avoid;
+    }
+    .split-box {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      background: #ffffff;
+    }
+    .split-box.automated { border-top: 4px solid var(--success); }
+    .split-box.human { border-top: 4px solid var(--warning); }
+    
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      font-size: 7.5pt;
+      font-weight: 700;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    .badge-critical { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+    .badge-high { background: #ffedd5; color: #9a3412; border: 1px solid #fb923c; }
+    .badge-medium { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .badge-low { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .badge-unknown { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    
+    .badge-p1 { background: #fee2e2; color: #991b1b; border: 1px solid #dc2626; font-weight: 800; }
+    .badge-p2 { background: #ffedd5; color: #c2410c; border: 1px solid #ea580c; }
+    .badge-p3 { background: #fef3c7; color: #b45309; border: 1px solid #d97706; }
+    .badge-p4 { background: #f1f5f9; color: #475569; border: 1px solid #94a3b8; }
+    
+    .badge-automated { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .badge-partial { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+    .badge-manual { background: #fef3c7; color: #854d0e; border: 1px solid #fde047; }
+    
+    .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+    .chart { border: 1px solid var(--border); border-radius: 6px; padding: 10px; background: var(--bg-card); }
+    .bar { background: var(--border-subtle); height: 8px; border-radius: 3px; margin: 3px 0 8px; overflow: hidden; }
+    .bar span { background: var(--accent); display: block; height: 100%; }
+    
+    /* Findings Cards */
+    .finding {
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--warning);
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      background: #ffffff;
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+    .finding-header, .condition-grid, .solution-box, .problem-box {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .finding.critical { border-left-color: var(--danger); }
+    .finding.high { border-left-color: #ea580c; }
+    .finding.medium { border-left-color: var(--warning); }
+    .finding.low { border-left-color: var(--info); }
+    .finding.unknown { border-left-color: var(--muted); }
+    .finding.review-finding {
+      border-left-color: #d97706; /* Amber */
+      background: #fffdf5;
+    }
+
+    /* Reference Baseline Register */
+    .ref-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .ref-stat-card {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      text-align: center;
+      background: var(--bg-card);
+    }
+    .ref-stat-card strong {
+      display: block;
+      font-size: 14pt;
+      font-weight: 800;
+    }
+    .ref-issue-card {
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin: 8px 0;
+      background: #ffffff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ref-issue-card.fixed { border-left-color: #16a34a; }
+    .ref-issue-card.partially-fixed { border-left-color: #d97706; }
+    .ref-issue-card.not-fixed { border-left-color: #dc2626; }
+    .ref-issue-card.not-verified { border-left-color: #64748b; }
+
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--border);
+      padding: 3px 6px;
+      font-size: 7.5pt;
+      line-height: 1.25;
+      vertical-align: top;
+    }
+    .occurrence-table th, .occurrence-table td {
+      border: 1px solid var(--border-subtle);
+      padding: 2px 4px;
+      font-size: 7pt;
+      text-align: left;
+    }
+    
+    .finding-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 4px;
+    }
+    .finding-title {
+      font-size: 11pt;
+      font-weight: 700;
+      margin: 2px 0;
+      color: #0f172a;
+    }
+    .meta { color: var(--muted); font-size: 8pt; margin: 2px 0 6px; }
+    .problem-box {
+      background: #fff5f5;
+      border: 1px solid #fed7d7;
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin: 6px 0;
+      font-size: 8.5pt;
+    }
+    .solution-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin: 6px 0;
+      font-size: 8.5pt;
+    }
+    .condition-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 6px 0;
+      font-size: 8.5pt;
+    }
+    .condition-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 6px 8px;
+    }
+    
+    .evidence { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .evidence img {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      max-width: 320px;
+      max-height: 180px;
+      object-fit: contain;
+      background: #fafafa;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 4px;
+      padding: 8px;
+      font-size: 8pt;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      margin: 4px 0;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 10px 0;
+      font-size: 8pt;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--accent-light);
+      color: var(--accent-dark);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 7.5pt;
+      letter-spacing: .03em;
+    }
+    tr:nth-child(even) td { background: var(--bg-card); }
+    
+    .inconclusive-box {
+      border: 1px solid #fcd34d;
+      background: #fffbeb;
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    
+    .page-break { break-before: auto; page-break-before: auto; margin-top: 18px; }
+    .section-break { break-before: page; page-break-before: always; }
+    article.finding { break-inside: auto; page-break-inside: auto; margin-bottom: 14px; }
+    .evidence { break-inside: avoid; page-break-inside: avoid; }
+    @media print {
+      button[data-review-id] { display: none; }
+      body { font-size: 9pt; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- PAGE 1: COVER & MANDATORY SCOPE DISCLOSURE -->
+  <section class="cover" aria-labelledby="report-title">
+    <p class="eyebrow">Automated Pre-Audit Findings &bull; Accessibility Evaluation Support</p>
+    <h1 id="report-title">WCAG 2.2 AA Automated Pre-Audit Report</h1>
+    <p style="font-size: 12pt; color: var(--muted); margin-top: 0;">Automated WCAG 2.2 Level A/AA Pre-Evaluation & Auditor Action Guide</p>
+    
+    <div class="cover-meta">
+      <p><strong>Scan Reference:</strong> Scan #{{ scan.id }} &bull; <strong>Date:</strong> {{ scan.created_at or "On Demand" }}</p>
+      <p><strong>Target URL(s):</strong> <code>{{ scan.urls }}</code></p>
+      <p><strong>Scope Evaluated:</strong> {{ crawl_scope_label }} &bull; Full inventory listed in Appendix</p>
+      <p><strong>Audit duration:</strong> {{ scan_metrics.runtime_display or "n/a" }} (report export measured separately in performance_profile.json)</p>
+      <p><strong>Accessibility Standard:</strong> WCAG 2.2 Level A & AA (55 Success Criteria Inventory)</p>
+      <p><strong>Evaluation Engines:</strong> {{ evaluation_engines or "axe-core 4.10.2 + WCAG Semantic Heuristics (Deterministic Suite • AI: disabled)" }}</p>
+      <p><strong>Automated outcome distribution (not an accessibility score):</strong>
+        {{ criterion_metrics.pass_headline }} / {{ criterion_metrics.fail_count }} FAIL / {{ criterion_metrics.review_count }} REVIEW / {{ automation_summary.outcome_na }} N/A / {{ automation_summary.outcome_not_tested }} NOT TESTED across 55 criteria.
+        <br><span style="font-size:7.5pt; color:var(--muted); font-style:italic;">PASS describes executed automated checks only. Where manual verification is required, criterion outcomes remain subject to auditor review.</span>
+      </p>
+      {% if ai_enabled %}
+      <p><strong>AI Evaluation &amp; Triage:</strong>
+        Resolution rate: <strong>{{ ai_metrics.resolution_rate_display }}</strong> ({{ ai_metrics.confirmed }} confirmed + {{ ai_metrics.false_positive }} false positive / {{ ai_metrics.total_heuristic }} heuristic findings) &bull;
+        AI calls: <strong>{{ ai_metrics.inference_attempts }}</strong> sent attempts (incl. {{ ai_metrics.retried_requests }} retries) &bull;
+        Cache lookups: <strong>{{ ai_metrics.cache_lookups }}</strong> &bull;
+        Cache hits: <strong>{{ ai_metrics.cache_hits }}</strong> &bull;
+        AI errors: <strong>{{ ai_metrics.failed_attempts }}</strong> failed sent attempts &bull;
+        Blocked before request: <strong>{{ ai_metrics.blocked_without_request }}</strong> &bull;
+        Image Pixels: <strong>{{ image_pixel_summary.pixels_captured }} captured / {{ image_pixel_summary.no_pixels_captured }} failed</strong> &bull;
+        Models: <strong>{{ ai_metrics.models_used }}</strong>
+      </p>
+      {% else %}
+      <p><strong>AI: disabled</strong></p>
+      {% endif %}
+      <p><strong>Browser Runtime:</strong> Playwright Chromium (Headless, viewport 1280&times;720)</p>
+      <p><strong>Standard Exclusions:</strong> WCAG 4.1.1 Parsing (obsolete per official W3C errata)</p>
+    </div>
+
+    <div class="notice">
+      <strong>Automated Pre-Audit Notice & Legal Boundary:</strong> This tool supports accessibility evaluation and <strong>does not certify IAAP or WCAG conformance</strong>. Automated software alone cannot evaluate all user contexts, assistive technologies, or nuanced human judgments. The metrics and findings below provide an automated pre-audit to prioritize engineering remediation and guide human auditor review.
+    </div>
+  </section>
+
+  <main>
+    <!-- PAGE 2: DECISION-ORIENTED OUTCOME METRICS -->
+    <h2 class="page-break">Executive summary</h2>
+    <p class="meta">Decision-oriented outcome metrics derived from stored evaluation outcomes:</p>
+    <div class="metrics">
+      <div class="metric">
+        <strong>{{ criterion_metrics.pass_count }} / {{ automation_summary.total_criteria }}</strong>
+        <span class="metric-sub">Criteria with automated PASS outcomes (median {{ criterion_metrics.median_pass_pages }} {{ 'page' if criterion_metrics.median_pass_pages == 1 else 'pages' }})</span>
+        <span class="metric-detail">{{ criterion_metrics.pass_headline }} &bull; {{ criterion_metrics.fail_count }} FAIL &bull; {{ criterion_metrics.review_count }} REVIEW</span>
+        <span class="metric-detail" style="font-size:7pt;">Element check outcomes: {{ metrics.pass_count }} PASS / {{ metrics.fail_count }} FAIL / {{ metrics.needs_review_count }} NEEDS REVIEW; not an overall WCAG score.</span>
+      </div>
+      <div class="metric">
+        <strong>{{ summary.finding_count }}</strong>
+        <span class="metric-sub">Unique Root-Cause Issues</span>
+        <span class="metric-detail">{{ summary.total_occurrences }} total occurrences across pages</span>
+      </div>
+      <div class="metric">
+        <strong>{{ summary.inconclusive_count }}</strong>
+        <span class="metric-sub">Grouped Review Tasks</span>
+        <span class="metric-detail">{{ metrics.needs_review_count }} check outcomes need review</span>
+      </div>
+      <div class="metric">
+        <strong>{{ automation_summary.executed_count }}/{{ automation_summary.total_criteria }}</strong>
+        <span class="metric-sub">Criteria Executed</span>
+        <span class="metric-detail">{{ automation_summary.executed_count }} executed &bull; {{ automation_summary.not_executed_count }} not executed</span>
+        <span class="metric-detail" style="font-size:7pt;">{{ automation_summary.outcome_pass }} PASS &bull; {{ automation_summary.outcome_fail }} FAIL &bull; {{ automation_summary.outcome_review }} REVIEW &bull; {{ automation_summary.outcome_na }} N/A</span>
+      </div>
+    </div>
+
+    <!-- Scope & Method Box -->
+    {% if scope_method_box %}
+    <div class="scope-method-box" style="margin: 14px 0; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 4px;">
+      <h3 style="margin-top: 0; margin-bottom: 6px; font-size: 10pt; color: #0f172a; text-transform: uppercase; letter-spacing: 0.03em;">Scope &amp; Method: Journey-Scoped Audit</h3>
+      <p style="font-size: 8.5pt; color: #334155; margin: 0 0 10px;">
+        <strong>Audit Journeys &amp; Coverage:</strong> Evaluated user journeys, pages, and documents representing key user workflows:
+      </p>
+
+      {% if scope_method_box.journeys %}
+      <div style="margin-bottom: 10px;">
+        <table style="width: 100%; font-size: 8pt; border-collapse: collapse; margin-bottom: 8px;">
+          <thead>
+            <tr style="background: #f1f5f9; text-align: left;">
+              <th style="padding: 4px 8px; border: 1px solid var(--border);">Journey Name</th>
+              <th style="padding: 4px 8px; border: 1px solid var(--border); width: 15%;">Priority</th>
+              <th style="padding: 4px 8px; border: 1px solid var(--border); width: 22%;">In-Scope Findings</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for j in scope_method_box.journeys %}
+            <tr>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);"><strong>{{ j.name }}</strong></td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">
+                <span class="badge badge-{{ 'critical' if j.priority == 'critical' else ('high' if j.priority == 'high' else 'neutral') }}">{{ j.priority|upper }}</span>
+              </td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">{{ j.finding_count }} finding(s)</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      <div style="font-size: 8pt; color: #475569; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+        <div><strong>Journey-matched pages:</strong> {{ scope_method_box.pages_covered_count }} scanned page(s) matching the scope profile</div>
+        <div><strong>Documents Covered:</strong> {{ scope_method_box.docs_covered_count }} document(s) in audited scope</div>
+        {% if scope_method_box.pages_not_covered_count > 0 %}
+        <div style="grid-column: 1 / -1;"><strong>Other scanned pages:</strong> {{ scope_method_box.pages_not_covered_count }} page(s) outside the journey profile</div>
+        {% endif %}
+      </div>
+
+      <p style="margin: 6px 0 0; font-size: 8pt; font-weight: 600; color: #b45309; background: #fffbeb; padding: 6px 10px; border-radius: 4px; border: 1px solid #fde68a;">
+        {{ scope_method_box.notice }}
+      </p>
+    </div>
+    {% endif %}
+
+    <!-- Findings Summary by Scope (In-Scope First, Out-of-Scope Separately) -->
+    {% if executive_summary_counts %}
+    <div style="margin: 14px 0;">
+      <h3 style="font-size: 9.5pt; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.03em;">Executive Findings Summary by Scope</h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div style="padding: 10px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 4px;">
+          <h4 style="margin: 0 0 4px; font-size: 9pt; color: #166534;">In-Scope Findings (Audited Journeys)</h4>
+          <div style="font-size: 16pt; font-weight: 700; color: #15803d;">{{ executive_summary_counts.in_scope.total }}</div>
+          <div style="font-size: 8pt; color: #166534; margin-top: 3px;">
+            <strong>Priority:</strong> P1: {{ executive_summary_counts.in_scope.p1 }} &bull; P2: {{ executive_summary_counts.in_scope.p2 }} &bull; P3: {{ executive_summary_counts.in_scope.p3 }} &bull; P4: {{ executive_summary_counts.in_scope.p4 }}
+          </div>
+          <div style="font-size: 7.5pt; color: #166534; margin-top: 2px;">
+            <strong>Severity:</strong> Critical: {{ executive_summary_counts.in_scope.critical }} &bull; High: {{ executive_summary_counts.in_scope.high }} &bull; Medium: {{ executive_summary_counts.in_scope.medium }} &bull; Low: {{ executive_summary_counts.in_scope.low }}
+          </div>
+        </div>
+
+        <div style="padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px;">
+          <h4 style="margin: 0 0 4px; font-size: 9pt; color: #475569;">Out-of-Scope Findings (Scanned / Appendix)</h4>
+          <div style="font-size: 16pt; font-weight: 700; color: #334155;">{{ executive_summary_counts.out_of_scope.total }}</div>
+          <div style="font-size: 8pt; color: #64748b; margin-top: 3px;">
+            <strong>Priority:</strong> P1: {{ executive_summary_counts.out_of_scope.p1 }} &bull; P2: {{ executive_summary_counts.out_of_scope.p2 }} &bull; P3: {{ executive_summary_counts.out_of_scope.p3 }} &bull; P4: {{ executive_summary_counts.out_of_scope.p4 }}
+          </div>
+          <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">
+            <strong>Severity:</strong> Critical: {{ executive_summary_counts.out_of_scope.critical }} &bull; High: {{ executive_summary_counts.out_of_scope.high }} &bull; Medium: {{ executive_summary_counts.out_of_scope.medium }} &bull; Low: {{ executive_summary_counts.out_of_scope.low }}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Confidence & Limitations Box -->
+    <div class="confidence-limitations-box" style="margin: 12px 0; padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px;">
+      <h3 style="margin-top: 0; margin-bottom: 6px; font-size: 9.5pt; color: #0f172a; text-transform: uppercase; letter-spacing: 0.03em;">Confidence &amp; Limitations</h3>
+      <div style="font-size: 8.5pt; color: #334155; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div><strong>URL inspection scope:</strong> {{ confidence_and_limitations.page_set_summary }}</div>
+        <div><strong>Pages with Opaque/Blank Render:</strong> {{ confidence_and_limitations.opaque_or_blank_count }} page(s)</div>
+        <div><strong>Criteria Not Tested:</strong> {{ confidence_and_limitations.criteria_not_tested_count }} criteria{% if confidence_and_limitations.criteria_not_tested_list %} ({{ confidence_and_limitations.criteria_not_tested_list|join(', ') }}){% endif %}</div>
+        <div><strong>AI Evaluation:</strong> {{ confidence_and_limitations.ai_status_display }}</div>
+        {% if confidence_and_limitations.tool_warnings %}
+        <div style="grid-column: 1 / -1; margin-top: 4px; padding: 6px 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 4px; font-size: 8pt; color: #92400e;">
+          <strong>Tool-Side Warnings:</strong>
+          <ul style="margin: 2px 0 0 16px; padding: 0;">
+            {% for tw in confidence_and_limitations.tool_warnings %}
+            <li>{{ tw }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if embedded_documents_uninspectable_note %}
+    <div style="margin: 10px 0; padding: 8px 12px; background: #fff8e1; border-left: 4px solid #f57f17; border-radius: 4px; font-size: 8pt; color: #5d4037;">
+      <strong>Sampling Coverage Notice:</strong> {{ embedded_documents_uninspectable_note }}
+    </div>
+    {% endif %}
+
+    {% if ai_enabled and scan_metrics.ai_request_profile.request_records %}
+    <p class="meta"><strong>Measured AI work:</strong>
+      {{ scan_metrics.ai_request_profile.cache_lookups }} cache lookups comprising
+      {{ scan_metrics.ai_request_profile.cache_misses }} cache misses ({{ scan_metrics.ai_request_profile.inference_attempts }} sent inference attempts with {{ scan_metrics.ai_request_profile.retried_requests }} retries) and
+      {{ scan_metrics.ai_request_profile.cache_hits }} cache hits;
+      {{ "%.1f"|format(scan_metrics.ai_request_profile.model_latency_seconds) }} seconds summed model latency across attempts
+      {% if scan_metrics.ai_request_profile.wall_clock_inference_seconds %}(wall-clock AI stage duration: {{ "%.1f"|format(scan_metrics.ai_request_profile.wall_clock_inference_seconds) }}s){% endif %};
+      {% if scan_metrics.ai_request_profile.model_latency_runtime_ratio is not none %}that is {{ "%.1f"|format(scan_metrics.ai_request_profile.model_latency_runtime_ratio * 100) }}% of stored wall runtime by ratio (individual attempt latencies sum across retries);{% endif %}
+      mean noncached request latency {{ "%.2f"|format(scan_metrics.ai_request_profile.average_latency_seconds) }}s
+      (min {{ "%.2f"|format(scan_metrics.ai_request_profile.minimum_latency_seconds) }}s, max {{ "%.2f"|format(scan_metrics.ai_request_profile.maximum_latency_seconds) }}s);
+      {{ scan_metrics.ai_request_profile.failed_attempts }} failed sent attempts;
+      {{ scan_metrics.ai_request_profile.blocked_without_request }} blocked before a request was sent.
+      {% if not scan_metrics.profile.page_durations %}Per-stage and per-page timings were not captured for this historical scan.{% endif %}
+    </p>
+    {% endif %}
+
+    <!-- AI Performance & Triage Summary Banner -->
+    {% if ai_enabled %}
+    <div class="ai-summary-bar" style="margin: 10px 0; padding: 8px 12px; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px; font-size: 8pt; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;">
+      <div><strong>AI Resolution Rate:</strong> {{ ai_metrics.resolution_rate_display }} ({{ ai_metrics.confirmed }} confirmed + {{ ai_metrics.false_positive }} false positive / {{ ai_metrics.total_heuristic }} heuristic findings)</div>
+      <div><strong>AI Calls:</strong> {{ ai_metrics.inference_attempts }} sent attempts &bull; <strong>Blocked before request:</strong> {{ ai_metrics.blocked_without_request }} &bull; <strong>Cache Hits:</strong> {{ ai_metrics.cache_hits }} &bull; <strong>Cache Hit Ratio:</strong> {{ ai_metrics.cache_hit_ratio_display or "0.0%" }} &bull; <strong>Suggestions:</strong> {{ ai_metrics.suggestions_generated if ai_metrics.suggestions_generated is not none else 'n/a' }} generated / {{ ai_metrics.suggestions_displayed if ai_metrics.suggestions_displayed is not none else 'n/a' }} displayed &bull; <strong>Review decisions recorded:</strong> {{ ai_metrics.review_items_resolved }} ({{ ai_metrics.suggestions_accepted }} accepted / {{ ai_metrics.suggestions_rejected }} rejected) &bull; <strong>Image Pixels:</strong> {{ image_pixel_summary.pixels_captured }} captured / {{ image_pixel_summary.no_pixels_captured }} failed &bull; <strong>Prompt:</strong> <code>{{ ai_metrics.prompt_version }}</code></div>
+    </div>
+    {% endif %}
+
+    {% if ai_enabled and ai_triage_summary and ai_triage_summary.total > 0 %}
+    <div class="ai-triage-delta" style="margin: 12px 0; padding: 10px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; font-size: 8.5pt; color: #166534;">
+      <strong>[AI TRIAGE]</strong> Heuristic findings: {{ ai_triage_summary.total }} |
+      Resolved as false positive: {{ ai_triage_summary.resolved_fp }} |
+      Confirmed: {{ ai_triage_summary.confirmed }} |
+      Escalated: {{ ai_triage_summary.escalated }} |
+      Open issues: {{ ai_triage_summary.open_before }} &rarr; {{ ai_triage_summary.open_after }}
+    </div>
+    {% endif %}
+    
+    <!-- Detailed Outcome Counts Breakdown -->
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin: 10px 0; font-size:8pt; background:var(--bg-card); padding:8px 12px; border-radius:4px; border:1px solid var(--border);">
+      <span><strong>Check Outcomes:</strong></span>
+      <span><span class="badge badge-automated">Automated PASS outcomes: {{ metrics.pass_count }}</span></span>
+      <span><span class="badge badge-critical">FAIL: {{ metrics.fail_count }}</span></span>
+      <span><span class="badge badge-manual">NEEDS REVIEW: {{ metrics.needs_review_count }}</span></span>
+      <span><span class="badge badge-unknown">NOT APPLICABLE: {{ metrics.not_applicable_count }}</span></span>
+      {% if metrics.error_count %}<span><span class="badge badge-critical">ERROR: {{ metrics.error_count }}</span></span>{% endif %}
+      {% if metrics.ai_error_count %}<span><span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">AI ERRORS: {{ metrics.ai_error_count }}</span></span>{% endif %}
+      {% if metrics.skipped_count %}<span><span class="badge badge-unknown">SKIPPED: {{ metrics.skipped_count }}</span></span>{% endif %}
+    </div>
+    <p class="meta" style="font-size:7.5pt; margin-top:-4px; margin-bottom:8px;">
+      <strong>Check Accounting Note:</strong> Executed denominator ({{ metrics.evaluated_check_denominator }}) = PASS ({{ metrics.pass_count }}) + FAIL ({{ metrics.fail_count }}) + NEEDS REVIEW ({{ metrics.needs_review_count }}). The {{ metrics.not_applicable_count }} NOT APPLICABLE checks evaluated features demonstrably absent on the sampled pages (such as captions for audio/video or missing form structures) and are recorded separately from the pass-rate denominator.
+    </p>
+
+    <!-- Crawl Coverage & Template Clusters -->
+    {% if crawl_coverage %}
+    <div class="crawl-coverage-card" style="margin: 10px 0; padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; font-size: 8pt;">
+      <div style="font-weight: 700; font-size: 8.5pt; margin-bottom: 4px;">Crawl Coverage &amp; Discovery</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 6px;">
+        <span><strong>Loaded for discovery / sampled for checks:</strong> {{ page_set.discovered_count }} / {{ page_set.sampled_count }} pages; URL candidate dispositions appear in the ledger below</span>
+        {% if crawl_coverage.skipped_template_count|int > 0 %}
+        <span><strong>Skipped (Template deduplication):</strong> {{ crawl_coverage.skipped_template_count }}</span>
+        {% endif %}
+        {% if crawl_coverage.blocked_count|int > 0 %}
+        <span><strong>Discovery failures or blocks:</strong> {{ crawl_coverage.blocked_count }}</span>
+        {% endif %}
+      </div>
+      {% if template_clusters %}
+      <div style="margin-top: 4px; font-size: 7.5pt; color: var(--muted);">
+        <strong>Template Clusters:</strong>
+        {% for cl in template_clusters %}
+          <code>{{ cl.path_pattern }}</code> ({{ cl.cluster_size }} pages share this template{% if cl.sampled_count %}, {{ cl.sampled_count }} sampled{% endif %}){% if not loop.last %} &bull; {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if crawl_coverage.blocked_urls_data %}
+      <details style="margin-top: 6px;">
+        <summary style="cursor: pointer; color: var(--accent);">View blocked URLs ({{ crawl_coverage.blocked_count }})</summary>
+        <ul style="margin: 4px 0 0 16px; font-size: 7.5pt;">
+          {% for b_url, reason in crawl_coverage.blocked_urls_data.items() %}
+          <li><code>{{ b_url }}</code> &mdash; {{ reason }}</li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <p>This report covers a <strong>{{ pages|length }}-page sample audit</strong> ({{ crawl_scope_label }}). A targeted sample of <strong>{{ pages|length }}</strong> page(s) was crawled and evaluated against the <strong>55 WCAG 2.2 Level A & AA</strong> criteria. Findings reflect only this evaluated sample, not a site-wide assessment.</p>
+
+    <!-- Priority and Severity Charts -->
+    <div class="chart-grid">
+      <section class="chart" aria-labelledby="priority-title">
+        <h3 id="priority-title">Issues by Remediation Priority</h3>
+        {% for label, count in summary.priority %}
+        <div style="display:flex; justify-content:space-between; font-size:8.5pt; margin-top:3px;">
+          <span><strong>{{ label }}</strong></span><span>{{ count }} issue(s)</span>
+        </div>
+        <div class="bar" role="img" aria-label="{{ label }}: {{ count }}">
+          <span style="width: {{ (count / summary.finding_count * 100) if summary.finding_count else 0 }}%"></span>
+        </div>
+        {% else %}<p class="meta">No issues recorded.</p>{% endfor %}
+      </section>
+      
+      <section class="chart" aria-labelledby="severity-title">
+        <h3 id="severity-title">Issues by Barrier Severity</h3>
+        {% for label, count in summary.severity %}
+        <div style="display:flex; justify-content:space-between; font-size:8.5pt; margin-top:3px;">
+          <span><strong>{{ label }}</strong></span><span>{{ count }} issue(s)</span>
+        </div>
+        <div class="bar" role="img" aria-label="{{ label }}: {{ count }}">
+          <span style="width: {{ (count / summary.finding_count * 100) if summary.finding_count else 0 }}%"></span>
+        </div>
+        {% else %}<p class="meta">No issues recorded.</p>{% endfor %}
+      </section>
+    </div>
+
+    <!-- Automated Coverage & Scope Limitations -->
+    <h2>Automated coverage disclosure</h2>
+    <div class="notice notice-warning">
+      <strong>Coverage Limitations:</strong> An automated check execution does not constitute full criterion conformance. Out of 55 Level A/AA criteria:
+      <strong>{{ automation_summary.capability_automated }}</strong> are fully automated,
+      <strong>{{ automation_summary.capability_partial }}</strong> have partial automated heuristics requiring human review, and
+      <strong>{{ automation_summary.capability_manual }}</strong> require complete human manual evaluation.
+      On this evaluated sample, <strong>{{ automation_summary.executed_count }}</strong> criteria had automated checks executed, while <strong>{{ automation_summary.not_executed_count }}</strong> were not executed on the sampled pages.
+      Semantic heuristics (alternative text quality, link purpose, error suggestions, images of text, headings/labels, label-in-name, page language, and use of color) use programmatic signals only and do not prove complete WCAG conformance.
+      INCONCLUSIVE items are listed separately and require human review.
+    </div>
+
+    {% if reference_audit %}
+    <!-- CONSOLIDATED ISSUE REGISTER AND VERIFICATION OBSERVATIONS (BASELINE AUDIT) -->
+    <h2 class="page-break">Consolidated Issue Register and Verification Observations</h2>
+    <p class="meta">
+      Human auditor baseline evaluation and verification observations (<strong>{{ reference_audit.target_name }}</strong> &bull; Testing Environment: <strong>{{ reference_audit.testing_environment }}</strong>).
+      This register documents the {{ reference_audit.summary.total }} baseline accessibility issues recorded during manual evaluation and their retest verification status.
+    </p>
+
+    <!-- Executive Summary of Benchmark Audit -->
+    {% if reference_audit.executive_summary %}
+    <div style="background: var(--bg-card); border-left: 4px solid var(--accent); padding: 8px 12px; margin: 8px 0; font-size: 8pt; border-radius: 0 4px 4px 0;">
+      <strong>1. Benchmark Executive Summary:</strong> {{ reference_audit.executive_summary }}
+    </div>
+    {% endif %}
+
+    <!-- Summary of Verification Observations -->
+    <div class="ref-summary-grid">
+      <div class="ref-stat-card" style="border-top: 3px solid #16a34a;">
+        <strong style="color: #16a34a;">{{ reference_audit.summary.fixed }}</strong>
+        <span class="meta" style="font-weight: 600;">Fixed</span>
+      </div>
+      <div class="ref-stat-card" style="border-top: 3px solid #d97706;">
+        <strong style="color: #d97706;">{{ reference_audit.summary.partially_fixed }}</strong>
+        <span class="meta" style="font-weight: 600;">Partially Fixed</span>
+      </div>
+      <div class="ref-stat-card" style="border-top: 3px solid #dc2626;">
+        <strong style="color: #dc2626;">{{ reference_audit.summary.not_fixed }}</strong>
+        <span class="meta" style="font-weight: 600;">Not Fixed</span>
+      </div>
+      <div class="ref-stat-card" style="border-top: 3px solid #64748b;">
+        <strong style="color: #64748b;">{{ reference_audit.summary.not_verified }}</strong>
+        <span class="meta" style="font-weight: 600;">Not Verified</span>
+      </div>
+      <div class="ref-stat-card" style="border-top: 3px solid var(--accent);">
+        <strong style="color: var(--accent-dark);">{{ reference_audit.summary.total }}</strong>
+        <span class="meta" style="font-weight: 600;">Total Recorded</span>
+      </div>
+    </div>
+
+    <!-- Audit Scope & Environment -->
+    {% if reference_audit.audit_scope_and_environment %}
+    <p class="meta" style="font-size: 8pt; margin: 4px 0 10px;">
+      <strong>3. Audit Scope and Environment:</strong> {{ reference_audit.audit_scope_and_environment }}
+    </p>
+    {% endif %}
+
+    <!-- Key Outstanding Observations -->
+    {% if reference_audit.key_outstanding_observations %}
+    <h3 style="margin-top: 12px; margin-bottom: 4px;">4. Key Outstanding Verification Observations</h3>
+    <p class="meta">The following issues require continued attention based on human retesting:</p>
+    <div style="display: flex; flex-direction: column; gap: 8px; margin: 8px 0 14px;">
+      {% for obs in reference_audit.key_outstanding_observations %}
+      <div style="background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid {% if obs.status == 'Not Fixed' %}#dc2626{% elif obs.status == 'Partially Fixed' %}#d97706{% else %}#64748b{% endif %}; border-radius: 4px; padding: 8px 10px; font-size: 8pt; break-inside: avoid; page-break-inside: avoid;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 3px;">
+          <div>
+            <strong>Issue {{ obs.issue_number }}: {{ obs.title }}</strong>
+            <span class="badge badge-partial" style="font-size: 7pt; margin-left: 4px;">SC {{ obs.wcag_criterion }}</span>
+          </div>
+          <span class="badge" style="background: {% if obs.status == 'Not Fixed' %}#fee2e2; color: #991b1b; border: 1px solid #dc2626;{% elif obs.status == 'Partially Fixed' %}#fef3c7; color: #92400e; border: 1px solid #d97706;{% else %}#f1f5f9; color: #475569; border: 1px solid #94a3b8;{% endif %} font-size: 7.5pt; font-weight: 700;">{{ obs.status }}</span>
+        </div>
+        <div style="color: var(--ink); line-height: 1.35; margin-top: 2px;">{{ obs.summary }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Detailed Issue Register -->
+    <h3 style="margin-top: 14px; margin-bottom: 4px;">5. Detailed Baseline Issue Register ({{ reference_audit.summary.total }} Issues)</h3>
+    <p class="meta">Complete register of baseline issues evaluated in the human audit with verification findings:</p>
+    {% for issue in reference_audit.issues %}
+    <article class="ref-issue-card {% if issue.status == 'Fixed' %}fixed{% elif issue.status == 'Partially Fixed' %}partially-fixed{% elif issue.status == 'Not Fixed' %}not-fixed{% else %}not-verified{% endif %}" style="margin: 8px 0; padding: 8px 10px; border-radius: 4px; font-size: 8pt;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px;">
+        <div>
+          <span class="badge badge-unknown" style="font-weight: 700;">Issue {{ issue.issue_number }}</span>
+          <span class="badge badge-partial">WCAG SC {{ issue.wcag_criterion }}{% if issue.level %} (Level {{ issue.level }}){% endif %}</span>
+          <span class="badge" style="background: {% if issue.status == 'Fixed' %}#dcfce7; color: #166534; border: 1px solid #86efac;{% elif issue.status == 'Partially Fixed' %}#fef3c7; color: #92400e; border: 1px solid #d97706;{% elif issue.status == 'Not Fixed' %}#fee2e2; color: #991b1b; border: 1px solid #dc2626;{% else %}#f1f5f9; color: #475569; border: 1px solid #94a3b8;{% endif %} font-weight: 700;">{{ issue.status }}</span>
+        </div>
+        <span class="meta" style="font-size: 7.5pt;">Criterion: <strong>{{ issue.wcag_title or "Accessible Requirement" }}</strong></span>
+      </div>
+
+      <h4 style="font-size: 9.5pt; font-weight: 700; color: #0f172a; margin: 2px 0;">{{ issue.title }}</h4>
+      <div class="meta" style="font-size: 7.5pt; margin-bottom: 4px;">
+        <strong>Page URL:</strong> <code>{{ issue.url or issue.page_url }}</code> &bull; <strong>Testing Environment:</strong> {{ issue.testing_environment or reference_audit.testing_environment }} &bull; <strong>Users Affected:</strong> {{ issue.user_group or issue.users_affected }}
+      </div>
+
+      <div style="margin: 4px 0;">
+        <strong>Issue description:</strong> {{ issue.description }}
+      </div>
+
+      <div style="margin: 4px 0; color: #1e3a8a;">
+        <strong>Recommendation:</strong> {{ issue.recommendation }}
+      </div>
+
+      {% if issue.notes %}
+      <div class="meta" style="font-size: 7.5pt; margin: 2px 0;">
+        <strong>Notes:</strong> {{ issue.notes }}
+      </div>
+      {% endif %}
+
+      {% if issue.screenshot_evidence %}
+      <div class="meta" style="font-size: 7.5pt; margin: 2px 0;">
+        <strong>Screenshot evidence:</strong> <code>{{ issue.screenshot_evidence }}</code>
+      </div>
+      {% endif %}
+
+      {% if issue.current_code %}
+      <div style="margin: 4px 0;">
+        <span class="meta" style="font-weight: 600;">Current code on the page:</span>
+        <pre style="background: #f8fafc; border: 1px solid var(--border-subtle); padding: 4px 8px; border-radius: 3px; font-size: 7.5pt; overflow-x: auto; margin: 2px 0;"><code>{{ issue.current_code }}</code></pre>
+      </div>
+      {% endif %}
+
+      <div style="background: {% if issue.status == 'Fixed' %}#f0fdf4{% elif issue.status == 'Partially Fixed' %}#fffbeb{% elif issue.status == 'Not Fixed' %}#fef2f2{% else %}#f8fafc{% endif %}; border: 1px solid {% if issue.status == 'Fixed' %}#bbf7d0{% elif issue.status == 'Partially Fixed' %}#fde68a{% elif issue.status == 'Not Fixed' %}#fecaca{% else %}#e2e8f0{% endif %}; border-radius: 4px; padding: 6px 8px; margin-top: 6px;">
+        <strong style="color: {% if issue.status == 'Fixed' %}#166534{% elif issue.status == 'Partially Fixed' %}#92400e{% elif issue.status == 'Not Fixed' %}#991b1b{% else %}#334155{% endif %};">Observation:</strong>
+        <span style="font-size: 7.5pt;">{{ issue.verification_observation or issue.observation }}</span>
+      </div>
+
+      {% if issue.other_instances %}
+      <div class="meta" style="font-size: 7.5pt; margin-top: 4px;">
+        <strong>Other instances on the site:</strong> {{ issue.other_instances }}
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+
+    <!-- Reporting Notes -->
+    {% if reference_audit.reporting_notes %}
+    <div class="notice" style="margin-top: 12px; font-size: 8pt;">
+      <strong>6. Reporting Notes:</strong> {{ reference_audit.reporting_notes }}
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <!-- PAGE 3: COVERAGE MATRIX SUMMARY & DEDUPLICATED MANUAL REVIEW QUEUE -->
+    <h2 class="page-break">WCAG Coverage &amp; Manual Review Queue</h2>
+    <p>The queue below consolidates all items requiring human auditor verification, sorted by risk, detailing why automated software could not reach a definitive verdict:</p>
+    {% if manual_queue_counts %}
+    <p class="meta" style="font-size: 8pt; color: var(--muted); margin: 2px 0 6px;">
+      <strong>Review status:</strong> {{ manual_queue_counts.pending }} pending &bull; {{ manual_queue_counts.resolved }} resolved
+    </p>
+    {% endif %}
+    {% if image_pixel_summary and image_pixel_summary.total > 0 %}
+    <p class="meta" style="font-size: 8pt; color: var(--muted); margin: 2px 0 6px;">
+      <strong>Image Assessment Status:</strong> {{ image_pixel_summary.total }} image item(s) inventoried ({{ image_pixel_summary.pixels_captured }} captured, {{ image_pixel_summary.no_pixels_captured }} failed or timed out, {{ image_pixel_summary.not_attempted or 0 }} not attempted).
+      {% if image_pixel_summary.status_counts %}
+      {% for state, count in image_pixel_summary.status_counts.items() %} {{ state }}: {{ count }}{% if not loop.last %};{% endif %}{% endfor %}.
+      {% endif %}
+      {{ image_pixel_summary.limitations or '' }}
+    </p>
+    {% endif %}
+    {% if manual_review_queue %}
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 10%;">Risk</th>
+          <th style="width: 20%;">Criterion &amp; Rule</th>
+          <th style="width: 16%;">Scope / Selector</th>
+          <th style="width: 30%;">Why Tool Could Not Decide</th>
+          <th style="width: 24%;">Auditor Verification Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in manual_review_queue %}
+        <tr>
+          <td><span class="badge badge-{{ 'critical' if item.risk == 'HIGH' else ('warning' if item.risk == 'MEDIUM' else 'neutral') }}">{{ item.risk }}</span></td>
+          <td><strong>{{ item.criterion }}</strong><br><span class="meta">{{ item.title }}</span></td>
+          <td>
+            <span style="font-weight:600;">{{ item.scope }}</span>{% if item.selector %}<br><code>{{ item.selector }}</code>{% endif %}
+            {% if item.pixels_captured is defined and item.pixels_captured is not none %}
+              <br><span style="font-size:7.5pt; font-weight:600; color: {{ '#15803d' if item.pixels_captured else '#b91c1c' }};">
+                Pixels: {{ 'Captured (' ~ (item.capture_method or 'element') ~ ')' if item.pixels_captured else 'Not Captured' }}
+              </span>
+            {% endif %}
+          </td>
+          <td>
+            {{ item.reason_undecided }}
+            {% if item.confidence_display %}
+              <div style="font-size:7.5pt; margin-top:2px; color:var(--muted);">
+                <strong>Confidence:</strong> {{ item.confidence_display }}
+              </div>
+            {% endif %}
+            {% if item.ai_classification %}
+              <div style="font-size:7.5pt; margin-top:2px; color:var(--muted);">
+                <strong>AI-suggested: {{ item.ai_classification }}</strong>
+                {% if item.support_level %} ({{ item.support_level }} support){% endif %}
+                {% if item.ai_reason %} &bull; {{ item.ai_reason }}{% endif %}
+                {% if item.suggested_alt %}<br>Suggested text alternative: {{ item.suggested_alt }}{% endif %}
+                <br><button type="button" data-review-id="{{ item.review_id }}">Accept</button>
+                <button type="button" data-review-id="{{ item.review_id }}">Reject</button>
+              </div>
+            {% endif %}
+            {% if item.human_decision %}
+              <div style="font-size:7.5pt; margin-top:2px;">
+                <span class="badge badge-automated">Auditor {{ item.human_decision }}</span>{% if item.human_reviewer %} by {{ item.human_reviewer }}{% endif %}{% if item.human_notes %} ({{ item.human_notes }}){% endif %}
+              </div>
+            {% endif %}
+          </td>
+          <td>{{ item.action }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="font-size: 8.5pt; color: var(--muted);">No items requiring manual review were identified by the automated check suite.</p>
+    {% endif %}
+
+    <!-- FINDING CARD MACRO -->
+    {% macro render_finding_card(finding) %}
+    {% set is_review_finding = (finding.status in ['NEEDS_REVIEW', 'REVIEW'] or finding.result in ['NEEDS_REVIEW', 'REVIEW']) %}
+    <article class="finding {% if is_review_finding %}review-finding{% else %}{{ (finding.severity or 'unknown')|lower }}{% endif %}" aria-labelledby="finding-{{ finding.id }}">
+      <div class="finding-header">
+        <div>
+          <span class="badge badge-{{ (finding.priority or 'p4')|lower }}">{{ finding.priority or 'P4' }}</span>
+          <span class="badge badge-{{ (finding.severity or 'low')|lower }}">{{ finding.severity or 'LOW' }}</span>
+          <span class="badge badge-partial">SC {{ finding.wcag_criterion or "N/A" }}</span>
+          {% if is_review_finding %}
+          <span class="badge" style="background:#fef3c7; color:#92400e; border:1px solid #d97706; font-weight:700;">NEEDS REVIEW</span>
+          {% else %}
+          <span class="badge badge-unknown">{{ finding.finding_status or "OPEN" }}</span>
+          {% endif %}
+          {% if finding.journeys and finding.journeys != ['unscoped'] %}
+          <span class="badge" style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; font-size:7pt;">Journey: {{ finding.journeys|join(', ') }}</span>
+          {% elif not finding.in_scope %}
+          <span class="badge badge-unknown" style="font-size:7pt;">Out-of-Scope (Appendix)</span>
+          {% endif %}
+          {% if finding.verification_status == 'PASSED' %}
+          <span class="badge" style="background:#15803d; color:#fff;">VERIFIED</span>
+          {% elif finding.verification_status == 'FAILED' %}
+          <span class="badge" style="background:#b91c1c; color:#fff;">FAILED</span>
+          {% elif finding.verification_status == 'MANUAL_REVIEW_REQUIRED' %}
+          <span class="badge" style="background:#6b7280; color:#fff;">MANUAL REVIEW REQUIRED</span>
+          {% elif finding.remediation_status == 'IMPLEMENTED' %}
+          <span class="badge" style="background:#0284c7; color:#fff;">Fix Applied</span>
+          {% elif finding.remediation_status == 'SUGGESTED' %}
+          <span class="badge" style="background:#0284c7; color:#fff;">Suggested Fix</span>
+          {% else %}
+          <span class="badge badge-manual">Detected</span>
+          {% endif %}
+          {% if finding.pixels_captured is defined and finding.pixels_captured is not none %}
+          <span class="badge" style="background: {{ '#dcfce7; color:#166534; border:1px solid #16a34a' if finding.pixels_captured else '#fee2e2; color:#991b1b; border:1px solid #dc2626' }};">
+            Pixels: {{ 'Captured (' ~ (finding.capture_method or 'element') ~ ')' if finding.pixels_captured else 'Not Captured' }}
+          </span>
+          {% endif %}
+        </div>
+        <span class="meta">
+          <strong>{{ finding.public_id or finding.id }}</strong> &bull;
+          Occurrences: <strong>{{ finding.occurrence_count or 1 }}</strong>
+          {% if finding.rule_id and finding.rule_id.startswith('pdf-') %}
+          &bull; <span class="badge badge-medium" style="font-size:7pt;">{% if finding.scope_known %}affects {{ finding.document_count or 0 }} documents, {{ finding.host_reference_count or 0 }} host references{% else %}Document scope provenance requires review{% endif %}</span>
+          {% elif finding.affected_urls_list and finding.affected_urls_list|length > 1 %}
+          &bull; <span class="badge badge-medium" style="font-size:7pt;">affects {{ finding.affected_urls_list|length }} URLs</span>
+          {% endif %}
+        </span>
+      </div>
+
+      <h3 id="finding-{{ finding.id }}" class="finding-title">{{ finding.title }}</h3>
+      {% if finding.rule_id and finding.rule_id.startswith('pdf-') %}
+      <p class="meta" style="font-size:7.5pt; color:var(--muted); margin:2px 0 6px;">
+        <strong>Template Scope:</strong> {% if finding.scope_known %}{{ finding.document_count or 0 }} documents, {{ finding.host_reference_count or 0 }} host references{% else %}Document scope provenance requires review{% endif %}
+      </p>
+      {% elif finding.affected_urls_list and finding.affected_urls_list|length > 1 %}
+      <p class="meta" style="font-size:7.5pt; color:var(--muted); margin:2px 0 6px;">
+        <strong>Template Scope:</strong> affects {{ finding.affected_urls_list|length }} URLs
+      </p>
+      {% endif %}
+      {% if finding.rule_id == 'focus-visible' and finding.tested_page_count is defined %}
+      <p class="meta">
+        <strong>Keyboard focus verification:</strong>
+        {{ finding.tested_page_count }} page(s), {{ finding.tested_element_count }} unique
+        page element(s) tested; {{ finding.focus_occurrence_count }} failing occurrence(s).
+      </p>
+      {% if finding.focus_occurrences %}
+      <details>
+        <summary>Tested focus failure locations</summary>
+        <ul>
+          {% for occurrence in finding.focus_occurrences %}
+          <li><code>{{ occurrence.page_url }}</code> — <code>{{ occurrence.locator }}</code></li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
+      {% endif %}
+      {% if finding.severity_rationale %}
+      <p class="meta" style="font-size:7.5pt; color:var(--muted); margin:2px 0 6px;">
+        <strong>Severity Determination:</strong> {{ finding.severity_rationale }}
+      </p>
+      {% endif %}
+      <p class="meta">
+        <strong>Source:</strong> <code>{{ finding.source or finding.rule_engine or 'axe' }}</code> &bull;
+        {% if ai_enabled and (finding.source == 'ai-suggested' or finding.model_name) %}
+        <strong>Model:</strong> {{ finding.model_name or 'n/a' }} &bull;
+        <strong>Prompt:</strong> {{ finding.prompt_version or 'v1' }} &bull;
+        <strong>Confidence:</strong> {{ finding.confidence or 'n/a' }}
+        {% else %}
+        <strong>Confidence:</strong> n/a (deterministic)
+        {% endif %}
+      </p>
+      <p class="meta">
+        <strong>Rule:</strong> <code>{{ finding.rule_id }}</code> ({{ finding.rule_engine or 'deterministic' }}) &bull;
+        <strong>Selector:</strong> <code>{{ finding.selector or "document" }}</code>
+      </p>
+      {% if finding.related_checks and finding.related_checks|length > 1 %}
+      <div class="meta">
+        <strong>Related checks for this root cause:</strong>
+        <ul>
+          {% for check in finding.related_checks %}
+          <li>
+            <code>{{ check.rule_id }}</code> ({{ check.source or 'unknown source' }})
+            — <code>{{ check.page_url or 'page URL unavailable' }}</code>
+            — <code>{{ check.selector or 'locator unavailable' }}</code>
+            {% if check.criterion %}(WCAG {{ check.criterion }}){% endif %}
+            — {{ check.evidence|length }} evidence item(s)
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if finding.rubric_factors %}
+      <div style="font-size: 8pt; color: #334155; margin: 4px 0 6px 0; background: #f8fafc; padding: 4px 8px; border-radius: 4px; border: 1px solid #cbd5e1;">
+        <strong>Severity Rubric Factors:</strong>
+        Blocks Task: <code>{{ finding.rubric_factors.blocks_task }}</code> &bull;
+        Affects: <code>{{ finding.rubric_factors.affects_assistive_tech }}</code> &bull;
+        Critical Flow: <code>{{ finding.rubric_factors.on_critical_flow }}</code> &bull;
+        Rubric Score: <code>{{ finding.rubric_factors.score }} &rarr; {{ finding.priority }}</code>
+      </div>
+      {% endif %}
+
+      {% if finding.occurrences and finding.occurrences|length > 1 %}
+      <div style="margin: 6px 0; font-size: 7.5pt; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 4px; padding: 6px 8px;">
+        <p class="meta" style="color: var(--accent-dark); margin: 0 0 4px 0;">
+          <strong>Shared Defect Across {{ finding.affected_urls_list|length }} Pages ({{ finding.occurrences|length }} total occurrences):</strong>
+        </p>
+        <table class="occurrence-table" style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="background: #e2e8f0;">
+              <th style="width: 50%;">Page URL</th>
+              <th style="width: 32%;">Element Selector</th>
+              <th style="width: 18%;">Finding ID</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for occ in finding.occurrences[:6] %}
+            <tr>
+              <td><code>{{ occ.page_url }}</code></td>
+              <td><code>{{ occ.selector }}</code></td>
+              <td><code>{{ occ.public_id }}</code></td>
+            </tr>
+            {% endfor %}
+            {% if finding.occurrences|length > 6 %}
+            <tr>
+              <td colspan="3" style="color: var(--muted); font-style: italic; font-size: 7pt; padding: 3px 4px;">
+                ... and {{ finding.occurrences|length - 6 }} more occurrence(s) across sampled pages preserved in companion findings_appendix.json.
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+      {% elif finding.affected_urls_list and finding.affected_urls_list|length > 1 %}
+      <p class="meta" style="color: var(--accent-dark);">
+        <strong>Shared Component Across Pages ({{ finding.affected_urls_list|length }} pages):</strong>
+        {% for u in finding.affected_urls_list[:3] %}<code>{{ u }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+        {% if finding.affected_urls_list|length > 3 %}... and {{ finding.affected_urls_list|length - 3 }} more{% endif %}
+      </p>
+      {% elif finding.url %}
+      <p class="meta"><strong>URL:</strong> {{ finding.url }}</p>
+      {% endif %}
+      
+      <div class="problem-box">
+        {% if is_review_finding %}<strong>Review Item:</strong>{% else %}<strong>Barrier Description:</strong>{% endif %} {{ finding.description or finding.title }}
+        {% if finding.quality_warning %}<br><strong>Evidence review:</strong> {{ finding.quality_warning }}{% endif %}
+      </div>
+
+      {% if finding.duplicate_title_proposals %}
+      <div style="margin: 8px 0; background: #ffffff; border: 1px solid var(--border); border-radius: 4px; padding: 8px;">
+        <strong style="color: var(--navy); font-size: 8.5pt;">Proposed Unique Page Titles:</strong>
+        <table class="data-table" style="width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 8pt;">
+          <thead>
+            <tr style="background: var(--bg-alt); text-align: left;">
+              <th style="padding: 5px 8px; border: 1px solid var(--border); width: 35%;">Page URL</th>
+              <th style="padding: 5px 8px; border: 1px solid var(--border); width: 30%;">Current Title</th>
+              <th style="padding: 5px 8px; border: 1px solid var(--border); width: 35%;">Proposed Title</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for prop in finding.duplicate_title_proposals %}
+            <tr>
+              <td style="padding: 4px 8px; border: 1px solid var(--border); word-break: break-all;"><code>{{ prop.url }}</code></td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">{{ prop.current_title }}</td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border); color: var(--accent-dark);"><strong>{{ prop.proposed_title }}</strong></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      {% if finding.expected_condition or finding.observed_condition %}
+      <div class="condition-grid">
+        <div class="condition-box">
+          <strong>Expected:</strong> {{ finding.expected_condition }}
+        </div>
+        <div class="condition-box">
+          <strong>Observed:</strong> {{ finding.observed_condition }}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if finding.reproduction_steps %}
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:8px 10px; border-radius:4px; margin:6px 0; font-size:8.5pt;">
+        <strong>Reproduction Instructions:</strong>
+        <div style="white-space: pre-line; margin-top: 3px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 8pt; color: #1e293b;">{{ finding.reproduction_steps }}</div>
+      </div>
+      {% endif %}
+      
+      <div class="solution-box">
+        <strong>Recommended Fix:</strong> {{ finding.recommendation or "Review the captured element evidence and apply accessible markup or styling to satisfy WCAG criteria." }}
+      </div>
+
+      {% if finding.before_code or finding.after_code %}
+      <h4>Remediation Snippet (Suggested)</h4>
+      {% if finding.before_code %}
+        <p class="meta" style="margin-bottom:2px;">Observed HTML:</p>
+        <pre><code>{{ finding.before_code }}</code></pre>
+      {% endif %}
+      {% if finding.after_code %}
+        <p class="meta" style="margin-bottom:2px;">Suggested Accessible Implementation:</p>
+        <pre><code>{{ finding.after_code }}</code></pre>
+      {% endif %}
+      {% endif %}
+
+      {% if finding.remediation_verification %}
+      <div style="font-size: 8pt; margin: 4px 0;">
+        <strong>Finding:</strong> {{ finding.finding_status }} &bull;
+        <strong>Remediation:</strong> {{ finding.remediation_status }} &bull;
+        <strong>Verification:</strong> {{ finding.verification_status }}.
+        {% if finding.preview_verification %}
+        <br><strong>Temporary browser preview:</strong> {{ finding.preview_verification.status or 'NOT_TESTED' }}.
+        Preview results do not verify a change to the website source.
+        {% endif %}
+        {{ finding.remediation_verification }}
+      </div>
+      {% endif %}
+
+      {% if finding.capture_qualifications %}
+      <div class="capture-qualification" role="note" style="margin:8px 0; padding:8px 10px; border:1px solid #f59e0b; border-radius:4px; background:#fffbeb;">
+        <strong>Evidence capture qualification:</strong>
+        {% for qualification in finding.capture_qualifications %}
+        <p style="margin:3px 0;">{{ qualification.reason }}
+          {% if qualification.blocked_samples is defined and qualification.samples %}
+          ({{ qualification.blocked_samples }}/{{ qualification.samples }} sampled hit-test points blocked.)
+          {% endif %}
+          {% if qualification.limitation %}<span class="meta">{{ qualification.limitation }}</span>{% endif %}
+        </p>
+        {% endfor %}
+        <p class="meta" style="margin:3px 0;">DOM evidence and check measurements remain recorded. A temporary browser preview does not establish unobstructed target pixels on the website.</p>
+      </div>
+      {% endif %}
+      {% if finding.evidence %}
+      <h4>Representative Evidence</h4>
+      <div class="evidence">
+        {% set text_ev_count = namespace(value=0) %}
+        {% for item in finding.evidence[:3] %}
+          {% if item.data_uri or (item.content and item.content.startswith("data:image")) %}
+          <div style="margin-bottom: 4px;">
+            <img src="{{ item.data_uri or item.content }}" alt="Evidence screenshot for {{ finding.public_id or finding.id }}" style="border: 1px solid var(--border); border-radius: 4px; max-width: 260px; max-height: 140px; object-fit: contain; display: block; background: #f8fafc;">
+          </div>
+          {% elif item.file_path and item.evidence_type in ['screenshot', 'element_screenshot', 'viewport_screenshot'] %}
+          <div style="margin-bottom: 4px;">
+            <img src="{{ item.file_path }}" alt="Evidence screenshot for {{ finding.public_id or finding.id }}" style="border: 1px solid var(--border); border-radius: 4px; max-width: 260px; max-height: 140px; object-fit: contain; display: block; background: #f8fafc;">
+          </div>
+          {% elif item.table_data %}
+          <div style="background:var(--bg-card); border:1px solid var(--border); padding:6px 10px; border-radius:4px; font-size:7.5pt; width:100%; margin-bottom: 4px;">
+            <strong style="display:block; margin-bottom:4px; color:var(--text-main);">Rule Check Detail</strong>
+            <table style="width:100%; border-collapse:collapse; font-size:7.5pt;">
+              <tbody>
+                {% for k, v in item.table_data.items() %}
+                <tr style="border-bottom: 1px solid var(--border-subtle, #f1f5f9);">
+                  <td style="font-weight:600; width:28%; padding:2px 4px; color:var(--muted); vertical-align:top;">{{ k }}</td>
+                  <td style="padding:2px 4px; vertical-align:top;"><code>{{ v }}</code></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% elif item.evidence_type == 'page_level_item' %}
+          <div style="background:var(--bg-card); border:1px solid var(--border); padding:3px 6px; border-radius:4px; font-size:7.5pt; width:100%; margin-bottom: 2px;">
+            <strong>Page Item:</strong> <code>{{ item.content }}</code>
+          </div>
+          {% elif item.content and not item.content.startswith("data:image") and not (item.content.startswith("{") and item.content.endswith("}")) %}
+          <div style="background:var(--bg-card); border:1px solid var(--border); padding:3px 6px; border-radius:4px; font-size:7.5pt; width:100%; margin-bottom: 2px;">
+            <strong>{{ item.evidence_type }}:</strong> <code>{{ item.content }}</code>
+          </div>
+          {% endif %}
+        {% endfor %}
+        {% set remaining = (finding.total_evidence_count or finding.evidence|length) - (finding.evidence[:3]|length) %}
+        {% if remaining > 0 %}
+        <p class="meta" style="font-size:7pt; color:var(--muted); margin:2px 0;">+ {{ remaining }} more evidence item(s) in JSON appendix</p>
+        {% endif %}
+      </div>
+      {% endif %}
+    </article>
+    {% endmacro %}
+
+    <!-- SECTION A: IN-SCOPE FINDINGS GROUPED BY JOURNEY -->
+    <h2 class="page-break" id="section-a-findings">Section A: In-Scope Findings Grouped by Journey</h2>
+    <p>In-scope findings are mapped to user journeys representing key user workflows and business priorities:</p>
+
+    {% for j_group in section_a_journeys %}
+    <section class="journey-group" style="margin-top: 18px; margin-bottom: 24px;" aria-labelledby="journey-head-{{ loop.index }}">
+      <div style="background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 8px 14px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div>
+          <h3 id="journey-head-{{ loop.index }}" style="margin: 0; font-size: 10.5pt; color: #0f172a;">
+            Journey: {{ j_group.name }}
+            <span class="badge badge-{{ 'critical' if j_group.priority == 'critical' else ('high' if j_group.priority == 'high' else 'neutral') }}">
+              {{ j_group.priority|upper }}
+            </span>
+          </h3>
+          <p class="meta" style="margin: 2px 0 0; font-size: 8pt; color: var(--muted);">
+            {{ j_group.findings|length }} in-scope finding(s) in this journey
+          </p>
+        </div>
+      </div>
+
+      {% if j_group.findings %}
+        {% for finding in j_group.findings %}
+          {{ render_finding_card(finding) }}
+        {% endfor %}
+      {% else %}
+        <p style="font-size: 8.5pt; color: var(--muted); margin: 6px 12px 16px;">No accessibility barriers identified within this journey scope.</p>
+      {% endif %}
+    </section>
+    {% else %}
+      {% for finding in in_scope_findings or findings %}
+        {{ render_finding_card(finding) }}
+      {% else %}
+        <p>No actionable failures were recorded for this scan.</p>
+      {% endfor %}
+    {% endfor %}
+
+    <!-- SECTION B (APPENDIX): OTHER FINDINGS -->
+    <h2 class="page-break" id="section-b-findings">Section B (Appendix): Other Findings</h2>
+    <p class="meta">The following findings were detected during the automated scan on out-of-scope pages or unscoped components. As documented in the audit scope, out-of-scope areas are not part of the primary audited scope; absence of findings there does not imply conformance.</p>
+
+    {% if section_b_findings %}
+      {% for finding in section_b_findings %}
+        {{ render_finding_card(finding) }}
+      {% endfor %}
+    {% else %}
+      <p style="font-size: 8.5pt; color: var(--muted); margin: 6px 0 16px;">No out-of-scope findings recorded during this scan.</p>
+    {% endif %}
+
+    <!-- LIKELY FALSE POSITIVES -->
+    {% if (ai_enabled and ai_triage_summary and ai_triage_summary.total > 0) or (likely_false_positives and likely_false_positives|length > 0) %}
+    <details open class="collapsed-false-positives" style="margin: 20px 0; border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; background: #f8fafc;">
+      <summary style="cursor: pointer; font-weight: 600; color: #334155;">
+        Likely false positives {% if ai_enabled %}(AI){% else %}(Heuristics){% endif %} (Count: {{ likely_false_positives|length if likely_false_positives is defined else 0 }})
+      </summary>
+      <p style="font-size:8pt; color:#64748b; margin:6px 0;">
+        Automated findings identified {% if ai_enabled %}by AI triage{% else %}by rule heuristics{% endif %} as likely false positives based on visual context, accessible names, or semantic boundaries. Findings are never deleted and are displayed here for auditor transparency.
+      </p>
+      {% if likely_false_positives %}
+        <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px;">
+        {% for fp in likely_false_positives %}
+        <div style="border-top: 1px solid var(--border); padding: 8px 0; font-size: 8pt;">
+          <div style="margin-bottom: 3px;">
+            <strong>{{ fp.public_id or fp.id }}:</strong>
+            <strong>Rule:</strong> <code>{{ fp.rule_id }}</code>
+            {% if fp.wcag_criterion %}&bull; <span style="color: #64748b;">WCAG {{ fp.wcag_criterion }}</span>{% endif %}
+          </div>
+          <div style="margin-bottom: 2px;">
+            <strong>Page:</strong> <code>{{ fp.url or fp.page_url or "Cross-page" }}</code>
+          </div>
+          <div style="margin-bottom: 2px;">
+            <strong>Verdict:</strong> <span class="badge badge-unknown" style="text-transform: uppercase;">{{ fp.triage_verdict or "likely_false_positive" }}</span>
+            &bull; <strong>Source:</strong> <code>{{ fp.source or "code-rule" }}</code>
+            {% if fp.source == 'code-rule' or not fp.triage_model %}
+            &bull; <strong>Confidence:</strong> <em>none (code-rule)</em>
+            {% else %}
+            &bull; <strong>Confidence:</strong> {{ "%.2f"|format(fp.triage_confidence|float) if fp.triage_confidence is not none else "none" }}
+            &bull; <strong>Model:</strong> <code>{{ fp.triage_model }}</code>
+            {% endif %}
+          </div>
+          {% if fp.selector %}
+          <div style="margin-bottom: 2px;">
+            <strong>Selector:</strong> <code>{{ fp.selector }}</code>
+          </div>
+          {% endif %}
+          <div style="margin-bottom: 2px;">
+            <strong>Reason:</strong> {{ fp.triage_reason or fp.reason or "Context indicates element serves expected accessible function." }}
+          </div>
+        </div>
+        {% endfor %}
+        </div>
+      {% else %}
+        <p style="font-size:8pt; color:#94a3b8; margin: 4px 0;">No findings triaged as likely false positives in this audit.</p>
+      {% endif %}
+    </details>
+    {% endif %}
+
+    <!-- DOCUMENT ACCESSIBILITY SECTION -->
+    <h2 class="page-break" id="document-accessibility">Document accessibility</h2>
+    <p class="meta">PDF documents discovered or embedded on sampled pages. Selected structure and metadata checks run where parsing succeeds. Reading order, semantic tags, alternative text quality and assistive technology use require document review.</p>
+    {% if document_stage_counts %}<p>Documents: {{ document_stage_counts.total }} discovered;
+      {{ document_stage_counts.fetched }} downloaded; {{ document_stage_counts.failed_fetch }} download failures;
+      {{ document_stage_counts.parsed }} parsed; {{ document_stage_counts.parse_failed }} parse failures;
+      {{ document_stage_counts.partially_tested }} with outstanding checks;
+      {{ document_stage_counts.not_tested }} not tested.</p>{% endif %}
+    {% if document_audits and document_audits|length > 0 %}
+    <table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 8pt;">
+      <thead>
+        <tr style="background-color: var(--card-bg, #f4f6f8); border-bottom: 2px solid var(--border, #ccc); text-align: left;">
+          <th style="padding: 6px 8px; width: 28%;">Document Title &amp; Host Page</th>
+          <th style="padding: 6px 8px; width: 14%;">Tagged &amp; Content</th>
+          <th style="padding: 6px 8px; width: 14%;">Document Language</th>
+          <th style="padding: 6px 8px; width: 14%;">Navigation &amp; Forms</th>
+          <th style="padding: 6px 8px; width: 11%;">Status</th>
+          <th style="padding: 6px 8px; width: 19%;">Findings &amp; Issues</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for doc in document_audits %}
+        <tr style="border-bottom: 1px solid var(--border, #eee);">
+          <td style="padding: 6px 8px; vertical-align: top;">
+            <div style="font-weight: 700; color: var(--ink);">{{ doc.title or "Untitled Document" }}</div>
+            <div style="font-size: 7pt; color: var(--muted); word-break: break-all;">
+              File: <code>{{ doc.file_name }}</code>
+            </div>
+            <div style="font-size: 7pt; color: var(--muted); margin-top: 2px; word-break: break-all;">
+              Host: <code>{{ doc.host_page or doc.page_url }}</code>
+            </div>
+            <div style="font-size:7pt; margin-top:2px;">
+              Download: {{ doc.download_status }}; parse: {{ doc.parse_status }};
+              automated checks: {{ doc.accessibility_status }}.
+            </div>
+          </td>
+          <td style="padding: 6px 8px; vertical-align: top;">
+            <div>
+              <span class="meta" style="font-size: 7.5pt;">Tagged:</span>
+              {% if doc.audit_outcome == 'NOT_TESTED' %}
+                <span class="badge badge-unknown">NOT TESTED</span>
+              {% elif doc.is_tagged %}
+                <span class="badge badge-automated">Yes</span>
+              {% else %}
+                <span class="badge badge-critical">No</span>
+              {% endif %}
+            </div>
+            <div style="margin-top: 3px; font-size: 7.5pt;">
+              <span class="meta">Content:</span>
+              {% if doc.is_image_only %}
+                <span class="badge badge-critical">Image-only</span>
+              {% elif doc.audit_outcome == 'NOT_TESTED' %}
+                <span style="color: var(--muted);">{{ doc.content_type }}</span>
+              {% else %}
+                <span style="font-weight: 600;">{{ doc.content_type or "TEXT" }}</span>
+              {% endif %}
+            </div>
+            <div style="margin-top: 3px; font-size: 7.5pt;">
+              <span class="meta">Extraction:</span>
+              <strong>{{ doc.extraction_method }}</strong>
+              {% if doc.page_extraction %}
+                ({{ doc.page_extraction|map(attribute='extracted_characters')|list|join(', ') }} chars/page)
+              {% endif %}
+            </div>
+            <div style="font-size: 7.5pt;"><span class="meta">Tag parse:</span> {{ doc.tagging_source }}</div>
+            <div style="font-size: 7.5pt;"><span class="meta">Pages with text:</span> {{ doc.text_pages_display }}</div>
+          </td>
+          <td style="padding: 6px 8px; vertical-align: top;">
+            <div>
+              <span class="meta" style="font-size: 7.5pt;">Catalog:</span>
+              {% if doc.lang %}
+                <strong>{{ doc.lang }}</strong>
+              {% else %}
+                <span style="color: var(--muted);">{{ 'None' if doc.audit_outcome != 'NOT_TESTED' else 'N/A' }}</span>
+              {% endif %}
+            </div>
+            <div style="margin-top: 3px; font-size: 7.5pt;">
+              <span class="meta">Detected:</span>
+              {% if doc.detected_lang %}
+                <code>{{ doc.detected_lang }}</code>
+              {% else %}
+                <span style="color: var(--muted);">{{ 'Unknown' if doc.audit_outcome != 'NOT_TESTED' else 'N/A' }}</span>
+              {% endif %}
+            </div>
+            <div style="margin-top: 3px; font-size: 7.5pt;">
+              <span class="meta">Source:</span> {{ doc.language_source }}
+            </div>
+          </td>
+          <td style="padding: 6px 8px; vertical-align: top;">
+            <div>
+              <span class="meta" style="font-size: 7.5pt;">Bookmarks:</span>
+              {% if doc.bookmarks_display == 'Yes' %}
+                <span class="badge badge-automated">Yes</span>
+              {% elif doc.bookmarks_display == 'Missing' %}
+                <span class="badge badge-critical">Missing</span>
+              {% else %}
+                <span class="badge badge-unknown">{{ doc.bookmarks_display or 'N/A' }}</span>
+              {% endif %}
+            </div>
+            <div style="margin-top: 3px; font-size: 7.5pt;">
+              <span class="meta">Forms:</span> {{ doc.forms_display or 'No forms' }}
+            </div>
+          </td>
+          <td style="padding: 6px 8px; vertical-align: top;">
+            {% if doc.audit_outcome == 'PASS' %}
+              <span class="badge badge-automated">PASS</span>
+            {% elif doc.audit_outcome == 'FAIL' %}
+              <span class="badge badge-critical">FAIL</span>
+            {% elif doc.audit_outcome == 'NOT_TESTED' %}
+              <span class="badge badge-unknown" style="background:#f3f4f6; color:#4b5563; border:1px solid #d1d5db;">NOT_TESTED</span>
+            {% else %}
+              <span class="badge badge-manual">REVIEW</span>
+            {% endif %}
+          </td>
+          <td style="padding: 6px 8px; vertical-align: top;">
+            {% if doc.issues_list %}
+            <ul style="margin: 0; padding-left: 12px; font-size: 7pt; color: var(--ink);">
+              {% for issue in doc.issues_list %}
+              <li>{{ issue }}</li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <span style="color: var(--muted); font-size: 7pt;">None (all checks passed)</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="meta">No linked or embedded PDF documents were identified on the sampled pages.</p>
+    {% endif %}
+
+    <!-- COMPLETE WCAG COVERAGE MATRIX -->
+    <h2 class="page-break">Complete WCAG 2.2 Level A/AA Coverage Matrix</h2>
+    <p>Separation of tool capability, execution status, audit outcome, and manual review requirements across all 55 criteria:</p>
+    
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin: 8px 0 12px; font-size:7.5pt; background:var(--bg-card); padding:8px 12px; border-radius:4px; border:1px solid var(--border);">
+      <div><strong>Evaluation Scope:</strong> Evaluated across {{ pages|length }} inspected page(s){% if document_audits and document_audits|length > 0 %} and {{ document_audits|length }} PDF document(s){% endif %}.</div>
+      <div><strong>Tool Capability:</strong> {{ automation_summary.capability_automated }} Automated &bull; {{ automation_summary.capability_partial }} Partial &bull; {{ automation_summary.capability_manual }} Manual</div>
+      <div><strong>Execution on Sample:</strong> {{ automation_summary.executed_count }} Executed &bull; {{ automation_summary.not_executed_count }} Not Executed</div>
+      <div><strong>Sample Outcomes:</strong> {{ automation_summary.outcome_pass }} PASS &bull; {{ automation_summary.outcome_fail }} FAIL &bull; {{ automation_summary.outcome_review }} REVIEW &bull; {{ automation_summary.outcome_na }} N/A &bull; {{ automation_summary.outcome_not_tested }} NOT TESTED</div>
+      <div><strong>Auditor Review:</strong> {{ automation_summary.manual_required }} Required &bull; {{ automation_summary.manual_optional }} Optional &bull; {{ automation_summary.manual_no }} No</div>
+    </div>
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th style="width: 7%;">ID</th>
+          <th style="width: 20%;">Criterion Title</th>
+          <th style="width: 5%;">Level</th>
+          <th style="width: 10%;">Capability</th>
+          <th style="width: 8%;">Pages</th>
+          <th style="width: 10%;">Execution</th>
+          <th style="width: 10%;">Outcome</th>
+          <th style="width: 11%;">Manual Review</th>
+          <th style="width: 19%;">Coverage Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for item in coverage_matrix %}
+      <tr>
+        <td><strong>{{ item.criterion }}</strong></td>
+        <td>{{ item.title }}<br><span class="meta">{{ item.principle }}</span></td>
+        <td><strong>{{ item.level }}</strong></td>
+        <td>
+          {% if item.capability == 'AUTOMATED' or item.status == 'TESTED_AUTOMATED' %}
+          <span class="badge badge-automated">Automated</span>
+          {% elif item.capability == 'PARTIAL' or item.status == 'TESTED_PARTIAL' %}
+          <span class="badge badge-partial">Partial</span>
+          {% else %}
+          <span class="badge badge-manual">Manual</span>
+          {% endif %}
+        </td>
+        <td>
+          <span class="badge {{ 'badge-low' if (item.pages_executed and item.pages_executed > 0) else 'badge-unknown' }}">
+            {{ item.pages_executed_display or item.pages_executed or 0 }}
+          </span>
+        </td>
+        <td>
+          <span class="badge {{ 'badge-low' if (item.execution_status == 'EXECUTED' or item.check_ids) else 'badge-unknown' }}">
+            {{ item.execution_status or ('EXECUTED' if item.check_ids else 'NOT_EXECUTED') }}
+          </span>
+        </td>
+        <td>
+          {% if item.audit_outcome == 'PASS' %}
+          <span class="badge badge-automated">PASS</span>
+          {% elif item.audit_outcome == 'FAIL' %}
+          <span class="badge badge-critical">FAIL</span>
+          {% elif item.audit_outcome in ['NEEDS_REVIEW', 'INCONCLUSIVE'] %}
+          <span class="badge badge-manual">REVIEW</span>
+          {% elif item.audit_outcome == 'NOT_APPLICABLE' %}
+          <span class="badge badge-unknown">N/A</span>
+          {% else %}
+          <span class="badge badge-unknown">NOT TESTED</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if item.manual_review_needed == 'YES' or item.status != 'TESTED_AUTOMATED' %}
+          <span class="badge badge-manual">Required</span>
+          {% elif item.manual_review_needed == 'OPTIONAL' %}
+          <span class="badge badge-low">Optional</span>
+          {% else %}
+          <span class="badge badge-automated">No</span>
+          {% endif %}
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">{{ item.notes }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    {% if manual_observations %}
+    <h2>Manual observation register</h2>
+    <p>Recorded observations retain their own status and verification evidence.</p>
+    <table>
+      <thead><tr><th>Observation / scope</th><th>Status / owner</th><th>Evidence and remediation</th></tr></thead>
+      <tbody>{% for observation in manual_observations %}
+      <tr>
+        <td>{{ observation.id }} &bull; SC {{ observation.wcag_criterion }}<br>{{ observation.description }}<br>{{ observation.url }}</td>
+        <td>{{ observation.status }}<br>{{ observation.assigned_reviewer or 'Unassigned' }}<br>{{ observation.severity }}</td>
+        <td>{{ observation.evidence }}<br>{{ observation.remediation_notes }}<br>Verification: {{ observation.verification_evidence or 'Not verified' }}</td>
+      </tr>{% endfor %}</tbody>
+    </table>
+    {% endif %}
+    {% if resolved_findings %}
+    <h2>Findings resolved after implementation and retest</h2>
+    <ul>{% for finding in resolved_findings %}
+      <li>{{ finding.public_id }}: {{ finding.title }}. {{ finding.finding_status }} / {{ finding.remediation_status }} / {{ finding.verification_status }}.</li>
+    {% endfor %}</ul>
+    {% endif %}
+    <!-- Limitations -->
+    <h2>Pre-Audit Limitations</h2>
+    <ul>
+      <li>Automated checks cannot evaluate all assistive technology interactions or dynamic user states.</li>
+      <li>Visual, keyboard, and brand content semantics require expert auditor confirmation.</li>
+      <li>Evidence reflects the captured DOM state at scan execution time.</li>
+      <li>Authenticated workflows and complex single-page transactions should be tested manually.</li>
+    </ul>
+
+    <!-- Appendix: Evaluated Pages & Artifacts -->
+    {% if crawl_ledger and crawl_ledger.total %}
+    <h2>Discovered URL dispositions</h2>
+    <p>{{ crawl_ledger.total }} discovered URL records; {{ crawl_ledger.inspected }} inspected;
+      {{ crawl_ledger.not_inspected }} had no completed page checks.
+      {% for state, count in crawl_ledger.counts.items() %} {{ state }}: {{ count }}.{% endfor %}
+      The inventory includes out-of-scope links and redirects as well as sampled pages.</p>
+    <table>
+      <thead><tr><th>URL</th><th>Final state</th><th>Reason</th></tr></thead>
+      <tbody>{% for item in crawl_ledger['items'][:20] %}<tr>
+        <td>{{ item.url }}</td><td>{{ item.state }}</td><td>{{ item.reason }}</td>
+      </tr>{% endfor %}</tbody>
+    </table>
+    {% if crawl_ledger.total > 20 %}<p>The first 20 URL records are shown here; the complete ledger is included in JSON and the URL inventory artifact.</p>{% endif %}
+    {% endif %}
+    <section class="appendix" aria-labelledby="appendix-pages" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);">
+      <h2 id="appendix-pages">Sampled pages ({{ pages|length }})</h2>
+      {% if findings_appendix_path or url_inventory_path %}
+      <div style="margin: 8px 0 12px; padding: 8px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; font-size: 7.5pt;">
+        <strong>Audit Data Artifacts:</strong>
+        {% if findings_appendix_path %}
+        &bull; Complete finding occurrences appendix: <code>{{ findings_appendix_path }}</code>
+        {% endif %}
+        {% if url_inventory_path %}
+        &bull; Full URL inventory: <code>{{ url_inventory_path }}</code>
+        {% endif %}
+      </div>
+      {% endif %}
+      <p class="meta">Comprehensive inventory of all {{ pages|length }} sampled URLs evaluated during this audit run:</p>
+      <div style="columns: 2; column-gap: 24px; font-size: 7pt; word-break: break-all;">
+        <ol style="margin: 0; padding-left: 20px;">
+          {% for p in pages %}
+          <li style="margin-bottom: 2px;"><code>{{ p.url }}</code></li>
+          {% endfor %}
+        </ol>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

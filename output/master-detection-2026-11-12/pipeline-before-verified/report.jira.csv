@@ -1,0 +1,2 @@
+id,criterion,priority,URL(sanitized),selector,fix,verification,in_scope,journey
+A11Y-cca0013e55,4.1.2,P2,http://localhost:51479/,#unnamed,Manual fix required,NOT_VERIFIED,true,"Read policies and disclosures, Grievance redressal, Contact and support, Financial reporting"

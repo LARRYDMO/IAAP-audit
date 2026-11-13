@@ -66,6 +66,8 @@ class RenderQualityAssessment:
     iframe_area_fraction: float = 0.0
     has_embedded_pdf: bool = False
     embedded_pdf_url: str | None = None
+    dom_inspected: bool = False
+    pixels_inspected: bool = False
 
 
 def analyze_screenshot_pixels(data: bytes) -> dict[str, Any]:
@@ -178,11 +180,9 @@ def assess_render_quality(page: Page, timings: Any = None) -> RenderQualityAsses
                 }
             }
 
-            let clone = document.body ? document.body.cloneNode(true) : null;
-            if (clone) {
-                clone.querySelectorAll('iframe').forEach(el => el.remove());
-            }
-            const text = clone ? (clone.innerText || '').trim() : '';
+            // Read rendered text from the live document. Detached clones do not
+            // retain rendered innerText; iframe documents are separate trees.
+            const text = document.body ? (document.body.innerText || '').trim() : '';
 
             const interactives = Array.from(document.querySelectorAll(
                 'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
@@ -209,6 +209,9 @@ def assess_render_quality(page: Page, timings: Any = None) -> RenderQualityAsses
     except Exception as exc:
         LOGGER.warning("Failed DOM render quality query: %s", exc)
 
+    dom_inspected = isinstance(dom_stats, dict) and "textLength" in dom_stats
+    if not isinstance(dom_stats, dict):
+        dom_stats = {}
     text_len = int(dom_stats.get("textLength") or 0)
     visible_interactives = int(dom_stats.get("visibleInteractives") or 0)
     iframe_count = int(dom_stats.get("iframeCount") or 0)
@@ -227,28 +230,28 @@ def assess_render_quality(page: Page, timings: Any = None) -> RenderQualityAsses
         px_info = analyze_screenshot_pixels(shot_bytes)
     except Exception as exc:
         LOGGER.debug("Could not take screenshot for pixel analysis: %s", exc)
-        px_info = {
-            "distinct_colors": 1,
-            "primary_color_fraction": 1.0,
-            "is_viewport_monochrome": True,
-        }
+        px_info = {}
 
+    pixels_inspected = bool(px_info) and not px_info.get("error")
     distinct_colors = int(px_info.get("distinct_colors") or 0)
-    primary_fraction = float(px_info.get("primary_color_fraction") or 1.0)
+    primary_fraction = float(px_info.get("primary_color_fraction") or 0.0)
     is_monochrome = bool(px_info.get("is_viewport_monochrome"))
 
     # 3. Determine render quality state
     state: RenderQualityState
-    if has_pdf and (iframe_area >= 0.40 or text_len < 120):
+    if not dom_inspected or not pixels_inspected:
+        state = RenderQualityState.PARTIAL
+        reasons.append("DOM or pixel render inspection unavailable; render completeness unknown")
+    elif has_pdf and (iframe_area >= 0.40 or text_len < 120):
         state = RenderQualityState.EMBEDDED_DOCUMENT_OPAQUE
         pct = round(iframe_area * 100, 1)
         reasons.append(
             f"Page content not rendered/inspectable (embedded PDF covering {pct}% of viewport)"
         )
-    elif is_monochrome and text_len < 50 and visible_interactives == 0:
+    elif is_monochrome and text_len == 0 and visible_interactives == 0:
         state = RenderQualityState.BLANK
         reasons.append("Viewport is >98% one color with no readable DOM content")
-    elif text_len < 50 and visible_interactives <= 1:
+    elif text_len == 0 and visible_interactives <= 1:
         state = RenderQualityState.PARTIAL
         reasons.append("Low rendered text and interactive element density")
     else:
@@ -267,6 +270,8 @@ def assess_render_quality(page: Page, timings: Any = None) -> RenderQualityAsses
         iframe_area_fraction=iframe_area,
         has_embedded_pdf=has_pdf,
         embedded_pdf_url=pdf_url,
+        dom_inspected=dom_inspected,
+        pixels_inspected=pixels_inspected,
     )
 
 

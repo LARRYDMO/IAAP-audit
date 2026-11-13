@@ -1,0 +1,1092 @@
+{
+  "schema_version": 2,
+  "count_unit": "occurrence",
+  "scan_a": "G:\\Larry\\IAAP-audit\\output\\master-detection-2026-11-12\\pipeline-after-delivery\\report.json",
+  "scan_b": "G:\\Larry\\IAAP-audit\\output\\master-detection-2026-11-12\\pipeline-after-delivery\\report.json",
+  "comparison": {
+    "status": "COMPARABLE",
+    "reasons": [],
+    "shared_page_identities": [
+      "5258a29cae1b38f4ddd983d7b9b8c6a9ab50896bf19df718bb3e7732101b05be",
+      "a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe",
+      "dfcf154bfd2574e0baa0bbb47936c3d814e43aeb2eb263e2fcd7da6a329189be"
+    ],
+    "only_a_page_identities": [],
+    "only_b_page_identities": [],
+    "source_verification": "Use canonical lifecycle proof; absence never establishes repair."
+  },
+  "diagnostics": [],
+  "new": [],
+  "unchanged": [
+    {
+      "id": "OCC-83c5e57ffef8f6557e47",
+      "public_id": "A11Y-cca0013e55",
+      "occurrence_id": "OCC-000001",
+      "check_result_id": 1,
+      "scan_check_result_id": null,
+      "fingerprint": "47f1005b1f907b73646ae653acf9293884e35dd9e23cc8fbde47eba68ce0a19f",
+      "component_id": "",
+      "template_id": "tmpl_997c7d403b41",
+      "occurrence_count": 1,
+      "severity": "HIGH",
+      "priority": "P2",
+      "impact": "critical",
+      "status": "OPEN",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T23:16:52.567359+00:00",
+      "implementation_scan_floor": "",
+      "rule_engine": "axe-core + custom",
+      "rule_id": "button-name",
+      "title": "Buttons must have discernible text",
+      "description": "Button '#unnamed' has no discernible accessible name or label.",
+      "recommendation": "Manual fix required: Provide an explicit, descriptive accessible name (via aria-label or visible inner text) for button '#unnamed' (matches 1 element on page) (WCAG 4.1.2).",
+      "wcag_criterion": "4.1.2",
+      "selector": "#unnamed",
+      "dom_snippet": "<button id=\"unnamed\" style=\"width:80px;height:32px\"></button>",
+      "expected_condition": "Element must satisfy requirement: Buttons must have discernible text",
+      "observed_condition": "Violation of rule 'button-name' detected on element.",
+      "reproduction_steps": "1. Navigate to 'http://localhost:51479/'.\n2. Inspect '#unnamed' in DOM.\n3. Test against WCAG 4.1.2 requirements.",
+      "remediation_verification": "Browser preview only; website source was not changed. Manual fix required: Provide an explicit, descriptive accessible name (via aria-label or visible inner text) for button '#unnamed' (matches 1 element on page) (WCAG 4.1.2). Not verifiable via automated injection.",
+      "before_code": "<button id=\"unnamed\" style=\"width:80px;height:32px\"></button>",
+      "after_code": "",
+      "affected_urls": "[\"http://localhost:51479/\"]",
+      "source": "axe",
+      "model_name": "",
+      "prompt_version": "",
+      "confidence": "",
+      "cluster_key": "3795a24ca6f294efbf69471d2e3e7c9ddfcbb4c8274ff39c7d1b25b46294bed0",
+      "quality_gate_passed": "1",
+      "triage_verdict": "",
+      "triage_confidence": "",
+      "triage_reason": "",
+      "in_scope": false,
+      "journeys": [
+        "unscoped"
+      ],
+      "created_at": "2026-11-12 23:16:52",
+      "result": "FAIL",
+      "check_confidence": "1.0",
+      "detail": {
+        "title": "Buttons must have discernible text",
+        "description": "Ensure buttons have discernible text",
+        "recommendation": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+        "impact": "critical",
+        "severity": "CRITICAL",
+        "html": "<button id=\"unnamed\" style=\"width:80px;height:32px\"></button>",
+        "expected_condition": "Element must satisfy requirement: Buttons must have discernible text",
+        "observed_condition": "Violation of rule 'button-name' detected on element.",
+        "id": "button-name",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "ACT"
+        ],
+        "help": "Buttons must have discernible text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+        "nodes": [
+          {
+            "any": [
+              {
+                "id": "button-has-visible-text",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element does not have inner text that is visible to screen readers"
+              },
+              {
+                "id": "aria-label",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "aria-label attribute does not exist or is empty"
+              },
+              {
+                "id": "aria-labelledby",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+              },
+              {
+                "id": "non-empty-title",
+                "data": {
+                  "messageKey": "noAttr"
+                },
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element has no title attribute"
+              },
+              {
+                "id": "implicit-label",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element does not have an implicit (wrapped) <label>"
+              },
+              {
+                "id": "explicit-label",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element does not have an explicit <label>"
+              },
+              {
+                "id": "presentational-role",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "critical",
+            "html": "<button id=\"unnamed\" style=\"width:80px;height:32px\"></button>",
+            "target": [
+              "#unnamed"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+            "selector_match_count": 1,
+            "selector_supported": true
+          }
+        ],
+        "validation_scope": "live_page",
+        "target_node": {
+          "any": [
+            {
+              "id": "button-has-visible-text",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have inner text that is visible to screen readers"
+            },
+            {
+              "id": "aria-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "aria-label attribute does not exist or is empty"
+            },
+            {
+              "id": "aria-labelledby",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+            },
+            {
+              "id": "non-empty-title",
+              "data": {
+                "messageKey": "noAttr"
+              },
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element has no title attribute"
+            },
+            {
+              "id": "implicit-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have an implicit (wrapped) <label>"
+            },
+            {
+              "id": "explicit-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have an explicit <label>"
+            },
+            {
+              "id": "presentational-role",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "critical",
+          "html": "<button id=\"unnamed\" style=\"width:80px;height:32px\"></button>",
+          "target": [
+            "#unnamed"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "selector_match_count": 1,
+          "selector_supported": true
+        },
+        "target_path": [
+          "#unnamed"
+        ],
+        "selector_supported": true,
+        "selector_match_count": 1
+      },
+      "cr_rule_id": "button-name",
+      "url": "http://localhost:51479/",
+      "affected_urls_list": [
+        "http://localhost:51479/"
+      ],
+      "evidence": [
+        {
+          "id": 14,
+          "finding_id": 2,
+          "page_id": 1,
+          "evidence_type": "check_detail",
+          "content": "{\"accessible_name\": \"\", \"accessible_name_method\": \"none\", \"accessible_name_source\": \"browser_ax\", \"description\": \"The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.\", \"expected_condition\": \"Descriptive accessible name identifying destination or action\", \"html\": \"<button id=\\\"unnamed\\\" style=\\\"width:80px;height:32px\\\" data-a11y-findex=\\\"1\\\" data-a11y-name-index=\\\"1\\\"></button>\", \"name_category\": \"missing_accessible_name\", \"name_diagnostics\": [], \"observed_condition\": \"Empty accessible name\", \"reproduction_steps\": \"1. Inspect '#unnamed'.\\n2. Provide descriptive text, aria-label, or aria-labelledby.\", \"root_cause_mechanism\": \"missing_control_name\", \"root_cause_selector\": \"#unnamed\", \"title\": \"Button has empty accessible name\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"\"}",
+          "file_path": null,
+          "sha256": null,
+          "created_at": "2026-11-12 23:16:54"
+        }
+      ],
+      "total_evidence_count": 15,
+      "all_evidence": [
+        {
+          "id": 19,
+          "finding_id": 1,
+          "page_id": 1,
+          "evidence_type": "element_snippet",
+          "content": "#unnamed",
+          "file_path": "[local path omitted]",
+          "sha256": "6e23fc93ddf118703a9064a19d9cf6e52e62ca817a564eb5c4d7db03fa3fc98f",
+          "created_at": "2026-11-12 23:16:59"
+        },
+        {
+          "id": 20,
+          "finding_id": 1,
+          "page_id": 1,
+          "evidence_type": "capture_attempt",
+          "content": "{\"schema_version\": 1, \"scan_id\": 1, \"page_id\": 1, \"finding_id\": 1, \"page_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"observed_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"purpose\": \"element\", \"selector\": \"#unnamed\", \"state\": {}, \"viewport\": {\"width\": 1280, \"height\": 720}, \"browser_version\": \"158.0.8127.18\", \"status\": \"CAPTURED\", \"attempted\": true, \"reason\": \"\", \"artifact_path\": \"[local path omitted]\", \"sha256\": \"509f028fb323ad0cf199c27a50c199bc0acd34f5b8871d02d88cbe0378eaaac2\", \"started_at\": \"2026-11-12T23:16:59.662396+00:00\", \"finished_at\": \"2026-11-12T23:16:59.826465+00:00\"}",
+          "file_path": null,
+          "sha256": null,
+          "created_at": "2026-11-12 23:16:59"
+        },
+        {
+          "id": 21,
+          "finding_id": 1,
+          "page_id": 1,
+          "evidence_type": "element_screenshot",
+          "content": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAhCAIAAADBDbueAAABhElEQVR4nOSZzY2DQAxGzcS5JCkg1/SQU46INiiMFugAiRIiUQICRAf8HGBhDRaT2bAVfDwpk4icnuzxMDZ3Xed5njHGrso8z7ISHDyOYxzHfd8XRWEN8VQfj8f1eg3D0Iui6HK5+L5vNjwHAiJNU4mraZrm9XpJnCWHp2mSlUAJgqBtWy7LUmxpTePz+TyvEGJWC3meG9EbhmHaUGFIW2UR/lmxKe3+IDiMfCTC6iye+hSyaCmfCGuQbWBRq9ciPK5oeK0t6jZmjbB6uscSaq1mUdLdawsVarlSmLbA7s8kxKx+8r5EQZ/D7yXCX5VZr0oEykfYBhbYllTYvmNgqyqMncB7DB2Mwwkz8E3wX5aiJW0dOgysX8D3wb882e3OknNEgfLmr3a0PgZ2Zt3A++4s7H1YVJnZdqQJ/X1rkRTh0+nkTlsIV3uJ7d4WuHSx9t81q49wOPH9fpcI8wq8s4zUzO12y7LMLVoEuoFlmCYDRK+u6yRJZKxWVZX+AdmXtuPSXwAAAP//JrsEMQAAAAZJREFUAwDqQyR40krhAwAAAABJRU5ErkJggg==",
+          "file_path": "[local path omitted]",
+          "sha256": "509f028fb323ad0cf199c27a50c199bc0acd34f5b8871d02d88cbe0378eaaac2",
+          "created_at": "2026-11-12 23:16:59"
+        },
+        {
+          "id": 22,
+          "finding_id": 1,
+          "page_id": 1,
+          "evidence_type": "capture_attempt",
+          "content": "{\"schema_version\": 1, \"scan_id\": 1, \"page_id\": 1, \"finding_id\": 1, \"page_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"observed_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"purpose\": \"viewport_highlight\", \"selector\": \"#unnamed\", \"state\": {}, \"viewport\": {\"width\": 1280, \"height\": 720}, \"browser_version\": \"158.0.8127.18\", \"status\": \"CAPTURED\", \"attempted\": true, \"reason\": \"\", \"artifact_path\": \"[local path omitted]\", \"sha256\": \"631eae948a79bb5367469de4c441f17b59164b51c430557754ec0ef1265e40d5\", \"started_at\": \"2026-11-12T23:16:59.834994+00:00\", \"finished_at\": \"2026-11-12T23:16:59.928329+00:00\"}",
+          "file_path": null,
+          "sha256": null,
+          "created_at": "2026-11-12 23:16:59"
+        },
+        {
+          "id": 23,
+          "finding_id": 1,
+          "page_id": 1,
+          "evidence_type": "viewport_highlight_screenshot",
+          "content": "data:image/png;base64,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AAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDBAAgBABAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACAIYAACAEAQwAAAAIQhgAAAAQhDAAAAAhCCAAQAACEEAAwAAEIIABgAAIAQBDAAAQAgCGAAAgBAEMAAAACEIYAAAAEIQwAAAAIQggAEAAAhBAAMAABCCAAYAACAEAQwAAEAIAhgAAIAQBDAAAAAhCGAAAABCEMAAAACEIIABAAAIQQADAAAQggAGAAAgBAEMAABACP8fAAD//yWUMIcAAAAGSURBVAMA3hSv2iRfNYQAAAAASUVORK5CYII=",
+          "file_path": "[local path omitted]",
+          "sha256": "631eae948a79bb5367469de4c441f17b59164b51c430557754ec0ef1265e40d5",
+          "created_at": "2026-11-12 23:16:59"
+        },
+        {
+          "id": 152,
+          "finding_id": 1,
+          "page_id": 1,
+          "evidence_type": "screenshot_frame",
+          "content": "data:image/png;base64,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",
+          "file_path": null,
+          "sha256": "63ee1b899591daedaeb2dea18e0bf806651f96884bba1acb4fd78ad4dc992e28",
+          "created_at": "2026-11-12 23:17:00"
+        },
+        {
+          "id": 153,
+          "finding_id": 1,
+          "page_id": 1,
+          "evidence_type": "capture_attempt",
+          "content": "{\"schema_version\": 1, \"scan_id\": 1, \"page_id\": 1, \"finding_id\": 1, \"page_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"observed_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"purpose\": \"evidence_packet:padded_viewport_clip\", \"selector\": \"#unnamed\", \"state\": {}, \"viewport\": {\"width\": 1280, \"height\": 720}, \"browser_version\": \"158.0.8127.18\", \"status\": \"CAPTURED\", \"attempted\": true, \"reason\": \"\", \"artifact_path\": null, \"sha256\": \"63ee1b899591daedaeb2dea18e0bf806651f96884bba1acb4fd78ad4dc992e28\", \"started_at\": \"2026-11-12T23:17:00.417185+00:00\", \"finished_at\": \"2026-11-12T23:17:00.417185+00:00\", \"inline_evidence_id\": 152}",
+          "file_path": null,
+          "sha256": null,
+          "created_at": "2026-11-12 23:17:00"
+        },
+        {
+          "id": 154,
+          "finding_id": 1,
+          "page_id": 1,
+          "evidence_type": "screenshot_crop",
+          "content": "data:image/png;base64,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",
+          "file_path": null,
+          "sha256": "9e3e157540f570952c1714c3f50d0df44bdd5e8b91d65e49ca5b675f667e5a7a",
+          "created_at": "2026-11-12 23:17:00"
+        },
+        {
+          "id": "21",
+          "finding_id": "1",
+          "page_id": "1",
+          "evidence_type": "element_screenshot",
+          "content": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAhCAIAAADBDbueAAABhElEQVR4nOSZzY2DQAxGzcS5JCkg1/SQU46INiiMFugAiRIiUQICRAf8HGBhDRaT2bAVfDwpk4icnuzxMDZ3Xed5njHGrso8z7ISHDyOYxzHfd8XRWEN8VQfj8f1eg3D0Iui6HK5+L5vNjwHAiJNU4mraZrm9XpJnCWHp2mSlUAJgqBtWy7LUmxpTePz+TyvEGJWC3meG9EbhmHaUGFIW2UR/lmxKe3+IDiMfCTC6iye+hSyaCmfCGuQbWBRq9ciPK5oeK0t6jZmjbB6uscSaq1mUdLdawsVarlSmLbA7s8kxKx+8r5EQZ/D7yXCX5VZr0oEykfYBhbYllTYvmNgqyqMncB7DB2Mwwkz8E3wX5aiJW0dOgysX8D3wb882e3OknNEgfLmr3a0PgZ2Zt3A++4s7H1YVJnZdqQJ/X1rkRTh0+nkTlsIV3uJ7d4WuHSx9t81q49wOPH9fpcI8wq8s4zUzO12y7LMLVoEuoFlmCYDRK+u6yRJZKxWVZX+AdmXtuPSXwAAAP//JrsEMQAAAAZJREFUAwDqQyR40krhAwAAAABJRU5ErkJggg==",
+          "file_path": "[local path omitted]",
+          "sha256": "509f028fb323ad0cf199c27a50c199bc0acd34f5b8871d02d88cbe0378eaaac2",
+          "created_at": "2026-11-12 23:16:59",
+          "integrity_status": "VERIFIED",
+          "data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAhCAIAAADBDbueAAABhElEQVR4nOSZzY2DQAxGzcS5JCkg1/SQU46INiiMFugAiRIiUQICRAf8HGBhDRaT2bAVfDwpk4icnuzxMDZ3Xed5njHGrso8z7ISHDyOYxzHfd8XRWEN8VQfj8f1eg3D0Iui6HK5+L5vNjwHAiJNU4mraZrm9XpJnCWHp2mSlUAJgqBtWy7LUmxpTePz+TyvEGJWC3meG9EbhmHaUGFIW2UR/lmxKe3+IDiMfCTC6iye+hSyaCmfCGuQbWBRq9ciPK5oeK0t6jZmjbB6uscSaq1mUdLdawsVarlSmLbA7s8kxKx+8r5EQZ/D7yXCX5VZr0oEykfYBhbYllTYvmNgqyqMncB7DB2Mwwkz8E3wX5aiJW0dOgysX8D3wb882e3OknNEgfLmr3a0PgZ2Zt3A++4s7H1YVJnZdqQJ/X1rkRTh0+nkTlsIV3uJ7d4WuHSx9t81q49wOPH9fpcI8wq8s4zUzO12y7LMLVoEuoFlmCYDRK+u6yRJZKxWVZX+AdmXtuPSXwAAAP//JrsEMQAAAAZJREFUAwDqQyR40krhAwAAAABJRU5ErkJggg=="
+        },
+        {
+          "id": "19",
+          "finding_id": "1",
+          "page_id": "1",
+          "evidence_type": "element_snippet",
+          "content": "#unnamed",
+          "file_path": "[local path omitted]",
+          "sha256": "6e23fc93ddf118703a9064a19d9cf6e52e62ca817a564eb5c4d7db03fa3fc98f",
+          "created_at": "2026-11-12 23:16:59"
+        },
+        {
+          "id": "20",
+          "finding_id": "1",
+          "page_id": "1",
+          "evidence_type": "capture_attempt",
+          "content": "{\"schema_version\": 1, \"scan_id\": 1, \"page_id\": 1, \"finding_id\": 1, \"page_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"observed_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"purpose\": \"element\", \"selector\": \"#unnamed\", \"state\": {}, \"viewport\": {\"width\": 1280, \"height\": 720}, \"browser_version\": \"158.0.8127.18\", \"status\": \"CAPTURED\", \"attempted\": true, \"reason\": \"\", \"artifact_path\": \"[local path omitted]\", \"sha256\": \"509f028fb323ad0cf199c27a50c199bc0acd34f5b8871d02d88cbe0378eaaac2\", \"started_at\": \"2026-11-12T23:16:59.662396+00:00\", \"finished_at\": \"2026-11-12T23:16:59.826465+00:00\"}",
+          "file_path": "",
+          "sha256": "",
+          "created_at": "2026-11-12 23:16:59"
+        },
+        {
+          "id": "155",
+          "finding_id": "2",
+          "page_id": "1",
+          "evidence_type": "screenshot_frame",
+          "content": "data:image/png;base64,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",
+          "file_path": "",
+          "sha256": "63ee1b899591daedaeb2dea18e0bf806651f96884bba1acb4fd78ad4dc992e28",
+          "created_at": "2026-11-12 23:17:00",
+          "integrity_status": "VERIFIED",
+          "data_uri": "data:image/png;base64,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"
+        },
+        {
+          "id": "14",
+          "finding_id": "2",
+          "page_id": "1",
+          "evidence_type": "check_detail",
+          "content": "{\"accessible_name\": \"\", \"accessible_name_method\": \"none\", \"accessible_name_source\": \"browser_ax\", \"description\": \"The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.\", \"expected_condition\": \"Descriptive accessible name identifying destination or action\", \"html\": \"<button id=\\\"unnamed\\\" style=\\\"width:80px;height:32px\\\" data-a11y-findex=\\\"1\\\" data-a11y-name-index=\\\"1\\\"></button>\", \"name_category\": \"missing_accessible_name\", \"name_diagnostics\": [], \"observed_condition\": \"Empty accessible name\", \"reproduction_steps\": \"1. Inspect '#unnamed'.\\n2. Provide descriptive text, aria-label, or aria-labelledby.\", \"root_cause_mechanism\": \"missing_control_name\", \"root_cause_selector\": \"#unnamed\", \"title\": \"Button has empty accessible name\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"\"}",
+          "file_path": "",
+          "sha256": "",
+          "created_at": "2026-11-12 23:16:54",
+          "table_data": {
+            "Requirement": "Button has empty accessible name",
+            "Description": "The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute."
+          }
+        },
+        {
+          "id": "156",
+          "finding_id": "2",
+          "page_id": "1",
+          "evidence_type": "capture_attempt",
+          "content": "{\"schema_version\": 1, \"scan_id\": 1, \"page_id\": 1, \"finding_id\": 2, \"page_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"observed_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"purpose\": \"evidence_packet:padded_viewport_clip\", \"selector\": \"#unnamed\", \"state\": {}, \"viewport\": {\"width\": 1280, \"height\": 720}, \"browser_version\": \"158.0.8127.18\", \"status\": \"CAPTURED\", \"attempted\": true, \"reason\": \"\", \"artifact_path\": null, \"sha256\": \"63ee1b899591daedaeb2dea18e0bf806651f96884bba1acb4fd78ad4dc992e28\", \"started_at\": \"2026-11-12T23:17:00.633364+00:00\", \"finished_at\": \"2026-11-12T23:17:00.633364+00:00\", \"inline_evidence_id\": 155}",
+          "file_path": "",
+          "sha256": "",
+          "created_at": "2026-11-12 23:17:00"
+        },
+        {
+          "id": 14,
+          "finding_id": 2,
+          "page_id": 1,
+          "evidence_type": "check_detail",
+          "content": "{\"accessible_name\": \"\", \"accessible_name_method\": \"none\", \"accessible_name_source\": \"browser_ax\", \"description\": \"The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.\", \"expected_condition\": \"Descriptive accessible name identifying destination or action\", \"html\": \"<button id=\\\"unnamed\\\" style=\\\"width:80px;height:32px\\\" data-a11y-findex=\\\"1\\\" data-a11y-name-index=\\\"1\\\"></button>\", \"name_category\": \"missing_accessible_name\", \"name_diagnostics\": [], \"observed_condition\": \"Empty accessible name\", \"reproduction_steps\": \"1. Inspect '#unnamed'.\\n2. Provide descriptive text, aria-label, or aria-labelledby.\", \"root_cause_mechanism\": \"missing_control_name\", \"root_cause_selector\": \"#unnamed\", \"title\": \"Button has empty accessible name\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"\"}",
+          "file_path": null,
+          "sha256": null,
+          "created_at": "2026-11-12 23:16:54"
+        }
+      ],
+      "unattributed_evidence_ids": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        152,
+        153,
+        154
+      ],
+      "finding_detail": {
+        "description": "Ensure buttons have discernible text",
+        "expected_condition": "Element must satisfy requirement: Buttons must have discernible text",
+        "help": "Buttons must have discernible text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+        "html": "<button id=\"unnamed\" style=\"width:80px;height:32px\"></button>",
+        "id": "button-name",
+        "impact": "critical",
+        "nodes": [
+          {
+            "all": [],
+            "any": [
+              {
+                "data": null,
+                "id": "button-has-visible-text",
+                "impact": "critical",
+                "message": "Element does not have inner text that is visible to screen readers",
+                "relatedNodes": []
+              },
+              {
+                "data": null,
+                "id": "aria-label",
+                "impact": "critical",
+                "message": "aria-label attribute does not exist or is empty",
+                "relatedNodes": []
+              },
+              {
+                "data": null,
+                "id": "aria-labelledby",
+                "impact": "critical",
+                "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty",
+                "relatedNodes": []
+              },
+              {
+                "data": {
+                  "messageKey": "noAttr"
+                },
+                "id": "non-empty-title",
+                "impact": "critical",
+                "message": "Element has no title attribute",
+                "relatedNodes": []
+              },
+              {
+                "data": null,
+                "id": "implicit-label",
+                "impact": "critical",
+                "message": "Element does not have an implicit (wrapped) <label>",
+                "relatedNodes": []
+              },
+              {
+                "data": null,
+                "id": "explicit-label",
+                "impact": "critical",
+                "message": "Element does not have an explicit <label>",
+                "relatedNodes": []
+              },
+              {
+                "data": null,
+                "id": "presentational-role",
+                "impact": "critical",
+                "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+                "relatedNodes": []
+              }
+            ],
+            "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+            "html": "<button id=\"unnamed\" style=\"width:80px;height:32px\"></button>",
+            "impact": "critical",
+            "none": [],
+            "selector_match_count": 1,
+            "selector_supported": true,
+            "target": [
+              "#unnamed"
+            ]
+          }
+        ],
+        "observed_condition": "Violation of rule 'button-name' detected on element.",
+        "recommendation": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+        "selector_match_count": 1,
+        "selector_supported": true,
+        "severity": "CRITICAL",
+        "tags": [
+          "cat.name-role-value",
+          "wcag2a",
+          "wcag412",
+          "section508",
+          "section508.22.a",
+          "TTv5",
+          "TT6.a",
+          "EN-301-549",
+          "EN-9.4.1.2",
+          "ACT"
+        ],
+        "target_node": {
+          "all": [],
+          "any": [
+            {
+              "data": null,
+              "id": "button-has-visible-text",
+              "impact": "critical",
+              "message": "Element does not have inner text that is visible to screen readers",
+              "relatedNodes": []
+            },
+            {
+              "data": null,
+              "id": "aria-label",
+              "impact": "critical",
+              "message": "aria-label attribute does not exist or is empty",
+              "relatedNodes": []
+            },
+            {
+              "data": null,
+              "id": "aria-labelledby",
+              "impact": "critical",
+              "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty",
+              "relatedNodes": []
+            },
+            {
+              "data": {
+                "messageKey": "noAttr"
+              },
+              "id": "non-empty-title",
+              "impact": "critical",
+              "message": "Element has no title attribute",
+              "relatedNodes": []
+            },
+            {
+              "data": null,
+              "id": "implicit-label",
+              "impact": "critical",
+              "message": "Element does not have an implicit (wrapped) <label>",
+              "relatedNodes": []
+            },
+            {
+              "data": null,
+              "id": "explicit-label",
+              "impact": "critical",
+              "message": "Element does not have an explicit <label>",
+              "relatedNodes": []
+            },
+            {
+              "data": null,
+              "id": "presentational-role",
+              "impact": "critical",
+              "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "relatedNodes": []
+            }
+          ],
+          "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "html": "<button id=\"unnamed\" style=\"width:80px;height:32px\"></button>",
+          "impact": "critical",
+          "none": [],
+          "selector_match_count": 1,
+          "selector_supported": true,
+          "target": [
+            "#unnamed"
+          ]
+        },
+        "target_path": [
+          "#unnamed"
+        ],
+        "title": "Buttons must have discernible text",
+        "validation_scope": "live_page",
+        "evidence_packet": {
+          "finding_id": "A11Y-cca0013e55",
+          "wcag": "4.1.2",
+          "rule": "button-name",
+          "page_url": "http://localhost:51479/",
+          "target_html": "<button id=\"unnamed\" style=\"width: 80px; height: 32px;\" data-a11y-findex=\"1\" data-a11y-name-index=\"1\"></button>",
+          "ancestor_chain": [
+            "button#unnamed",
+            "main",
+            "body"
+          ],
+          "surrounding_text": "Pipeline fixtureDynamicRedirectFailed pageFailed PDFBroken PDF",
+          "computed": {
+            "accessible_name": "",
+            "role": "button",
+            "text_decoration": "none",
+            "color": "rgb(0, 0, 0)",
+            "parent_text_color": "rgb(0, 0, 0)",
+            "in_nav": false,
+            "in_footer": false,
+            "in_text_block": false,
+            "in_card": false,
+            "parent_link_button_name": "",
+            "src_filename": "",
+            "is_inside_text_block": false,
+            "is_inside_nav_or_footer": false,
+            "landmark_context": "main",
+            "contrast_ratio": 18.427342383975944
+          },
+          "screenshot_crop_b64": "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",
+          "screenshot_capture": {
+            "status": "captured",
+            "reason": "Target is visible at all sampled hit-test points",
+            "usable": true,
+            "method": "sampled_hit_test",
+            "bounds": {
+              "x": 185,
+              "y": 90.875,
+              "width": 80,
+              "height": 32
+            },
+            "limitation": "Sampled hit-testing does not prove every pixel is unobstructed.",
+            "samples": 9,
+            "blocked_samples": 0,
+            "blockers": [],
+            "capture_method": "padded_viewport_clip"
+          }
+        },
+        "screenshot_capture": {
+          "status": "captured",
+          "reason": "Target is visible at all sampled hit-test points",
+          "usable": true,
+          "method": "sampled_hit_test",
+          "bounds": {
+            "x": 185,
+            "y": 90.875,
+            "width": 80,
+            "height": 32
+          },
+          "limitation": "Sampled hit-testing does not prove every pixel is unobstructed.",
+          "samples": 9,
+          "blocked_samples": 0,
+          "blockers": [],
+          "capture_method": "padded_viewport_clip"
+        },
+        "screenshot_crop_b64": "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",
+        "status": "OPEN",
+        "result": "FAIL"
+      },
+      "capture_qualifications": [],
+      "preview_verification": {
+        "status": "NEEDS_REVIEW",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "rule_id": "button-name",
+        "selector": "#unnamed",
+        "applied_patch": "",
+        "details": "Browser preview only; website source was not changed. Manual fix required: Provide an explicit, descriptive accessible name (via aria-label or visible inner text) for button '#unnamed' (matches 1 element on page) (WCAG 4.1.2). Not verifiable via automated injection.",
+        "verification_scope": "browser_snapshot_preview",
+        "source_applied": false,
+        "scope": "temporary_browser_preview"
+      },
+      "rubric_factors": {
+        "blocks_task": true,
+        "on_critical_flow": true,
+        "affects_assistive_tech": "screen_reader",
+        "score": 5,
+        "rationale": "Button '#unnamed' has no discernible accessible name or label."
+      },
+      "severity_rationale": "Priority P2 (HIGH) \u2014 Button '#unnamed' has no discernible accessible name or label. (Rubric factors: blocks_task=True, affects=screen_reader, critical_flow=True).",
+      "related_checks": [
+        {
+          "rule_id": "button-name",
+          "source": "axe",
+          "page_url": "http://localhost:51479/",
+          "page_id": null,
+          "selector": "#unnamed",
+          "criterion": "4.1.2",
+          "evidence": [
+            {
+              "id": "21",
+              "finding_id": "1",
+              "page_id": "1",
+              "evidence_type": "element_screenshot",
+              "content": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAhCAIAAADBDbueAAABhElEQVR4nOSZzY2DQAxGzcS5JCkg1/SQU46INiiMFugAiRIiUQICRAf8HGBhDRaT2bAVfDwpk4icnuzxMDZ3Xed5njHGrso8z7ISHDyOYxzHfd8XRWEN8VQfj8f1eg3D0Iui6HK5+L5vNjwHAiJNU4mraZrm9XpJnCWHp2mSlUAJgqBtWy7LUmxpTePz+TyvEGJWC3meG9EbhmHaUGFIW2UR/lmxKe3+IDiMfCTC6iye+hSyaCmfCGuQbWBRq9ciPK5oeK0t6jZmjbB6uscSaq1mUdLdawsVarlSmLbA7s8kxKx+8r5EQZ/D7yXCX5VZr0oEykfYBhbYllTYvmNgqyqMncB7DB2Mwwkz8E3wX5aiJW0dOgysX8D3wb882e3OknNEgfLmr3a0PgZ2Zt3A++4s7H1YVJnZdqQJ/X1rkRTh0+nkTlsIV3uJ7d4WuHSx9t81q49wOPH9fpcI8wq8s4zUzO12y7LMLVoEuoFlmCYDRK+u6yRJZKxWVZX+AdmXtuPSXwAAAP//JrsEMQAAAAZJREFUAwDqQyR40krhAwAAAABJRU5ErkJggg==",
+              "file_path": "[local path omitted]",
+              "sha256": "509f028fb323ad0cf199c27a50c199bc0acd34f5b8871d02d88cbe0378eaaac2",
+              "created_at": "2026-11-12 23:16:59",
+              "integrity_status": "VERIFIED",
+              "data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAAhCAIAAADBDbueAAABhElEQVR4nOSZzY2DQAxGzcS5JCkg1/SQU46INiiMFugAiRIiUQICRAf8HGBhDRaT2bAVfDwpk4icnuzxMDZ3Xed5njHGrso8z7ISHDyOYxzHfd8XRWEN8VQfj8f1eg3D0Iui6HK5+L5vNjwHAiJNU4mraZrm9XpJnCWHp2mSlUAJgqBtWy7LUmxpTePz+TyvEGJWC3meG9EbhmHaUGFIW2UR/lmxKe3+IDiMfCTC6iye+hSyaCmfCGuQbWBRq9ciPK5oeK0t6jZmjbB6uscSaq1mUdLdawsVarlSmLbA7s8kxKx+8r5EQZ/D7yXCX5VZr0oEykfYBhbYllTYvmNgqyqMncB7DB2Mwwkz8E3wX5aiJW0dOgysX8D3wb882e3OknNEgfLmr3a0PgZ2Zt3A++4s7H1YVJnZdqQJ/X1rkRTh0+nkTlsIV3uJ7d4WuHSx9t81q49wOPH9fpcI8wq8s4zUzO12y7LMLVoEuoFlmCYDRK+u6yRJZKxWVZX+AdmXtuPSXwAAAP//JrsEMQAAAAZJREFUAwDqQyR40krhAwAAAABJRU5ErkJggg=="
+            },
+            {
+              "id": "19",
+              "finding_id": "1",
+              "page_id": "1",
+              "evidence_type": "element_snippet",
+              "content": "#unnamed",
+              "file_path": "[local path omitted]",
+              "sha256": "6e23fc93ddf118703a9064a19d9cf6e52e62ca817a564eb5c4d7db03fa3fc98f",
+              "created_at": "2026-11-12 23:16:59"
+            },
+            {
+              "id": "20",
+              "finding_id": "1",
+              "page_id": "1",
+              "evidence_type": "capture_attempt",
+              "content": "{\"schema_version\": 1, \"scan_id\": 1, \"page_id\": 1, \"finding_id\": 1, \"page_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"observed_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"purpose\": \"element\", \"selector\": \"#unnamed\", \"state\": {}, \"viewport\": {\"width\": 1280, \"height\": 720}, \"browser_version\": \"158.0.8127.18\", \"status\": \"CAPTURED\", \"attempted\": true, \"reason\": \"\", \"artifact_path\": \"[local path omitted]\", \"sha256\": \"509f028fb323ad0cf199c27a50c199bc0acd34f5b8871d02d88cbe0378eaaac2\", \"started_at\": \"2026-11-12T23:16:59.662396+00:00\", \"finished_at\": \"2026-11-12T23:16:59.826465+00:00\"}",
+              "file_path": "",
+              "sha256": "",
+              "created_at": "2026-11-12 23:16:59"
+            }
+          ],
+          "detail": "{\"description\": \"Ensure buttons have discernible text\", \"expected_condition\": \"Element must satisfy requirement: Buttons must have discernible text\", \"help\": \"Buttons must have discernible text\", \"helpUrl\": \"https://dequeuniversity.com/rules/axe/4.10/button-name\", \"html\": \"<button id=\\\"unnamed\\\" style=\\\"width:80px;height:32px\\\"></button>\", \"id\": \"button-name\", \"impact\": \"critical\", \"nodes\": [{\"all\": [], \"any\": [{\"data\": null, \"id\": \"button-has-visible-text\", \"impact\": \"critical\", \"message\": \"Element does not have inner text that is visible to screen readers\", \"relatedNodes\": []}, {\"data\": null, \"id\": \"aria-label\", \"impact\": \"critical\", \"message\": \"aria-label attribute does not exist or is empty\", \"relatedNodes\": []}, {\"data\": null, \"id\": \"aria-labelledby\", \"impact\": \"critical\", \"message\": \"aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\", \"relatedNodes\": []}, {\"data\": {\"messageKey\": \"noAttr\"}, \"id\": \"non-empty-title\", \"impact\": \"critical\", \"message\": \"Element has no title attribute\", \"relatedNodes\": []}, {\"data\": null, \"id\": \"implicit-label\", \"impact\": \"critical\", \"message\": \"Element does not have an implicit (wrapped) <label>\", \"relatedNodes\": []}, {\"data\": null, \"id\": \"explicit-label\", \"impact\": \"critical\", \"message\": \"Element does not have an explicit <label>\", \"relatedNodes\": []}, {\"data\": null, \"id\": \"presentational-role\", \"impact\": \"critical\", \"message\": \"Element's default semantics were not overridden with role=\\\"none\\\" or role=\\\"presentation\\\"\", \"relatedNodes\": []}], \"failureSummary\": \"Fix any of the following:\\n  Element does not have inner text that is visible to screen readers\\n  aria-label attribute does not exist or is empty\\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\\n  Element has no title attribute\\n  Element does not have an implicit (wrapped) <label>\\n  Element does not have an explicit <label>\\n  Element's default semantics were not overridden with role=\\\"none\\\" or role=\\\"presentation\\\"\", \"html\": \"<button id=\\\"unnamed\\\" style=\\\"width:80px;height:32px\\\"></button>\", \"impact\": \"critical\", \"none\": [], \"selector_match_count\": 1, \"selector_supported\": true, \"target\": [\"#unnamed\"]}], \"observed_condition\": \"Violation of rule 'button-name' detected on element.\", \"recommendation\": \"https://dequeuniversity.com/rules/axe/4.10/button-name\", \"selector_match_count\": 1, \"selector_supported\": true, \"severity\": \"CRITICAL\", \"tags\": [\"cat.name-role-value\", \"wcag2a\", \"wcag412\", \"section508\", \"section508.22.a\", \"TTv5\", \"TT6.a\", \"EN-301-549\", \"EN-9.4.1.2\", \"ACT\"], \"target_node\": {\"all\": [], \"any\": [{\"data\": null, \"id\": \"button-has-visible-text\", \"impact\": \"critical\", \"message\": \"Element does not have inner text that is visible to screen readers\", \"relatedNodes\": []}, {\"data\": null, \"id\": \"aria-label\", \"impact\": \"critical\", \"message\": \"aria-label attribute does not exist or is empty\", \"relatedNodes\": []}, {\"data\": null, \"id\": \"aria-labelledby\", \"impact\": \"critical\", \"message\": \"aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\", \"relatedNodes\": []}, {\"data\": {\"messageKey\": \"noAttr\"}, \"id\": \"non-empty-title\", \"impact\": \"critical\", \"message\": \"Element has no title attribute\", \"relatedNodes\": []}, {\"data\": null, \"id\": \"implicit-label\", \"impact\": \"critical\", \"message\": \"Element does not have an implicit (wrapped) <label>\", \"relatedNodes\": []}, {\"data\": null, \"id\": \"explicit-label\", \"impact\": \"critical\", \"message\": \"Element does not have an explicit <label>\", \"relatedNodes\": []}, {\"data\": null, \"id\": \"presentational-role\", \"impact\": \"critical\", \"message\": \"Element's default semantics were not overridden with role=\\\"none\\\" or role=\\\"presentation\\\"\", \"relatedNodes\": []}], \"failureSummary\": \"Fix any of the following:\\n  Element does not have inner text that is visible to screen readers\\n  aria-label attribute does not exist or is empty\\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\\n  Element has no title attribute\\n  Element does not have an implicit (wrapped) <label>\\n  Element does not have an explicit <label>\\n  Element's default semantics were not overridden with role=\\\"none\\\" or role=\\\"presentation\\\"\", \"html\": \"<button id=\\\"unnamed\\\" style=\\\"width:80px;height:32px\\\"></button>\", \"impact\": \"critical\", \"none\": [], \"selector_match_count\": 1, \"selector_supported\": true, \"target\": [\"#unnamed\"]}, \"target_path\": [\"#unnamed\"], \"title\": \"Buttons must have discernible text\", \"validation_scope\": \"live_page\", \"evidence_packet\": {\"finding_id\": \"A11Y-cca0013e55\", \"wcag\": \"4.1.2\", \"rule\": \"button-name\", \"page_url\": \"http://localhost:51479/\", \"target_html\": \"<button id=\\\"unnamed\\\" style=\\\"width: 80px; height: 32px;\\\" data-a11y-findex=\\\"1\\\" data-a11y-name-index=\\\"1\\\"></button>\", \"ancestor_chain\": [\"button#unnamed\", \"main\", \"body\"], \"surrounding_text\": \"Pipeline fixtureDynamicRedirectFailed pageFailed PDFBroken PDF\", \"computed\": {\"accessible_name\": \"\", \"role\": \"button\", \"text_decoration\": \"none\", \"color\": \"rgb(0, 0, 0)\", \"parent_text_color\": \"rgb(0, 0, 0)\", \"in_nav\": false, \"in_footer\": false, \"in_text_block\": false, \"in_card\": false, \"parent_link_button_name\": \"\", \"src_filename\": \"\", \"is_inside_text_block\": false, \"is_inside_nav_or_footer\": false, \"landmark_context\": \"main\", \"contrast_ratio\": 18.427342383975944}, \"screenshot_crop_b64\": \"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\", \"screenshot_capture\": {\"status\": \"captured\", \"reason\": \"Target is visible at all sampled hit-test points\", \"usable\": true, \"method\": \"sampled_hit_test\", \"bounds\": {\"x\": 185, \"y\": 90.875, \"width\": 80, \"height\": 32}, \"limitation\": \"Sampled hit-testing does not prove every pixel is unobstructed.\", \"samples\": 9, \"blocked_samples\": 0, \"blockers\": [], \"capture_method\": \"padded_viewport_clip\"}}, \"screenshot_capture\": {\"status\": \"captured\", \"reason\": \"Target is visible at all sampled hit-test points\", \"usable\": true, \"method\": \"sampled_hit_test\", \"bounds\": {\"x\": 185, \"y\": 90.875, \"width\": 80, \"height\": 32}, \"limitation\": \"Sampled hit-testing does not prove every pixel is unobstructed.\", \"samples\": 9, \"blocked_samples\": 0, \"blockers\": [], \"capture_method\": \"padded_viewport_clip\"}, \"screenshot_crop_b64\": \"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\"}",
+          "result": "FAIL"
+        },
+        {
+          "rule_id": "button-name",
+          "source": "heuristic",
+          "page_url": "http://localhost:51479/",
+          "page_id": null,
+          "selector": "#unnamed",
+          "criterion": "4.1.2",
+          "evidence": [
+            {
+              "id": "155",
+              "finding_id": "2",
+              "page_id": "1",
+              "evidence_type": "screenshot_frame",
+              "content": "data:image/png;base64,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",
+              "file_path": "",
+              "sha256": "63ee1b899591daedaeb2dea18e0bf806651f96884bba1acb4fd78ad4dc992e28",
+              "created_at": "2026-11-12 23:17:00",
+              "integrity_status": "VERIFIED",
+              "data_uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABwCAIAAAAWk+xVAAAJGklEQVR4nOydPWwa2RaAz4zHAUwS46SIXQUqeJWJ9BT5VRtHiYSr5y2eYIvIbPXcPaiSdC7zKtjq2dVjlQZX686sZGnplmKlZZsIV5BqnUgJJBvL2MFmz3DM5c6AN393QnR9vkQWM3OHv49z7t/8mF011HNRGJDcPrvkdlIqGM3V3/XMv96Pzq+szEs7wfX7v3ZVvBX7ya+NfDOefRzHC/r+/VPXa0z4ommVUonqWrlQKNy/Plj79L/pfANUEJoNDRZ2q7X+y1YrDfCEeDo9+CCHG+nVcstZoFXKZEptUMaXLLhVXo2noVBMoYT42vrK9GDTb9nlfO2M3WZnw9JSpVRpQ7u6vpwutobLhmNxaalsl8WveDX+9eYhfMw73mu9q0jM8UGebizG04XqXs9oe6+cv7VQSKwl/KAMNYLb1WJhV1reKhT3Rv4K23vFwpa0vLterLZHlivnE7HFjafxxALFmP9WOiUZRsULqa2RL+Jfzshf4Xf/CBiBG+u3HqRCIwon1nLzzrLGzNLG7EpSTtHlUvmMmGrXqlVp8VlxvbT3jvDzJwqV/38lvcHvv70xhy9rGIG5VHm1XEyEQCGfLriUwrd24+Fv8rrDzW/wPcdcebSRjwXmvnHGxu7DGwEjVXIVw8+6mP3xGS78+O2MgdvtXRc3Xjme7tXm13MB564EfoWNn3P/vO7rLfmuf/WfH36vZmIwklimUv9hZf70C/ddm0/+7+dmZW1BLvPsu8VAbESlUEoF/vZQ/mFjRC7NjSzqfM10ea++nUvOX/OB9Lo//d7YSs2CWgysh4HRly+8kcV8KixYc1iw5rBgzWHBmsOCNYcFaw4L1hwWrDksWHNYsOawYM1hwZrDgjWHBWsOC9YcFqw5LFhzWLDmsGDNYcGaw4I1hwVrDgvWHBasOSxYc1iw5rBgzWHBmsOCNYcFaw4L1hwWrDksWHMsGB+PHz/e39+v1+ugL5FIJBgM3rt3D8aEcXJyAuMA7QYCgbt374Lu7OzsHBwcjMuxeeIxZ12B7c2bN3fu3BGLoC/4MTFRwZiwjo+PwWMMw5Af0N9Go4FexSZyLBY1Y4zVkNXpdMBjhFfXA4xvQ4JCWVfH48I6PPyoi/a9B3LgypimKXTSVjlFs2O1WO22witfjoB0CrXIxMQEKcTaARftK6Kadm9NxDEw6rC8q//JIgkWagnySk0wKuDai1GF9fr1a/AAl12h1uoxOTmJarH6x8dkmoJY3pdRgtVqvfMKuB+DKycLtRd6UA+K2ncoW7S2gFGN1Ww2wQMoIikbi6hFtZ0ePp+PIhh6PwUKaL17SuPCevHiBSjFlZxlu36/H6VSzxt1vn37FgtQNFPzSk7UjBKsly9fglJEZ5eSs0jLaBeNol3qCOHf4x5YgOpguTLmOFaFh4JF1Ut2j46OpqamyC5ZRN+4lTpLYl+ujNXiSR0smleUnLHGRbuYnMkuWRcRTEEs6mAe6FCL+la0qINF+KJgDFaqYnElKadGFoKL0B+L5mpYOer7wXIHiWpfil3ZLvmm+hh6g9JiAIvb0mpRP5IlBKNOilHKukItgWtQ8PCUIjBKUT8WTYKpB0wxSrJxVgNrYlQrekqkVgh2zSrqxd/zsWZ2d3i9ud2dToCHqJ9NEoIR6FfGYohDjlroJ2RC6+bVL5navzKlV8YSSEb3U8bRktGM5gK1jMJ7YTlQPx8sT+7KifpYgo4TklvOMDRveA4IFrsTC7GDbLadX/ZnwuAF5rFqOk5EyLoSMvQFi8A9lxWwP1OyotDNPvBqTk/9MVndM3BtBenQjnPdtgqb9u0TqyeN3lIj3zKMpv0/9kdvDaZxe3FwhzfM80Yr32hjpS4V69P4I0a79zeZ3c+F63Odv4R8FhMLUYDdE7rXZjgT6tYxpo1c6VLYXhF8lDNz9Zki1dt2LY61WzcbaUNpxi6523kwuLtfO5/oQC7Q7Q428ajC2DmuYOs6ag7urRi+lE+KpN3eqpjL4f6mxHR3G5UZuXrIrrMp+gf4M7UZu72Gv4NIh9rspvF5AcZF48S+f2ncDEvrEo+s6OZb+x6XpcNK+lL4A56tl6ILOPR7ge5cbSn/0v9aLct2YifVXYzIR0HH6vDkarSDQYxhnS6+/7PtpyKd+PZMzc7np602i3qrajH6Q5UjEXbP/bCz3Q/etO8gHxrqI/kz+cPs0lEGu8jwYVRrbUhglu7Yz+yFYPIn5gonnAj3cuFzEM2DkSwc2Risjlr12hkZOOHLRduw7BwAOW1kQTbSgvpkJWL/PmCpWT0dKgmmk0dL2QMjewBJE+1uLjXt2R5QiiyYJhtwFJqO6yDlJPjq1atyNOutORJ5sVqbycAHEp8YNK8IbGTJPY9u0JW/E8WZrlhVxH9g4VQ8KIU8kWCaYBCaBbgJX/fJkyc3b9501dCgHTs7O8Fg0DDea94dezinj+zm1XTG/k4+acLeuH37NiiFhFGYokt/j6mpqYsXL16+fDkUCk1PT9PfarWKQx/Pnz83pDOUDOmkBw344NNHsRlMPZzkhW4xCJ+Mhd87KEVEMAmm43WmegQCAQpoStqLi4v44XE9FsCVIo2f6wZ2+FJN6W/bwkgC1cgRLAcxCsYHsmP6HRj9E5aAD9lRjYXZEpQiGsbyMVkICpbjVRYsn7/EdtViXblyBVQjIlI+mwHDl4LYlahdnWNGLeoFG9Jx0SKI6dA7jF0SLFe65JjD1yM8FGz0D9yhmlgc/u7rQ/0l+exCroCV40mKBum0YDGGJRzL3WJRB4umFjBKUd/IIkiVkCefOEp/RSOL+kXchPYICwcfQCmuiSMKTXHet+jsyieDu8YsgVGH+oEOcF5vBaQ4lk27krPYkYNYLRZ2XUA1hvOSDPLgpYjp4e4vR7AXqJ9scCGbk5O2Syr3kTzConO/vGA4jumxKV1TB6RulZhpYNMKsZs84DHGqNnAYYts1ws8OWRHpus86WikQu4jeYe3ByePPBwahs4RZbXeMc6jz9nrZ2CcFwRnu58BHvvVHBasOSxYc1iw5rBgzWHBmsOCNYcFaw4L1hwWrDksWHNYsOawYM1hwZrDgjWHBWsOC9YcFqw5LFhzWLDmsGDNYcGa8ycAAAD//4jG4xoAAAAGSURBVAMAoMsELUdAkrsAAAAASUVORK5CYII="
+            },
+            {
+              "id": "14",
+              "finding_id": "2",
+              "page_id": "1",
+              "evidence_type": "check_detail",
+              "content": "{\"accessible_name\": \"\", \"accessible_name_method\": \"none\", \"accessible_name_source\": \"browser_ax\", \"description\": \"The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.\", \"expected_condition\": \"Descriptive accessible name identifying destination or action\", \"html\": \"<button id=\\\"unnamed\\\" style=\\\"width:80px;height:32px\\\" data-a11y-findex=\\\"1\\\" data-a11y-name-index=\\\"1\\\"></button>\", \"name_category\": \"missing_accessible_name\", \"name_diagnostics\": [], \"observed_condition\": \"Empty accessible name\", \"reproduction_steps\": \"1. Inspect '#unnamed'.\\n2. Provide descriptive text, aria-label, or aria-labelledby.\", \"root_cause_mechanism\": \"missing_control_name\", \"root_cause_selector\": \"#unnamed\", \"title\": \"Button has empty accessible name\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"\"}",
+              "file_path": "",
+              "sha256": "",
+              "created_at": "2026-11-12 23:16:54",
+              "table_data": {
+                "Requirement": "Button has empty accessible name",
+                "Description": "The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute."
+              }
+            },
+            {
+              "id": "156",
+              "finding_id": "2",
+              "page_id": "1",
+              "evidence_type": "capture_attempt",
+              "content": "{\"schema_version\": 1, \"scan_id\": 1, \"page_id\": 1, \"finding_id\": 2, \"page_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"observed_url_hash\": \"a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe\", \"purpose\": \"evidence_packet:padded_viewport_clip\", \"selector\": \"#unnamed\", \"state\": {}, \"viewport\": {\"width\": 1280, \"height\": 720}, \"browser_version\": \"158.0.8127.18\", \"status\": \"CAPTURED\", \"attempted\": true, \"reason\": \"\", \"artifact_path\": null, \"sha256\": \"63ee1b899591daedaeb2dea18e0bf806651f96884bba1acb4fd78ad4dc992e28\", \"started_at\": \"2026-11-12T23:17:00.633364+00:00\", \"finished_at\": \"2026-11-12T23:17:00.633364+00:00\", \"inline_evidence_id\": 155}",
+              "file_path": "",
+              "sha256": "",
+              "created_at": "2026-11-12 23:17:00"
+            }
+          ],
+          "detail": "{\"accessible_name\": \"\", \"accessible_name_method\": \"none\", \"accessible_name_source\": \"browser_ax\", \"description\": \"The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.\", \"expected_condition\": \"Descriptive accessible name identifying destination or action\", \"html\": \"<button id=\\\"unnamed\\\" style=\\\"width:80px;height:32px\\\" data-a11y-findex=\\\"1\\\" data-a11y-name-index=\\\"1\\\"></button>\", \"name_category\": \"missing_accessible_name\", \"name_diagnostics\": [], \"observed_condition\": \"Empty accessible name\", \"reproduction_steps\": \"1. Inspect '#unnamed'.\\n2. Provide descriptive text, aria-label, or aria-labelledby.\", \"root_cause_mechanism\": \"missing_control_name\", \"root_cause_selector\": \"#unnamed\", \"title\": \"Button has empty accessible name\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"\", \"evidence_packet\": {\"finding_id\": \"A11Y-cca0013e55\", \"wcag\": \"4.1.2\", \"rule\": \"button-name\", \"page_url\": \"http://localhost:51479/\", \"target_html\": \"<button id=\\\"unnamed\\\" style=\\\"width: 80px; height: 32px;\\\" data-a11y-findex=\\\"1\\\" data-a11y-name-index=\\\"1\\\"></button>\", \"ancestor_chain\": [\"button#unnamed\", \"main\", \"body\"], \"surrounding_text\": \"Pipeline fixtureDynamicRedirectFailed pageFailed PDFBroken PDF\", \"computed\": {\"accessible_name\": \"\", \"role\": \"button\", \"text_decoration\": \"none\", \"color\": \"rgb(0, 0, 0)\", \"parent_text_color\": \"rgb(0, 0, 0)\", \"in_nav\": false, \"in_footer\": false, \"in_text_block\": false, \"in_card\": false, \"parent_link_button_name\": \"\", \"src_filename\": \"\", \"is_inside_text_block\": false, \"is_inside_nav_or_footer\": false, \"landmark_context\": \"main\", \"contrast_ratio\": 18.427342383975944}, \"screenshot_crop_b64\": \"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\", \"screenshot_capture\": {\"status\": \"captured\", \"reason\": \"Target is visible at all sampled hit-test points\", \"usable\": true, \"method\": \"sampled_hit_test\", \"bounds\": {\"x\": 185, \"y\": 90.875, \"width\": 80, \"height\": 32}, \"limitation\": \"Sampled hit-testing does not prove every pixel is unobstructed.\", \"samples\": 9, \"blocked_samples\": 0, \"blockers\": [], \"capture_method\": \"padded_viewport_clip\"}}, \"screenshot_capture\": {\"status\": \"captured\", \"reason\": \"Target is visible at all sampled hit-test points\", \"usable\": true, \"method\": \"sampled_hit_test\", \"bounds\": {\"x\": 185, \"y\": 90.875, \"width\": 80, \"height\": 32}, \"limitation\": \"Sampled hit-testing does not prove every pixel is unobstructed.\", \"samples\": 9, \"blocked_samples\": 0, \"blockers\": [], \"capture_method\": \"padded_viewport_clip\"}, \"screenshot_crop_b64\": \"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\"}",
+          "result": "FAIL"
+        }
+      ],
+      "merged_rules": [
+        "button-name"
+      ],
+      "related_finding_ids": [
+        "A11Y-cca0013e55"
+      ],
+      "is_root_cause_group": false,
+      "root_cause_mechanism": null,
+      "affected_selectors": [
+        "#unnamed"
+      ],
+      "page_count": 1,
+      "unique_display_url_count": 1,
+      "reported_occurrence_count": 1,
+      "journey": "unscoped",
+      "finding_id": 1,
+      "page_id": 1,
+      "page_url": "http://localhost:51479/",
+      "html": "<button id=\"unnamed\" style=\"width:80px;height:32px\"></button>",
+      "evidence_ids": [],
+      "page_url_key": "a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe",
+      "frame_context": "top",
+      "criterion": "4.1.2",
+      "root_cause_selector": null,
+      "screenshots": [],
+      "observations": [
+        {
+          "id": "OCC-83c5e57ffef8f6557e47",
+          "finding_id": 1,
+          "check_result_id": 1,
+          "scan_check_result_id": null,
+          "page_id": 1,
+          "page_url": "http://localhost:51479/",
+          "selector": "#unnamed",
+          "html": "<button id=\"unnamed\" style=\"width:80px;height:32px\"></button>",
+          "detail": {
+            "title": "Buttons must have discernible text",
+            "description": "Ensure buttons have discernible text",
+            "recommendation": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+            "impact": "critical",
+            "severity": "CRITICAL",
+            "html": "<button id=\"unnamed\" style=\"width:80px;height:32px\"></button>",
+            "expected_condition": "Element must satisfy requirement: Buttons must have discernible text",
+            "observed_condition": "Violation of rule 'button-name' detected on element.",
+            "id": "button-name",
+            "tags": [
+              "cat.name-role-value",
+              "wcag2a",
+              "wcag412",
+              "section508",
+              "section508.22.a",
+              "TTv5",
+              "TT6.a",
+              "EN-301-549",
+              "EN-9.4.1.2",
+              "ACT"
+            ],
+            "help": "Buttons must have discernible text",
+            "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+            "nodes": [
+              {
+                "any": [
+                  {
+                    "id": "button-has-visible-text",
+                    "data": null,
+                    "relatedNodes": [],
+                    "impact": "critical",
+                    "message": "Element does not have inner text that is visible to screen readers"
+                  },
+                  {
+                    "id": "aria-label",
+                    "data": null,
+                    "relatedNodes": [],
+                    "impact": "critical",
+                    "message": "aria-label attribute does not exist or is empty"
+                  },
+                  {
+                    "id": "aria-labelledby",
+                    "data": null,
+                    "relatedNodes": [],
+                    "impact": "critical",
+                    "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                  },
+                  {
+                    "id": "non-empty-title",
+                    "data": {
+                      "messageKey": "noAttr"
+                    },
+                    "relatedNodes": [],
+                    "impact": "critical",
+                    "message": "Element has no title attribute"
+                  },
+                  {
+                    "id": "implicit-label",
+                    "data": null,
+                    "relatedNodes": [],
+                    "impact": "critical",
+                    "message": "Element does not have an implicit (wrapped) <label>"
+                  },
+                  {
+                    "id": "explicit-label",
+                    "data": null,
+                    "relatedNodes": [],
+                    "impact": "critical",
+                    "message": "Element does not have an explicit <label>"
+                  },
+                  {
+                    "id": "presentational-role",
+                    "data": null,
+                    "relatedNodes": [],
+                    "impact": "critical",
+                    "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                  }
+                ],
+                "all": [],
+                "none": [],
+                "impact": "critical",
+                "html": "<button id=\"unnamed\" style=\"width:80px;height:32px\"></button>",
+                "target": [
+                  "#unnamed"
+                ],
+                "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+                "selector_match_count": 1,
+                "selector_supported": true
+              }
+            ],
+            "validation_scope": "live_page",
+            "target_node": {
+              "any": [
+                {
+                  "id": "button-has-visible-text",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have inner text that is visible to screen readers"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "critical",
+              "html": "<button id=\"unnamed\" style=\"width:80px;height:32px\"></button>",
+              "target": [
+                "#unnamed"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "selector_match_count": 1,
+              "selector_supported": true
+            },
+            "target_path": [
+              "#unnamed"
+            ],
+            "selector_supported": true,
+            "selector_match_count": 1
+          },
+          "evidence_ids": [],
+          "created_at": "2026-11-12 23:16:52",
+          "page_url_key": "a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe",
+          "frame_context": "top",
+          "finding_status": "OPEN",
+          "remediation_status": "SUGGESTED",
+          "verification_status": "NOT_VERIFIED",
+          "lifecycle_updated_at": "2026-11-12T23:16:52.567359+00:00",
+          "public_id": "A11Y-cca0013e55",
+          "rule_id": "button-name",
+          "criterion": "4.1.2",
+          "recommendation": "Manual fix required: Provide an explicit, descriptive accessible name (via aria-label or visible inner text) for button '#unnamed' (matches 1 element on page) (WCAG 4.1.2).",
+          "root_cause_mechanism": null,
+          "root_cause_selector": null,
+          "evidence": [],
+          "screenshots": []
+        },
+        {
+          "id": "OCC-ca25d5eb1021024e9c73",
+          "finding_id": 2,
+          "check_result_id": 121,
+          "scan_check_result_id": null,
+          "page_id": 1,
+          "page_url": "http://localhost:51479/",
+          "selector": "#unnamed",
+          "html": "<button id=\"unnamed\" style=\"width:80px;height:32px\" data-a11y-findex=\"1\" data-a11y-name-index=\"1\"></button>",
+          "detail": {
+            "title": "Button has empty accessible name",
+            "accessible_name": "",
+            "accessible_name_source": "browser_ax",
+            "accessible_name_method": "none",
+            "name_diagnostics": [],
+            "visible_text": "",
+            "visible_label": "",
+            "visible_instructions": "",
+            "name_category": "missing_accessible_name",
+            "root_cause_mechanism": "missing_control_name",
+            "root_cause_selector": "#unnamed",
+            "description": "The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.",
+            "observed_condition": "Empty accessible name",
+            "expected_condition": "Descriptive accessible name identifying destination or action",
+            "html": "<button id=\"unnamed\" style=\"width:80px;height:32px\" data-a11y-findex=\"1\" data-a11y-name-index=\"1\"></button>",
+            "reproduction_steps": "1. Inspect '#unnamed'.\n2. Provide descriptive text, aria-label, or aria-labelledby."
+          },
+          "evidence_ids": [
+            14
+          ],
+          "created_at": "2026-11-12 23:16:54",
+          "page_url_key": "a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe",
+          "frame_context": "top",
+          "finding_status": "OPEN",
+          "remediation_status": "SUGGESTED",
+          "verification_status": "NOT_VERIFIED",
+          "lifecycle_updated_at": "2026-11-12T23:17:08.185335+00:00",
+          "public_id": "A11Y-cca0013e55",
+          "rule_id": "button-name",
+          "criterion": "4.1.2",
+          "recommendation": "Manual fix required: Provide an explicit, descriptive accessible name (via aria-label or visible inner text) for button '#unnamed' (matches 1 element on page) (WCAG 4.1.2).",
+          "root_cause_mechanism": "missing_control_name",
+          "root_cause_selector": "#unnamed",
+          "evidence": [
+            {
+              "id": 14,
+              "finding_id": 2,
+              "page_id": 1,
+              "evidence_type": "check_detail",
+              "content": "{\"accessible_name\": \"\", \"accessible_name_method\": \"none\", \"accessible_name_source\": \"browser_ax\", \"description\": \"The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.\", \"expected_condition\": \"Descriptive accessible name identifying destination or action\", \"html\": \"<button id=\\\"unnamed\\\" style=\\\"width:80px;height:32px\\\" data-a11y-findex=\\\"1\\\" data-a11y-name-index=\\\"1\\\"></button>\", \"name_category\": \"missing_accessible_name\", \"name_diagnostics\": [], \"observed_condition\": \"Empty accessible name\", \"reproduction_steps\": \"1. Inspect '#unnamed'.\\n2. Provide descriptive text, aria-label, or aria-labelledby.\", \"root_cause_mechanism\": \"missing_control_name\", \"root_cause_selector\": \"#unnamed\", \"title\": \"Button has empty accessible name\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"\"}",
+              "file_path": null,
+              "sha256": null,
+              "created_at": "2026-11-12 23:16:54"
+            }
+          ],
+          "screenshots": []
+        }
+      ],
+      "selectors": [
+        "#unnamed"
+      ],
+      "_comparison": {
+        "identity": "5189b8db042f4179fd71f1f4ce5885f2a5f307523519f1a06d1558cd0507177e",
+        "identity_quality": "STRUCTURED",
+        "page_identity": "a2f0d8f8d0c6569f5012bb697c19d35d62188625cb7d02811c5c3e1718b01efe",
+        "root_reference": {
+          "index": 0,
+          "id": "A11Y-cca0013e55",
+          "public_id": "A11Y-cca0013e55"
+        },
+        "occurrence_index": 0,
+        "reasons": [
+          "PERSISTENT_OBSERVATION"
+        ]
+      }
+    }
+  ],
+  "changed": [],
+  "removed_unverified": [],
+  "fixed": [],
+  "identity_unknown": [],
+  "counts": {
+    "total_a": 1,
+    "total_b": 1,
+    "new": 0,
+    "unchanged": 1,
+    "changed": 0,
+    "removed_unverified": 0,
+    "fixed": 0,
+    "identity_unknown": 0
+  },
+  "summary": {
+    "total_a": 1,
+    "total_b": 1,
+    "new_count": 0,
+    "unchanged_count": 1,
+    "changed_count": 0,
+    "removed_unverified_count": 0,
+    "fixed_count": 0,
+    "identity_unknown_count": 0
+  },
+  "new_ids": [],
+  "unchanged_ids": [
+    "A11Y-cca0013e55"
+  ],
+  "changed_ids": [],
+  "removed_unverified_ids": [],
+  "fixed_ids": [],
+  "identity_unknown_ids": []
+}

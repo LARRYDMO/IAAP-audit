@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 3,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 3,
+      "NOT_TESTED": 2
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 4
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-42ff505034",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T22:31:20.874044+00:00",
+      "scope": "page",
+      "rule_id": "color-contrast",
+      "criterion": "1.4.3",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Elements must meet minimum color contrast ratio thresholds",
+      "description": "Element 'a' text (#ac8a3a) has recorded contrast ratio of 3.25:1 against background (#ffffff); required threshold 4.5:1.",
+      "selector": "a",
+      "affected_urls": [
+        "http://127.0.0.1:63731/contrast_gold_link.html"
+      ],
+      "recommendation": "Update the text color of 'a.gold-link' (matches 1 element on page) from #ac8a3a to #866C2D (achieved contrast ratio: 5.004070404136778:1 vs background #ffffff, meets or exceeds 4.5:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #ac8a3a.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "PASS",
+        "verification_status": "VERIFIED",
+        "verified_by_rescan": true,
+        "details": "Browser preview only; website source was not changed. Before: FAIL, After: PASS. Color set to #866C2D. Re-scan verified contrast ratio 5.00:1 meets required 4.5:1 threshold (margin >= 4.5).",
+        "selector": "a"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-dbfc6f9b0d",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T22:31:20.879034+00:00",
+      "scope": "page",
+      "rule_id": "color-contrast",
+      "criterion": "1.4.3",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Elements must meet minimum color contrast ratio thresholds",
+      "description": "Element 'label' text (#8d8d8d) has recorded contrast ratio of 3.31:1 against background (#ffffff); required threshold 4.5:1.",
+      "selector": "label",
+      "affected_urls": [
+        "http://127.0.0.1:63731/contrast_gold_link.html"
+      ],
+      "recommendation": "Update the text color of 'label.grey-label' (matches 1 element on page) from #8d8d8d to #6F6F6F (achieved contrast ratio: 5.024865064757633:1 vs background #ffffff, meets or exceeds 4.5:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #8d8d8d.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "PASS",
+        "verification_status": "VERIFIED",
+        "verified_by_rescan": true,
+        "details": "Browser preview only; website source was not changed. Before: FAIL, After: PASS. Color set to #6F6F6F. Re-scan verified contrast ratio 5.02:1 meets required 4.5:1 threshold (margin >= 4.5).",
+        "selector": "label"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-2727f61749",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-12T22:31:26.140207+00:00",
+      "scope": "page",
+      "rule_id": "contextual-contrast",
+      "criterion": "1.4.3",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Contrast requires contextual review",
+      "description": "Element '[data-a11y-contrast-index=\"0\"]' text (rgb(172, 138, 58)) has recorded contrast ratio of 3.26:1 against background (rgb(255, 255, 255)); required threshold 4.5:1.",
+      "selector": "[data-a11y-contrast-index=\"0\"]",
+      "affected_urls": [
+        "http://127.0.0.1:63731/contrast_gold_link.html"
+      ],
+      "recommendation": "Update the text color of 'a.gold-link' (matches 1 element on page) from rgb(172, 138, 58) to #866C2D (achieved contrast ratio: 5.004070404136778:1 vs background rgb(255, 255, 255), meets or exceeds 4.5:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: rgb(172, 138, 58).",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "PASS",
+        "verification_status": "VERIFIED",
+        "verified_by_rescan": true,
+        "details": "Browser preview only; website source was not changed. Before: FAIL, After: PASS. Color set to #866C2D. Re-scan verified contrast ratio 5.00:1 meets required 4.5:1 threshold (margin >= 4.5).",
+        "selector": "[data-a11y-contrast-index=\"0\"]"
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

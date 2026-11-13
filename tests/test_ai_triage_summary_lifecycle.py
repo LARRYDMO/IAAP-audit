@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -172,7 +173,9 @@ def test_verified_source_repair_is_not_counted_as_model_triage_resolution(audit)
     )
     retest_scan = repo.create_scan(conn, [URL], {}, "unused")
     retest_page = repo.create_page(conn, retest_scan, URL)
-    retest_check = repo.add_check_result(conn, retest_page, RULE, "PASS")
+    retest_check = repo.add_check_result(conn, retest_page, RULE, 'PASS', detail=json.dumps({
+        'selector': '#repaired', 'selector_match_count': 1, 'validation_scope': 'live_page',
+    }))
     transition_finding(
         conn,
         finding,

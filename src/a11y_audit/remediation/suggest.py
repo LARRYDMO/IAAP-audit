@@ -44,6 +44,7 @@ class FindingRecommendation:
     recommendation: RemediationSuggestion
     framework: FrameworkDetection
     used_fallback: bool
+    model_generated: bool = False
 
 
 def _axe_help(finding: Mapping[str, Any]) -> str:
@@ -507,6 +508,9 @@ def _prompts(
     before = str(raw_html)
     criterion = str(finding.get("wcag_criterion") or finding.get("criterion") or "WCAG")
     user = (
+        f"Finding ID: {finding.get('id') or finding.get('public_id') or 'UNKNOWN'}\n"
+        f"Supplied evidence IDs: {finding.get('evidence_ids') or []}\n"
+        f"Recorded selector: {finding.get('selector') or ''}\n"
         f"Framework: {framework.name}\n"
         f"Criterion: {criterion}\n"
         f"Requirement: {help_text}\n"
@@ -524,11 +528,11 @@ def suggest_finding(
     framework: FrameworkDetection,
     client: SuggestionClient,
 ) -> FindingRecommendation:
-    """Generate one recommendation, preferring local model output with safe fallback."""
+    """Use deterministic advice; target optional inference to ambiguous context only."""
     finding_id = finding.get("public_id") or finding.get("id") or "UNKNOWN"
     system, user = _prompts(finding, framework)
     suggestion = None
-    if client is not None:
+    if client is not None and eligible_for_ai_advice(finding):
         try:
             suggestion = client.suggest(system, user)
         except (OllamaError, ValueError) as exc:
@@ -561,6 +565,27 @@ def suggest_finding(
         recommendation=final_suggestion,
         framework=framework,
         used_fallback=used_fallback,
+        model_generated=suggestion is not None,
+    )
+
+
+def eligible_for_ai_advice(finding: Mapping[str, Any]) -> bool:
+    """Only semantic ambiguity with an identified target can justify model advice.
+
+    Missing names, contrast measurements and other settled deterministic defects
+    already have templates. An advisory never changes their detector outcome.
+    """
+    detail = _parse_detail(finding)
+    return (
+        str(finding.get('rule_id') or '') in {
+            'alt-text-quality', 'link-button-clarity', 'heading-label-quality',
+            'images-of-text', 'form-error-helpfulness', 'color-alone',
+        }
+        and bool(finding.get('selector')) and bool(finding.get('dom_snippet'))
+        and detail.get('selector_supported') is not False
+        and (detail.get('requires_context') is True
+             or str(finding.get('result') or '').upper() in {
+                 'NEEDS_REVIEW', 'REVIEW', 'INCONCLUSIVE'})
     )
 
 

@@ -481,10 +481,10 @@ def describe_actual_defect(
         )
 
     if clean_rule in {"color-contrast", "contextual-contrast"}:
-        bg = "#000614"
-        fg = "#0d1220"
-        ratio = 1.08
-        req = 3.0
+        bg = det.get('bg_color')
+        fg = det.get('fg_color')
+        ratio = det.get('contrast_ratio')
+        req = det.get('required_ratio')
         nodes = det.get("nodes") or []
         if nodes and isinstance(nodes, list):
             any_checks = nodes[0].get("any") or []
@@ -492,13 +492,18 @@ def describe_actual_defect(
                 d = any_checks[0].get("data") or {}
                 bg = d.get("bgColor") or bg
                 fg = d.get("fgColor") or fg
-                ratio = float(d.get("contrastRatio") or ratio)
+                ratio = d.get('contrastRatio', ratio)
                 exp = str(d.get("expectedContrastRatio") or "")
-                req = 3.0 if "3:1" in exp or "3.0" in exp else 4.5
+                if exp:
+                    req = 3.0 if "3:1" in exp or "3.0" in exp else 4.5
+
+        if not fg or not bg or ratio is None or req is None:
+            return (f"Contrast concern on '{selector}'; complete measured foreground, "
+                    "background, ratio and threshold were not recorded. Review the evidence.")
 
         return (
-            f"Element '{selector}' text ({fg}) has insufficient contrast ratio of {ratio:.2f}:1 "
-            f"against background ({bg}), failing the required {req:.1f}:1 threshold."
+            f"Element '{selector}' text ({fg}) has recorded contrast ratio of {float(ratio):.2f}:1 "
+            f"against background ({bg}); required threshold {float(req):.1f}:1."
         )
 
     if clean_rule in {"focus-visible"}:

@@ -1,0 +1,42 @@
+{
+  "crawl_seconds": 0.13,
+  "browser_init_seconds": 1.44,
+  "axe_core_seconds": 0.0,
+  "custom_heuristics_seconds": 0.0,
+  "evidence_capture_seconds": 0.0,
+  "ai_init_seconds": 0.0,
+  "ai_inference_seconds": 0.0,
+  "aggregation_dedup_seconds": 0.45,
+  "recommendation_seconds": 2.68,
+  "report_generation_seconds": 12.39,
+  "report_html_seconds": 1.33,
+  "report_pdf_seconds": 10.11,
+  "report_json_seconds": 0.47,
+  "database_commit_seconds": 2.88,
+  "page_navigation_seconds": 0.58,
+  "screenshot_seconds": 0.46,
+  "total_seconds": 25.69,
+  "ai_call_count": 0,
+  "ai_cache_lookups": 0,
+  "ai_cache_hits": 0,
+  "ai_cache_misses": 0,
+  "ai_requests_sent": 0,
+  "ai_successful_responses": 0,
+  "ai_total_prompts": 0,
+  "ai_timeouts": 0,
+  "ai_retries": 0,
+  "ai_failures": 0,
+  "ai_model_latency_seconds": 0.0,
+  "ai_suggestions_generated": 0,
+  "ai_suggestions_displayed": 0,
+  "page_durations": [
+    {
+      "page_url": "https://pipeline-fixture.test/page",
+      "page_id": 1,
+      "navigation_seconds": 0.577,
+      "total_seconds": 1.25
+    }
+  ],
+  "operation_durations": [],
+  "ai_request_telemetry": []
+}

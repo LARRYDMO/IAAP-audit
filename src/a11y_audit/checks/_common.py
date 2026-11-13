@@ -295,7 +295,7 @@ def register_finding(
     repro = sanitize_text(detail.get("reproduction_steps"))
     clean_dom = sanitize_html_snippet(dom_snippet or detail.get("html"))
 
-    from ..decision.quality_gate import regenerate_finding_quality, validate_finding_quality
+    from ..decision.quality_gate import validate_finding_quality
 
     source_val = "axe" if "axe" in rule_engine.lower() else "heuristic"
 
@@ -307,15 +307,11 @@ def register_finding(
         "dom_snippet": clean_dom,
         "source": source_val,
     }
-    is_valid, _ = validate_finding_quality(candidate_finding)
+    is_valid, quality_reason = validate_finding_quality(candidate_finding)
     if not is_valid:
-        candidate_finding = regenerate_finding_quality(candidate_finding)
-        is_valid, _ = validate_finding_quality(candidate_finding)
-        if not is_valid:
-            return 0
-        rule_id = str(candidate_finding.get("rule_id") or rule_id)
-        title = str(candidate_finding.get("title") or title)
-        selector = str(candidate_finding.get("selector") or selector)
+        # Preserve the detector observation and exact target. A presentation
+        # repair must not invent a top-document selector for a frame/shadow node.
+        detail['quality_warning'] = quality_reason
 
     desc = sanitize_text(detail.get("description"))
     if len(urls) > 1:
@@ -353,6 +349,7 @@ def register_finding(
         source=source_val,
         cluster_key=c_key,
         occurrence_count=initial_count,
+        quality_gate_passed=int(is_valid),
         record_occurrence=False,
     )
     record_finding_occurrences(

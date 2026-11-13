@@ -1,0 +1,84 @@
+{
+  "dependency_versions": {
+    "playwright": "1.65.0",
+    "pydantic": "2.14.3",
+    "pypdf": "7.0.0",
+    "pytest": "9.2.0",
+    "ruff": "0.17.4",
+    "typer": "0.29.0",
+    "jinja2": "3.1.6"
+  },
+  "available_pdf_reports": [
+    {
+      "file": "output\\live-test-neo-2026-11-09\\report.pdf",
+      "pages": 46,
+      "scan_id_mentions": [
+        "1"
+      ]
+    },
+    {
+      "file": "output\\live-test-neo-ai-2026-11-09\\report.pdf",
+      "pages": 35,
+      "scan_id_mentions": [
+        "1"
+      ]
+    },
+    {
+      "file": "output\\engineering-upgrade-2026-11-11\\final-source-deterministic\\report.pdf",
+      "pages": 17,
+      "scan_id_mentions": [
+        "1"
+      ]
+    },
+    {
+      "file": "output\\engineering-upgrade-2026-11-11\\final-source-homepage-smoke\\report.pdf",
+      "pages": 17,
+      "scan_id_mentions": [
+        "1"
+      ]
+    },
+    {
+      "file": "output\\engineering-upgrade-2026-11-11\\live-neo-ai\\report.pdf",
+      "pages": 35,
+      "scan_id_mentions": [
+        "1"
+      ]
+    },
+    {
+      "file": "output\\engineering-upgrade-2026-11-11\\live-neo-complete\\report.pdf",
+      "pages": 30,
+      "scan_id_mentions": [
+        "1"
+      ]
+    },
+    {
+      "file": "output\\engineering-upgrade-2026-11-11\\live-neo-release\\report.pdf",
+      "pages": 31,
+      "scan_id_mentions": [
+        "1"
+      ]
+    },
+    {
+      "file": "output\\engineering-upgrade-2026-11-11\\live-neo-verified\\report.pdf",
+      "pages": 30,
+      "scan_id_mentions": [
+        "1"
+      ]
+    },
+    {
+      "file": "output\\engineering-upgrade-2026-11-11\\release-deterministic\\report.pdf",
+      "pages": 17,
+      "scan_id_mentions": [
+        "1"
+      ]
+    },
+    {
+      "file": "output\\engineering-upgrade-2026-11-11\\live-neo-ai\\initial-export-before-summary-fix\\report.pdf",
+      "pages": 35,
+      "scan_id_mentions": [
+        "1"
+      ]
+    }
+  ],
+  "historical_294_296": "Neither scan exists in data/a11y_audit.db (read-only query); no matching filename located in repository/workspace. User observations remain unverified historical leads."
+}
