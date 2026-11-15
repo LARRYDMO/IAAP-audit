@@ -1,0 +1,557 @@
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m ruff check .
+All checks passed!
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m pytest -q
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- G:\Larry\IAAP-audit\.venv\Scripts\python.exe
+cachedir: output\preaudit-2026-11-15\validation-5-shard-3-pytest-cache
+rootdir: G:\Larry\IAAP-audit
+configfile: pyproject.toml
+collecting ... collected 382 items
+
+tests/test_accuracy_report_contract.py::test_human_confirmed_state_overrides_stale_ai_dismissal PASSED [  0%]
+tests/test_accuracy_report_contract.py::test_incomplete_presentation_never_silently_removes_detected_finding PASSED [  0%]
+tests/test_accuracy_report_contract.py::test_unparsed_pdf_does_not_invent_metadata_failures_or_execution PASSED [  0%]
+tests/test_accuracy_report_contract.py::test_preview_success_never_resolves_a_finding PASSED [  1%]
+tests/test_accuracy_report_contract.py::test_report_boundary_removes_credentials_and_internal_configuration PASSED [  1%]
+tests/test_accuracy_report_contract.py::test_review_group_retains_mixed_capture_failures_and_selectors PASSED [  1%]
+tests/test_accuracy_report_contract.py::test_report_redacts_nested_json_input_values_headers_and_cross_platform_paths PASSED [  1%]
+tests/test_accuracy_report_contract.py::test_password_markup_cannot_bypass_redaction_with_quoted_brackets_or_data_type PASSED [  2%]
+tests/test_accuracy_report_contract.py::test_rule_queue_keeps_distinct_review_causes_inside_one_group PASSED [  2%]
+tests/test_accuracy_report_contract.py::test_report_scope_uses_all_recorded_url_candidates PASSED [  2%]
+tests/test_accuracy_report_contract.py::test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[=] PASSED [  2%]
+tests/test_accuracy_report_contract.py::test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[+] PASSED [  3%]
+tests/test_accuracy_report_contract.py::test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[-] PASSED [  3%]
+tests/test_accuracy_report_contract.py::test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[@] PASSED [  3%]
+tests/test_accuracy_report_contract.py::test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[\t=] PASSED [  3%]
+tests/test_accuracy_report_contract.py::test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[\n+] PASSED [  4%]
+tests/test_ai_analyzers.py::test_prefilter_skips_deterministically_decided_elements_and_caches PASSED [  4%]
+tests/test_ai_analyzers.py::test_invalid_evidence_reference_is_inconclusive PASSED [  4%]
+tests/test_ai_analyzers.py::test_ai_run_telemetry_stores_flags_and_hides_raw_output_by_default PASSED [  4%]
+tests/test_ai_analyzers.py::test_low_confidence_telemetry_keeps_original_decision_and_final_state PASSED [  5%]
+tests/test_ai_analyzers.py::test_page_log_reports_call_reduction PASSED  [  5%]
+tests/test_ai_analyzers.py::test_stats_tracks_ai_and_recommendation_time_separately PASSED [  5%]
+tests/test_ai_runtime_reliability.py::test_missing_model_preflight_is_cached_without_inference PASSED [  6%]
+tests/test_ai_runtime_reliability.py::test_http_404_is_not_retried_or_requested_for_later_images PASSED [  6%]
+tests/test_ai_runtime_reliability.py::test_each_retry_checks_call_cap_and_deadline PASSED [  6%]
+tests/test_ai_runtime_reliability.py::test_timeout_attempts_preserve_latency_errors_and_deterministic_status PASSED [  6%]
+tests/test_ai_runtime_reliability.py::test_model_switch_unloads_before_inference_and_cold_timeout_is_bounded PASSED [  7%]
+tests/test_ai_runtime_reliability.py::test_recommendations_share_attempt_budget_and_are_cacheable PASSED [  7%]
+tests/test_ai_runtime_reliability.py::test_six_verdict_adapter_requires_grounded_evidence_and_bounds_confidence PASSED [  7%]
+tests/test_ai_runtime_reliability.py::test_confidence_is_not_invented_in_fresh_memory_or_sqlite_results[None] PASSED [  7%]
+tests/test_ai_runtime_reliability.py::test_confidence_is_not_invented_in_fresh_memory_or_sqlite_results[1.0] PASSED [  8%]
+tests/test_ai_runtime_reliability.py::test_confidence_is_not_invented_in_fresh_memory_or_sqlite_results[0.92] PASSED [  8%]
+tests/test_ai_runtime_reliability.py::test_unavailable_or_uncalibrated_score_cannot_dismiss_a_finding[None] PASSED [  8%]
+tests/test_ai_runtime_reliability.py::test_unavailable_or_uncalibrated_score_cannot_dismiss_a_finding[1.0] PASSED [  8%]
+tests/test_ai_runtime_reliability.py::test_out_of_range_confidence_is_rejected_without_normalization[{"confidence":100}] PASSED [  9%]
+tests/test_ai_runtime_reliability.py::test_out_of_range_confidence_is_rejected_without_normalization[{"confidence":NaN}] PASSED [  9%]
+tests/test_ai_runtime_reliability.py::test_out_of_range_confidence_is_rejected_without_normalization[{"confidence":{"unsupported":1}}] PASSED [  9%]
+tests/test_ai_runtime_reliability.py::test_distinct_image_context_and_failed_suggestion_accounting PASSED [  9%]
+tests/test_ai_runtime_reliability.py::test_image_name_keywords_do_not_prove_a_false_positive[Company logo] PASSED [ 10%]
+tests/test_ai_runtime_reliability.py::test_image_name_keywords_do_not_prove_a_false_positive[Brand image] PASSED [ 10%]
+tests/test_ai_runtime_reliability.py::test_image_name_keywords_do_not_prove_a_false_positive[Settings icon] PASSED [ 10%]
+tests/test_ai_runtime_reliability.py::test_skip_link_markup_never_dismisses_measured_behavior[keyboard-reachable] PASSED [ 10%]
+tests/test_ai_runtime_reliability.py::test_skip_link_markup_never_dismisses_measured_behavior[keyboard-trap] PASSED [ 11%]
+tests/test_ai_runtime_reliability.py::test_skip_link_markup_never_dismisses_measured_behavior[focus-visible] PASSED [ 11%]
+tests/test_ai_runtime_reliability.py::test_triage_routes_keep_actual_model_and_source_metadata[confirmed] PASSED [ 11%]
+tests/test_ai_runtime_reliability.py::test_triage_routes_keep_actual_model_and_source_metadata[likely_false_positive] PASSED [ 12%]
+tests/test_ai_runtime_reliability.py::test_triage_routes_keep_actual_model_and_source_metadata[needs_human] PASSED [ 12%]
+tests/test_ai_runtime_reliability.py::test_failed_triage_retains_model_provenance_and_detector_status PASSED [ 12%]
+tests/test_ai_runtime_reliability.py::test_informative_purpose_does_not_prove_existing_alt_is_wrong[INSUFFICIENT_EVIDENCE-True-needs_human] PASSED [ 12%]
+tests/test_ai_runtime_reliability.py::test_informative_purpose_does_not_prove_existing_alt_is_wrong[LIKELY_FALSE_POSITIVE-False-likely_false_positive] PASSED [ 13%]
+tests/test_ai_runtime_reliability.py::test_nonvisual_triage_keeps_crop_out_of_text_model_payload[target_html] PASSED [ 13%]
+tests/test_ai_runtime_reliability.py::test_nonvisual_triage_keeps_crop_out_of_text_model_payload[screenshot_crop_b64] PASSED [ 13%]
+tests/test_ai_scan_cache_hit_ratio.py::test_ai_scan_twice_cache_hit_ratio_greater_than_80 PASSED [ 13%]
+tests/test_benchmark_command.py::test_evaluate_scan_benchmark_scan_53 PASSED [ 14%]
+tests/test_benchmark_command.py::test_format_benchmark_table PASSED      [ 14%]
+tests/test_benchmark_command.py::test_baseline_save_and_threshold_enforcement PASSED [ 14%]
+tests/test_benchmark_command.py::test_cli_benchmark_command_with_scan_id PASSED [ 14%]
+tests/test_benchmark_command.py::test_unexpected_naming_and_compatibility PASSED [ 15%]
+tests/test_benchmark_command.py::test_format_missed_items_covers_five_core_categories PASSED [ 15%]
+tests/test_benchmark_command.py::test_baseline_recorded_separately_from_run PASSED [ 15%]
+tests/test_cli.py::test_help PASSED                                      [ 15%]
+tests/test_cli.py::test_scan_missing_file PASSED                         [ 16%]
+tests/test_cli.py::test_scan_with_file PASSED                            [ 16%]
+tests/test_cli.py::test_scan_loads_explicit_document_and_ai_profile PASSED [ 16%]
+tests/test_config.py::test_load_config_defaults PASSED                   [ 17%]
+tests/test_config.py::test_load_config_from_file PASSED                  [ 17%]
+tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[opacity:.2] PASSED [ 17%]
+tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[filter:opacity(.2)] PASSED [ 17%]
+tests/test_contextual_contrast_browser.py::test_outer_compositing_prevents_false_pass_with_opaque_inner_background[mix-blend-mode:multiply] PASSED [ 18%]
+tests/test_contextual_contrast_browser.py::test_low_contrast_direct_text_is_retained_alongside_good_descendant_text PASSED [ 18%]
+tests/test_contextual_contrast_browser.py::test_natively_disabled_components_are_exempt_from_text_contrast_failure[<button disabled style="color:#aaa;background:white">Inactive control</button>] PASSED [ 18%]
+tests/test_contextual_contrast_browser.py::test_natively_disabled_components_are_exempt_from_text_contrast_failure[<fieldset disabled><button style="color:#aaa;background:white">Inactive control</button></fieldset>] PASSED [ 18%]
+tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#777-NEEDS_REVIEW-4.5] PASSED [ 19%]
+tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[16px-400-#767676-PASS-4.5] PASSED [ 19%]
+tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[24px-400-#888-PASS-3] PASSED [ 19%]
+tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[23.9px-400-#888-NEEDS_REVIEW-4.5] PASSED [ 19%]
+tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-700-#888-PASS-3] PASSED [ 20%]
+tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.5px-700-#888-NEEDS_REVIEW-4.5] PASSED [ 20%]
+tests/test_contextual_contrast_browser.py::test_measured_thresholds_do_not_round_4_478_up_to_pass[18.6667px-600-#888-NEEDS_REVIEW-4.5] PASSED [ 20%]
+tests/test_contextual_contrast_browser.py::test_translucent_foreground_requires_rendered_measurement PASSED [ 20%]
+tests/test_contextual_contrast_browser.py::test_transparent_inner_background_can_use_confirmed_opaque_ancestor PASSED [ 21%]
+tests/test_contextual_contrast_browser.py::test_no_known_opaque_background_does_not_invent_white PASSED [ 21%]
+tests/test_contextual_contrast_browser.py::test_gradient_background_is_review_without_fabricated_ratio PASSED [ 21%]
+tests/test_contextual_contrast_browser.py::test_opaque_inner_background_hides_outer_gradient_for_text_contrast PASSED [ 21%]
+tests/test_eval_metrics.py::test_fail_positive_metrics_hand_computed PASSED [ 22%]
+tests/test_eval_metrics.py::test_duplicate_results_use_worst_state_and_compare_gating PASSED [ 22%]
+tests/test_eval_metrics.py::test_worst_state_ordering_is_correct PASSED  [ 22%]
+tests/test_evidence_capture.py::test_hidden_flagged_elements_do_not_block_capture PASSED [ 23%]
+tests/test_evidence_network_safety.py::test_legacy_pdf_and_image_paths_authorize_redirect_before_private_request[pdf] PASSED [ 23%]
+tests/test_evidence_network_safety.py::test_legacy_pdf_and_image_paths_authorize_redirect_before_private_request[image] PASSED [ 23%]
+tests/test_evidence_network_safety.py::test_legacy_pdf_transport_keeps_signatures_internally_and_uses_numeric_artifact_name PASSED [ 23%]
+tests/test_evidence_network_safety.py::test_legacy_pdf_rejects_unexpected_content[<html>login</html>-text/html] PASSED [ 24%]
+tests/test_evidence_network_safety.py::test_legacy_pdf_rejects_unexpected_content[not a PDF-application/pdf] PASSED [ 24%]
+tests/test_evidence_network_safety.py::test_legacy_pdf_rejects_unexpected_content[%PDF-1.4\nbody-text/html] PASSED [ 24%]
+tests/test_evidence_network_safety.py::test_legacy_pdf_enforces_streaming_size_limit PASSED [ 24%]
+tests/test_evidence_network_safety.py::test_image_transport_checks_mime_and_limits_time PASSED [ 25%]
+tests/test_evidence_network_safety.py::test_local_data_and_blob_pixel_capture_does_not_use_resource_transport[data] PASSED [ 25%]
+tests/test_evidence_network_safety.py::test_local_data_and_blob_pixel_capture_does_not_use_resource_transport[blob] PASSED [ 25%]
+tests/test_evidence_selector_uniqueness.py::test_computed_collector_rejects_multiple_matches_without_first_node_context PASSED [ 25%]
+tests/test_evidence_selector_uniqueness.py::test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[.target-2-ambiguous_selector] PASSED [ 26%]
+tests/test_evidence_selector_uniqueness.py::test_unresolved_packet_keeps_detector_html_without_fabricated_live_context[#missing-0-selector_not_found] PASSED [ 26%]
+tests/test_evidence_selector_uniqueness.py::test_ambiguous_crop_does_not_focus_or_capture_first_match PASSED [ 26%]
+tests/test_evidence_selector_uniqueness.py::test_ambiguous_enrichment_preserves_failure_occurrence_and_original_evidence PASSED [ 26%]
+tests/test_evidence_selector_uniqueness.py::test_exact_unique_selector_still_collects_intended_second_target PASSED [ 27%]
+tests/test_evidence_selector_uniqueness.py::test_selector_becoming_ambiguous_during_capture_discards_context_and_pixels PASSED [ 27%]
+tests/test_golden_ai.py::test_golden_dataset_structure_and_completeness PASSED [ 27%]
+tests/test_golden_ai.py::test_evidence_preflight_validation PASSED       [ 28%]
+tests/test_golden_ai.py::test_contrast_ratio_helper PASSED               [ 28%]
+tests/test_golden_ai.py::test_golden_dataset_code_triage_accuracy PASSED [ 28%]
+tests/test_golden_ai.py::test_golden_dataset_end_to_end_evaluation_and_resolution_rate PASSED [ 28%]
+tests/test_image_pipeline_and_ai_cache.py::test_image_cache_key_preserves_semantically_distinct_context PASSED [ 29%]
+tests/test_image_pipeline_and_ai_cache.py::test_image_resizing_and_phash PASSED [ 29%]
+tests/test_image_pipeline_and_ai_cache.py::test_unobtainable_pixels_marks_review_without_calling_model PASSED [ 29%]
+tests/test_image_pipeline_and_ai_cache.py::test_cache_deduplication_and_run2_cache_hits PASSED [ 29%]
+tests/test_image_pipeline_and_ai_cache.py::test_missing_confidence_is_preserved_separately_from_support PASSED [ 30%]
+tests/test_image_pipeline_and_ai_cache.py::test_schema_retry_once_and_fallback_to_review PASSED [ 30%]
+tests/test_image_pipeline_and_ai_cache.py::test_real_verdicts_with_pixels_for_logos_and_mandalas PASSED [ 30%]
+tests/test_image_pipeline_and_ai_cache.py::test_multi_method_real_pixel_capture_and_phash PASSED [ 30%]
+tests/test_image_pipeline_and_ai_cache.py::test_logo_alt_check_captures_pixels_and_receives_ai_verdict PASSED [ 31%]
+tests/test_image_pipeline_and_ai_cache.py::test_images_of_text_capture_and_countable_report_summary PASSED [ 31%]
+tests/test_image_pipeline_and_ai_cache.py::test_ai_cache_only_stores_valid_schema_verdicts_never_errors_or_failures PASSED [ 31%]
+tests/test_image_pipeline_and_ai_cache.py::test_resize_1296_and_non_blank_detection PASSED [ 31%]
+tests/test_image_pipeline_and_ai_cache.py::test_prompt_version_bumped_to_v4 PASSED [ 32%]
+tests/test_keyboard_trap.py::test_carousel_arrows_produces_no_keyboard_trap_finding PASSED [ 32%]
+tests/test_keyboard_trap.py::test_true_keyboard_trap_produces_fail_with_focus_trace PASSED [ 32%]
+tests/test_keyboard_trap.py::test_modal_dialog_with_escape_produces_pass PASSED [ 32%]
+tests/test_keyboard_trap.py::test_remediation_generic_guidance_no_close_overlay PASSED [ 33%]
+tests/test_lifecycle_cli.py::test_cli_implementation_then_fresh_matching_retest PASSED [ 33%]
+tests/test_lifecycle_cli.py::test_removed_intermediate_id_has_actionable_redirect_and_cannot_change_aggregate PASSED [ 33%]
+tests/test_master_detection_regressions.py::test_later_evidence_capture_cannot_overwrite_another_target PASSED [ 34%]
+tests/test_master_detection_regressions.py::test_review_cap_never_truncates_confirmed_axe_violations[0] PASSED [ 34%]
+tests/test_master_detection_regressions.py::test_review_cap_never_truncates_confirmed_axe_violations[2] PASSED [ 34%]
+tests/test_master_detection_regressions.py::test_review_cap_never_truncates_confirmed_axe_violations[20] PASSED [ 34%]
+tests/test_master_detection_regressions.py::test_failed_browser_inspection_never_becomes_a_pass[check_meaningful_sequence] PASSED [ 35%]
+tests/test_master_detection_regressions.py::test_failed_browser_inspection_never_becomes_a_pass[check_orientation] PASSED [ 35%]
+tests/test_master_detection_regressions.py::test_failed_browser_inspection_never_becomes_a_pass[check_sensory_characteristics] PASSED [ 35%]
+tests/test_master_detection_regressions.py::test_numbered_or_styled_content_does_not_erase_measured_contrast[/01 <span>Delhi office</span>] PASSED [ 35%]
+tests/test_master_detection_regressions.py::test_numbered_or_styled_content_does_not_erase_measured_contrast[1] PASSED [ 36%]
+tests/test_master_detection_regressions.py::test_numbered_or_styled_content_does_not_erase_measured_contrast[Choose office] PASSED [ 36%]
+tests/test_master_detection_regressions.py::test_nested_axe_target_is_not_replaced_with_outer_element[target0] PASSED [ 36%]
+tests/test_master_detection_regressions.py::test_nested_axe_target_is_not_replaced_with_outer_element[target1] PASSED [ 36%]
+tests/test_master_detection_regressions.py::test_newsletter_name_is_valid_while_unlabelled_neighbour_still_fails[aria-label="Email address for newsletter"] PASSED [ 37%]
+tests/test_master_detection_regressions.py::test_newsletter_name_is_valid_while_unlabelled_neighbour_still_fails[aria-labelledby="newsletter-name"] PASSED [ 37%]
+tests/test_master_detection_regressions.py::test_traversal_budget_exhaustion_is_review_not_complete_keyboard_pass PASSED [ 37%]
+tests/test_master_detection_regressions.py::test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail0] PASSED [ 37%]
+tests/test_master_detection_regressions.py::test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail1] PASSED [ 38%]
+tests/test_master_detection_regressions.py::test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail2] PASSED [ 38%]
+tests/test_master_detection_regressions.py::test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail3] PASSED [ 38%]
+tests/test_master_detection_regressions.py::test_aggregate_wrong_or_preview_pass_cannot_verify_source[detail4] PASSED [ 39%]
+tests/test_master_detection_regressions.py::test_newer_exact_unique_live_target_can_verify_source PASSED [ 39%]
+tests/test_master_detection_regressions.py::test_one_passing_page_cannot_resolve_a_group_with_unverified_occurrences[OMITTED] PASSED [ 39%]
+tests/test_master_detection_regressions.py::test_one_passing_page_cannot_resolve_a_group_with_unverified_occurrences[FAIL] PASSED [ 39%]
+tests/test_master_detection_regressions.py::test_one_passing_page_cannot_resolve_a_group_with_unverified_occurrences[PREVIEW] PASSED [ 40%]
+tests/test_master_detection_regressions.py::test_one_passing_page_cannot_resolve_a_group_with_unverified_occurrences[PASS] PASSED [ 40%]
+tests/test_master_detection_regressions.py::test_persisted_cache_accepts_valid_recommendation_containing_error_word PASSED [ 40%]
+tests/test_master_detection_regressions.py::test_cache_includes_result_affecting_generation_seed PASSED [ 40%]
+tests/test_master_detection_regressions.py::test_failed_and_pending_pages_are_not_claimed_inspectable PASSED [ 41%]
+tests/test_master_detection_regressions.py::test_omitted_page_is_not_a_fixed_finding PASSED [ 41%]
+tests/test_master_detection_regressions.py::test_database_ids_do_not_match_unrelated_findings PASSED [ 41%]
+tests/test_master_detection_regressions.py::test_same_target_matches_despite_different_database_ids PASSED [ 41%]
+tests/test_master_detection_regressions.py::test_changed_severity_is_not_called_unchanged PASSED [ 42%]
+tests/test_master_detection_regressions.py::test_duplicate_observations_are_preserved_as_ambiguous PASSED [ 42%]
+tests/test_master_identity.py::test_positional_selector_cannot_automatically_verify_a_source_repair[button:nth-child(2)] PASSED [ 42%]
+tests/test_master_identity.py::test_positional_selector_cannot_automatically_verify_a_source_repair[a:first-child] PASSED [ 42%]
+tests/test_master_identity.py::test_positional_selector_cannot_automatically_verify_a_source_repair[[data-a11y-contrast-index="0"]] PASSED [ 43%]
+tests/test_master_identity.py::test_replaced_unique_target_during_capture_does_not_publish_pixels PASSED [ 43%]
+tests/test_master_identity.py::test_input_capture_preserves_markup_and_qualified_pixels PASSED [ 43%]
+tests/test_master_identity.py::test_real_label_change_during_capture_still_rejects_the_packet PASSED [ 43%]
+tests/test_pdf_and_template_clustering.py::test_untagged_pdf_produces_fail_findings PASSED [ 44%]
+tests/test_pdf_and_template_clustering.py::test_tagged_titled_accessible_pdf_passes PASSED [ 44%]
+tests/test_pdf_and_template_clustering.py::test_hindi_pdf_detected_and_flags_language_of_parts PASSED [ 44%]
+tests/test_pdf_and_template_clustering.py::test_embedded_viewer_controls_heuristic PASSED [ 45%]
+tests/test_pdf_and_template_clustering.py::test_template_clustering_deduplicates_url_list PASSED [ 45%]
+tests/test_pdf_and_template_clustering.py::test_template_clustering_can_group_by_dom_skeleton PASSED [ 45%]
+tests/test_pdf_and_template_clustering.py::test_multi_viewer_scan_reports_one_template_finding_with_16_urls PASSED [ 45%]
+tests/test_pdf_and_template_clustering.py::test_16_viewer_pages_produce_16_pdf_rows PASSED [ 46%]
+tests/test_performance_and_ai_optional.py::test_config_ai_disabled_by_default PASSED [ 46%]
+tests/test_performance_and_ai_optional.py::test_validate_bcp47_standard_and_complex_tags PASSED [ 46%]
+tests/test_performance_and_ai_optional.py::test_color_contrast_math PASSED [ 46%]
+tests/test_performance_and_ai_optional.py::test_scan_timings_summary PASSED [ 47%]
+tests/test_performance_and_ai_optional.py::test_operation_timings_are_serialized PASSED [ 47%]
+tests/test_performance_and_ai_optional.py::test_full_page_evidence_is_only_needed_for_unresolved_outcomes PASSED [ 47%]
+tests/test_performance_and_ai_optional.py::test_check_alt_text_quality PASSED [ 47%]
+tests/test_performance_and_ai_optional.py::test_check_link_button_clarity PASSED [ 48%]
+tests/test_performance_and_ai_optional.py::test_check_form_error_helpfulness PASSED [ 48%]
+tests/test_performance_and_ai_optional.py::test_check_images_of_text PASSED [ 48%]
+tests/test_performance_and_ai_optional.py::test_check_heading_label_quality PASSED [ 48%]
+tests/test_performance_and_ai_optional.py::test_check_label_in_name PASSED [ 49%]
+tests/test_performance_and_ai_optional.py::test_check_page_language PASSED [ 49%]
+tests/test_performance_and_ai_optional.py::test_check_color_alone PASSED [ 49%]
+tests/test_performance_and_ai_optional.py::test_deterministic_scan_makes_zero_ollama_calls PASSED [ 50%]
+tests/test_preaudit_reporting_integrity.py::test_review_queue_merges_different_messages_for_same_rule PASSED [ 50%]
+tests/test_preaudit_reporting_integrity.py::test_biography_contrast_has_no_implicit_critical_journey PASSED [ 50%]
+tests/test_preaudit_reporting_integrity.py::test_same_measured_element_and_fix_merge_without_losing_sources_or_evidence PASSED [ 50%]
+tests/test_preaudit_reporting_integrity.py::test_persisted_multi_criterion_source_retains_all_scs_in_one_report_card PASSED [ 51%]
+tests/test_preaudit_reporting_integrity.py::test_different_locations_or_fixes_do_not_merge PASSED [ 51%]
+tests/test_preaudit_reporting_integrity.py::test_root_id_survives_new_occurrences_and_navigation_rewrite_preserves_references PASSED [ 51%]
+tests/test_preaudit_reporting_integrity.py::test_final_priority_and_narrative_share_journey_derived_rubric PASSED [ 51%]
+tests/test_preaudit_reporting_integrity.py::test_embedded_pdf_priority_cap_preserves_truthful_journey_factor[critical-True] PASSED [ 52%]
+tests/test_preaudit_reporting_integrity.py::test_embedded_pdf_priority_cap_preserves_truthful_journey_factor[normal-False] PASSED [ 52%]
+tests/test_preaudit_reporting_integrity.py::test_ai_group_distribution_does_not_copy_one_sample_to_other_members PASSED [ 52%]
+tests/test_preaudit_reporting_integrity.py::test_user_group_taxonomy_does_not_confuse_color_blindness_with_screen_reader_use PASSED [ 52%]
+tests/test_preaudit_reporting_integrity.py::test_register_reconciliation_uses_actual_same_page_checks_only PASSED [ 53%]
+tests/test_preaudit_reporting_integrity.py::test_export_lint_rejects_generated_prose_leaks_but_preserves_code['element'] PASSED [ 53%]
+tests/test_preaudit_reporting_integrity.py::test_export_lint_rejects_generated_prose_leaks_but_preserves_code[undefined] PASSED [ 53%]
+tests/test_preaudit_reporting_integrity.py::test_export_lint_rejects_generated_prose_leaks_but_preserves_code[null] PASSED [ 53%]
+tests/test_preaudit_reporting_integrity.py::test_export_lint_rejects_generated_prose_leaks_but_preserves_code[[object Object]] PASSED [ 54%]
+tests/test_preaudit_reporting_integrity.py::test_export_lint_rejects_generated_prose_leaks_but_preserves_code[NaN] PASSED [ 54%]
+tests/test_preaudit_reporting_integrity.py::test_export_lint_rejects_generated_prose_leaks_but_preserves_code[{{ value }}] PASSED [ 54%]
+tests/test_preaudit_reporting_integrity.py::test_one_full_card_per_root_with_journey_references_and_failed_page_exclusion PASSED [ 54%]
+tests/test_preaudit_reporting_integrity.py::test_failed_http_page_supports_no_criterion_pass_or_na PASSED [ 55%]
+tests/test_preaudit_reporting_integrity.py::test_displayed_advisories_use_real_occurrence_verdicts_and_surface_errors PASSED [ 55%]
+tests/test_preaudit_reporting_integrity.py::test_real_pdf_html_json_csv_share_canonical_root_counts PASSED [ 55%]
+tests/test_preaudit_transport_execution.py::test_http_failure_never_counts_as_a_full_pipeline PASSED [ 56%]
+tests/test_preaudit_transport_execution.py::test_persistent_shell_never_counts_as_a_full_pipeline PASSED [ 56%]
+tests/test_preaudit_transport_execution.py::test_structurally_identical_biographies_share_a_template PASSED [ 56%]
+tests/test_preaudit_transport_execution.py::test_unobserved_skeleton_is_not_silently_discarded PASSED [ 56%]
+tests/test_preaudit_transport_execution.py::test_grievance_journey_matches_document_content_not_just_slug PASSED [ 57%]
+tests/test_preaudit_transport_execution.py::test_suspected_test_content_and_metadata_are_flagged[https://public.example/people/dummy-person] PASSED [ 57%]
+tests/test_preaudit_transport_execution.py::test_suspected_test_content_and_metadata_are_flagged[https://public.example/xss-fixture] PASSED [ 57%]
+tests/test_preaudit_transport_execution.py::test_suspected_test_content_and_metadata_are_flagged[http://169.254.169.254/latest/meta-data/] PASSED [ 57%]
+tests/test_preaudit_transport_execution.py::test_actual_browser_records_final_http_and_rendered_body[500-<main>500 - An unexpected error occurred</main>-FAILED] PASSED [ 58%]
+tests/test_preaudit_transport_execution.py::test_actual_browser_records_final_http_and_rendered_body[200-<main>500 - An unexpected error occurred</main>-PARTIAL] PASSED [ 58%]
+tests/test_preaudit_transport_execution.py::test_actual_browser_records_final_http_and_rendered_body[200-<div id="app"><main aria-busy="true">Loading...</main></div>-PARTIAL] PASSED [ 58%]
+tests/test_preaudit_transport_execution.py::test_actual_browser_records_final_http_and_rendered_body[200-<main>Short page</main>-PARTIAL] PASSED [ 58%]
+tests/test_preaudit_transport_execution.py::test_actual_browser_records_final_http_and_rendered_body[200-markup4-OK] PASSED [ 59%]
+tests/test_preaudit_transport_execution.py::test_discovery_http_failure_survives_into_report_and_navigation_warning PASSED [ 59%]
+tests/test_preaudit_transport_execution.py::test_twenty_five_full_and_one_failed_pipeline_reconcile PASSED [ 59%]
+tests/test_preaudit_transport_execution.py::test_discovered_content_keeps_template_skipped_grievance_page_in_scope PASSED [ 59%]
+tests/test_preaudit_transport_execution.py::test_eight_actual_biographies_share_one_observed_template PASSED [ 60%]
+tests/test_preaudit_transport_execution.py::test_different_measured_contrast_pairs_cannot_share_a_fix_group PASSED [ 60%]
+tests/test_preaudit_transport_execution.py::test_failed_render_does_not_invent_an_http_200_site_defect PASSED [ 60%]
+tests/test_preaudit_visual_correctness.py::test_hidden_announcer_excluded_without_tool_attributes PASSED [ 60%]
+tests/test_preaudit_visual_correctness.py::test_only_hidden_announcer_is_not_applicable_without_a_finding PASSED [ 61%]
+tests/test_preaudit_visual_correctness.py::test_positioned_image_behind_text_is_review_with_pixel_range PASSED [ 61%]
+tests/test_preaudit_visual_correctness.py::test_one_obstructed_point_prevents_failure_and_css_preview PASSED [ 61%]
+tests/test_preaudit_visual_correctness.py::test_fifty_selectors_resolve_unique_without_framework_or_injected_tokens PASSED [ 62%]
+tests/test_preaudit_visual_correctness.py::test_static_snippet_never_claims_measured_unique_count PASSED [ 62%]
+tests/test_preaudit_visual_correctness.py::test_solid_fix_uses_actual_live_eligibility_and_exact_recheck PASSED [ 62%]
+tests/test_preaudit_visual_correctness.py::test_one_hundred_colour_pairs_use_identical_unrounded_ratio PASSED [ 62%]
+tests/test_preaudit_visual_correctness.py::test_small_empty_link_uses_explicit_ancestor_context_with_same_target PASSED [ 63%]
+tests/test_preaudit_visual_correctness.py::test_two_hundred_qualifications_use_one_targeted_evaluation_each PASSED [ 63%]
+tests/test_preaudit_visual_correctness.py::test_every_css_rule_suppresses_unmeasured_static_selector[focus-visible] PASSED [ 63%]
+tests/test_preaudit_visual_correctness.py::test_every_css_rule_suppresses_unmeasured_static_selector[color-alone] PASSED [ 63%]
+tests/test_preaudit_visual_correctness.py::test_every_css_rule_suppresses_unmeasured_static_selector[target-size] PASSED [ 64%]
+tests/test_preaudit_visual_correctness.py::test_every_css_rule_suppresses_unmeasured_static_selector[focus-not-obscured] PASSED [ 64%]
+tests/test_preaudit_visual_correctness.py::test_every_css_rule_suppresses_unmeasured_static_selector[reflow] PASSED [ 64%]
+tests/test_preaudit_visual_correctness.py::test_every_css_rule_suppresses_unmeasured_static_selector[resize-text] PASSED [ 64%]
+tests/test_preaudit_visual_correctness.py::test_every_css_rule_suppresses_unmeasured_static_selector[text-spacing] PASSED [ 65%]
+tests/test_preaudit_visual_correctness.py::test_axe_contrast_failure_remains_the_only_canonical_failure PASSED [ 65%]
+tests/test_preaudit_visual_correctness.py::test_parent_without_independent_text_does_not_duplicate_nested_contrast PASSED [ 65%]
+tests/test_preaudit_visual_correctness.py::test_images_of_text_collapses_an_empty_role_image_wrapper PASSED [ 65%]
+tests/test_preaudit_visual_correctness.py::test_ambiguous_duplicate_image_id_cannot_select_first_asset PASSED [ 66%]
+tests/test_preaudit_visual_correctness.py::test_axe_aliases_use_same_unique_node_and_preserve_first_verdict PASSED [ 66%]
+tests/test_preaudit_visual_correctness.py::test_fifty_axe_candidates_use_two_browser_evaluations PASSED [ 66%]
+tests/test_preaudit_visual_correctness.py::test_contrast_measurement_records_real_inline_pixels_and_exact_association PASSED [ 67%]
+tests/test_preaudit_visual_correctness.py::test_failed_contrast_measurement_is_a_failed_real_attempt_without_pixels PASSED [ 67%]
+tests/test_preaudit_visual_correctness.py::test_changed_audit_document_cannot_return_measured_pixels[before] PASSED [ 67%]
+tests/test_preaudit_visual_correctness.py::test_changed_audit_document_cannot_return_measured_pixels[during] PASSED [ 67%]
+tests/test_remediation.py::test_framework_detection_uses_markup_and_headers PASSED [ 68%]
+tests/test_remediation.py::test_valid_model_output_is_schema_validated_and_prompt_is_untrusted PASSED [ 68%]
+tests/test_remediation.py::test_malformed_model_output_falls_back_to_axe_help PASSED [ 68%]
+tests/test_remediation.py::test_only_failures_receive_recommendations PASSED [ 68%]
+tests/test_remediation_preview_isolation.py::test_each_finding_uses_original_snapshot_without_scripts_or_network PASSED [ 69%]
+tests/test_remediation_preview_isolation.py::test_missing_snapshot_retains_advice_without_live_navigation PASSED [ 69%]
+tests/test_remediation_preview_isolation.py::test_failed_row_does_not_reuse_another_rows_variables PASSED [ 69%]
+tests/test_remediation_preview_isolation.py::test_preview_exception_preserves_advice_and_continues PASSED [ 69%]
+tests/test_remediation_preview_isolation.py::test_missing_or_ambiguous_selector_never_patches_another_control[#missing] PASSED [ 70%]
+tests/test_remediation_preview_isolation.py::test_missing_or_ambiguous_selector_never_patches_another_control[.shared] PASSED [ 70%]
+tests/test_remediation_preview_isolation.py::test_missing_or_ambiguous_selector_never_patches_another_control[[] PASSED [ 70%]
+tests/test_remediation_preview_isolation.py::test_missing_or_ambiguous_selector_never_patches_another_control[] PASSED [ 70%]
+tests/test_remediation_select_preservation.py::test_destructive_model_select_replacement_uses_preserving_guidance[<select id="service">] PASSED [ 71%]
+tests/test_remediation_select_preservation.py::test_destructive_model_select_replacement_uses_preserving_guidance[<select id="service"></select>] PASSED [ 71%]
+tests/test_remediation_select_preservation.py::test_destructive_model_select_replacement_uses_preserving_guidance[replacement2] PASSED [ 71%]
+tests/test_remediation_select_preservation.py::test_destructive_model_select_replacement_uses_preserving_guidance[replacement3] PASSED [ 71%]
+tests/test_remediation_select_preservation.py::test_destructive_model_select_replacement_uses_preserving_guidance[replacement4] PASSED [ 72%]
+tests/test_remediation_select_preservation.py::test_destructive_model_select_replacement_uses_preserving_guidance[replacement5] PASSED [ 72%]
+tests/test_remediation_select_preservation.py::test_incomplete_recorded_select_is_never_offered_as_complete_replacement PASSED [ 72%]
+tests/test_remediation_select_preservation.py::test_model_label_addition_preserving_original_select_remains_usable PASSED [ 73%]
+tests/test_remediation_select_preservation.py::test_form_instruction_fallback_keeps_original_control_instead_of_inventing_input FAILED [ 73%]
+tests/test_report_builder.py::test_report_accounting_rejects_summary_matrix_mismatch PASSED [ 73%]
+tests/test_report_builder.py::test_check_accounting_uses_exact_stored_review_and_inconclusive_counts PASSED [ 73%]
+tests/test_report_builder.py::test_rendered_report_contains_required_sections_and_no_banned_words PASSED [ 74%]
+tests/test_report_builder.py::test_evidence_images_embedded_as_data_uris PASSED [ 74%]
+tests/test_report_builder.py::test_validate_pdf_post_render_catches_prohibited_patterns PASSED [ 74%]
+tests/test_report_evidence_disclosures.py::test_cross_page_queue_uses_recorded_scope_not_placeholder_or_scan_inventory PASSED [ 74%]
+tests/test_report_evidence_disclosures.py::test_cross_page_queue_retains_supported_recorded_url_shapes[detail0] PASSED [ 75%]
+tests/test_report_evidence_disclosures.py::test_cross_page_queue_retains_supported_recorded_url_shapes[detail1] PASSED [ 75%]
+tests/test_report_evidence_disclosures.py::test_cross_page_queue_retains_supported_recorded_url_shapes[detail2] PASSED [ 75%]
+tests/test_report_evidence_disclosures.py::test_unknown_cross_page_scope_is_explicit_and_does_not_use_all_scan_pages PASSED [ 75%]
+tests/test_report_evidence_disclosures.py::test_malformed_legacy_scope_does_not_invent_page_ids_or_counts PASSED [ 76%]
+tests/test_report_evidence_disclosures.py::test_query_distinct_references_survive_equal_redacted_display_urls PASSED [ 76%]
+tests/test_report_evidence_disclosures.py::test_recorded_host_page_ids_are_not_collapsed_to_one_safe_url PASSED [ 76%]
+tests/test_report_evidence_disclosures.py::test_repeated_safe_page_items_are_references_not_claimed_unique_pages PASSED [ 76%]
+tests/test_report_evidence_disclosures.py::test_cross_page_reproduction_replaces_placeholder_with_actual_comparison_urls PASSED [ 77%]
+tests/test_report_evidence_disclosures.py::test_contrast_reproduction_never_invents_or_accepts_unmeasured_ratio[None] PASSED [ 77%]
+tests/test_report_evidence_disclosures.py::test_contrast_reproduction_never_invents_or_accepts_unmeasured_ratio[nan] PASSED [ 77%]
+tests/test_report_evidence_disclosures.py::test_contrast_reproduction_never_invents_or_accepts_unmeasured_ratio[inf] PASSED [ 78%]
+tests/test_report_evidence_disclosures.py::test_contrast_reproduction_never_invents_or_accepts_unmeasured_ratio[1.08] PASSED [ 78%]
+tests/test_report_evidence_disclosures.py::test_contrast_reproduction_never_invents_or_accepts_unmeasured_ratio[True] PASSED [ 78%]
+tests/test_report_evidence_disclosures.py::test_recorded_numeric_contrast_and_review_focus_instructions_are_truthful PASSED [ 78%]
+tests/test_report_evidence_disclosures.py::test_nested_capture_qualification_prints_beside_card_without_changing_failure[detail0] PASSED [ 79%]
+tests/test_report_evidence_disclosures.py::test_nested_capture_qualification_prints_beside_card_without_changing_failure[detail1] PASSED [ 79%]
+tests/test_report_evidence_disclosures.py::test_nested_capture_qualification_prints_beside_card_without_changing_failure[detail2] PASSED [ 79%]
+tests/test_report_evidence_disclosures.py::test_successful_capture_does_not_generate_failure_disclosure PASSED [ 79%]
+tests/test_report_evidence_disclosures.py::test_generic_model_error_is_not_mislabelled_as_failed_pixels PASSED [ 80%]
+tests/test_report_evidence_disclosures.py::test_scan_level_scope_and_reproduction_survive_actual_report_loading PASSED [ 80%]
+tests/test_safe_document_fetch.py::test_every_redirect_hop_is_authorized_before_request FAILED [ 80%]
+tests/test_safe_document_fetch.py::test_relative_redirect_preserves_signed_transport_and_bounded_stream PASSED [ 80%]
+tests/test_safe_document_fetch.py::test_response_body_limit_is_enforced_before_or_during_stream[None] PASSED [ 81%]
+tests/test_safe_document_fetch.py::test_response_body_limit_is_enforced_before_or_during_stream[1000] PASSED [ 81%]
+tests/test_safe_document_fetch.py::test_redirect_loop_and_incomplete_body_are_explicit_failures PASSED [ 81%]
+tests/test_safe_document_fetch.py::test_non_pdf_response_never_runs_accessibility_checks[<html>login required</html>-text/html] PASSED [ 81%]
+tests/test_safe_document_fetch.py::test_non_pdf_response_never_runs_accessibility_checks[not a PDF-application/pdf] PASSED [ 82%]
+tests/test_safe_document_fetch.py::test_browser_cookies_are_copied_without_unbounded_browser_body PASSED [ 82%]
+tests/test_safe_document_fetch.py::test_document_identity_and_all_referring_pages PASSED [ 82%]
+tests/test_safe_document_fetch.py::test_downloaded_unparseable_pdf_has_separate_stage_counts PASSED [ 82%]
+tests/test_safe_document_fetch.py::test_grouped_manual_pdf_checks_keep_actual_review_evidence_without_prior_findings PASSED [ 83%]
+tests/test_scan_147_accuracy_and_ai_evidence.py::test_ai_image_analysis_no_crop_returns_needs_human FAILED [ 83%]
+tests/test_scan_147_accuracy_and_ai_evidence.py::test_ai_image_analysis_no_context_returns_needs_human FAILED [ 83%]
+tests/test_scan_147_accuracy_and_ai_evidence.py::test_ai_image_analysis_sanitizes_data_uri_prefix PASSED [ 84%]
+tests/test_scan_147_accuracy_and_ai_evidence.py::test_ai_decorative_does_not_convert_to_confirmed_fp FAILED [ 84%]
+tests/test_scan_147_accuracy_and_ai_evidence.py::test_functional_control_not_overwritten_by_ai PASSED [ 84%]
+tests/test_scan_147_accuracy_and_ai_evidence.py::test_triage_dismissal_leaves_criterion_in_review PASSED [ 84%]
+tests/test_scan_147_accuracy_and_ai_evidence.py::test_duplicate_merging_axe_and_custom_heuristics PASSED [ 85%]
+tests/test_scan_147_accuracy_and_ai_evidence.py::test_distinct_failures_on_same_element_are_not_suppressed PASSED [ 85%]
+tests/test_scanner_correctness_and_truthful_states.py::test_truthful_state_model_remediation_and_verification FAILED [ 85%]
+tests/test_scanner_correctness_and_truthful_states.py::test_recheck_prior_scan_findings_in_db PASSED [ 85%]
+tests/test_scanner_correctness_and_truthful_states.py::test_keyboard_reachability_vs_focus_visibility PASSED [ 86%]
+tests/test_scanner_correctness_and_truthful_states.py::test_tab_reached_control_with_no_indicator_is_separate_and_counted PASSED [ 86%]
+tests/test_scanner_correctness_and_truthful_states.py::test_correct_native_link_button_semantics PASSED [ 86%]
+tests/test_scanner_correctness_and_truthful_states.py::test_ai_image_classification_no_dimension_alone_and_absent_crop_handling PASSED [ 86%]
+tests/test_scanner_correctness_and_truthful_states.py::test_ai_image_classification_preserves_needs_review PASSED [ 87%]
+tests/test_scanner_correctness_and_truthful_states.py::test_responsive_reflow_ignores_visually_hidden_honeypots PASSED [ 87%]
+tests/test_scanner_correctness_and_truthful_states.py::test_accurate_accessible_names_generation PASSED [ 87%]
+tests/test_scanner_correctness_and_truthful_states.py::test_clean_text_sanitizes_prohibited_patterns PASSED [ 87%]
+tests/test_synthetic_site_fixtures.py::test_generic_checks_run_on_unrelated_synthetic_site_fixtures PASSED [ 88%]
+tests/test_triage_outcomes_and_cross_rule_dedup.py::test_no_fail_criterion_without_open_issue PASSED [ 88%]
+tests/test_triage_outcomes_and_cross_rule_dedup.py::test_dismissed_finding_does_not_pass_criterion_with_unresolved_check PASSED [ 88%]
+tests/test_triage_outcomes_and_cross_rule_dedup.py::test_focus_report_counts_reconcile_across_generic_site_fixtures PASSED [ 89%]
+tests/test_triage_outcomes_and_cross_rule_dedup.py::test_matrix_outcome_counts_sum_to_55_and_no_executed_not_tested PASSED [ 89%]
+tests/test_triage_outcomes_and_cross_rule_dedup.py::test_cross_rule_duplicate_merging PASSED [ 89%]
+tests/test_triage_outcomes_and_cross_rule_dedup.py::test_retest_keyboard_trap_with_trace_unblocked PASSED [ 89%]
+tests/test_triage_outcomes_and_cross_rule_dedup.py::test_false_positive_report_rendering_all_six_fields PASSED [ 90%]
+tests/test_validated_fix_results.py::test_explicit_nested_axe_node_pass_verifies_fix PASSED [ 90%]
+tests/test_validated_fix_results.py::test_unresolved_nested_target_blocks_verification_even_beside_pass[violations] PASSED [ 90%]
+tests/test_validated_fix_results.py::test_unresolved_nested_target_blocks_verification_even_beside_pass[incomplete] PASSED [ 90%]
+tests/test_validated_fix_results.py::test_another_targets_result_does_not_override_explicit_target_pass[violations] PASSED [ 91%]
+tests/test_validated_fix_results.py::test_another_targets_result_does_not_override_explicit_target_pass[incomplete] PASSED [ 91%]
+tests/test_validated_fix_results.py::test_unknown_or_missing_execution_results_stay_unverified[None] PASSED [ 91%]
+tests/test_validated_fix_results.py::test_unknown_or_missing_execution_results_stay_unverified[results1] PASSED [ 91%]
+tests/test_validated_fix_results.py::test_unknown_or_missing_execution_results_stay_unverified[results2] PASSED [ 92%]
+tests/test_validated_fix_results.py::test_unknown_or_missing_execution_results_stay_unverified[results3] PASSED [ 92%]
+tests/test_validated_fix_results.py::test_unknown_or_missing_execution_results_stay_unverified[results4] PASSED [ 92%]
+tests/test_validated_fix_results.py::test_missing_result_bucket_does_not_verify[violations] PASSED [ 92%]
+tests/test_validated_fix_results.py::test_missing_result_bucket_does_not_verify[incomplete] PASSED [ 93%]
+tests/test_validated_fix_results.py::test_missing_result_bucket_does_not_verify[passes] PASSED [ 93%]
+tests/test_validated_fix_results.py::test_missing_result_bucket_does_not_verify[inapplicable] PASSED [ 93%]
+tests/test_validated_fix_results.py::test_malformed_positive_results_stay_unverified[None] PASSED [ 93%]
+tests/test_validated_fix_results.py::test_malformed_positive_results_stay_unverified[passing_entry1] PASSED [ 94%]
+tests/test_validated_fix_results.py::test_malformed_positive_results_stay_unverified[passing_entry2] PASSED [ 94%]
+tests/test_validated_fix_results.py::test_malformed_positive_results_stay_unverified[passing_entry3] PASSED [ 94%]
+tests/test_validated_fix_results.py::test_malformed_positive_results_stay_unverified[passing_entry4] PASSED [ 95%]
+tests/test_validated_fix_results.py::test_malformed_positive_results_stay_unverified[passing_entry5] PASSED [ 95%]
+tests/test_validated_fix_results.py::test_malformed_positive_results_stay_unverified[passing_entry6] PASSED [ 95%]
+tests/test_validated_fix_results.py::test_malformed_positive_results_stay_unverified[passing_entry7] PASSED [ 95%]
+tests/test_validated_fix_results.py::test_malformed_positive_results_stay_unverified[passing_entry8] PASSED [ 96%]
+tests/test_validated_fix_results.py::test_malformed_positive_results_stay_unverified[passing_entry9] PASSED [ 96%]
+tests/test_validated_fix_results.py::test_malformed_positive_results_stay_unverified[passing_entry10] PASSED [ 96%]
+tests/test_validated_fix_results.py::test_success_must_match_rule_and_full_target_path[button-name-target0] PASSED [ 96%]
+tests/test_validated_fix_results.py::test_success_must_match_rule_and_full_target_path[image-alt-target1] PASSED [ 97%]
+tests/test_validated_fix_results.py::test_success_must_match_rule_and_full_target_path[image-alt-target2] PASSED [ 97%]
+tests/test_validated_fix_results.py::test_success_must_match_rule_and_full_target_path[image-alt-target3] PASSED [ 97%]
+tests/test_validated_fix_results.py::test_inapplicable_rule_does_not_prove_target_passed PASSED [ 97%]
+tests/test_validated_fix_results.py::test_explicit_runner_error_cannot_verify_a_pass PASSED [ 98%]
+tests/test_validated_fix_results.py::test_focus_visibility_requires_explicit_boolean_false[None] PASSED [ 98%]
+tests/test_validated_fix_results.py::test_focus_visibility_requires_explicit_boolean_false[0] PASSED [ 98%]
+tests/test_validated_fix_results.py::test_focus_visibility_requires_explicit_boolean_false[] PASSED [ 98%]
+tests/test_validated_fix_results.py::test_focus_visibility_requires_explicit_boolean_false[hit_test3] PASSED [ 99%]
+tests/test_validated_fix_results.py::test_focus_visibility_requires_explicit_boolean_false[True] PASSED [ 99%]
+tests/test_validated_fix_results.py::test_focus_visibility_requires_explicit_boolean_false[False] PASSED [ 99%]
+tests/test_validated_fix_results.py::test_without_retest_runner_fix_remains_unverified PASSED [100%]
+
+================================== FAILURES ===================================
+_ test_form_instruction_fallback_keeps_original_control_instead_of_inventing_input _
+
+    def test_form_instruction_fallback_keeps_original_control_instead_of_inventing_input():
+        from a11y_audit.remediation.suggest import _specific_fix_advice
+    
+        recommendation, code, instructions, verification = _specific_fix_advice(
+            "form-field-multiple-labels", "#service", "3.3.2", {}, "plain HTML",
+        )
+        assert "visible" in recommendation.lower()
+        assert "aria-label alone does not" in recommendation
+        assert code == ""
+>       assert "Preserve the control type, choices" in instructions
+E       AssertionError: assert 'Preserve the control type, choices' in 'Update the component owning the recorded target in source.'
+
+tests\test_remediation_select_preservation.py:63: AssertionError
+____________ test_every_redirect_hop_is_authorized_before_request _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001974F9593A0>
+
+    def test_every_redirect_hop_is_authorized_before_request(monkeypatch):
+        start = "https://public.example/report.pdf?signature=private"
+        requests = _transport(monkeypatch, [_redirect(start, "http://127.0.0.1/admin")])
+        checked = []
+    
+        def validate(url, authorized):
+            checked.append(url)
+            if "127.0.0.1" in url:
+                raise SafetyError("blocked private IP")
+    
+>       with pytest.raises(FetchError, match="unauthorized or unsafe") as failure:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'unauthorized or unsafe'
+E         Actual message: 'unsafe/unauthorized address: blocked private IP'
+
+tests\test_safe_document_fetch.py:72: AssertionError
+_____________ test_ai_image_analysis_no_crop_returns_needs_human ______________
+
+    def test_ai_image_analysis_no_crop_returns_needs_human() -> None:
+        """If no image crop is provided, return needs_human with 0 confidence."""
+        caller = _MockVisionCaller()
+        # 1. None crop
+        res = classify_image_purpose(
+            caller=caller,  # type: ignore[arg-type]
+            html='<img src="icon.png" alt="">',
+            crop_b64=None,
+            context="Surrounding paragraph text about products.",
+        )
+        assert res.classification == "needs_human"
+>       assert res.confidence == 0.0
+E       AssertionError: assert None == 0.0
+E        +  where None = ImagePurposeDecision(classification='needs_human', confidence=None, model_reported_confidence=None, reason='Visual assessment was unavailable: no pixels captured. No sufficient image crop (visual classification requires captured image pixels at or above 16x16 pixels).', suggested_alt=None, support_level='NONE', uses_visible_evidence=True, ai_status='BLOCKED', ai_error=None).confidence
+
+tests\test_scan_147_accuracy_and_ai_evidence.py:85: AssertionError
+____________ test_ai_image_analysis_no_context_returns_needs_human ____________
+
+    def test_ai_image_analysis_no_context_returns_needs_human() -> None:
+        """If image pixels exist but layout context is empty, return needs_human."""
+        caller = _MockVisionCaller()
+        res = classify_image_purpose(
+            caller=caller,  # type: ignore[arg-type]
+            html='<img src="icon.png" alt="">',
+            crop_b64=VALID_16X16_PNG_B64,
+            context="",
+        )
+        assert res.classification == "needs_human"
+>       assert res.confidence == 0.0
+E       AssertionError: assert None == 0.0
+E        +  where None = ImagePurposeDecision(classification='needs_human', confidence=None, model_reported_confidence=None, reason='Visual assessment unavailable: surrounding text, link, heading, or component context was not captured. Manually verify image purpose in context.', suggested_alt=None, support_level='NONE', uses_visible_evidence=True, ai_status='BLOCKED', ai_error=None).confidence
+
+tests\test_scan_147_accuracy_and_ai_evidence.py:113: AssertionError
+_____________ test_ai_decorative_does_not_convert_to_confirmed_fp _____________
+
+tmp_path = WindowsPath('G:/Larry/IAAP-audit/output/preaudit-2026-11-15/validation-5-shard-3-artifacts/test_ai_decorative_does_not_co0')
+
+    def test_ai_decorative_does_not_convert_to_confirmed_fp(tmp_path: Any) -> None:
+        """An AI-suggested decorative classification keeps result in NEEDS_REVIEW."""
+        db_file = tmp_path / "test.db"
+        conn = sqlite3.connect(str(db_file))
+        conn.row_factory = sqlite3.Row
+        init_db(str(db_file))
+        scan_id = create_scan(conn, ["https://example.com"], {}, str(tmp_path))
+        conn.execute(
+            "INSERT INTO pages (id, scan_id, url) VALUES (1, ?, 'https://example.com')",
+            (scan_id,),
+        )
+        detail = {
+            "html": '<img src="header-bg.png" alt="" class="hero-bg">',
+            "screenshot_crop_b64": VALID_16X16_PNG_B64,
+            "surrounding_text": "Welcome to our company portal.",
+        }
+        cr_id = add_check_result(
+            conn,
+            page_id=1,
+            rule_id="alt-text-quality",
+            result="NEEDS_REVIEW",
+            confidence=None,
+            detail=json.dumps(detail),
+            criterion="1.1.1",
+        )
+        conn.commit()
+    
+        caller = _MockVisionCaller(
+            ImagePurposeDecision(
+                classification="decorative",
+                confidence=0.95,
+                reason="Geometric gradient pattern used as backdrop.",
+                suggested_alt="",
+            )
+        )
+    
+        stats = classify_review_queue_images(conn, scan_id, caller=caller)  # type: ignore[arg-type]
+>       assert stats["vision_classified"] == 1
+E       assert 0 == 1
+
+tests\test_scan_147_accuracy_and_ai_evidence.py:168: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  a11y_audit.ai.decorative:decorative.py:795 Vision classification failed for component 1: 'MockResult' object has no attribute 'cached'
+___________ test_truthful_state_model_remediation_and_verification ____________
+
+    def test_truthful_state_model_remediation_and_verification():
+        """Verify that suggested fixes are marked Suggested, never claimed as applied."""
+        fix = generate_rule_fix(
+            rule_id="color-contrast",
+            selector=".nav-link",
+            dom_snippet='<a href="/about" class="nav-link">About</a>',
+        )
+        # The fix is a suggestion for developers, not an applied patch
+>       assert "update" in fix.recommended_change.lower() or "color" in fix.recommended_change.lower()
+E       assert ('update' in 'rendered contrast needs measurement before changing css.' or 'color' in 'rendered contrast needs measurement before changing css.')
+E        +  where 'rendered contrast needs measurement before changing css.' = <built-in method lower of str object at 0x000001974AE8F600>()
+E        +    where <built-in method lower of str object at 0x000001974AE8F600> = 'Rendered contrast needs measurement before changing CSS.'.lower
+E        +      where 'Rendered contrast needs measurement before changing CSS.' = RemediationSuggestion(root_cause='Rendered background or target visibility requires review.', recommended_change='Rendered contrast needs measurement before changing CSS.', before_code='<a href="/about" class="nav-link">About</a>', after_code='', implementation_instructions="Capture an unobstructed visible target and its effective background. Scope a reviewed change to the component's own class in source.", validation_criteria=['Confirm a solid background and nine clear hit-test points.', 'Repeat the same contrast calculation after the source change.']).recommended_change
+E        +  and   'rendered contrast needs measurement before changing css.' = <built-in method lower of str object at 0x000001974AE8F600>()
+E        +    where <built-in method lower of str object at 0x000001974AE8F600> = 'Rendered contrast needs measurement before changing CSS.'.lower
+E        +      where 'Rendered contrast needs measurement before changing CSS.' = RemediationSuggestion(root_cause='Rendered background or target visibility requires review.', recommended_change='Rendered contrast needs measurement before changing CSS.', before_code='<a href="/about" class="nav-link">About</a>', after_code='', implementation_instructions="Capture an unobstructed visible target and its effective background. Scope a reviewed change to the component's own class in source.", validation_criteria=['Confirm a solid background and nine clear hit-test points.', 'Repeat the same contrast calculation after the source change.']).recommended_change
+
+tests\test_scanner_correctness_and_truthful_states.py:49: AssertionError
+- generated xml file: G:\Larry\IAAP-audit\output\preaudit-2026-11-15\validation-5-shard-3-junit.xml -
+============================ slowest 15 durations =============================
+183.60s call     tests/test_pdf_and_template_clustering.py::test_16_viewer_pages_produce_16_pdf_rows
+109.78s call     tests/test_pdf_and_template_clustering.py::test_multi_viewer_scan_reports_one_template_finding_with_16_urls
+36.35s call     tests/test_ai_scan_cache_hit_ratio.py::test_ai_scan_twice_cache_hit_ratio_greater_than_80
+32.66s call     tests/test_preaudit_visual_correctness.py::test_fifty_axe_candidates_use_two_browser_evaluations
+29.16s call     tests/test_preaudit_visual_correctness.py::test_axe_contrast_failure_remains_the_only_canonical_failure
+21.15s call     tests/test_keyboard_trap.py::test_carousel_arrows_produces_no_keyboard_trap_finding
+18.58s call     tests/test_safe_document_fetch.py::test_document_identity_and_all_referring_pages
+18.54s call     tests/test_keyboard_trap.py::test_true_keyboard_trap_produces_fail_with_focus_trace
+17.14s call     tests/test_keyboard_trap.py::test_modal_dialog_with_escape_produces_pass
+17.11s call     tests/test_synthetic_site_fixtures.py::test_generic_checks_run_on_unrelated_synthetic_site_fixtures
+14.63s call     tests/test_preaudit_transport_execution.py::test_discovery_http_failure_survives_into_report_and_navigation_warning
+14.34s call     tests/test_remediation_preview_isolation.py::test_each_finding_uses_original_snapshot_without_scripts_or_network
+11.68s call     tests/test_remediation_preview_isolation.py::test_missing_snapshot_retains_advice_without_live_navigation
+10.82s call     tests/test_preaudit_reporting_integrity.py::test_real_pdf_html_json_csv_share_canonical_root_counts
+10.58s setup    tests/test_preaudit_visual_correctness.py::test_changed_audit_document_cannot_return_measured_pixels[before]
+=========================== short test summary info ===========================
+FAILED tests/test_remediation_select_preservation.py::test_form_instruction_fallback_keeps_original_control_instead_of_inventing_input
+FAILED tests/test_safe_document_fetch.py::test_every_redirect_hop_is_authorized_before_request
+FAILED tests/test_scan_147_accuracy_and_ai_evidence.py::test_ai_image_analysis_no_crop_returns_needs_human
+FAILED tests/test_scan_147_accuracy_and_ai_evidence.py::test_ai_image_analysis_no_context_returns_needs_human
+FAILED tests/test_scan_147_accuracy_and_ai_evidence.py::test_ai_decorative_does_not_convert_to_confirmed_fp
+FAILED tests/test_scanner_correctness_and_truthful_states.py::test_truthful_state_model_remediation_and_verification
+================== 6 failed, 376 passed in 886.04s (0:14:46) ==================

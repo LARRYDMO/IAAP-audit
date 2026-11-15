@@ -1,0 +1,63 @@
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m ruff check .
+All checks passed!
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m pytest -q
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- G:\Larry\IAAP-audit\.venv\Scripts\python.exe
+cachedir: outputpreaudit-2026-11-15\validation-4-shard-3-pytest-cache
+rootdir: G:\Larry\IAAP-audit
+configfile: pyproject.toml
+collecting ... collected 382 items
+
+tests/test_accuracy_report_contract.py::test_human_confirmed_state_overrides_stale_ai_dismissal PASSED [  0%]
+tests/test_accuracy_report_contract.py::test_incomplete_presentation_never_silently_removes_detected_finding PASSED [  0%]
+tests/test_accuracy_report_contract.py::test_unparsed_pdf_does_not_invent_metadata_failures_or_execution PASSED [  0%]
+tests/test_accuracy_report_contract.py::test_preview_success_never_resolves_a_finding PASSED [  1%]
+tests/test_accuracy_report_contract.py::test_report_boundary_removes_credentials_and_internal_configuration PASSED [  1%]
+tests/test_accuracy_report_contract.py::test_review_group_retains_mixed_capture_failures_and_selectors PASSED [  1%]
+tests/test_accuracy_report_contract.py::test_report_redacts_nested_json_input_values_headers_and_cross_platform_paths PASSED [  1%]
+tests/test_accuracy_report_contract.py::test_password_markup_cannot_bypass_redaction_with_quoted_brackets_or_data_type PASSED [  2%]
+tests/test_accuracy_report_contract.py::test_rule_queue_keeps_distinct_review_causes_inside_one_group PASSED [  2%]
+tests/test_accuracy_report_contract.py::test_report_scope_uses_all_recorded_url_candidates PASSED [  2%]
+tests/test_accuracy_report_contract.py::test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[=] PASSED [  2%]
+tests/test_accuracy_report_contract.py::test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[+] PASSED [  3%]
+tests/test_accuracy_report_contract.py::test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[-] PASSED [  3%]
+tests/test_accuracy_report_contract.py::test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[@] PASSED [  3%]
+tests/test_accuracy_report_contract.py::test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[\t=] PASSED [  3%]
+tests/test_accuracy_report_contract.py::test_jira_export_neutralizes_untrusted_formula_cells_without_mutating_findings[\n+] PASSED [  4%]
+tests/test_ai_analyzers.py::test_prefilter_skips_deterministically_decided_elements_and_caches PASSED [  4%]
+tests/test_ai_analyzers.py::test_invalid_evidence_reference_is_inconclusive PASSED [  4%]
+tests/test_ai_analyzers.py::test_ai_run_telemetry_stores_flags_and_hides_raw_output_by_default PASSED [  4%]
+tests/test_ai_analyzers.py::test_low_confidence_telemetry_keeps_original_decision_and_final_state PASSED [  5%]
+tests/test_ai_analyzers.py::test_page_log_reports_call_reduction PASSED  [  5%]
+tests/test_ai_analyzers.py::test_stats_tracks_ai_and_recommendation_time_separately PASSED [  5%]
+tests/test_ai_runtime_reliability.py::test_missing_model_preflight_is_cached_without_inference PASSED [  6%]
+tests/test_ai_runtime_reliability.py::test_http_404_is_not_retried_or_requested_for_later_images PASSED [  6%]
+tests/test_ai_runtime_reliability.py::test_each_retry_checks_call_cap_and_deadline PASSED [  6%]
+tests/test_ai_runtime_reliability.py::test_timeout_attempts_preserve_latency_errors_and_deterministic_status PASSED [  6%]
+tests/test_ai_runtime_reliability.py::test_model_switch_unloads_before_inference_and_cold_timeout_is_bounded PASSED [  7%]
+tests/test_ai_runtime_reliability.py::test_recommendations_share_attempt_budget_and_are_cacheable PASSED [  7%]
+tests/test_ai_runtime_reliability.py::test_six_verdict_adapter_requires_grounded_evidence_and_bounds_confidence PASSED [  7%]
+tests/test_ai_runtime_reliability.py::test_confidence_is_not_invented_in_fresh_memory_or_sqlite_results[None] PASSED [  7%]
+tests/test_ai_runtime_reliability.py::test_confidence_is_not_invented_in_fresh_memory_or_sqlite_results[1.0] PASSED [  8%]
+tests/test_ai_runtime_reliability.py::test_confidence_is_not_invented_in_fresh_memory_or_sqlite_results[0.92] PASSED [  8%]
+tests/test_ai_runtime_reliability.py::test_unavailable_or_uncalibrated_score_cannot_dismiss_a_finding[None] PASSED [  8%]
+tests/test_ai_runtime_reliability.py::test_unavailable_or_uncalibrated_score_cannot_dismiss_a_finding[1.0] PASSED [  8%]
+tests/test_ai_runtime_reliability.py::test_out_of_range_confidence_is_rejected_without_normalization[{"confidence":100}] PASSED [  9%]
+tests/test_ai_runtime_reliability.py::test_out_of_range_confidence_is_rejected_without_normalization[{"confidence":NaN}] PASSED [  9%]
+tests/test_ai_runtime_reliability.py::test_out_of_range_confidence_is_rejected_without_normalization[{"confidence":{"unsupported":1}}] PASSED [  9%]
+tests/test_ai_runtime_reliability.py::test_distinct_image_context_and_failed_suggestion_accounting PASSED [  9%]
+tests/test_ai_runtime_reliability.py::test_image_name_keywords_do_not_prove_a_false_positive[Company logo] PASSED [ 10%]
+tests/test_ai_runtime_reliability.py::test_image_name_keywords_do_not_prove_a_false_positive[Brand image] PASSED [ 10%]
+tests/test_ai_runtime_reliability.py::test_image_name_keywords_do_not_prove_a_false_positive[Settings icon] PASSED [ 10%]
+tests/test_ai_runtime_reliability.py::test_skip_link_markup_never_dismisses_measured_behavior[keyboard-reachable] PASSED [ 10%]
+tests/test_ai_runtime_reliability.py::test_skip_link_markup_never_dismisses_measured_behavior[keyboard-trap] PASSED [ 11%]
+tests/test_ai_runtime_reliability.py::test_skip_link_markup_never_dismisses_measured_behavior[focus-visible] PASSED [ 11%]
+tests/test_ai_runtime_reliability.py::test_triage_routes_keep_actual_model_and_source_metadata[confirmed] PASSED [ 11%]
+tests/test_ai_runtime_reliability.py::test_triage_routes_keep_actual_model_and_source_metadata[likely_false_positive] PASSED [ 12%]
+tests/test_ai_runtime_reliability.py::test_triage_routes_keep_actual_model_and_source_metadata[needs_human] PASSED [ 12%]
+tests/test_ai_runtime_reliability.py::test_failed_triage_retains_model_provenance_and_detector_status PASSED [ 12%]
+tests/test_ai_runtime_reliability.py::test_informative_purpose_does_not_prove_existing_alt_is_wrong[INSUFFICIENT_EVIDENCE-True-needs_human] PASSED [ 12%]
+tests/test_ai_runtime_reliability.py::test_informative_purpose_does_not_prove_existing_alt_is_wrong[LIKELY_FALSE_POSITIVE-False-likely_false_positive] PASSED [ 13%]
+tests/test_ai_runtime_reliability.py::test_nonvisual_triage_keeps_crop_out_of_text_model_payload[target_html] PASSED [ 13%]
+tests/test_ai_runtime_reliability.py::test_nonvisual_triage_keeps_crop_out_of_text_model_payload[screenshot_crop_b64] PASSED [ 13%]
+tests/test_ai_scan_cache_hit_ratio.py::test_ai_scan_twice_cache_hit_ratio_greater_than_80 

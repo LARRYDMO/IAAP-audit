@@ -1,0 +1,20 @@
+[
+  {
+    "page_url": "https://example.test/contact",
+    "selector": "#service",
+    "rule_id": "select-name",
+    "evidence": [
+      {
+        "id": "select-name"
+      }
+    ],
+    "root_cause_id": "A11Y-4ba72c6e39",
+    "occurrence_id": "OCC-6dcb334f15ae4c50",
+    "wcag_criterion": "4.1.2",
+    "severity": "HIGH",
+    "priority": "P2",
+    "title": null,
+    "occurrence_public_id": null,
+    "evidence_id": null
+  }
+]

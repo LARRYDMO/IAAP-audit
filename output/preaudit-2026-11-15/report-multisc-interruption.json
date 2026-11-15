@@ -1,0 +1,7 @@
+﻿{
+    "observed_progress":  "70 percent marker reached; subsequent progress included one F marker before termination, without a failure traceback. Source changed during this diagnostic run; it is not a passing validation receipt.",
+    "completed":  false,
+    "reason":  "Diagnostic run stopped after parent-authorized S04 source correction; final frozen project checker will run these browser invariants. Narrow final-source reporting corrections passed separately.",
+    "log":  "report-multisc-corrected.log",
+    "process_id":  20676
+}

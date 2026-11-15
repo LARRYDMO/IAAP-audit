@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "oracle_type": "engineering-authored controlled regression expectations",
+  "limitations": "These authored fixtures test bounded implementation behavior for the selected rule families. They are not independent human-adjudicated website ground truth or evidence of production precision/recall. Empty-source media fixtures exercise DOM inventory, not file-content classification. Additional rules outside each case rules list have separate tests.",
+  "cases": [
+    {
+      "fixture": "text-over-image.html",
+      "fixture_sha256": "c3838a433f8ccd0092b823bc73203cd3920c3f3fc5bf67a898d9bfa6a12fa510",
+      "family": "contrast",
+      "rules": [
+        "contextual-contrast"
+      ],
+      "expected": [
+        {
+          "rule": "contextual-contrast",
+          "sc": "1.4.3",
+          "outcome": "NEEDS_REVIEW",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "fixture": "text-on-solid.html",
+      "fixture_sha256": "ff69163f2f0deaeaa3507587e586a117d90d6ac3f5229f82f6b2e6d80016ff37",
+      "family": "axe",
+      "rules": [
+        "color-contrast"
+      ],
+      "expected": [
+        {
+          "rule": "color-contrast",
+          "sc": "1.4.3",
+          "outcome": "FAIL",
+          "count": 1
+        }
+      ],
+      "policy_note": "C02 specification correction: only actual axe establishes contrast FAIL. Custom CSS observations remain NEEDS_REVIEW with numeric fixes suppressed."
+    },
+    {
+      "fixture": "sr-only.html",
+      "fixture_sha256": "2b6d592a65a8ce201efff1fba6710c6efce6262e4fdf2a826af9ee8363ed5b05",
+      "family": "contrast",
+      "rules": [
+        "contextual-contrast"
+      ],
+      "expected": [
+        {
+          "rule": "contextual-contrast",
+          "sc": "1.4.3",
+          "outcome": "PASS",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "fixture": "selector-uniqueness.html",
+      "fixture_sha256": "eac5cb66022b338acfe42b77334d7dc08ec1ec62e674662cb9786fc2bf59f144",
+      "family": "selectors",
+      "rules": [],
+      "expected": [],
+      "unique_selectors": 25
+    },
+    {
+      "fixture": "autoplay-loop.html",
+      "fixture_sha256": "ac01f427c57c0727f19307e55be631d038d2fe91e4cbea21d7aabc480182f592",
+      "family": "media",
+      "rules": [
+        "audio-control",
+        "media-prerecorded",
+        "pause-stop-hide"
+      ],
+      "expected": [
+        {
+          "rule": "media-prerecorded",
+          "sc": "1.2.1",
+          "outcome": "NEEDS_REVIEW",
+          "count": 1
+        },
+        {
+          "rule": "media-prerecorded",
+          "sc": "1.2.2",
+          "outcome": "NOT_APPLICABLE",
+          "count": 1
+        },
+        {
+          "rule": "media-prerecorded",
+          "sc": "1.2.3",
+          "outcome": "NOT_APPLICABLE",
+          "count": 1
+        },
+        {
+          "rule": "media-prerecorded",
+          "sc": "1.2.5",
+          "outcome": "NOT_APPLICABLE",
+          "count": 1
+        },
+        {
+          "rule": "pause-stop-hide",
+          "sc": "2.2.2",
+          "outcome": "FAIL",
+          "count": 4
+        },
+        {
+          "rule": "audio-control",
+          "sc": "1.4.2",
+          "outcome": "PASS",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "fixture": "autoplay-sound.html",
+      "fixture_sha256": "5012f44e8239e40076055105ab0c013aa87036a771e9121b0b7b90b6cafafcf0",
+      "family": "media",
+      "rules": [
+        "audio-control",
+        "media-prerecorded",
+        "pause-stop-hide"
+      ],
+      "expected": [
+        {
+          "rule": "media-prerecorded",
+          "sc": "1.2.1",
+          "outcome": "NEEDS_REVIEW",
+          "count": 1
+        },
+        {
+          "rule": "media-prerecorded",
+          "sc": "1.2.2",
+          "outcome": "NOT_APPLICABLE",
+          "count": 1
+        },
+        {
+          "rule": "media-prerecorded",
+          "sc": "1.2.3",
+          "outcome": "NOT_APPLICABLE",
+          "count": 1
+        },
+        {
+          "rule": "media-prerecorded",
+          "sc": "1.2.5",
+          "outcome": "NOT_APPLICABLE",
+          "count": 1
+        },
+        {
+          "rule": "pause-stop-hide",
+          "sc": "2.2.2",
+          "outcome": "FAIL",
+          "count": 1
+        },
+        {
+          "rule": "audio-control",
+          "sc": "1.4.2",
+          "outcome": "FAIL",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "fixture": "nine-h1.html",
+      "fixture_sha256": "993ea838d84a4a12296d15e027e9b7f8117c969fbd0b2b544bf4b33d4b776f5a",
+      "family": "structure",
+      "rules": [
+        "multiple-primary-headings"
+      ],
+      "expected": [
+        {
+          "rule": "multiple-primary-headings",
+          "sc": "1.3.1",
+          "outcome": "FAIL",
+          "count": 1
+        },
+        {
+          "rule": "multiple-primary-headings",
+          "sc": "2.4.6",
+          "outcome": "FAIL",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "fixture": "aria-expanded-on-li.html",
+      "fixture_sha256": "20623a9c27e20a3136f93f646befda4091154e98fbe8e5128b1873f9c04cc821",
+      "family": "structure",
+      "rules": [
+        "noninteractive-aria-control"
+      ],
+      "expected": [
+        {
+          "rule": "noninteractive-aria-control",
+          "sc": "4.1.2",
+          "outcome": "FAIL",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "fixture": "footer-policy-row.html",
+      "fixture_sha256": "9d247044537cff527e55e37b8b4249dc4819396e5c3021e1caba062df29a22ab",
+      "family": "structure",
+      "rules": [
+        "likely-missing-list"
+      ],
+      "expected": [
+        {
+          "rule": "likely-missing-list",
+          "sc": "1.3.1",
+          "outcome": "NEEDS_REVIEW",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "fixture": "duplicate-link-names.html",
+      "fixture_sha256": "d45533a4efb636e8a4c6eed09c7488056ce1e3da70969ea4b5dba6985c2fba9a",
+      "family": "structure",
+      "rules": [
+        "duplicate-link-purpose"
+      ],
+      "expected": [
+        {
+          "rule": "duplicate-link-purpose",
+          "sc": "2.4.4",
+          "outcome": "FAIL",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "fixture": "contact-form.html",
+      "fixture_sha256": "dce2436e2800074220432071aaab0f6fba986fde7958b6d29bc752976b9d670b",
+      "family": "forms",
+      "rules": [
+        "form-error-identification",
+        "form-field-no-name"
+      ],
+      "expected": [
+        {
+          "rule": "form-field-no-name",
+          "sc": "3.3.2",
+          "outcome": "FAIL",
+          "count": 1
+        },
+        {
+          "rule": "form-error-identification",
+          "sc": "3.3.1",
+          "outcome": "NEEDS_REVIEW",
+          "count": 1
+        }
+      ],
+      "inventory": {
+        "forms": 1,
+        "native_inputs": 1,
+        "aria_controls": 12,
+        "custom_controls": 0
+      }
+    },
+    {
+      "fixture": "consistent-help-ok.html",
+      "fixture_sha256": "267bcb132987657a36f2a957522fa9e1c66e93f70021814094330d04370a9bae",
+      "family": "help",
+      "rules": [
+        "consistent-help"
+      ],
+      "expected": [
+        {
+          "rule": "consistent-help",
+          "sc": "3.2.6",
+          "outcome": "PASS",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "separately_validated_fixtures": {
+    "error-500.html": "tests/test_preaudit_transport_execution.py::test_actual_browser_records_final_http_and_rendered_body",
+    "pdf-links.html": "tests/test_preaudit_documents.py",
+    "people-template.html": "tests/test_preaudit_transport_execution.py::test_structurally_identical_biographies_share_a_template",
+    "test-content.html": "tests/test_preaudit_transport_execution.py::test_suspected_test_content_and_metadata_are_flagged"
+  }
+}

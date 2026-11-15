@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 1,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 0
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 4
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-ed25d788de",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T14:16:15.152971+00:00",
+      "scope": "page",
+      "rule_id": "color-alone",
+      "criterion": "1.4.1",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Observed link lacks an additional visual cue",
+      "description": "Link 'help' in layout container lacks an underline or non-color interactive cues.",
+      "selector": "#target",
+      "affected_urls": [
+        "https://pipeline-fixture.test/page"
+      ],
+      "recommendation": "Add an underline or border to the inline link scoped to '#target' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Saved rendered HTML evidence is unavailable.",
+        "selector": "#target"
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

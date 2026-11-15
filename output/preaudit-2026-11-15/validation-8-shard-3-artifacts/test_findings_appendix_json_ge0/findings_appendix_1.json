@@ -1,0 +1,108 @@
+[
+  {
+    "page_url": "https://example.com/",
+    "selector": "img.logo",
+    "root_cause_selector": "img.logo",
+    "public_id": "A11Y-001",
+    "finding_id": "1",
+    "page_id": null,
+    "rule_id": "alt-text-quality",
+    "criterion": "1.1.1",
+    "html": "<img src=\"/logo.png\">",
+    "evidence": [],
+    "recommendation": "Provide purposeful alt text describing the control's destination or function (e.g., alt=\"Example home\").",
+    "finding_status": "OPEN",
+    "remediation_status": "NOT_STARTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "",
+    "legacy_affected_urls": [
+      "https://example.com/"
+    ],
+    "observations": [
+      {
+        "page_url": "https://example.com/",
+        "selector": "img.logo",
+        "root_cause_selector": "img.logo",
+        "public_id": "A11Y-001",
+        "finding_id": "1",
+        "page_id": null,
+        "rule_id": "alt-text-quality",
+        "criterion": "1.1.1",
+        "html": "<img src=\"/logo.png\">",
+        "evidence": [],
+        "recommendation": "Provide purposeful alt text describing the control's destination or function (e.g., alt=\"Example home\").",
+        "finding_status": "OPEN",
+        "remediation_status": "NOT_STARTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "",
+        "legacy_affected_urls": [
+          "https://example.com/"
+        ]
+      }
+    ],
+    "selectors": [
+      "img.logo"
+    ],
+    "root_cause_id": "A11Y-18c8968e7d",
+    "occurrence_id": "OCC-e872a358ff9b929b",
+    "wcag_criterion": "1.1.1",
+    "severity": "LOW",
+    "priority": "P4",
+    "title": "Empty alt",
+    "occurrence_public_id": "A11Y-001",
+    "evidence_id": null
+  },
+  {
+    "page_url": "https://example.com/page2",
+    "selector": "img.logo",
+    "root_cause_selector": "img.logo",
+    "public_id": "A11Y-002",
+    "finding_id": "2",
+    "page_id": null,
+    "rule_id": "alt-text-quality",
+    "criterion": "1.1.1",
+    "html": "<img src=\"/logo.png\">",
+    "evidence": [],
+    "recommendation": "Provide purposeful alt text describing the control's destination or function (e.g., alt=\"Example home\").",
+    "finding_status": "OPEN",
+    "remediation_status": "NOT_STARTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "",
+    "legacy_affected_urls": [
+      "https://example.com/page2"
+    ],
+    "observations": [
+      {
+        "page_url": "https://example.com/page2",
+        "selector": "img.logo",
+        "root_cause_selector": "img.logo",
+        "public_id": "A11Y-002",
+        "finding_id": "2",
+        "page_id": null,
+        "rule_id": "alt-text-quality",
+        "criterion": "1.1.1",
+        "html": "<img src=\"/logo.png\">",
+        "evidence": [],
+        "recommendation": "Provide purposeful alt text describing the control's destination or function (e.g., alt=\"Example home\").",
+        "finding_status": "OPEN",
+        "remediation_status": "NOT_STARTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "",
+        "legacy_affected_urls": [
+          "https://example.com/page2"
+        ]
+      }
+    ],
+    "selectors": [
+      "img.logo"
+    ],
+    "root_cause_id": "A11Y-18c8968e7d",
+    "occurrence_id": "OCC-38d686c11fff0e6d",
+    "wcag_criterion": "1.1.1",
+    "severity": "LOW",
+    "priority": "P4",
+    "title": "Empty alt",
+    "occurrence_public_id": "A11Y-002",
+    "evidence_id": null
+  }
+]

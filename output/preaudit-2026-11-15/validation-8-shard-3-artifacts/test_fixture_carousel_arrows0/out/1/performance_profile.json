@@ -1,0 +1,261 @@
+{
+  "crawl_seconds": 4.3,
+  "browser_init_seconds": 0.71,
+  "axe_core_seconds": 0.5,
+  "custom_heuristics_seconds": 0.77,
+  "evidence_capture_seconds": 0.79,
+  "ai_init_seconds": 0.0,
+  "ai_inference_seconds": 0.0,
+  "aggregation_dedup_seconds": 0.85,
+  "recommendation_seconds": 3.97,
+  "report_generation_seconds": 0.0,
+  "report_html_seconds": 0.0,
+  "report_pdf_seconds": 0.0,
+  "report_json_seconds": 0.0,
+  "database_commit_seconds": 4.44,
+  "page_navigation_seconds": 0.74,
+  "screenshot_seconds": 0.68,
+  "total_seconds": 17.56,
+  "ai_call_count": 0,
+  "ai_cache_lookups": 0,
+  "ai_cache_hits": 0,
+  "ai_cache_misses": 0,
+  "ai_requests_sent": 0,
+  "ai_successful_responses": 0,
+  "ai_total_prompts": 0,
+  "ai_timeouts": 0,
+  "ai_retries": 0,
+  "ai_failures": 0,
+  "ai_model_latency_seconds": 0.0,
+  "ai_suggestions_generated": 0,
+  "ai_suggestions_displayed": 0,
+  "ai_block_reasons": {},
+  "ai_wall_budget_seconds": null,
+  "page_durations": [
+    {
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "page_id": 1,
+      "navigation_seconds": 0.736,
+      "total_seconds": 3.827
+    }
+  ],
+  "operation_durations": [
+    {
+      "stage": "crawler",
+      "operation": "browser_context_startup",
+      "page_url": "",
+      "seconds": 1.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.5527
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0504
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0983
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 1.0002
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.5619
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_document_structure",
+      "page_url": "",
+      "seconds": 0.0111
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.503
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0181
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.011
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.5618
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0113
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0333
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0023
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.002
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0022
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0044
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0119
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0029
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0034
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0055
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0028
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0036
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0286
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0044
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0065
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0028
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0173
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0177
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0064
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.002
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0024
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.0021
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 0.0053
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "http://127.0.0.1:58289/carousel_arrows.html",
+      "seconds": 0.7907
+    }
+  ],
+  "ai_request_telemetry": []
+}

@@ -1,0 +1,596 @@
+{
+  "items": [
+    {
+      "url_key": "196300d0bb1a3ea739504a51f91b936d5b79d63b723f7f59a9e13a0f06913b1f",
+      "url": "https://eportal.incometax.gov.in/iec/foservices/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "9758077e23b3f81020e7437b97a9ab35f05aa88851ba2a1e8a9e65292ea5784f",
+      "url": "https://login.neo-wealth.com/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "5901deeaa13cdde7910a2955ef96a4a23f21a44217ae40f2b597a0f9a7464e4c",
+      "url": "https://neofinity.in/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "9968f2969d532f7bb7b9ffe8fa33700a1c461a4a6d73ad262840c01cf98a89a0",
+      "url": "https://neowealthpartners.com/Escalation_Matrix.pdf",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "b06d1e6e9d219ce72cc81c22baeccec31d17c5b572292abdc4b401ff855b7985",
+      "url": "https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "6fdb07f4057b4357d96c743f168632fe850427766ccce28efcf7170935891ffd",
+      "url": "https://neowealthpartners.com/Investor_Charter.pdf",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "a89531f8b99fc46c1a1077f46ff91e6be71c0e5b48b86c5ac022093d03717611",
+      "url": "https://neowealthpartners.com/Investor_Complaints_Reports.pdf",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "ae164b8707a1d1a2529fc20221c696566024008a369d66f06abb67431ace3446",
+      "url": "https://neowealthpartners.com/investment_advisory_audit_reports",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "cf88ed4e952d91d98ef6ab19feb07fc6eefb70168b95480f142d1abaf81db300",
+      "url": "https://neowealthpartners.com/mutual-fund-distribution",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "dbdb7b77cfd1e0a4b38bc711dcd21efd0bbea88cddc5bc7cd999294a4f4f5887",
+      "url": "https://neowealthpartners.com/standard_account_opening_documents",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "7a7b27b52512b42c64255f9be5677f4279711f19ad83960673a72fe96a13d417",
+      "url": "https://smartodr.in/login",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "d113c7fb8a674c451ee16cc0a677aa814057a0ff3daea25de854973a28e8e4e8",
+      "url": "https://www.amfiindia.com/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "a42d2c59a87d5734b4c4f792e94cb53de9f288895bef1e05d6f7c40d31433a0a",
+      "url": "https://www.bseasl.com/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "c666cf7d7cc6fdfb09713c5ee097f783416b79b430eeaa61602269bc3adf67c7",
+      "url": "https://www.bseindia.com/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "fadaedacb5e01fd76777385c70a1a2aebcd844239ec152dfd019e971725a467d",
+      "url": "https://www.linkedin.com/company/neo-group9",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "93a371439d34492d4ac3d823e006c8df4ed5b046c84c11b45748d03994fc8835",
+      "url": "https://www.mcxindia.com/home/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "e3b71215d1c9e0c76800a49ed53e80a8390bf4f4975ef1cb2c088e5691b4ddfc",
+      "url": "https://www.neo.group/",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "eca4aab1792cf97b870485524f14f9d845fb6b35b818edef3ddb3aa06c8a6144",
+      "url": "https://www.neo.group/about-us",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "0dedd526506b6c49f88162098e57b6c3f27c7d25686f2751f47b531afbc4d82e",
+      "url": "https://www.neo.group/asset-management",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "3852b8b603363f25fa82fb270a753ec21b7a2cf8f7fe9e3cf14ce1752d8d3940",
+      "url": "https://www.neo.group/awards",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "337bb141d82388fdcccecafc8227dfd474e568a3b8f2b53efe2171877c663a58",
+      "url": "https://www.neo.group/careers",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "96c7aa24fbb83075573842b92c3660961b0bb644c105b855f4c509deb11ea87c",
+      "url": "https://www.neo.group/caution-for-investors",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "2234d213cb60018da2bcc2c4d305ac2213cbee0fc23844eb1ad11f778bcd72a8",
+      "url": "https://www.neo.group/coming-soon",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "3bb646dc9d3e4a0f7fb6353616adc1044e8d275e6c7368758352bca852cebb6e",
+      "url": "https://www.neo.group/contact-us",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "9638389557af778215e55efb2cedf675485c6406b8f35ebb34dcefbc59985f84",
+      "url": "https://www.neo.group/disclaimers",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "70d670a77538d3a768b678ce68e782ebf6e96be27ac36437255ef6b7f8707946",
+      "url": "https://www.neo.group/in-the-news",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "68acabaaf43bb6f5e54f2a9964f8bfd380e113cab5f70f0f50e93c076b1223f0",
+      "url": "https://www.neo.group/neomi",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+      "url": "https://www.neo.group/nwp_regulatory_notice",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "FULL",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "57a80f0787f2f67dbdfc21ba96ecb67cca8366437692b939dc70ad2ffdbedcb4",
+      "url": "https://www.neo.group/our-people",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "c1b183bf4c19900ac06463d0c41fbdc6408aaea5fda5723dbda808be57112dba",
+      "url": "https://www.neo.group/privacy-policy",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "d28173bb941bd5fa565afa0491ff6f75ef87e25b62da69bb629f8439a47a68b4",
+      "url": "https://www.neo.group/publications",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "2254884a9d84f7a013e5308a98c04644f940459eb691716953a576d3ec33dc02",
+      "url": "https://www.neo.group/wealth-management",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "84556d56954e7c78ead5c89c0008abb0a73b1f2654d3a0eb405ad0fb194a3e0a",
+      "url": "https://www.neo.group/who-we-serve",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "d0e4a40d514288d0fe0739fe8755fc74d193749661f5c7d10daf50cecff67320",
+      "url": "https://www.neo.group/why-neo",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "e23b4c4a650098b200fcc77169522cbf4fef2deae6b84c2f155928182ad3dcdd",
+      "url": "https://www.nseindia.com/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "a6ff308c8448518656e7ef7a01af76fdb2376261588c4d55c04b3728ada31a5c",
+      "url": "https://www.sebi.gov.in/",
+      "state": "SKIPPED",
+      "category": "OUT_OF_SCOPE",
+      "reason": "Outside seed domain",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "0e39ce135d3ea4e975115526a7dafaec7f08b8152dc8db570b05df5d23cfda75",
+      "url": "mailto:hello@neo-group.in",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTTP",
+      "reason": "URL is not HTTP or HTTPS",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "bc42101f9919f662870082d61aeaf9c714f99ef8c74b4e98ffd30b9fc8481092",
+      "url": "mailto:info.transwealth@neowealthpartners.com",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTTP",
+      "reason": "URL is not HTTP or HTTPS",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "4ea8de129cdff14463ba95640dd1a07324aec94702a833fd200c102ad326c913",
+      "url": "mailto:prasanna.rupji@neo-group.in",
+      "state": "SKIPPED",
+      "category": "SKIPPED_NON_HTTP",
+      "reason": "URL is not HTTP or HTTPS",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    }
+  ],
+  "counts": {
+    "SKIPPED": 38,
+    "INSPECTED": 1
+  },
+  "total": 39,
+  "inspected": 1,
+  "not_inspected": 38
+}

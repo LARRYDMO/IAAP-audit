@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "url_key": "5500ba2931ead4fabf4c432c593cf9b20e5c780e2ad1d4732fef8ecab6703f7f",
+      "url": "http://localhost:58821/resource",
+      "state": "SKIPPED",
+      "category": "SKIPPED_DEPTH",
+      "reason": "Maximum crawl depth reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "http://localhost:58821/semantic-fixture"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    },
+    {
+      "url_key": "f701e3056c5558152455838cde378683b9670aaf05452912d4eeeb45068d1a02",
+      "url": "http://localhost:58821/semantic-fixture",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [],
+      "audit_completeness": "FULL",
+      "audit_mode": "full"
+    }
+  ],
+  "counts": {
+    "SKIPPED": 1,
+    "INSPECTED": 1
+  },
+  "total": 2,
+  "inspected": 1,
+  "not_inspected": 1
+}

@@ -1,0 +1,11 @@
+{
+  "command": [
+    "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+    "scripts/check_project.py"
+  ],
+  "started_at": "2026-11-15T13:55:49.462586+00:00",
+  "finished_at": "2026-11-15T13:57:47.956276+00:00",
+  "seconds": 118.494,
+  "exit_code": 1,
+  "changed_source_files": []
+}

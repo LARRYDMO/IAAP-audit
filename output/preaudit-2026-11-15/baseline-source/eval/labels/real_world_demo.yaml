@@ -1,0 +1,17 @@
+human_reviewed: false
+cases:
+  - fixture_file: "https://www.w3.org/WAI/"
+    selector: "body"
+    criterion: "manual-review"
+    expected_state: PASS
+    reason: "Demonstration page pending human review; no headline metric contribution yet."
+  - fixture_file: "https://webaim.org/"
+    selector: "body"
+    criterion: "manual-review"
+    expected_state: PASS
+    reason: "Demonstration page pending human review; no headline metric contribution yet."
+  - fixture_file: "https://developer.mozilla.org/"
+    selector: "body"
+    criterion: "manual-review"
+    expected_state: PASS
+    reason: "Demonstration page pending human review; no headline metric contribution yet."

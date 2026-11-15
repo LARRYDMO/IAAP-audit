@@ -1,0 +1,3 @@
+id,criterion,priority,URL(sanitized),selector,fix,verification,in_scope,journey,rule_id,finding_status,remediation_status,verification_status,triage_verdict
+F-001,1.4.3,P2,https://example.com/policy,.policy-text,Manual fix required,OPEN,true,Read policies and disclosures,,OPEN,NOT_STARTED,NOT_VERIFIED,
+F-002,2.4.4,P4,https://example.com/about,a.more,Manual fix required,OPEN,false,unscoped,,OPEN,NOT_STARTED,NOT_VERIFIED,

@@ -1,0 +1,55 @@
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m ruff check .
+All checks passed!
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m pytest -q
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- G:\Larry\IAAP-audit\.venv\Scripts\python.exe
+cachedir: outputpreaudit-2026-11-15\validation-4-shard-1-pytest-cache
+rootdir: G:\Larry\IAAP-audit
+configfile: pyproject.toml
+collecting ... collected 297 items
+
+tests/test_accuracy_capture_contrast.py::test_all_image_items_have_one_outcome_and_failed_attempts_survive PASSED [  0%]
+tests/test_accuracy_capture_contrast.py::test_unknown_or_translucent_colours_are_not_assumed_opaque[#zzzzzz] PASSED [  0%]
+tests/test_accuracy_capture_contrast.py::test_unknown_or_translucent_colours_are_not_assumed_opaque[rgba(0,0,0,0.5)] PASSED [  1%]
+tests/test_accuracy_capture_contrast.py::test_unknown_or_translucent_colours_are_not_assumed_opaque[#ffffff80] PASSED [  1%]
+tests/test_accuracy_capture_contrast.py::test_unknown_or_translucent_colours_are_not_assumed_opaque[rgb(999,0,0)] PASSED [  1%]
+tests/test_accuracy_capture_contrast.py::test_contrast_uses_unrounded_luminance_for_threshold_decisions PASSED [  2%]
+tests/test_accuracy_capture_contrast.py::test_contrast_fix_has_configurable_margin_and_never_invents_background PASSED [  2%]
+tests/test_advisory_cli.py::test_advice_cli_lists_and_reviews_only_the_bound_suggestion PASSED [  2%]
+tests/test_ai_client.py::test_malformed_output_retries_once_then_is_inconclusive PASSED [  3%]
+tests/test_ai_client.py::test_prompt_injection_is_delimited_and_does_not_change_decision PASSED [  3%]
+tests/test_ai_client.py::test_switching_models_unloads_previous_model PASSED [  3%]
+tests/test_ai_client.py::test_recommendation_calls_are_counted_and_timed PASSED [  4%]
+tests/test_ai_layer.py::test_ground_rules_in_system_prompt PASSED        [  4%]
+tests/test_ai_layer.py::test_call_wrapper_success_and_metadata PASSED    [  4%]
+tests/test_ai_layer.py::test_call_wrapper_caching_by_input_hash PASSED   [  5%]
+tests/test_ai_layer.py::test_cache_key_separates_model_prompt_and_image_evidence PASSED [  5%]
+tests/test_ai_layer.py::test_call_wrapper_retries_once_on_malformed_json PASSED [  5%]
+tests/test_ai_layer.py::test_call_wrapper_fails_after_retry_if_still_malformed PASSED [  6%]
+tests/test_ai_layer.py::test_call_wrapper_enforces_budget_and_spend_cap PASSED [  6%]
+tests/test_ai_layer.py::test_call_wrapper_batch_helper PASSED            [  6%]
+tests/test_ai_layer.py::test_evidence_packet_model_schema PASSED         [  7%]
+tests/test_ai_layer.py::test_build_evidence_packet_with_mock_page PASSED [  7%]
+tests/test_ai_layer.py::test_page_level_selectors_do_not_capture_whole_page[] PASSED [  7%]
+tests/test_ai_layer.py::test_page_level_selectors_do_not_capture_whole_page[body] PASSED [  8%]
+tests/test_ai_layer.py::test_page_level_selectors_do_not_capture_whole_page[html] PASSED [  8%]
+tests/test_ai_layer.py::test_page_level_selectors_do_not_capture_whole_page[:root] PASSED [  8%]
+tests/test_ai_layer.py::test_page_level_selectors_do_not_capture_whole_page[*] PASSED [  9%]
+tests/test_ai_layer.py::test_looks_like_tool_bug_heuristic PASSED        [  9%]
+tests/test_ai_layer.py::test_retest_keyboard_trace_collection PASSED     [  9%]
+tests/test_ai_layer.py::test_interpret_keyboard_trace_assessment PASSED  [ 10%]
+tests/test_ai_layer.py::test_classify_decorative_vs_content PASSED       [ 10%]
+tests/test_ai_layer.py::test_contrast_ratio_wcag_formula PASSED          [ 10%]
+tests/test_ai_layer.py::test_passing_colors_computed_in_code PASSED      [ 11%]
+tests/test_ai_layer.py::test_propose_fix_generation PASSED               [ 11%]
+tests/test_ai_layer.py::test_validate_fix_marks_verified_by_rescan PASSED [ 11%]
+tests/test_ai_layer.py::test_focus_obscured_fix_requires_live_hit_test[False-verified_by_rescan] PASSED [ 12%]
+tests/test_ai_layer.py::test_focus_obscured_fix_requires_live_hit_test[True-unverified] PASSED [ 12%]
+tests/test_ai_layer.py::test_severity_rubric_deterministic_scoring PASSED [ 12%]
+tests/test_ai_layer.py::test_precluster_in_code_and_evidence_dedup PASSED [ 13%]
+tests/test_ai_layer.py::test_cluster_findings_by_root_cause_model PASSED [ 13%]
+tests/test_ai_layer.py::test_triage_finding_and_routing PASSED           [ 13%]
+tests/test_ai_layer.py::test_draft_manual_review_and_logging PASSED      [ 14%]
+tests/test_ai_layer.py::test_report_renders_false_positives_and_fix_status PASSED [ 14%]
+tests/test_ai_layer.py::test_run_scan_full_ai_mode PASSED                [ 14%]
+tests/test_axe_and_evidence.py::test_bad_fixture_produces_axe_findings_and_hashed_evidence 

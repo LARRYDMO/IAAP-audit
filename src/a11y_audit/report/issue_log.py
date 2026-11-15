@@ -23,9 +23,23 @@ _UNRESOLVED_STATES = ("ERROR", "NEEDS_REVIEW", "NOT_TESTED")
 _URL_PATTERN = re.compile(r"(?:https?://|//)[^\s\"'<>\\]+", re.IGNORECASE)
 _USERINFO_PATTERN = re.compile(r"((?:https?:)?//)[^/\s]*@", re.IGNORECASE)
 _CSV_FIELDS = (
-    "record_type", "id", "scope", "rule_id", "criterion", "detection_status", "count",
-    "title", "description", "selector", "affected_urls", "recommendation", "browser_preview",
-    "application_status", "finding_status", "remediation_status", "verification_status",
+    "record_type",
+    "id",
+    "scope",
+    "rule_id",
+    "criterion",
+    "detection_status",
+    "count",
+    "title",
+    "description",
+    "selector",
+    "affected_urls",
+    "recommendation",
+    "browser_preview",
+    "application_status",
+    "finding_status",
+    "remediation_status",
+    "verification_status",
     "lifecycle_updated_at",
 )
 
@@ -82,9 +96,11 @@ def _affected_urls(finding: dict[str, Any]) -> list[str]:
         candidates = details.get("affected_pages")
         if not isinstance(candidates, list) or not candidates:
             page_items = details.get("page_items")
-            candidates = [
-                item.get("url") for item in page_items if isinstance(item, dict)
-            ] if isinstance(page_items, list) else []
+            candidates = (
+                [item.get("url") for item in page_items if isinstance(item, dict)]
+                if isinstance(page_items, list)
+                else []
+            )
     urls = {url for value in candidates if (url := _safe_url(value))}
     if not urls and (page_url := _safe_url(finding.get("page_url"))):
         urls.add(page_url)
@@ -108,7 +124,13 @@ def _browser_preview(raw: object) -> dict[str, Any]:
         return preview
     observed_status = str(data.get("status") or "").upper()
     if observed_status in {
-        "PASS", "FAIL", "NEEDS_REVIEW", "INCONCLUSIVE", "ERROR", "NOT_TESTED", "SKIPPED"
+        "PASS",
+        "FAIL",
+        "NEEDS_REVIEW",
+        "INCONCLUSIVE",
+        "ERROR",
+        "NOT_TESTED",
+        "SKIPPED",
     }:
         preview["status"] = observed_status
     verified = data.get("verified_by_rescan")
@@ -244,11 +266,15 @@ def export_scan_issue_log(
             writer.writerow({key: _csv_cell(value) for key, value in record.items()})
         for scope, states in unresolved.items():
             for status, count in states.items():
-                writer.writerow({
-                    "record_type": "check_summary", "scope": scope,
-                    "detection_status": status, "count": count,
-                    "application_status": _APPLICATION_STATUS,
-                })
+                writer.writerow(
+                    {
+                        "record_type": "check_summary",
+                        "scope": scope,
+                        "detection_status": status,
+                        "count": count,
+                        "application_status": _APPLICATION_STATUS,
+                    }
+                )
 
     _atomic_write(json_path, write_json)
     _atomic_write(csv_path, write_csv)

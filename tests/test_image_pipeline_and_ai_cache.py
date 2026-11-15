@@ -105,7 +105,8 @@ def test_unobtainable_pixels_marks_review_without_calling_model(tmp_path):
         context="Sample context",
     )
     assert decision.classification == "needs_human"
-    assert decision.confidence == 0.0
+    assert decision.confidence is None
+    assert decision.ai_status in {"BLOCKED", "ERROR"}
     assert "no pixels captured" in decision.reason.lower()
     mock_ask.assert_not_called()
 
@@ -129,7 +130,8 @@ def test_unobtainable_pixels_marks_review_without_calling_model(tmp_path):
     )
     triage_res = triage_finding(caller, packet)
     assert triage_res.verdict == "needs_human"
-    assert triage_res.confidence == 0.0
+    assert triage_res.confidence is None
+    assert triage_res.ai_status == "BLOCKED"
     assert "no pixels captured" in (triage_res.reason or "").lower()
     mock_ask.assert_not_called()
 
@@ -162,7 +164,7 @@ def test_cache_deduplication_and_run2_cache_hits(tmp_path):
                 "1.1.1",
                 json.dumps(
                     {
-                        "html": f"<img src='/assets/brand-logo.png' id='logo-{i}'>",
+                        "html": f"<img src='/assets/brand-logo.png' data-a11y-name-index='{i}'>",
                         "screenshot_crop_b64": logo_b64,
                         "alt": "",
                         "heading_text": "Company Portal",
@@ -225,7 +227,7 @@ def test_cache_deduplication_and_run2_cache_hits(tmp_path):
             "1.1.1",
             json.dumps(
                 {
-                    "html": "<img src='/assets/brand-logo.png' id='logo-0'>",
+                    "html": "<img src='/assets/brand-logo.png' data-a11y-name-index='99'>",
                     "screenshot_crop_b64": logo_b64,
                     "alt": "",
                     "heading_text": "Company Portal",
@@ -370,7 +372,8 @@ def test_schema_retry_once_and_fallback_to_review(tmp_path):
     assert call_count == 2
     # Clean fallback to needs_human / REVIEW
     assert decision.classification == "needs_human"
-    assert decision.confidence == 0.0
+    assert decision.confidence is None
+    assert decision.ai_status in {"BLOCKED", "ERROR"}
     assert "fallback" in decision.reason.lower() or "invalid" in decision.reason.lower()
 
 

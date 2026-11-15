@@ -1,0 +1,25 @@
+{
+  "status": "INTERRUPTED_DIAGNOSTIC",
+  "timestamp": "2026-11-15T14:21:40.6996901Z",
+  "reason": "Source and test contracts changed during this diagnostic. Replaced by complete frozen validation-4 with exact test collection partition proof and isolated module groups.",
+  "stopped_owned_process_count": 6,
+  "last_output": [
+    "tests/test_performance_and_ai_optional.py::test_check_label_in_name PASSED [ 59%]",
+    "tests/test_performance_and_ai_optional.py::test_check_page_language PASSED [ 59%]",
+    "tests/test_performance_and_ai_optional.py::test_check_color_alone PASSED [ 60%]",
+    "tests/test_performance_and_ai_optional.py::test_deterministic_scan_makes_zero_ollama_calls PASSED [ 60%]",
+    "tests/test_preaudit_ai.py::test_two_scans_reuse_at_least_ninety_percent_despite_transient_ids_and_paths "
+  ],
+  "failures": [
+    "tests/test_axe_and_evidence.py::test_bad_fixture_produces_axe_findings_and_hashed_evidence FAILED [ 14%]",
+    "tests/test_evidence_network_safety.py::test_local_data_and_blob_pixel_capture_does_not_use_resource_transport[data] FAILED [ 29%]",
+    "tests/test_evidence_network_safety.py::test_local_data_and_blob_pixel_capture_does_not_use_resource_transport[blob] FAILED [ 29%]",
+    "tests/test_golden_ai.py::test_evidence_preflight_validation FAILED       [ 35%]",
+    "tests/test_golden_ai.py::test_golden_dataset_end_to_end_evaluation_and_resolution_rate FAILED [ 35%]",
+    "tests/test_golden_fixtures.py::test_fixture_carousel_arrows FAILED       [ 35%]",
+    "tests/test_golden_fixtures.py::test_fixture_contrast_gold_link FAILED    [ 36%]",
+    "tests/test_pageset_and_matrix_invariants.py::test_provable_na_for_131_and_332 FAILED [ 56%]"
+  ],
+  "completed_pass_markers": 643,
+  "completed_skip_markers": 3
+}

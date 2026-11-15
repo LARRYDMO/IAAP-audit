@@ -1,0 +1,61 @@
+{
+  "engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "e2515058cef63d5be4494ecf55e26d1e6ca3bbca815f19499e79139ebc4f1086",
+    "rule_fingerprint": "67ede733f1034370281c711b53ba2a5dff94a930dabc3d8ac69f7cf339e95335",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "checks": [
+    {
+      "command": [
+        "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+        "-m",
+        "compileall",
+        "-q",
+        "src",
+        "scripts",
+        "eval"
+      ],
+      "exit_code": 0,
+      "seconds": 0.786,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "uv",
+        "pip",
+        "check",
+        "--python",
+        ".venv/Scripts/python.exe"
+      ],
+      "exit_code": 0,
+      "seconds": 2.722,
+      "stdout": "",
+      "stderr": "Checked 28 packages in 3ms\nAll installed packages are compatible\n"
+    },
+    {
+      "command": [
+        "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+        "scripts/check_wcag_anchors.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.974,
+      "stdout": "Fetched 1271 element IDs from https://www.w3.org/TR/WCAG22/\nChecked 55 configured source_url anchors\nMissing anchors: none\nFound 55 W3C A/AA success criteria\nMissing criteria: none\nExtra criteria: none\nMetadata mismatches: none\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 2.18,
+      "stdout": "",
+      "stderr": "warning: in the working copy of 'src/a11y_audit/checks/accessible_name.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/crawler/execution.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/crawler/safe_fetch.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/report/diff.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/report/issue_log.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/report/occurrences.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/report/privacy.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_accessible_name_regressions.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_accuracy_report_contract.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_master_scan_pipeline.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_remediation_select_preservation.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_report_ai_request_latency.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_safe_document_fetch.py', LF will be replaced by CRLF the next time Git touches it\n"
+    }
+  ]
+}

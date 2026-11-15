@@ -139,10 +139,12 @@ def test_failed_browser_inspection_never_becomes_a_pass(check):
 def test_numbered_or_styled_content_does_not_erase_measured_contrast(page, conn, text):
     _html(page, f'<div id="card" class="radio-card" style="color:#eee">{text}</div>')
     rows = check_contextual_contrast(page, conn, _page(conn))
-    failures = [row for row in rows if row["result"] == "FAIL"]
-    assert failures, "Fixture must establish a measured failure before checking persistence"
-    assert all(row.get("finding_id", 0) > 0 for row in failures)
-    assert conn.execute("SELECT COUNT(*) FROM findings").fetchone()[0] == len(failures)
+    reviews = [row for row in rows if str(row["result"]) == "NEEDS_REVIEW"]
+    assert reviews, "Measured contextual evidence must survive as review, with axe owning FAIL"
+    assert all(row["detail"]["contrast_ratio"] < row["detail"]["required_ratio"] for row in reviews)
+    assert all(row["detail"]["fix_eligible"] is False for row in reviews)
+    assert all(row.get("check_result_id", 0) > 0 for row in reviews)
+    assert conn.execute("SELECT COUNT(*) FROM findings").fetchone()[0] == 0
 
 
 @pytest.mark.parametrize("target", [["#frame", "#inside"], [["#host", "#inside"]]])

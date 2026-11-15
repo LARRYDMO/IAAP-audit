@@ -1,0 +1,185 @@
+{
+  "status": "INTERRUPTED_DIAGNOSTIC",
+  "timestamp": "2026-11-15T15:09:45.5757692Z",
+  "reason": "Final actual Qwen PDF review found malformed Navigate-to-selector guidance and tool attributes in suggested HTML. Replace after narrow C06/R04 presentation correction and full visual review.",
+  "process_tree": [
+    {
+      "ProcessId": 10020,
+      "ParentProcessId": 16648,
+      "Name": "python.exe",
+      "CommandLine": "\"G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe\" output/preaudit-2026-11-15/run_sharded_validation_final.py validation-7"
+    },
+    {
+      "ProcessId": 18176,
+      "ParentProcessId": 10020,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" output/preaudit-2026-11-15/run_sharded_validation_final.py validation-7"
+    },
+    {
+      "ProcessId": 28436,
+      "ParentProcessId": 18176,
+      "Name": "python.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe scripts/check_project.py"
+    },
+    {
+      "ProcessId": 7364,
+      "ParentProcessId": 18176,
+      "Name": "python.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe scripts/check_project.py"
+    },
+    {
+      "ProcessId": 9244,
+      "ParentProcessId": 18176,
+      "Name": "python.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe scripts/check_project.py"
+    },
+    {
+      "ProcessId": 8316,
+      "ParentProcessId": 28436,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" scripts/check_project.py"
+    },
+    {
+      "ProcessId": 18420,
+      "ParentProcessId": 7364,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" scripts/check_project.py"
+    },
+    {
+      "ProcessId": 8540,
+      "ParentProcessId": 9244,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" scripts/check_project.py"
+    },
+    {
+      "ProcessId": 13996,
+      "ParentProcessId": 8540,
+      "Name": "python.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe -m pytest -q"
+    },
+    {
+      "ProcessId": 24780,
+      "ParentProcessId": 13996,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m pytest -q"
+    },
+    {
+      "ProcessId": 20492,
+      "ParentProcessId": 8316,
+      "Name": "python.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe -m pytest -q"
+    },
+    {
+      "ProcessId": 13208,
+      "ParentProcessId": 18420,
+      "Name": "python.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe -m pytest -q"
+    },
+    {
+      "ProcessId": 14248,
+      "ParentProcessId": 20492,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m pytest -q"
+    },
+    {
+      "ProcessId": 27028,
+      "ParentProcessId": 13208,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m pytest -q"
+    },
+    {
+      "ProcessId": 26312,
+      "ParentProcessId": 14248,
+      "Name": "node.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Lib\\site-packages\\playwright\\driver\\node.exe G:\\Larry\\IAAP-audit\\.venv\\Lib\\site-packages\\playwright\\driver\\package\\cli.js run-driver"
+    },
+    {
+      "ProcessId": 20752,
+      "ParentProcessId": 26312,
+      "Name": "chrome-headless-shell.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1254\\chrome-headless-shell-win64\\chrome-headless-shell.exe\" --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=C:\\Users\\LEROYD~1\\AppData\\Local\\Temp\\playwright_chromiumdev_profile-VmTQ6H --remote-debugging-pipe --no-startup-window"
+    },
+    {
+      "ProcessId": 5884,
+      "ParentProcessId": 20752,
+      "Name": "chrome-headless-shell.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1254\\chrome-headless-shell-win64\\chrome-headless-shell.exe\" --type=gpu-process --gpu-recent-crash-count=0 --no-sandbox --disable-breakpad --headless --use-angle=swiftshader-webgl --enable-unsafe-swiftshader --gpu-preferences=WAAAAAAAAABgAACBAAAAAAAAAAAAAGAAQAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAADAAAAAEAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --field-trial-handle=1432,i,1284327276522247527,15832940712943974838,262144 --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --disable-features=AimEnabled,AvoidCorsURLLoaderRestartOnRedirect,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsFirstBalancedModeAutoEnable,HttpsUpgrades,LensOverlay,MediaRouter,NetworkTimeServiceQuerying,OptimizationHints,PaintHolding,PreconnectToSearch,TcpPortRandomizationWin,ThirdPartyStoragePartitioning,msEdgeUpdateLaunchServicesPreferredVersion,msForceBrowserSignIn --variations-seed-version --pseudonymization-salt-handle=1460,i,15453287859113260291,15149811794488236298,4 --trace-process-track-uuid=3190708988185955192 --enable-logging=handle --log-file=1468 --mojo-platform-channel-handle=1428 /prefetch:2"
+    },
+    {
+      "ProcessId": 1956,
+      "ParentProcessId": 20752,
+      "Name": "chrome-headless-shell.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1254\\chrome-headless-shell-win64\\chrome-headless-shell.exe\" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --no-sandbox --use-angle=swiftshader-webgl --use-gl=angle --mute-audio --headless=old --field-trial-handle=1432,i,1284327276522247527,15832940712943974838,262144 --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --disable-features=AimEnabled,AvoidCorsURLLoaderRestartOnRedirect,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsFirstBalancedModeAutoEnable,HttpsUpgrades,LensOverlay,MediaRouter,NetworkTimeServiceQuerying,OptimizationHints,PaintHolding,PreconnectToSearch,TcpPortRandomizationWin,ThirdPartyStoragePartitioning,msEdgeUpdateLaunchServicesPreferredVersion,msForceBrowserSignIn --variations-seed-version --pseudonymization-salt-handle=1460,i,15453287859113260291,15149811794488236298,4 --trace-process-track-uuid=3190708989122997041 --enable-logging=handle --log-file=2636 --mojo-platform-channel-handle=2632 /prefetch:11"
+    },
+    {
+      "ProcessId": 29552,
+      "ParentProcessId": 27028,
+      "Name": "node.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Lib\\site-packages\\playwright\\driver\\node.exe G:\\Larry\\IAAP-audit\\.venv\\Lib\\site-packages\\playwright\\driver\\package\\cli.js run-driver"
+    },
+    {
+      "ProcessId": 26196,
+      "ParentProcessId": 29552,
+      "Name": "chrome-headless-shell.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1254\\chrome-headless-shell-win64\\chrome-headless-shell.exe\" --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=C:\\Users\\LEROYD~1\\AppData\\Local\\Temp\\playwright_chromiumdev_profile-foZw3b --remote-debugging-pipe --no-startup-window"
+    },
+    {
+      "ProcessId": 10184,
+      "ParentProcessId": 26196,
+      "Name": "chrome-headless-shell.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1254\\chrome-headless-shell-win64\\chrome-headless-shell.exe\" --type=gpu-process --gpu-recent-crash-count=0 --no-sandbox --disable-breakpad --headless --use-angle=swiftshader-webgl --enable-unsafe-swiftshader --gpu-preferences=WAAAAAAAAABgAACBAAAAAAAAAAAAAGAAQAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAAoAAAAAAAAAAgAAAAAAAAADAAAAAEAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAA= --field-trial-handle=1532,i,10802413888776685136,17798572319555885701,262144 --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --disable-features=AimEnabled,AvoidCorsURLLoaderRestartOnRedirect,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsFirstBalancedModeAutoEnable,HttpsUpgrades,LensOverlay,MediaRouter,NetworkTimeServiceQuerying,OptimizationHints,PaintHolding,PreconnectToSearch,TcpPortRandomizationWin,ThirdPartyStoragePartitioning,msEdgeUpdateLaunchServicesPreferredVersion,msForceBrowserSignIn --variations-seed-version --pseudonymization-salt-handle=1536,i,6590108047457877363,14339269899773272435,4 --trace-process-track-uuid=3190708988185955192 --enable-logging=handle --log-file=1540 --mojo-platform-channel-handle=1524 /prefetch:2"
+    },
+    {
+      "ProcessId": 26456,
+      "ParentProcessId": 26196,
+      "Name": "chrome-headless-shell.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1254\\chrome-headless-shell-win64\\chrome-headless-shell.exe\" --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --no-sandbox --use-angle=swiftshader-webgl --use-gl=angle --mute-audio --headless=old --field-trial-handle=1532,i,10802413888776685136,17798572319555885701,262144 --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --disable-features=AimEnabled,AvoidCorsURLLoaderRestartOnRedirect,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsFirstBalancedModeAutoEnable,HttpsUpgrades,LensOverlay,MediaRouter,NetworkTimeServiceQuerying,OptimizationHints,PaintHolding,PreconnectToSearch,TcpPortRandomizationWin,ThirdPartyStoragePartitioning,msEdgeUpdateLaunchServicesPreferredVersion,msForceBrowserSignIn --variations-seed-version --pseudonymization-salt-handle=1536,i,6590108047457877363,14339269899773272435,4 --trace-process-track-uuid=3190708989122997041 --enable-logging=handle --log-file=2792 --mojo-platform-channel-handle=2748 /prefetch:11"
+    },
+    {
+      "ProcessId": 21480,
+      "ParentProcessId": 26196,
+      "Name": "chrome-headless-shell.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\ms-playwright\\chromium_headless_shell-1254\\chrome-headless-shell-win64\\chrome-headless-shell.exe\" --type=renderer --headless=old --no-sandbox --disable-back-forward-cache --disable-background-timer-throttling --disable-breakpad --force-color-profile=srgb --remote-debugging-pipe --allow-pre-commit-input --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --disable-gpu-compositing --video-capture-use-gpu-memory-buffer --lang=en-US --device-scale-factor=1.25 --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=4 --launch-time-ticks=12311262181 --field-trial-handle=1532,i,10802413888776685136,17798572319555885701,262144 --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --disable-features=AimEnabled,AvoidCorsURLLoaderRestartOnRedirect,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsFirstBalancedModeAutoEnable,HttpsUpgrades,LensOverlay,MediaRouter,NetworkTimeServiceQuerying,OptimizationHints,PaintHolding,PreconnectToSearch,TcpPortRandomizationWin,ThirdPartyStoragePartitioning,msEdgeUpdateLaunchServicesPreferredVersion,msForceBrowserSignIn --variations-seed-version --pseudonymization-salt-handle=1536,i,6590108047457877363,14339269899773272435,4 --trace-process-track-uuid=3190708990060038890 --enable-logging=handle --log-file=2836 --mojo-platform-channel-handle=2840 /prefetch:1"
+    },
+    {
+      "ProcessId": 28112,
+      "ParentProcessId": 24780,
+      "Name": "node.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Lib\\site-packages\\playwright\\driver\\node.exe G:\\Larry\\IAAP-audit\\.venv\\Lib\\site-packages\\playwright\\driver\\package\\cli.js run-driver"
+    },
+    {
+      "ProcessId": 344,
+      "ParentProcessId": 20752,
+      "Name": "chrome-headless-shell.exe",
+      "CommandLine": null
+    }
+  ],
+  "completed_markers_by_shard": {
+    "0": {
+      "PASSED": 38,
+      "FAILED": 0,
+      "SKIPPED": 2,
+      "ERROR": 0
+    },
+    "1": {
+      "PASSED": 118,
+      "FAILED": 0,
+      "SKIPPED": 0,
+      "ERROR": 0
+    },
+    "2": {
+      "PASSED": 135,
+      "FAILED": 0,
+      "SKIPPED": 1,
+      "ERROR": 0
+    },
+    "3": {
+      "PASSED": 91,
+      "FAILED": 0,
+      "SKIPPED": 0,
+      "ERROR": 0
+    }
+  },
+  "acceptance": false,
+  "preserved_runner": "run_sharded_validation_validation7.py"
+}

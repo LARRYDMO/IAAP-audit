@@ -1,0 +1,40 @@
+# Default configuration for a11y-audit
+
+# Ollama model settings
+ollama_url: "http://localhost:11434"
+model: "qwen2.5:7b"
+vision_model: "qwen2.5vl:7b"
+ollama_timeout_seconds: 60
+ollama_cold_start_timeout_seconds: 180
+ai_model_preflight: true
+ai_max_inference_calls: 250
+ai_budget_seconds: 300
+ai_max_input_characters: 32000
+ai_max_output_tokens: 1500
+ai_escalation_model: null
+ollama_seed: 42
+
+# Crawler settings
+max_concurrent_pages: 4
+page_delay_seconds: 1.0
+max_pages_per_site: 50
+max_depth: 3
+page_timeout_ms: 30000
+user_agent: "a11y-audit/0.1.0"
+
+# Decision engine
+confidence_threshold: 0.85
+contrast_safety_margin: 0.5
+ai_analysis_enabled: false
+
+# Hosted vision model for image-dependent checks (optional)
+hosted_vision_model: null
+hosted_vision_api_url: null
+hosted_vision_api_key: null
+use_hosted_vision: false
+
+# Storage
+database_path: "data/a11y_audit.db"
+output_dir: "output"
+evaluation_mode: false
+redact_evidence: true

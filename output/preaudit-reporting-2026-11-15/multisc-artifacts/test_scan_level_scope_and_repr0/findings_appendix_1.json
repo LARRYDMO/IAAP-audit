@@ -1,0 +1,252 @@
+[
+  {
+    "id": "OCC-3461b601b2aef404f44d",
+    "finding_id": 1,
+    "check_result_id": null,
+    "scan_check_result_id": 1,
+    "page_id": 2,
+    "page_url": "https://example.test/b",
+    "selector": ":root",
+    "html": "",
+    "detail": {
+      "title": "Help placement differs",
+      "description": "Compare recorded help",
+      "page_items": [
+        {
+          "url": "https://example.test/a",
+          "help_link_location": "header"
+        },
+        {
+          "url": "https://example.test/b",
+          "help_link_location": "header"
+        }
+      ],
+      "affected_pages": [
+        "https://example.test/a",
+        "https://example.test/b"
+      ]
+    },
+    "evidence_ids": [
+      2
+    ],
+    "created_at": "2026-11-15 14:12:18",
+    "page_url_key": "1e10b7a6eca74ac7ff7da6e42786c37c71396867b2769630fb57ebd873661ac3",
+    "finding_status": "NEEDS_REVIEW",
+    "remediation_status": "NOT_STARTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:12:18.797267+00:00",
+    "public_id": "A11Y-5fa17454d6",
+    "rule_id": "consistent-help",
+    "criterion": "3.2.6",
+    "recommendation": null,
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 2,
+        "finding_id": 1,
+        "page_id": 2,
+        "evidence_type": "page_level_item",
+        "content": "{\"url\": \"https://example.test/b\", \"help_link_location\": \"header\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 14:12:19"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-3461b601b2aef404f44d",
+        "finding_id": 1,
+        "check_result_id": null,
+        "scan_check_result_id": 1,
+        "page_id": 2,
+        "page_url": "https://example.test/b",
+        "selector": ":root",
+        "html": "",
+        "detail": {
+          "title": "Help placement differs",
+          "description": "Compare recorded help",
+          "page_items": [
+            {
+              "url": "https://example.test/a",
+              "help_link_location": "header"
+            },
+            {
+              "url": "https://example.test/b",
+              "help_link_location": "header"
+            }
+          ],
+          "affected_pages": [
+            "https://example.test/a",
+            "https://example.test/b"
+          ]
+        },
+        "evidence_ids": [
+          2
+        ],
+        "created_at": "2026-11-15 14:12:18",
+        "page_url_key": "1e10b7a6eca74ac7ff7da6e42786c37c71396867b2769630fb57ebd873661ac3",
+        "finding_status": "NEEDS_REVIEW",
+        "remediation_status": "NOT_STARTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:12:18.797267+00:00",
+        "public_id": "A11Y-5fa17454d6",
+        "rule_id": "consistent-help",
+        "criterion": "3.2.6",
+        "recommendation": null,
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 2,
+            "finding_id": 1,
+            "page_id": 2,
+            "evidence_type": "page_level_item",
+            "content": "{\"url\": \"https://example.test/b\", \"help_link_location\": \"header\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 14:12:19"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      ":root"
+    ],
+    "root_cause_id": "A11Y-197fad4459",
+    "occurrence_id": "OCC-3461b601b2aef404f44d",
+    "wcag_criterion": "3.2.6",
+    "severity": "LOW",
+    "priority": "P4",
+    "title": "Help placement differs",
+    "occurrence_public_id": "A11Y-5fa17454d6",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-d54d60887560a6710e50",
+    "finding_id": 1,
+    "check_result_id": null,
+    "scan_check_result_id": 1,
+    "page_id": 1,
+    "page_url": "https://example.test/a",
+    "selector": ":root",
+    "html": "",
+    "detail": {
+      "title": "Help placement differs",
+      "description": "Compare recorded help",
+      "page_items": [
+        {
+          "url": "https://example.test/a",
+          "help_link_location": "header"
+        },
+        {
+          "url": "https://example.test/b",
+          "help_link_location": "header"
+        }
+      ],
+      "affected_pages": [
+        "https://example.test/a",
+        "https://example.test/b"
+      ]
+    },
+    "evidence_ids": [
+      1
+    ],
+    "created_at": "2026-11-15 14:12:18",
+    "page_url_key": "37f58c3315be7800d9d1452bf60ed10134e4cee73b8fde8ae2ba692ab4bc01e0",
+    "finding_status": "NEEDS_REVIEW",
+    "remediation_status": "NOT_STARTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:12:18.797267+00:00",
+    "public_id": "A11Y-5fa17454d6",
+    "rule_id": "consistent-help",
+    "criterion": "3.2.6",
+    "recommendation": null,
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 1,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "page_level_item",
+        "content": "{\"url\": \"https://example.test/a\", \"help_link_location\": \"header\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 14:12:19"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-d54d60887560a6710e50",
+        "finding_id": 1,
+        "check_result_id": null,
+        "scan_check_result_id": 1,
+        "page_id": 1,
+        "page_url": "https://example.test/a",
+        "selector": ":root",
+        "html": "",
+        "detail": {
+          "title": "Help placement differs",
+          "description": "Compare recorded help",
+          "page_items": [
+            {
+              "url": "https://example.test/a",
+              "help_link_location": "header"
+            },
+            {
+              "url": "https://example.test/b",
+              "help_link_location": "header"
+            }
+          ],
+          "affected_pages": [
+            "https://example.test/a",
+            "https://example.test/b"
+          ]
+        },
+        "evidence_ids": [
+          1
+        ],
+        "created_at": "2026-11-15 14:12:18",
+        "page_url_key": "37f58c3315be7800d9d1452bf60ed10134e4cee73b8fde8ae2ba692ab4bc01e0",
+        "finding_status": "NEEDS_REVIEW",
+        "remediation_status": "NOT_STARTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:12:18.797267+00:00",
+        "public_id": "A11Y-5fa17454d6",
+        "rule_id": "consistent-help",
+        "criterion": "3.2.6",
+        "recommendation": null,
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 1,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "page_level_item",
+            "content": "{\"url\": \"https://example.test/a\", \"help_link_location\": \"header\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 14:12:19"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      ":root"
+    ],
+    "root_cause_id": "A11Y-197fad4459",
+    "occurrence_id": "OCC-d54d60887560a6710e50",
+    "wcag_criterion": "3.2.6",
+    "severity": "LOW",
+    "priority": "P4",
+    "title": "Help placement differs",
+    "occurrence_public_id": "A11Y-5fa17454d6",
+    "evidence_id": null
+  }
+]

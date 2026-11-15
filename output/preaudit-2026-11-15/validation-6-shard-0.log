@@ -1,0 +1,70 @@
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m ruff check .
+All checks passed!
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m pytest -q
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- G:\Larry\IAAP-audit\.venv\Scripts\python.exe
+cachedir: output\preaudit-2026-11-15\validation-6-shard-0-pytest-cache
+rootdir: G:\Larry\IAAP-audit
+configfile: pyproject.toml
+collecting ... collected 41 items
+
+tests/test_journey_scope.py::test_scope_profile_load_yaml PASSED         [  2%]
+tests/test_journey_scope.py::test_scope_profile_load_json PASSED         [  4%]
+tests/test_journey_scope.py::test_derive_draft_scope PASSED              [  7%]
+tests/test_journey_scope.py::test_shared_components_belong_to_all_journeys PASSED [  9%]
+tests/test_journey_scope.py::test_css_scope_patterns_do_not_become_regex_character_classes[#unnamed] PASSED [ 12%]
+tests/test_journey_scope.py::test_css_scope_patterns_do_not_become_regex_character_classes[.custom-widget] PASSED [ 14%]
+tests/test_journey_scope.py::test_css_scope_patterns_do_not_become_regex_character_classes[button] PASSED [ 17%]
+tests/test_journey_scope.py::test_css_scope_patterns_do_not_become_regex_character_classes[.policy-content-other] PASSED [ 19%]
+tests/test_journey_scope.py::test_css_scope_patterns_do_not_become_regex_character_classes[.navy-card] PASSED [ 21%]
+tests/test_journey_scope.py::test_css_scope_attribute_selectors_match_their_literal_target PASSED [ 24%]
+tests/test_journey_scope.py::test_finding_and_execution_inherit_the_measured_page_title_journey PASSED [ 26%]
+tests/test_journey_scope.py::test_priority_adjustments PASSED            [ 29%]
+tests/test_journey_scope.py::test_manual_review_queue_ordering PASSED    [ 31%]
+tests/test_journey_scope.py::test_export_jira_csv_includes_scope PASSED  [ 34%]
+tests/test_journey_scope.py::test_arvesta_scan_acceptance SKIPPED (S...) [ 36%]
+tests/test_language_detection.py::test_validate_bcp47_tags PASSED        [ 39%]
+tests/test_language_detection.py::test_lang_tiny_text_produces_no_finding PASSED [ 41%]
+tests/test_language_detection.py::test_lang_real_mismatch_produces_fail_with_evidence PASSED [ 43%]
+tests/test_language_detection.py::test_invalid_lang_attribute_produces_fail PASSED [ 46%]
+tests/test_language_detection.py::test_embedded_document_skips_language_detection PASSED [ 48%]
+tests/test_language_detection.py::test_language_of_parts_creates_review_not_fail PASSED [ 51%]
+tests/test_pdf_shrink.py::test_build_checklist_groups_by_criterion_and_uses_page_count PASSED [ 53%]
+tests/test_pdf_shrink.py::test_inconclusive_items_grouped_by_criterion_and_rule PASSED [ 56%]
+tests/test_pdf_shrink.py::test_scan_53_pdf_has_fewer_than_150_pages SKIPPED [ 58%]
+tests/test_remediation_acceptance.py::test_metric_consistency PASSED     [ 60%]
+tests/test_remediation_acceptance.py::test_unknown_outcome_never_becomes_pass PASSED [ 63%]
+tests/test_remediation_acceptance.py::test_status_validity PASSED        [ 65%]
+tests/test_remediation_acceptance.py::test_deduplication_repeated_shared_component PASSED [ 68%]
+tests/test_remediation_acceptance.py::test_finding_separation_different_defects_same_criterion PASSED [ 70%]
+tests/test_remediation_acceptance.py::test_severity_missing_impact_not_silently_upgraded PASSED [ 73%]
+tests/test_remediation_acceptance.py::test_contrast_evidence_fields PASSED [ 75%]
+tests/test_remediation_acceptance.py::test_keyboard_evidence_focusable_list_alone_cannot_assert_trap PASSED [ 78%]
+tests/test_remediation_acceptance.py::test_crawler_safety_enforces_boundaries PASSED [ 80%]
+tests/test_remediation_acceptance.py::test_report_rendering_integrity PASSED [ 82%]
+tests/test_remediation_acceptance.py::test_historical_scan_immutability PASSED [ 85%]
+tests/test_remediation_acceptance.py::test_regression_metric_reconciliation_with_errors_and_skipped PASSED [ 87%]
+tests/test_remediation_acceptance.py::test_regression_contrast_threshold_consistency PASSED [ 90%]
+tests/test_remediation_acceptance.py::test_regression_duplicate_review_grouping_and_not_provided_confidence PASSED [ 92%]
+tests/test_remediation_acceptance.py::test_regression_coverage_matrix_separates_capability_execution_outcome PASSED [ 95%]
+tests/test_remediation_acceptance.py::test_regression_pdf_sample_scope_and_two_page_disclosure PASSED [ 97%]
+tests/test_remediation_acceptance.py::test_regression_scan7_canonical_metrics_and_report_reconciliation SKIPPED [100%]
+
+- generated xml file: G:\Larry\IAAP-audit\output\preaudit-2026-11-15\validation-6-shard-0-junit.xml -
+============================ slowest 15 durations =============================
+13.90s call     tests/test_language_detection.py::test_embedded_document_skips_language_detection
+12.91s call     tests/test_language_detection.py::test_invalid_lang_attribute_produces_fail
+12.13s call     tests/test_language_detection.py::test_language_of_parts_creates_review_not_fail
+12.04s call     tests/test_language_detection.py::test_lang_tiny_text_produces_no_finding
+11.05s call     tests/test_language_detection.py::test_lang_real_mismatch_produces_fail_with_evidence
+3.61s call     tests/test_remediation_acceptance.py::test_regression_metric_reconciliation_with_errors_and_skipped
+3.33s call     tests/test_remediation_acceptance.py::test_contrast_evidence_fields
+3.17s call     tests/test_remediation_acceptance.py::test_deduplication_repeated_shared_component
+2.74s call     tests/test_remediation_acceptance.py::test_regression_pdf_sample_scope_and_two_page_disclosure
+2.66s call     tests/test_remediation_acceptance.py::test_finding_separation_different_defects_same_criterion
+2.37s call     tests/test_remediation_acceptance.py::test_regression_duplicate_review_grouping_and_not_provided_confidence
+2.20s call     tests/test_remediation_acceptance.py::test_regression_coverage_matrix_separates_capability_execution_outcome
+2.16s call     tests/test_remediation_acceptance.py::test_historical_scan_immutability
+2.10s call     tests/test_remediation_acceptance.py::test_report_rendering_integrity
+1.97s call     tests/test_remediation_acceptance.py::test_metric_consistency
+================== 38 passed, 3 skipped in 94.32s (0:01:34) ===================

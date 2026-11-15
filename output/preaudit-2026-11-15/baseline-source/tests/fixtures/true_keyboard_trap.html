@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Keyboard Trap Test Widget</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 24px;
+      background: #ffffff;
+      color: #222222;
+    }
+    .trap-box {
+      border: 3px solid #d32f2f;
+      background: #ffebee;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 6px;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    input, button {
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Trapped Interactive Dialog</h1>
+    <p><a href="#outside-link">Normal Navigation Before Trap</a></p>
+
+    <div class="trap-box" id="trap-widget">
+      <h2>Trapped Component Container</h2>
+      <div class="field">
+        <label for="trap-input">Confined Text Field:</label>
+        <input type="text" id="trap-input" value="Focus cannot leave" />
+      </div>
+      <div class="field">
+        <button type="button" id="trap-action">Confined Button</button>
+      </div>
+    </div>
+
+    <p><a href="#footer" id="outside-link">Normal Navigation After Trap</a></p>
+  </main>
+  <script>
+    const widget = document.getElementById("trap-widget");
+    widget.addEventListener("keydown", function(event) {
+      if (event.key === "Tab") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    });
+  </script>
+</body>
+</html>

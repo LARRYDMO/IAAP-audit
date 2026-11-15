@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "url_key": "87257ad5068ef614a478deba6faf03f4db4390b892b0e4ac336e37f1e1a02055",
+      "url": "https://public.example/error",
+      "state": "FAILED",
+      "category": "FAILED",
+      "reason": "Server error (500)",
+      "final_url": "",
+      "http_status": 500,
+      "loaded": true,
+      "referrers": [
+        "https://public.example/ok"
+      ],
+      "audit_completeness": "FAILED",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "2bae6639c96e7fb536d7753063698bf68703f992400d105dcd02b2738cfc3017",
+      "url": "https://public.example/ok",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [],
+      "audit_completeness": "FULL",
+      "audit_mode": "deterministic"
+    }
+  ],
+  "counts": {
+    "FAILED": 1,
+    "INSPECTED": 1
+  },
+  "total": 2,
+  "inspected": 1,
+  "not_inspected": 1
+}

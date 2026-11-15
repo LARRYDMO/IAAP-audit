@@ -3,7 +3,10 @@
 import pytest
 from playwright.sync_api import sync_playwright
 
-from a11y_audit.remediation.selectors import generate_most_specific_selector
+from a11y_audit.remediation.selectors import (
+    generate_most_specific_selector,
+    qualify_visual_selector,
+)
 from a11y_audit.remediation.templates import generate_rule_fix, validate_rule_fix_in_playwright
 from a11y_audit.report.privacy import public_report_data
 from a11y_audit.url_utils import sanitize_html_snippet, sanitize_text, sanitize_url
@@ -44,8 +47,6 @@ def test_saved_snapshot_preview_matches_sanitized_opaque_link(tmp_path, href):
     saved.write_text(snapshot, encoding="utf-8")
     clean = sanitize_html_snippet(snippet)
     selector, _ = generate_most_specific_selector(clean)
-    fix = generate_rule_fix("color-alone", selector, clean)
-    assert selector in fix.after_code
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         try:
@@ -56,6 +57,9 @@ def test_saved_snapshot_preview_matches_sanitized_opaque_link(tmp_path, href):
                 page = context.new_page()
                 page.set_content(saved.read_text(encoding="utf-8"))
                 assert page.locator(selector).count() == 1
+                measured = qualify_visual_selector(page, selector)
+                fix = generate_rule_fix("color-alone", selector, clean, measured)
+                assert measured["remediation_selector"] in fix.after_code
                 preview = validate_rule_fix_in_playwright(
                     page, "color-alone", selector, clean, fix,
                 )

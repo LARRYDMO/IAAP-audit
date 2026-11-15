@@ -393,6 +393,48 @@ RULE_RUBRIC_FACTORS: dict[str, dict[str, Any]] = {
     },
 }
 
+for _rule, _blocks, _tech, _rationale in (
+    ("form-field-no-name", True, "screen_reader", "Form control has no accessible name."),
+    ("form-field-instructions", False, "cognitive", "Form instructions require review."),
+    (
+        "multiple-primary-headings",
+        False,
+        "screen_reader",
+        "Multiple primary headings impair orientation.",
+    ),
+    (
+        "noninteractive-aria-control",
+        True,
+        "multiple",
+        "ARIA control state is exposed on an inoperable target.",
+    ),
+    ("likely-missing-list", False, "screen_reader", "Related links may lack list semantics."),
+    (
+        "duplicate-link-purpose",
+        True,
+        "screen_reader",
+        "Identical link names identify different destinations.",
+    ),
+    (
+        "aria-widget-structure",
+        False,
+        "screen_reader",
+        "Composite widget relationships require review.",
+    ),
+    (
+        "carousel-semantics",
+        False,
+        "screen_reader",
+        "Carousel purpose and region naming require review.",
+    ),
+):
+    RULE_RUBRIC_FACTORS[_rule] = {
+        "blocks_task": _blocks,
+        "on_critical_flow": False,
+        "affects_assistive_tech": _tech,
+        "rationale": _rationale,
+    }
+
 # Standard mapping from Priority to Severity (no finding is ever UNKNOWN)
 PRIORITY_TO_SEVERITY: dict[str, str] = {
     "P1": "CRITICAL",
@@ -400,6 +442,28 @@ PRIORITY_TO_SEVERITY: dict[str, str] = {
     "P3": "MEDIUM",
     "P4": "LOW",
 }
+
+
+def priority_from_rubric(score: int | float, factors: dict[str, Any]) -> str:
+    """Single priority table: >=6 P1, >=4 P2, >=2 P3, otherwise P4.
+
+    Proven element task blockage (``task_blocking_uplift``) uplifts scores >=4
+    to P1. An AI proposal alone cannot claim that element-level proof.
+    Score 3 always maps to P3. Group recurrence never bypasses the P1 guard.
+    Explicit context caps limit urgency without falsifying the underlying factors.
+    """
+    if score >= 4 and factors.get("task_blocking_uplift"):
+        priority = "P1"
+    elif score >= 6:
+        priority = "P1" if factors.get("allows_p1") else "P2"
+    elif score >= 4:
+        priority = "P2"
+    else:
+        priority = "P3" if score >= 2 else "P4"
+    cap = factors.get("priority_cap")
+    if cap in PRIORITY_TO_SEVERITY and int(priority[1:]) < int(cap[1:]):
+        priority = cap
+    return priority
 
 
 def get_rule_rubric_factors(rule_id: str) -> dict[str, Any]:
@@ -481,10 +545,10 @@ def describe_actual_defect(
         )
 
     if clean_rule in {"color-contrast", "contextual-contrast"}:
-        bg = det.get('bg_color')
-        fg = det.get('fg_color')
-        ratio = det.get('contrast_ratio')
-        req = det.get('required_ratio')
+        bg = det.get("bg_color")
+        fg = det.get("fg_color")
+        ratio = det.get("contrast_ratio")
+        req = det.get("required_ratio")
         nodes = det.get("nodes") or []
         if nodes and isinstance(nodes, list):
             any_checks = nodes[0].get("any") or []
@@ -492,14 +556,16 @@ def describe_actual_defect(
                 d = any_checks[0].get("data") or {}
                 bg = d.get("bgColor") or bg
                 fg = d.get("fgColor") or fg
-                ratio = d.get('contrastRatio', ratio)
+                ratio = d.get("contrastRatio", ratio)
                 exp = str(d.get("expectedContrastRatio") or "")
                 if exp:
                     req = 3.0 if "3:1" in exp or "3.0" in exp else 4.5
 
         if not fg or not bg or ratio is None or req is None:
-            return (f"Contrast concern on '{selector}'; complete measured foreground, "
-                    "background, ratio and threshold were not recorded. Review the evidence.")
+            return (
+                f"Contrast concern on '{selector}'; complete measured foreground, "
+                "background, ratio and threshold were not recorded. Review the evidence."
+            )
 
         return (
             f"Element '{selector}' text ({fg}) has recorded contrast ratio of {float(ratio):.2f}:1 "
@@ -519,6 +585,49 @@ def describe_actual_defect(
         )
 
     if clean_rule in {"color-alone"}:
+        packet = det.get("evidence_packet") or {}
+        packet = packet if isinstance(packet, dict) else {}
+        computed = packet.get("computed") or {}
+        computed = computed if isinstance(computed, dict) else {}
+        ancestors = packet.get("ancestor_chain") or []
+        ancestor_tags = {
+            re.split(r"[.#:\s]", str(ancestor), maxsplit=1)[0].lower() for ancestor in ancestors
+        }
+        landmark = str(computed.get("landmark_context") or "").lower()
+        if not landmark and "main" in ancestor_tags:
+            landmark = "main"
+        if ancestors or any(
+            key in computed
+            for key in (
+                "in_nav",
+                "in_footer",
+                "in_card",
+                "in_text_block",
+                "landmark_context",
+            )
+        ):
+            # Captured ancestry/context outranks guesses based on mailto or link text.
+            ctx["in_nav"] = bool(
+                computed.get("in_nav")
+                or landmark in {"nav", "navigation"}
+                or "nav" in ancestor_tags
+            )
+            ctx["in_footer"] = bool(
+                computed.get("in_footer")
+                or landmark in {"footer", "contentinfo"}
+                or "footer" in ancestor_tags
+            )
+            ctx["in_card"] = bool(computed.get("in_card"))
+            ctx["in_text_block"] = bool(
+                not (ctx["in_nav"] or ctx["in_footer"] or ctx["in_card"])
+                and (
+                    computed.get("in_text_block")
+                    or any(
+                        re.match(r"^(?:p|article|blockquote|dd|dt)(?:[.#:\s]|$)", str(ancestor))
+                        for ancestor in ancestors
+                    )
+                )
+            )
         # Only claim inline link in a text block if verified by element context data
         if ctx.get("in_text_block"):
             return (
@@ -531,7 +640,13 @@ def describe_actual_defect(
             else (
                 "footer"
                 if ctx.get("in_footer")
-                else ("card" if ctx.get("in_card") else "layout container")
+                else (
+                    "card"
+                    if ctx.get("in_card")
+                    else "main content"
+                    if landmark == "main"
+                    else "layout container"
+                )
             )
         )
         return (
@@ -588,7 +703,8 @@ def evaluate_element_rubric(
 
     baseline = get_rule_rubric_factors(clean_rule)
     blocks = baseline["blocks_task"]
-    critical = baseline["on_critical_flow"]
+    # A rule name is not evidence that its page belongs to a critical journey.
+    critical = bool(finding_data and finding_data.get("critical_flow"))
     tech = baseline["affects_assistive_tech"]
 
     snip_lower = html_str.lower()
@@ -602,23 +718,21 @@ def evaluate_element_rubric(
         or bool(finding_data and finding_data.get("embedded_document"))
     )
     if is_pdf_iframe and clean_rule in {"focus-visible", "focus-not-obscured"}:
-        priority = "P3"
-        severity = PRIORITY_TO_SEVERITY[priority]
         defect_msg = (
             "Missing focus indicator on embedded PDF document viewer "
-            "(P3 - secondary embedded document)."
+            "(priority capped at P3 for a secondary embedded document)."
         )
-        return (
-            priority,
-            severity,
-            {
-                "blocks_task": False,
-                "on_critical_flow": False,
-                "affects_assistive_tech": "keyboard",
-                "score": 2,
-                "rationale": defect_msg,
-            },
-        )
+        factors = {
+            "blocks_task": False,
+            "on_critical_flow": critical,
+            "affects_assistive_tech": "keyboard",
+            "score": 2 + (2 if critical else 0),
+            "priority_cap": "P3",
+            "priority_policy": "secondary_embedded_document",
+            "rationale": defect_msg,
+        }
+        priority = priority_from_rubric(factors["score"], factors)
+        return priority, PRIORITY_TO_SEVERITY[priority], factors
 
     # Missing focus indicator: P2 by default (P1 only if focused element is only way
     # to complete a core task AND no other focusable control is visible)
@@ -636,10 +750,11 @@ def evaluate_element_rubric(
             severity,
             {
                 "blocks_task": is_only_way,
-                "on_critical_flow": True,
+                "on_critical_flow": critical,
                 "affects_assistive_tech": "keyboard",
                 "score": 6 if is_only_way else 4,
                 "rationale": actual_defect,
+                "allows_p1": is_only_way,
             },
         )
 
@@ -749,27 +864,22 @@ def evaluate_element_rubric(
         blocks = True
         critical = True
 
+    # The journey profile owns this factor, including header and control findings.
+    critical = bool(finding_data and finding_data.get("critical_flow"))
     score = 0
     score += 3 if blocks else 1
     score += 2 if critical else 0
     score += 1 if tech == "multiple" else 0
     score += 1 if page_count >= 10 else 0
 
-    if score >= 6:
-        priority = "P1"
-    elif score >= 4:
-        priority = "P2"
-    elif score >= 2:
-        priority = "P3"
-    else:
-        priority = "P4"
+    priority = priority_from_rubric(score, {"allows_p1": True})
 
     # Enforce hard P1 rule:
     # P1 only if a user cannot complete a primary task with no workaround:
     # - true keyboard trap
     # - unlabeled form control on a primary form with no workaround
     # - no keyboard access to a core action
-    if priority == "P1":
+    if score >= 4:
         is_true_trap = clean_rule == "keyboard-trap"
         is_unlabeled_primary_form = (
             clean_rule in {"label", "button-name", "input-button-name", "select-name"}
@@ -798,6 +908,11 @@ def evaluate_element_rubric(
         if not valid_p1:
             priority = "P2"
 
+    factors_for_priority = {
+        "allows_p1": bool(score >= 4 and valid_p1),
+        "task_blocking_uplift": bool(score >= 4 and valid_p1),
+    }
+    priority = priority_from_rubric(score, factors_for_priority)
     severity = PRIORITY_TO_SEVERITY[priority]
     actual_defect = describe_actual_defect(rule_id, sel_str, html_str, det)
     factors = {
@@ -806,6 +921,8 @@ def evaluate_element_rubric(
         "affects_assistive_tech": tech,
         "score": score,
         "rationale": actual_defect,
+        "allows_p1": factors_for_priority["allows_p1"],
+        "task_blocking_uplift": factors_for_priority["task_blocking_uplift"],
     }
     return priority, severity, factors
 
@@ -960,14 +1077,15 @@ def evaluate_rule_rubric(
     score += 1 if tech == "multiple" else 0
     score += 1 if page_count >= 10 else 0
 
-    if score >= 6:
-        priority = "P1"
-    elif score >= 4:
-        priority = "P2"
-    elif score >= 2:
-        priority = "P3"
-    else:
-        priority = "P4"
+    priority = priority_from_rubric(
+        score,
+        {
+            "allows_p1": bool(
+                blocks
+                and (proposal is not None or clean_rule in {"keyboard-trap", "flashing-threshold"})
+            )
+        },
+    )
 
     # Enforce P1 rule: P1 only if user cannot complete a primary task with no workaround
     if (
@@ -984,6 +1102,10 @@ def evaluate_rule_rubric(
         "affects_assistive_tech": tech,
         "score": score,
         "rationale": rationale,
+        "allows_p1": bool(
+            blocks
+            and (proposal is not None or clean_rule in {"keyboard-trap", "flashing-threshold"})
+        ),
     }
     return priority, severity, factors
 

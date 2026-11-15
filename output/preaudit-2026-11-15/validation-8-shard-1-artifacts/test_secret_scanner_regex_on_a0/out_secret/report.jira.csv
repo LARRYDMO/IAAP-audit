@@ -1,0 +1,3 @@
+id,criterion,priority,URL(sanitized),selector,fix,verification,in_scope,journey,rule_id,finding_status,remediation_status,verification_status,triage_verdict
+A11Y-db481543ea,1.4.3,P4,http://127.0.0.1:58622/contrast_gold_link.html,a,Manual fix required,NOT_VERIFIED,true,Financial reporting,color-contrast,OPEN,SUGGESTED,NOT_VERIFIED,
+A11Y-1ea38a9862,1.4.3,P4,http://127.0.0.1:58622/contrast_gold_link.html,label,Manual fix required,NOT_VERIFIED,true,Financial reporting,color-contrast,OPEN,SUGGESTED,NOT_VERIFIED,

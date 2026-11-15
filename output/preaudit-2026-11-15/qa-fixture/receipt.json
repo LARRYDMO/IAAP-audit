@@ -1,0 +1,11 @@
+{
+  "source": "G:\\Larry\\IAAP-audit\\output\\preaudit-reporting-2026-11-15\\pytest-frozen-artifacts\\test_real_pdf_html_json_csv_sh0\\report.pdf",
+  "pdf_sha256": "fee95d0a79a25bb63c20b348aaec658863f74b8116d22a834dcd149ea72b230d",
+  "pages": 11,
+  "rendered_pages": 11,
+  "visual_review": "REVIEWED_WITH_CORRECTION",
+  "observations": [
+    "All 11 rendered pages inspected in contact sheet; empty AI health appendix found on final page.",
+    "Template guard added; focused AI-off absence and AI-activity presence tests passed. Fresh final render required after source freeze."
+  ]
+}

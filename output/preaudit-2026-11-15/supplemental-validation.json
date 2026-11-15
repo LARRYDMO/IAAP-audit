@@ -1,0 +1,51 @@
+[
+  {
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "-m",
+      "compileall",
+      "-q",
+      "src",
+      "scripts",
+      "eval"
+    ],
+    "exit_code": 0,
+    "seconds": 0.555,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "uv",
+      "pip",
+      "check",
+      "--python",
+      ".venv/Scripts/python.exe"
+    ],
+    "exit_code": 0,
+    "seconds": 3.248,
+    "stdout": "",
+    "stderr": "Checked 28 packages in 210ms\nAll installed packages are compatible\n"
+  },
+  {
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "scripts/check_wcag_anchors.py"
+    ],
+    "exit_code": 0,
+    "seconds": 0.829,
+    "stdout": "Fetched 1271 element IDs from https://www.w3.org/TR/WCAG22/\nChecked 55 configured source_url anchors\nMissing anchors: none\nFound 55 W3C A/AA success criteria\nMissing criteria: none\nExtra criteria: none\nMetadata mismatches: none\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "seconds": 0.185,
+    "stdout": "",
+    "stderr": "warning: in the working copy of 'src/a11y_audit/crawler/execution.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/crawler/safe_fetch.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/report/diff.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/report/issue_log.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/report/occurrences.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/a11y_audit/report/privacy.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_accuracy_report_contract.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_master_scan_pipeline.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'tests/test_report_ai_request_latency.py', LF will be replaced by CRLF the next time Git touches it\n"
+  }
+]

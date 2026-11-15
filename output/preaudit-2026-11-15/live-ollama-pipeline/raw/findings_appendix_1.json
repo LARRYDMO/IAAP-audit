@@ -1,0 +1,125 @@
+[
+  {
+    "id": "OCC-58dd952c4560370332e4",
+    "finding_id": 1,
+    "check_result_id": 110,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "http://localhost:64747/semantic-fixture",
+    "selector": "#ambiguous",
+    "html": "<a id=\"ambiguous\" href=\"/resource\" style=\"display:inline-block;padding:16px\">Click here</a>",
+    "detail": {
+      "accessible_name": "Click here",
+      "accessible_name_source": "browser_ax",
+      "accessible_name_method": "contents",
+      "name_diagnostics": [],
+      "visible_text": "Click here",
+      "visible_label": "",
+      "visible_instructions": "",
+      "name_category": "generic_name",
+      "title": "Generic link or button text lacks context (WCAG 2.4.4)",
+      "description": "Control has generic text 'Click here'. Control has generic text without sufficient surrounding context.",
+      "observed_condition": "Generic label 'Click here'",
+      "expected_condition": "Clear destination in programmatic or sentence context",
+      "html": "<a id=\"ambiguous\" href=\"/resource\" style=\"display:inline-block;padding:16px\" data-a11y-name-index=\"0\" data-a11y-findex=\"0\">Click here</a>",
+      "reproduction_steps": "1. Navigate to '#ambiguous'.\n2. Verify destination clarity from surrounding text or add aria-label."
+    },
+    "evidence_ids": [
+      24
+    ],
+    "created_at": "2026-11-15 14:10:36",
+    "page_url_key": "188e1a8e4db9612409f3c9dc6b3e7e319691e0cf188226ec07743eba335cab35",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:11:26.449953+00:00",
+    "public_id": "A11Y-7c8d06578f",
+    "rule_id": "link-button-clarity",
+    "criterion": "2.4.4",
+    "recommendation": "Provide clear, descriptive text or aria-label for '#ambiguous' indicating action or destination (e.g., aria-label=\"Navigate to Resource\") to satisfy WCAG 2.4.4 Link Purpose.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 24,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"accessible_name\": \"Click here\", \"accessible_name_method\": \"contents\", \"accessible_name_source\": \"browser_ax\", \"description\": \"Control has generic text 'Click here'. Control has generic text without sufficient surrounding context.\", \"expected_condition\": \"Clear destination in programmatic or sentence context\", \"html\": \"<a id=\\\"ambiguous\\\" href=\\\"/resource\\\" style=\\\"display:inline-block;padding:16px\\\" data-a11y-name-index=\\\"0\\\" data-a11y-findex=\\\"0\\\">Click here</a>\", \"name_category\": \"generic_name\", \"name_diagnostics\": [], \"observed_condition\": \"Generic label 'Click here'\", \"reproduction_steps\": \"1. Navigate to '#ambiguous'.\\n2. Verify destination clarity from surrounding text or add aria-label.\", \"title\": \"Generic link or button text lacks context (WCAG 2.4.4)\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"Click here\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 14:10:36"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-58dd952c4560370332e4",
+        "finding_id": 1,
+        "check_result_id": 110,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "http://localhost:64747/semantic-fixture",
+        "selector": "#ambiguous",
+        "html": "<a id=\"ambiguous\" href=\"/resource\" style=\"display:inline-block;padding:16px\" data-a11y-name-index=\"0\" data-a11y-findex=\"0\">Click here</a>",
+        "detail": {
+          "accessible_name": "Click here",
+          "accessible_name_source": "browser_ax",
+          "accessible_name_method": "contents",
+          "name_diagnostics": [],
+          "visible_text": "Click here",
+          "visible_label": "",
+          "visible_instructions": "",
+          "name_category": "generic_name",
+          "title": "Generic link or button text lacks context (WCAG 2.4.4)",
+          "description": "Control has generic text 'Click here'. Control has generic text without sufficient surrounding context.",
+          "observed_condition": "Generic label 'Click here'",
+          "expected_condition": "Clear destination in programmatic or sentence context",
+          "html": "<a id=\"ambiguous\" href=\"/resource\" style=\"display:inline-block;padding:16px\" data-a11y-name-index=\"0\" data-a11y-findex=\"0\">Click here</a>",
+          "reproduction_steps": "1. Navigate to '#ambiguous'.\n2. Verify destination clarity from surrounding text or add aria-label."
+        },
+        "evidence_ids": [
+          24
+        ],
+        "created_at": "2026-11-15 14:10:36",
+        "page_url_key": "188e1a8e4db9612409f3c9dc6b3e7e319691e0cf188226ec07743eba335cab35",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:11:26.449953+00:00",
+        "public_id": "A11Y-7c8d06578f",
+        "rule_id": "link-button-clarity",
+        "criterion": "2.4.4",
+        "recommendation": "Provide clear, descriptive text or aria-label for '#ambiguous' indicating action or destination (e.g., aria-label=\"Navigate to Resource\") to satisfy WCAG 2.4.4 Link Purpose.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 24,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"accessible_name\": \"Click here\", \"accessible_name_method\": \"contents\", \"accessible_name_source\": \"browser_ax\", \"description\": \"Control has generic text 'Click here'. Control has generic text without sufficient surrounding context.\", \"expected_condition\": \"Clear destination in programmatic or sentence context\", \"html\": \"<a id=\\\"ambiguous\\\" href=\\\"/resource\\\" style=\\\"display:inline-block;padding:16px\\\" data-a11y-name-index=\\\"0\\\" data-a11y-findex=\\\"0\\\">Click here</a>\", \"name_category\": \"generic_name\", \"name_diagnostics\": [], \"observed_condition\": \"Generic label 'Click here'\", \"reproduction_steps\": \"1. Navigate to '#ambiguous'.\\n2. Verify destination clarity from surrounding text or add aria-label.\", \"title\": \"Generic link or button text lacks context (WCAG 2.4.4)\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"Click here\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 14:10:36"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "#ambiguous"
+    ],
+    "root_cause_id": "A11Y-b99bba58cf",
+    "occurrence_id": "OCC-58dd952c4560370332e4",
+    "wcag_criterion": "2.4.4",
+    "severity": "LOW",
+    "priority": "P4",
+    "title": "Generic link or button text lacks context (WCAG 2.4.4)",
+    "occurrence_public_id": "A11Y-7c8d06578f",
+    "evidence_id": null
+  }
+]

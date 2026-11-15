@@ -60,8 +60,10 @@ def _transport(monkeypatch, responses):
 
 
 def test_every_redirect_hop_is_authorized_before_request(monkeypatch):
-    start = "https://public.example/report.pdf?signature=private"
-    requests = _transport(monkeypatch, [_redirect(start, "http://127.0.0.1/admin")])
+    transport_secret = "signed-transport-secret-7bc4"
+    start = f"https://public.example/report.pdf?signature={transport_secret}"
+    blocked_target = "http://127.0.0.1/admin"
+    requests = _transport(monkeypatch, [_redirect(start, blocked_target)])
     checked = []
 
     def validate(url, authorized):
@@ -69,11 +71,13 @@ def test_every_redirect_hop_is_authorized_before_request(monkeypatch):
         if "127.0.0.1" in url:
             raise SafetyError("blocked private IP")
 
-    with pytest.raises(FetchError, match="unauthorized or unsafe") as failure:
+    with pytest.raises(FetchError, match="unsafe/unauthorized address") as failure:
         fetch_bytes(start, {"public.example"}, max_bytes=100, validate=validate)
-    assert requests[0][0] == start
-    assert len(requests) == 1 and len(checked) == 2
-    assert "private" not in str(failure.value)
+    assert [url for url, _ in requests] == [start]
+    assert checked == [start, blocked_target]
+    assert failure.value.url == blocked_target
+    assert transport_secret not in str(failure.value)
+    assert transport_secret not in failure.value.url
 
 
 def test_relative_redirect_preserves_signed_transport_and_bounded_stream(monkeypatch):

@@ -1,0 +1,1500 @@
+[
+  {
+    "id": "OCC-0412d9be8644d7a2b7d7",
+    "finding_id": 1,
+    "check_result_id": 228,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"20\"]",
+    "html": "<a href=\"https://neowealthpartners.com/mutual-fund-distribution\" target=\"_blank\">Mutual Fund Distribution</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'Mutual Fund Distribution' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://neowealthpartners.com/mutual-fund-distribution\" target=\"_blank\" data-a11y-name-index=\"20\" data-a11y-findex=\"25\">Mutual Fund Distribution</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"20\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      67
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 67,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'Mutual Fund Distribution' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/mutual-fund-distribution\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"20\\\" data-a11y-findex=\\\"25\\\">Mutual Fund Distribution</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"20\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-0412d9be8644d7a2b7d7",
+        "finding_id": 1,
+        "check_result_id": 228,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"20\"]",
+        "html": "<a href=\"https://neowealthpartners.com/mutual-fund-distribution\" target=\"_blank\" data-a11y-name-index=\"20\" data-a11y-findex=\"25\">Mutual Fund Distribution</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'Mutual Fund Distribution' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://neowealthpartners.com/mutual-fund-distribution\" target=\"_blank\" data-a11y-name-index=\"20\" data-a11y-findex=\"25\">Mutual Fund Distribution</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"20\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          67
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 67,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'Mutual Fund Distribution' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/mutual-fund-distribution\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"20\\\" data-a11y-findex=\\\"25\\\">Mutual Fund Distribution</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"20\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"20\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-0412d9be8644d7a2b7d7",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-0f51dbf0ce89ff913d18",
+    "finding_id": 1,
+    "check_result_id": 229,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"21\"]",
+    "html": "<a href=\"https://smartodr.in/login\" target=\"_blank\">Common Online Dispute Resolution Portal</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'Common Online Dispute Resolution Portal' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://smartodr.in/login\" target=\"_blank\" data-a11y-name-index=\"21\" data-a11y-findex=\"26\">Common Online Dispute Resolution Portal</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"21\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      68
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 68,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'Common Online Dispute Resolution Portal' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://smartodr.in/login\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"21\\\" data-a11y-findex=\\\"26\\\">Common Online Dispute Resolution Portal</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"21\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-0f51dbf0ce89ff913d18",
+        "finding_id": 1,
+        "check_result_id": 229,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"21\"]",
+        "html": "<a href=\"https://smartodr.in/login\" target=\"_blank\" data-a11y-name-index=\"21\" data-a11y-findex=\"26\">Common Online Dispute Resolution Portal</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'Common Online Dispute Resolution Portal' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://smartodr.in/login\" target=\"_blank\" data-a11y-name-index=\"21\" data-a11y-findex=\"26\">Common Online Dispute Resolution Portal</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"21\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          68
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 68,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'Common Online Dispute Resolution Portal' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://smartodr.in/login\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"21\\\" data-a11y-findex=\\\"26\\\">Common Online Dispute Resolution Portal</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"21\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"21\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-0f51dbf0ce89ff913d18",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-17dfa4e76b8e7a7cc677",
+    "finding_id": 1,
+    "check_result_id": 221,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"13\"]",
+    "html": "<a href=\"https://www.mcxindia.com/home/\" target=\"_blank\">MCX</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'MCX' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://www.mcxindia.com/home/\" target=\"_blank\" data-a11y-name-index=\"13\" data-a11y-findex=\"18\">MCX</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"13\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      60
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 60,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'MCX' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.mcxindia.com/home/\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"13\\\" data-a11y-findex=\\\"18\\\">MCX</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"13\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-17dfa4e76b8e7a7cc677",
+        "finding_id": 1,
+        "check_result_id": 221,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"13\"]",
+        "html": "<a href=\"https://www.mcxindia.com/home/\" target=\"_blank\" data-a11y-name-index=\"13\" data-a11y-findex=\"18\">MCX</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'MCX' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://www.mcxindia.com/home/\" target=\"_blank\" data-a11y-name-index=\"13\" data-a11y-findex=\"18\">MCX</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"13\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          60
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 60,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'MCX' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.mcxindia.com/home/\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"13\\\" data-a11y-findex=\\\"18\\\">MCX</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"13\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"13\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-17dfa4e76b8e7a7cc677",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-297411ea30b24f914633",
+    "finding_id": 1,
+    "check_result_id": 220,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"12\"]",
+    "html": "<a href=\"https://www.nseindia.com/\" target=\"_blank\">NSE</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'NSE' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://www.nseindia.com/\" target=\"_blank\" data-a11y-name-index=\"12\" data-a11y-findex=\"17\">NSE</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"12\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      59
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 59,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'NSE' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.nseindia.com/\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"12\\\" data-a11y-findex=\\\"17\\\">NSE</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"12\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-297411ea30b24f914633",
+        "finding_id": 1,
+        "check_result_id": 220,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"12\"]",
+        "html": "<a href=\"https://www.nseindia.com/\" target=\"_blank\" data-a11y-name-index=\"12\" data-a11y-findex=\"17\">NSE</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'NSE' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://www.nseindia.com/\" target=\"_blank\" data-a11y-name-index=\"12\" data-a11y-findex=\"17\">NSE</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"12\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          59
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 59,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'NSE' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.nseindia.com/\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"12\\\" data-a11y-findex=\\\"17\\\">NSE</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"12\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"12\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-297411ea30b24f914633",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-399ed03ca77e1715b423",
+    "finding_id": 1,
+    "check_result_id": 219,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"11\"]",
+    "html": "<a href=\"https://www.bseindia.com/\" target=\"_blank\">BSE</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'BSE' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://www.bseindia.com/\" target=\"_blank\" data-a11y-name-index=\"11\" data-a11y-findex=\"16\">BSE</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"11\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      58
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 58,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'BSE' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.bseindia.com/\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"11\\\" data-a11y-findex=\\\"16\\\">BSE</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"11\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-399ed03ca77e1715b423",
+        "finding_id": 1,
+        "check_result_id": 219,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"11\"]",
+        "html": "<a href=\"https://www.bseindia.com/\" target=\"_blank\" data-a11y-name-index=\"11\" data-a11y-findex=\"16\">BSE</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'BSE' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://www.bseindia.com/\" target=\"_blank\" data-a11y-name-index=\"11\" data-a11y-findex=\"16\">BSE</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"11\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          58
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 58,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'BSE' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.bseindia.com/\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"11\\\" data-a11y-findex=\\\"16\\\">BSE</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"11\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"11\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-399ed03ca77e1715b423",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-4a7856a304fe3f4d9a00",
+    "finding_id": 1,
+    "check_result_id": 227,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"19\"]",
+    "html": "<a href=\"https://neowealthpartners.com/standard_account_opening_documents\" target=\"_blank\">Standard Account Opening Documents</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'Standard Account Opening Documents' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://neowealthpartners.com/standard_account_opening_documents\" target=\"_blank\" data-a11y-name-index=\"19\" data-a11y-findex=\"24\">Standard Account Opening Documents</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"19\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      66
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 66,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'Standard Account Opening Documents' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/standard_account_opening_documents\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"19\\\" data-a11y-findex=\\\"24\\\">Standard Account Opening Documents</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"19\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-4a7856a304fe3f4d9a00",
+        "finding_id": 1,
+        "check_result_id": 227,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"19\"]",
+        "html": "<a href=\"https://neowealthpartners.com/standard_account_opening_documents\" target=\"_blank\" data-a11y-name-index=\"19\" data-a11y-findex=\"24\">Standard Account Opening Documents</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'Standard Account Opening Documents' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://neowealthpartners.com/standard_account_opening_documents\" target=\"_blank\" data-a11y-name-index=\"19\" data-a11y-findex=\"24\">Standard Account Opening Documents</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"19\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          66
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 66,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'Standard Account Opening Documents' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/standard_account_opening_documents\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"19\\\" data-a11y-findex=\\\"24\\\">Standard Account Opening Documents</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"19\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"19\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-4a7856a304fe3f4d9a00",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-4c3a2b7b83e08c25ba24",
+    "finding_id": 1,
+    "check_result_id": 222,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"14\"]",
+    "html": "<a href=\"https://www.sebi.gov.in/\" target=\"_blank\">SEBI</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'SEBI' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://www.sebi.gov.in/\" target=\"_blank\" data-a11y-name-index=\"14\" data-a11y-findex=\"19\">SEBI</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"14\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      61
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 61,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'SEBI' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.sebi.gov.in/\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"14\\\" data-a11y-findex=\\\"19\\\">SEBI</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"14\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-4c3a2b7b83e08c25ba24",
+        "finding_id": 1,
+        "check_result_id": 222,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"14\"]",
+        "html": "<a href=\"https://www.sebi.gov.in/\" target=\"_blank\" data-a11y-name-index=\"14\" data-a11y-findex=\"19\">SEBI</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'SEBI' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://www.sebi.gov.in/\" target=\"_blank\" data-a11y-name-index=\"14\" data-a11y-findex=\"19\">SEBI</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"14\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          61
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 61,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'SEBI' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.sebi.gov.in/\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"14\\\" data-a11y-findex=\\\"19\\\">SEBI</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"14\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"14\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-4c3a2b7b83e08c25ba24",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-69133e48bba6425c001a",
+    "finding_id": 1,
+    "check_result_id": 230,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"22\"]",
+    "html": "<a href=\"https://neowealthpartners.com/investment_advisory_audit_reports\" target=\"_blank\">Investment Advisory Audit Reports</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'Investment Advisory Audit Reports' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://neowealthpartners.com/investment_advisory_audit_reports\" target=\"_blank\" data-a11y-name-index=\"22\" data-a11y-findex=\"27\">Investment Advisory Audit Reports</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"22\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      69
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 69,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'Investment Advisory Audit Reports' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/investment_advisory_audit_reports\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"22\\\" data-a11y-findex=\\\"27\\\">Investment Advisory Audit Reports</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"22\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-69133e48bba6425c001a",
+        "finding_id": 1,
+        "check_result_id": 230,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"22\"]",
+        "html": "<a href=\"https://neowealthpartners.com/investment_advisory_audit_reports\" target=\"_blank\" data-a11y-name-index=\"22\" data-a11y-findex=\"27\">Investment Advisory Audit Reports</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'Investment Advisory Audit Reports' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://neowealthpartners.com/investment_advisory_audit_reports\" target=\"_blank\" data-a11y-name-index=\"22\" data-a11y-findex=\"27\">Investment Advisory Audit Reports</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"22\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          69
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 69,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'Investment Advisory Audit Reports' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/investment_advisory_audit_reports\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"22\\\" data-a11y-findex=\\\"27\\\">Investment Advisory Audit Reports</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"22\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"22\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-69133e48bba6425c001a",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-6a14ea0edcb51fe21530",
+    "finding_id": 1,
+    "check_result_id": 231,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"23\"]",
+    "html": "<a href=\"https://neowealthpartners.com/Escalation_Matrix.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Escalation Matrix</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'Escalation Matrix' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://neowealthpartners.com/Escalation_Matrix.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" data-a11y-name-index=\"23\" data-a11y-findex=\"28\">Escalation Matrix</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"23\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      70
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 70,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'Escalation Matrix' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/Escalation_Matrix.pdf\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\" data-a11y-name-index=\\\"23\\\" data-a11y-findex=\\\"28\\\">Escalation Matrix</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"23\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-6a14ea0edcb51fe21530",
+        "finding_id": 1,
+        "check_result_id": 231,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"23\"]",
+        "html": "<a href=\"https://neowealthpartners.com/Escalation_Matrix.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" data-a11y-name-index=\"23\" data-a11y-findex=\"28\">Escalation Matrix</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'Escalation Matrix' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://neowealthpartners.com/Escalation_Matrix.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" data-a11y-name-index=\"23\" data-a11y-findex=\"28\">Escalation Matrix</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"23\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          70
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 70,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'Escalation Matrix' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/Escalation_Matrix.pdf\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\" data-a11y-name-index=\\\"23\\\" data-a11y-findex=\\\"28\\\">Escalation Matrix</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"23\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"23\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-6a14ea0edcb51fe21530",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-9df4cc7f3858472409bb",
+    "finding_id": 1,
+    "check_result_id": 225,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"17\"]",
+    "html": "<a href=\"https://neowealthpartners.com/Investor_Charter.pdf\" target=\"_blank\">Investor Charter</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'Investor Charter' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://neowealthpartners.com/Investor_Charter.pdf\" target=\"_blank\" data-a11y-name-index=\"17\" data-a11y-findex=\"22\">Investor Charter</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"17\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      64
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 64,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'Investor Charter' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/Investor_Charter.pdf\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"17\\\" data-a11y-findex=\\\"22\\\">Investor Charter</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"17\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-9df4cc7f3858472409bb",
+        "finding_id": 1,
+        "check_result_id": 225,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"17\"]",
+        "html": "<a href=\"https://neowealthpartners.com/Investor_Charter.pdf\" target=\"_blank\" data-a11y-name-index=\"17\" data-a11y-findex=\"22\">Investor Charter</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'Investor Charter' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://neowealthpartners.com/Investor_Charter.pdf\" target=\"_blank\" data-a11y-name-index=\"17\" data-a11y-findex=\"22\">Investor Charter</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"17\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          64
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 64,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'Investor Charter' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/Investor_Charter.pdf\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"17\\\" data-a11y-findex=\\\"22\\\">Investor Charter</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"17\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"17\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-9df4cc7f3858472409bb",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-ae73bb84f46fb21bd881",
+    "finding_id": 1,
+    "check_result_id": 223,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"15\"]",
+    "html": "<a href=\"https://www.amfiindia.com/\" target=\"_blank\">AMFI</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'AMFI' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://www.amfiindia.com/\" target=\"_blank\" data-a11y-name-index=\"15\" data-a11y-findex=\"20\">AMFI</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"15\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      62
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 62,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'AMFI' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.amfiindia.com/\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"15\\\" data-a11y-findex=\\\"20\\\">AMFI</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"15\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-ae73bb84f46fb21bd881",
+        "finding_id": 1,
+        "check_result_id": 223,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"15\"]",
+        "html": "<a href=\"https://www.amfiindia.com/\" target=\"_blank\" data-a11y-name-index=\"15\" data-a11y-findex=\"20\">AMFI</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'AMFI' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://www.amfiindia.com/\" target=\"_blank\" data-a11y-name-index=\"15\" data-a11y-findex=\"20\">AMFI</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"15\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          62
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 62,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'AMFI' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.amfiindia.com/\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"15\\\" data-a11y-findex=\\\"20\\\">AMFI</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"15\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"15\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-ae73bb84f46fb21bd881",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-b880be328b5f81d01841",
+    "finding_id": 1,
+    "check_result_id": 224,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"16\"]",
+    "html": "<a href=\"https://www.bseasl.com/\" target=\"_blank\">BASL</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'BASL' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://www.bseasl.com/\" target=\"_blank\" data-a11y-name-index=\"16\" data-a11y-findex=\"21\">BASL</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"16\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      63
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 63,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'BASL' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.bseasl.com/\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"16\\\" data-a11y-findex=\\\"21\\\">BASL</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"16\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-b880be328b5f81d01841",
+        "finding_id": 1,
+        "check_result_id": 224,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"16\"]",
+        "html": "<a href=\"https://www.bseasl.com/\" target=\"_blank\" data-a11y-name-index=\"16\" data-a11y-findex=\"21\">BASL</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'BASL' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://www.bseasl.com/\" target=\"_blank\" data-a11y-name-index=\"16\" data-a11y-findex=\"21\">BASL</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"16\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          63
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 63,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'BASL' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://www.bseasl.com/\\\" target=\\\"_blank\\\" data-a11y-name-index=\\\"16\\\" data-a11y-findex=\\\"21\\\">BASL</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"16\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"16\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-b880be328b5f81d01841",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-e977bd98823cc477329a",
+    "finding_id": 1,
+    "check_result_id": 232,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"24\"]",
+    "html": "<a href=\"https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Investment Advisor Disclaimer</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'Investment Advisor Disclaimer' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" data-a11y-name-index=\"24\" data-a11y-findex=\"29\">Investment Advisor Disclaimer</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"24\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      71
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 71,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'Investment Advisor Disclaimer' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\" data-a11y-name-index=\\\"24\\\" data-a11y-findex=\\\"29\\\">Investment Advisor Disclaimer</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"24\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-e977bd98823cc477329a",
+        "finding_id": 1,
+        "check_result_id": 232,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"24\"]",
+        "html": "<a href=\"https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" data-a11y-name-index=\"24\" data-a11y-findex=\"29\">Investment Advisor Disclaimer</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'Investment Advisor Disclaimer' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" data-a11y-name-index=\"24\" data-a11y-findex=\"29\">Investment Advisor Disclaimer</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"24\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          71
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 71,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'Investment Advisor Disclaimer' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\" data-a11y-name-index=\\\"24\\\" data-a11y-findex=\\\"29\\\">Investment Advisor Disclaimer</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"24\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"24\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-e977bd98823cc477329a",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-eab6979d779dcae6ec4f",
+    "finding_id": 1,
+    "check_result_id": 226,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://www.neo.group/nwp_regulatory_notice",
+    "selector": "[data-a11y-name-index=\"18\"]",
+    "html": "<a href=\"https://neowealthpartners.com/Investor_Complaints_Reports.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">Investor Complaints Report</a>",
+    "detail": {
+      "title": "Link indistinguishable from surrounding text",
+      "description": "The link 'Investor Complaints Report' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+      "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+      "expected_condition": "Underline or 3:1 contrast with surrounding text",
+      "html": "<a href=\"https://neowealthpartners.com/Investor_Complaints_Reports.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" data-a11y-name-index=\"18\" data-a11y-findex=\"23\">Investor Complaints Report</a>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"18\"]'.\n2. Add underline."
+    },
+    "evidence_ids": [
+      65
+    ],
+    "created_at": "2026-11-15 15:13:01",
+    "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+    "public_id": "A11Y-4f0b8ba31d",
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 65,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"The link 'Investor Complaints Report' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/Investor_Complaints_Reports.pdf\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\" data-a11y-name-index=\\\"18\\\" data-a11y-findex=\\\"23\\\">Investor Complaints Report</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"18\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:13:01"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-eab6979d779dcae6ec4f",
+        "finding_id": 1,
+        "check_result_id": 226,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "selector": "[data-a11y-name-index=\"18\"]",
+        "html": "<a href=\"https://neowealthpartners.com/Investor_Complaints_Reports.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" data-a11y-name-index=\"18\" data-a11y-findex=\"23\">Investor Complaints Report</a>",
+        "detail": {
+          "title": "Link indistinguishable from surrounding text",
+          "description": "The link 'Investor Complaints Report' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.",
+          "observed_condition": "No underline; color rgb(0, 0, 0) matches text",
+          "expected_condition": "Underline or 3:1 contrast with surrounding text",
+          "html": "<a href=\"https://neowealthpartners.com/Investor_Complaints_Reports.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" data-a11y-name-index=\"18\" data-a11y-findex=\"23\">Investor Complaints Report</a>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"18\"]'.\n2. Add underline."
+        },
+        "evidence_ids": [
+          65
+        ],
+        "created_at": "2026-11-15 15:13:01",
+        "page_url_key": "60fa98873cbea2f05454e3411325f8a014df3c0945d70fbc6c65b1f3585ec4b6",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:13:05.168641+00:00",
+        "public_id": "A11Y-4f0b8ba31d",
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > a:nth-of-type(2)' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 65,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"The link 'Investor Complaints Report' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed.\", \"expected_condition\": \"Underline or 3:1 contrast with surrounding text\", \"html\": \"<a href=\\\"https://neowealthpartners.com/Investor_Complaints_Reports.pdf\\\" target=\\\"_blank\\\" rel=\\\"noopener noreferrer\\\" data-a11y-name-index=\\\"18\\\" data-a11y-findex=\\\"23\\\">Investor Complaints Report</a>\", \"observed_condition\": \"No underline; color rgb(0, 0, 0) matches text\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"18\\\"]'.\\n2. Add underline.\", \"title\": \"Link indistinguishable from surrounding text\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:13:01"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"18\"]"
+    ],
+    "root_cause_id": "A11Y-4a258c2eac",
+    "occurrence_id": "OCC-eab6979d779dcae6ec4f",
+    "wcag_criterion": "1.4.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Link indistinguishable from surrounding text",
+    "occurrence_public_id": "A11Y-4f0b8ba31d",
+    "evidence_id": null
+  }
+]

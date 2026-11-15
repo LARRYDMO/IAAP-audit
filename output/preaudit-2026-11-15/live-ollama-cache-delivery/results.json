@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "passed": true,
+  "error": null,
+  "purpose": "Bounded real local transport/schema/persistent-cache test, not an accuracy test.",
+  "engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "e2515058cef63d5be4494ecf55e26d1e6ca3bbca815f19499e79139ebc4f1086",
+    "rule_fingerprint": "67ede733f1034370281c711b53ba2a5dff94a930dabc3d8ac69f7cf339e95335",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "records": [
+    {
+      "phase": "provider",
+      "cached": false,
+      "model": "qwen2.5:7b",
+      "input_hash": "27d4e20f1a8f0a07db6f95bbee7a63fa171237ca51c5f98022e8952b2bcb7532",
+      "output": {
+        "root_cause": "Fixture context requires review",
+        "recommended_change": "Review the fixture context",
+        "before_code": "",
+        "after_code": "",
+        "implementation_instructions": "Inspect the recorded fixture context",
+        "validation_criteria": [
+          "Check the fixture context"
+        ]
+      },
+      "runtime_seconds": 26.281,
+      "telemetry": {
+        "cache_lookups": 1,
+        "cache_hits": 0,
+        "cache_misses": 1,
+        "cache_invalidations": 0,
+        "requests_sent_to_provider": 1,
+        "inference_attempts": 1,
+        "calls_made": 1,
+        "successful_responses": 1,
+        "total_retries": 0,
+        "total_failures": 0,
+        "timeout_count": 0,
+        "summed_latency_seconds": 26.08,
+        "models_used": [
+          "qwen2.5:7b"
+        ],
+        "grouped_reuse_count": 0,
+        "blocked_reason_distribution": {}
+      }
+    },
+    {
+      "phase": "persistent_cache",
+      "cached": true,
+      "model": "qwen2.5:7b",
+      "input_hash": "27d4e20f1a8f0a07db6f95bbee7a63fa171237ca51c5f98022e8952b2bcb7532",
+      "output": {
+        "root_cause": "Fixture context requires review",
+        "recommended_change": "Review the fixture context",
+        "before_code": "",
+        "after_code": "",
+        "implementation_instructions": "Inspect the recorded fixture context",
+        "validation_criteria": [
+          "Check the fixture context"
+        ]
+      },
+      "runtime_seconds": 0.001,
+      "telemetry": {
+        "cache_lookups": 1,
+        "cache_hits": 1,
+        "cache_misses": 0,
+        "cache_invalidations": 0,
+        "requests_sent_to_provider": 0,
+        "inference_attempts": 0,
+        "calls_made": 0,
+        "successful_responses": 0,
+        "total_retries": 0,
+        "total_failures": 0,
+        "timeout_count": 0,
+        "summed_latency_seconds": 0.0,
+        "models_used": [
+          "qwen2.5:7b"
+        ],
+        "grouped_reuse_count": 0,
+        "blocked_reason_distribution": {}
+      }
+    }
+  ],
+  "persisted_telemetry": {
+    "cache_lookups": 2,
+    "cache_hits": 1,
+    "cache_misses": 1,
+    "requests_sent_to_provider": 1,
+    "successful_responses": 1,
+    "failed_attempts": 0,
+    "blocked_without_request": 0,
+    "total_retries": 0,
+    "timeout_count": 0,
+    "summed_latency_seconds": 26.079530500001056,
+    "cache_invalidations": 0,
+    "token_usage": {
+      "prompt_eval_count": 162,
+      "eval_count": 65,
+      "requests_with_usage": 1
+    },
+    "models_sent_to_provider": [
+      "qwen2.5:7b"
+    ],
+    "blocked_reason_distribution": {},
+    "inference_attempts": 1
+  }
+}

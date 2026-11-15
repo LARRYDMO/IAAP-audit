@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Featured Products Carousel</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 24px;
+      background: #ffffff;
+      color: #222222;
+    }
+    .carousel-container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .carousel-arrow {
+      background: #eeeeee;
+      border: 1px solid #cccccc;
+      border-radius: 4px;
+      padding: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .carousel-arrow:focus {
+      outline: 2px solid #005a9c;
+      outline-offset: 2px;
+    }
+    .carousel-track {
+      padding: 20px;
+      background: #f9f9f9;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Product Carousel</h1>
+    <a href="#details">Skip to product details</a>
+    <div class="carousel-container">
+      <button class="carousel-arrow prev" type="button">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" fill="currentColor"/>
+        </svg>
+      </button>
+      <div class="carousel-track">
+        <p>Featured Product: Premium Noise-Cancelling Headphones</p>
+      </div>
+      <button class="carousel-arrow next" type="button">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+    <div id="details">
+      <p>High-resolution audio with active ambient noise reduction.</p>
+    </div>
+  </main>
+</body>
+</html>

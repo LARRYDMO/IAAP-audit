@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from collections.abc import Mapping
@@ -9,6 +10,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
+from ..crawler.execution import url_identity
 from ..url_utils import sanitize_text, sanitize_url
 
 
@@ -17,6 +19,7 @@ def safe_csv_cell(value: Any) -> Any:
     if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
         return "'" + value
     return value
+
 
 _SECRET = re.compile(
     r"(?:password|secret|credential|api[_-]?key|access[_-]?token|authorization|cookie)", re.I
@@ -32,7 +35,7 @@ _PRIVATE_PATH_KEYS = {
     "executable_path",
     "download_path",
     "local_path",
-    'artifact_path',
+    "artifact_path",
 }
 _PUBLIC_CONFIG = {
     "execution_mode",
@@ -52,12 +55,27 @@ _PUBLIC_CONFIG = {
     "ai_budget_seconds",
     "scope",
     "allowed_domains",
-    'model', 'ollama_seed', 'ollama_timeout_seconds', 'ollama_cold_start_timeout_seconds',
-    'ai_max_input_characters', 'ai_max_output_tokens', 'ai_escalation_model',
-    'max_pages_per_site', 'max_pages_per_cluster', 'page_delay_seconds', 'page_timeout_ms',
-    'max_concurrent_pages', 'per_page_budget_seconds', 'total_budget_seconds',
-    'axe_incomplete_cap_per_rule', 'skip_link_max_focusables', 'confidence_threshold',
-    'user_agent', 'scope_only', 'engine_provenance', 'execution_policy_version',
+    "model",
+    "ollama_seed",
+    "ollama_timeout_seconds",
+    "ollama_cold_start_timeout_seconds",
+    "ai_max_input_characters",
+    "ai_max_output_tokens",
+    "ai_escalation_model",
+    "max_pages_per_site",
+    "max_pages_per_cluster",
+    "page_delay_seconds",
+    "page_timeout_ms",
+    "max_concurrent_pages",
+    "per_page_budget_seconds",
+    "total_budget_seconds",
+    "axe_incomplete_cap_per_rule",
+    "skip_link_max_focusables",
+    "confidence_threshold",
+    "user_agent",
+    "scope_only",
+    "engine_provenance",
+    "execution_policy_version",
 }
 _USERINFO = re.compile(r"((?:https?:)?//)[^/\s\"'<>]*@", re.I)
 _URL_KEYS = {
@@ -71,7 +89,9 @@ _URL_KEYS = {
     "affected_urls_list",
     "document_urls",
     "display_host_urls",
-    'requested_url', 'final_url', 'verified_page_urls',
+    "requested_url",
+    "final_url",
+    "verified_page_urls",
 }
 _WINDOWS_PATH = re.compile(r"(?<![\w/])[A-Za-z]:[\\/][^\s\"'<>]*")
 _UNC_PATH = re.compile(r"\\\\[^\\\s]+\\[^\s\"'<>]*")
@@ -79,6 +99,40 @@ _POSIX_PATH = re.compile(
     r"(?<![:/\w])/(?:home|Users|tmp|var|mnt|workspace|private|root)/[^\s\"'<>]*"
 )
 _AUTH_HEADER = re.compile(r"\b(?:Authorization:\s*)?(?:Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+", re.I)
+_URL_MAPPING_KEY = re.compile(r"^(?:https?://|mailto:|tel:|//)", re.I)
+
+
+def _public_mapping(value: Mapping[Any, Any], *, key: str) -> dict[str, Any]:
+    """Sanitize dynamic keys while retaining counts and private URL identities."""
+    result: dict[str, Any] = {}
+    for original, item in value.items():
+        name = str(original)
+        is_url = bool(_URL_MAPPING_KEY.match(name))
+        public_name = public_report_data(name)
+        if public_name != name:
+            # Redaction can make different source keys identical. Publish only
+            # a stable digest, never the private query/userinfo it represents.
+            identity = (
+                url_identity(name)
+                if is_url and key == "page_breakdown"
+                else hashlib.sha256(name.encode()).hexdigest()
+            )
+            public_name += f" [identity: {identity}]"
+        # A URL containing access-key/token parameters is data, not a secret
+        # schema field. Passing it as the field hint would erase numeric counts.
+        public_item = public_report_data(item, key="" if is_url else name)
+        if public_name in result:
+            if (
+                key == "page_breakdown"
+                and type(public_item) is int
+                and type(result[public_name]) is int
+            ):
+                # Fragment variants share the existing canonical page identity.
+                result[public_name] += public_item
+                continue
+            public_name += f" [entry: {hashlib.sha256(name.encode()).hexdigest()}]"
+        result[public_name] = public_item
+    return result
 
 
 def _redact_form_values(text: str) -> str:
@@ -132,7 +186,7 @@ def public_report_data(value: Any, *, key: str = "") -> Any:
             public_report_data({k: v for k, v in config.items() if k in _PUBLIC_CONFIG})
         )
     if isinstance(value, Mapping):
-        return {str(k): public_report_data(v, key=str(k)) for k, v in value.items()}
+        return _public_mapping(value, key=key)
     if isinstance(value, (list, tuple)):
         return [public_report_data(item, key=key if key in _URL_KEYS else "") for item in value]
     if isinstance(value, str):

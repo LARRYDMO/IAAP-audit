@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "url_key": "f35fe0b330b33ccb957acf54d7cd1802e5db16f7c72fdc1800f31112f9ece5e0",
+      "url": "http://127.0.0.1:58622/contrast_gold_link.html",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": 200,
+      "loaded": true,
+      "referrers": [],
+      "audit_completeness": "PARTIAL",
+      "audit_mode": "deterministic"
+    },
+    {
+      "url_key": "95cf059e3e958d2878619a11a4382779af6ae4588fbc162bca35f8a8c0dc70be",
+      "url": "http://127.0.0.1:58622/portal/gold",
+      "state": "SKIPPED",
+      "category": "SKIPPED_LIMIT",
+      "reason": "Maximum page count reached",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [
+        "http://127.0.0.1:58622/contrast_gold_link.html"
+      ],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    }
+  ],
+  "counts": {
+    "INSPECTED": 1,
+    "SKIPPED": 1
+  },
+  "total": 2,
+  "inspected": 1,
+  "not_inspected": 1
+}

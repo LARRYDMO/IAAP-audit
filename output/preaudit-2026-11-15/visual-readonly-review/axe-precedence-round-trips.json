@@ -1,0 +1,9 @@
+{
+  "targets": 50,
+  "total_browser_evaluations": 1276,
+  "same_target_comparisons": 1275,
+  "seconds": 3.936999999999898,
+  "outcomes": [
+    "PASS"
+  ]
+}

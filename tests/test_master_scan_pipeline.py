@@ -63,6 +63,7 @@ def test_advisory_false_positive_cannot_hide_a_detector_failure(tmp_path, monkey
                 reason="Synthetic model advisory used only to test outcome isolation.",
                 source="ai-triage",
                 model_name="fixture-model",
+                ai_status="COMPLETED",
             )
             for p in packets
         }
@@ -77,7 +78,8 @@ def test_advisory_false_positive_cannot_hide_a_detector_failure(tmp_path, monkey
     monkeypatch.setattr("a11y_audit.ai.ollama_client.OllamaClient.request_content", forbidden)
     monkeypatch.setattr("a11y_audit.ai.ollama_client.OllamaClient.ensure_model", forbidden)
     report = tmp_path / "report.pdf"
-    config = AppConfig(database_path=str(tmp_path / "audit.db"), ai_max_inference_calls=0)
+    config = AppConfig(database_path=str(tmp_path / "audit.db"), ai_max_inference_calls=0,
+                       minimum_rendered_text_characters=0)
     result = run_scan(
         [url],
         config,

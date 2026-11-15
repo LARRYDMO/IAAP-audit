@@ -24,7 +24,7 @@ from tests.helpers import png_crop_b64
 
 
 class _MockGoldenCaller(AICallWrapper):
-    """Mock caller providing ground-truth responses for items requiring model evaluation."""
+    """Fake provider for fixture contracts; these responses do not measure model accuracy."""
 
     def __init__(
         self,
@@ -34,6 +34,9 @@ class _MockGoldenCaller(AICallWrapper):
         cfg = config or AppConfig(
             model="qwen2.5:7b",
             vision_model="qwen2.5vl:7b",
+            # This synthetic routing test opts into every fixture rule explicitly.
+            # Production defaults continue to restrict which rules may use a model.
+            ai_enabled_rules=sorted({item["rule"] for item in golden_items}),
         )
         super().__init__(config=cfg)
         self.item_map = {item["id"]: item for item in golden_items}
@@ -60,14 +63,22 @@ class _MockGoldenCaller(AICallWrapper):
             active_model = self.model
         self.models_called.append(active_model)
 
-        matched_item = None
-        for item_id, item in self.item_map.items():
-            if item_id in user_text or (
-                schema_cls in {ImagePurposeDecision, ImageAnalysisVerdict}
-                and item["target_html"] in user_text
-            ):
-                matched_item = item
-                break
+        if schema_cls in {ImagePurposeDecision, ImageAnalysisVerdict}:
+            matches = [item for item in self.item_map.values()
+                       if item["target_html"] in user_text]
+        else:
+            # Production prompts omit run-local finding IDs. Match the actual
+            # supplied semantic evidence instead, and refuse ambiguous fixtures.
+            prefix = "Evidence Packet:\n"
+            packet_text = user_text.split(prefix, 1)[1].lstrip() if prefix in user_text else ""
+            packet = json.JSONDecoder().raw_decode(packet_text)[0] if packet_text else {}
+            matches = [item for item in self.item_map.values() if all(
+                packet.get(key) == item.get(key, "" if key == "surrounding_text" else None)
+                for key in ("rule", "wcag", "target_html", "ancestor_chain", "surrounding_text")
+            ) and all(packet.get("computed", {}).get(key) == value
+                      for key, value in item["computed"].items())]
+        assert len(matches) <= 1, "Synthetic response lookup requires unique stable evidence"
+        matched_item = matches[0] if matches else None
 
         if matched_item:
             if schema_cls in {ImagePurposeDecision, ImageAnalysisVerdict}:
@@ -179,7 +190,8 @@ def test_evidence_preflight_validation():
     mock_caller = _MockGoldenCaller([])
     triage_res = triage_finding(mock_caller, bad_packet)
     assert triage_res.verdict == "needs_human"
-    assert triage_res.confidence == 0.0
+    assert triage_res.confidence is None
+    assert triage_res.ai_status == "BLOCKED"
     assert "evidence_incomplete" in triage_res.reason
     assert mock_caller.call_count == 0, "Model must NOT be called when evidence is incomplete!"
 
@@ -252,7 +264,7 @@ def test_golden_dataset_code_triage_accuracy():
 
 
 def test_golden_dataset_end_to_end_evaluation_and_resolution_rate():
-    """Evaluate all golden dataset items and report resolution rate >= 80%."""
+    """Exercise fixture routing with authored fake responses, not production AI accuracy."""
     dataset_path = Path(__file__).resolve().parent.parent / "eval" / "golden_dataset.json"
     items = json.loads(dataset_path.read_text(encoding="utf-8"))
     mock_caller = _MockGoldenCaller(items)

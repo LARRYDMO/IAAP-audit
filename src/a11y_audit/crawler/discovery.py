@@ -120,6 +120,8 @@ def discover(
     blocked_map: dict[str, str] = {}
     ledger: dict[str, dict] = {}
     sitemap_cache: dict[str, list[str]] = {}
+    page_skeletons: dict[str, str] = {}
+    page_content: dict[str, dict] = {}
 
     def record(
         url: str, state: str, reason: str, *, referrer: str | None = None, **details,
@@ -195,7 +197,8 @@ def discover(
                 else:
                     blocked_map[final_url] = f"HTTP error {resp_status}"
                 record(final_url, "FAILED", blocked_map[final_url],
-                       http_status=resp_status, loaded=True)
+                       http_status=resp_status, loaded=True,
+                       navigation_metadata=getattr(page, 'audit_navigation', {}))
                 if final_url != url:
                     record(url, "REDIRECTED", "Redirected to a failed URL", final_url=final_url,
                            http_status=resp_status)
@@ -211,6 +214,14 @@ def discover(
                 page.close()
                 continue
             found.append(final_url)
+            from .clustering import extract_dom_skeleton
+
+            observed_skeleton = extract_dom_skeleton(page)
+            if observed_skeleton not in {'', 'body()'}:
+                page_skeletons[final_url] = observed_skeleton
+            from .page_state import page_content_signals
+
+            page_content[final_url] = page_content_signals(page)
             record(final_url, "DISCOVERED", "Loaded for discovery; accessibility checks pending",
                    loaded=True, http_status=resp_status)
 
@@ -355,6 +366,8 @@ def discover(
         record(url, "SKIPPED_LIMIT", "Maximum page count reached before loading")
     if timings is not None:
         timings.crawl_ledger = list(ledger.values())  # type: ignore[attr-defined]
+        timings.page_skeletons = page_skeletons  # type: ignore[attr-defined]
+        timings.page_content = page_content  # type: ignore[attr-defined]
         timings.discovered_urls = sorted(discovered_all)  # type: ignore[attr-defined]
         timings.blocked_urls = blocked_map  # type: ignore[attr-defined]
         timings.discovered_count = len(discovered_all)  # type: ignore[attr-defined]

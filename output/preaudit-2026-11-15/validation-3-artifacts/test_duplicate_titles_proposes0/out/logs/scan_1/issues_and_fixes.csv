@@ -1,0 +1,16 @@
+record_type,id,scope,rule_id,criterion,detection_status,count,title,description,selector,affected_urls,recommendation,browser_preview,application_status,finding_status,remediation_status,verification_status,lifecycle_updated_at
+finding,A11Y-dd9f375ccf,scan,unique-page-title,2.4.2,NEEDS_REVIEW,3,Duplicate page titles detected across distinct pages,"Duplicate title(s) ['Acme Global Corporation Portal'] detected on 3 pages. Auditor should verify if each title sufficiently describes topic or purpose.
+
+Proposed unique page titles:
+
+| Page URL | Current Title | Proposed Title |
+| :--- | :--- | :--- |
+| `http://127.0.0.1:54704/duplicate_titles/dup1.html` | Acme Global Corporation Portal | **Product Catalog – 127 0 0 1** |
+| `http://127.0.0.1:54704/duplicate_titles/dup2.html` | Acme Global Corporation Portal | **Customer Support – 127 0 0 1** |
+| `http://127.0.0.1:54704/duplicate_titles/dup3.html` | Acme Global Corporation Portal | **Corporate Overview – 127 0 0 1** | (affects 3 URLs)",:root,"[""http://127.0.0.1:54704/duplicate_titles/dup1.html"", ""http://127.0.0.1:54704/duplicate_titles/dup2.html"", ""http://127.0.0.1:54704/duplicate_titles/dup3.html""]",,"{""scope"": ""temporary_browser_preview"", ""status"": ""NOT_TESTED"", ""verification_status"": ""UNVERIFIED"", ""verified_by_rescan"": null}",not_applied_to_source,NEEDS_REVIEW,NOT_STARTED,NOT_VERIFIED,2026-11-15T14:02:49.558661+00:00
+check_summary,,page,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NEEDS_REVIEW,3,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NOT_TESTED,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NEEDS_REVIEW,1,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NOT_TESTED,0,,,,,,,not_applied_to_source,,,,

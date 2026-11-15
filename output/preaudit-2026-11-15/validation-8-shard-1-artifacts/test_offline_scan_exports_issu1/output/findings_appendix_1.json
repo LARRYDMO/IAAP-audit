@@ -1,0 +1,461 @@
+[
+  {
+    "id": "OCC-83c5e57ffef8f6557e47",
+    "finding_id": 1,
+    "check_result_id": 1,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://audit-fixture.example/home",
+    "selector": "#unnamed",
+    "html": "<button id=\"unnamed\"></button>",
+    "detail": {
+      "title": "Buttons must have discernible text",
+      "description": "Ensure buttons have discernible text",
+      "recommendation": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+      "impact": "critical",
+      "severity": "CRITICAL",
+      "html": "<button id=\"unnamed\"></button>",
+      "expected_condition": "Element must satisfy requirement: Buttons must have discernible text",
+      "observed_condition": "Violation of rule 'button-name' detected on element.",
+      "id": "button-name",
+      "tags": [
+        "cat.name-role-value",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT"
+      ],
+      "help": "Buttons must have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "button-has-visible-text",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have inner text that is visible to screen readers"
+            },
+            {
+              "id": "aria-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "aria-label attribute does not exist or is empty"
+            },
+            {
+              "id": "aria-labelledby",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+            },
+            {
+              "id": "non-empty-title",
+              "data": {
+                "messageKey": "noAttr"
+              },
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element has no title attribute"
+            },
+            {
+              "id": "implicit-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have an implicit (wrapped) <label>"
+            },
+            {
+              "id": "explicit-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have an explicit <label>"
+            },
+            {
+              "id": "presentational-role",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "critical",
+          "html": "<button id=\"unnamed\"></button>",
+          "target": [
+            "#unnamed"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "selector_match_count": 1,
+          "selector_supported": true
+        }
+      ],
+      "validation_scope": "live_page",
+      "target_node": {
+        "any": [
+          {
+            "id": "button-has-visible-text",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element does not have inner text that is visible to screen readers"
+          },
+          {
+            "id": "aria-label",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "aria-label attribute does not exist or is empty"
+          },
+          {
+            "id": "aria-labelledby",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+          },
+          {
+            "id": "non-empty-title",
+            "data": {
+              "messageKey": "noAttr"
+            },
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element has no title attribute"
+          },
+          {
+            "id": "implicit-label",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element does not have an implicit (wrapped) <label>"
+          },
+          {
+            "id": "explicit-label",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element does not have an explicit <label>"
+          },
+          {
+            "id": "presentational-role",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          }
+        ],
+        "all": [],
+        "none": [],
+        "impact": "critical",
+        "html": "<button id=\"unnamed\"></button>",
+        "target": [
+          "#unnamed"
+        ],
+        "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+        "selector_match_count": 1,
+        "selector_supported": true
+      },
+      "target_path": [
+        "#unnamed"
+      ],
+      "selector_supported": true,
+      "selector_match_count": 1
+    },
+    "evidence_ids": [],
+    "created_at": "2026-11-15 15:31:15",
+    "page_url_key": "c4339593a75cf5660a5075f04020ac2aa09be4cf6296f74fc70e44e35f79efe0",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:31:15.177950+00:00",
+    "public_id": "A11Y-89e564095e",
+    "rule_id": "button-name",
+    "criterion": "4.1.2",
+    "recommendation": "Manual fix required: Provide an explicit, descriptive accessible name (via aria-label or visible inner text) for button '#unnamed' (live selector uniqueness not measured) (WCAG 4.1.2).",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 24,
+        "finding_id": 2,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"accessible_name\": \"\", \"accessible_name_method\": \"none\", \"accessible_name_source\": \"browser_ax\", \"description\": \"The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.\", \"expected_condition\": \"Descriptive accessible name identifying destination or action\", \"html\": \"<button id=\\\"unnamed\\\" data-a11y-findex=\\\"0\\\" data-a11y-name-index=\\\"0\\\"></button>\", \"name_category\": \"missing_accessible_name\", \"name_diagnostics\": [], \"observed_condition\": \"Empty accessible name\", \"reproduction_steps\": \"1. Inspect '#unnamed'.\\n2. Provide descriptive text, aria-label, or aria-labelledby.\", \"root_cause_mechanism\": \"missing_control_name\", \"root_cause_selector\": \"#unnamed\", \"title\": \"Button has empty accessible name\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:31:15"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-83c5e57ffef8f6557e47",
+        "finding_id": 1,
+        "check_result_id": 1,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://audit-fixture.example/home",
+        "selector": "#unnamed",
+        "html": "<button id=\"unnamed\"></button>",
+        "detail": {
+          "title": "Buttons must have discernible text",
+          "description": "Ensure buttons have discernible text",
+          "recommendation": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+          "impact": "critical",
+          "severity": "CRITICAL",
+          "html": "<button id=\"unnamed\"></button>",
+          "expected_condition": "Element must satisfy requirement: Buttons must have discernible text",
+          "observed_condition": "Violation of rule 'button-name' detected on element.",
+          "id": "button-name",
+          "tags": [
+            "cat.name-role-value",
+            "wcag2a",
+            "wcag412",
+            "section508",
+            "section508.22.a",
+            "TTv5",
+            "TT6.a",
+            "EN-301-549",
+            "EN-9.4.1.2",
+            "ACT"
+          ],
+          "help": "Buttons must have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "button-has-visible-text",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have inner text that is visible to screen readers"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "critical",
+              "html": "<button id=\"unnamed\"></button>",
+              "target": [
+                "#unnamed"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "selector_match_count": 1,
+              "selector_supported": true
+            }
+          ],
+          "validation_scope": "live_page",
+          "target_node": {
+            "any": [
+              {
+                "id": "button-has-visible-text",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element does not have inner text that is visible to screen readers"
+              },
+              {
+                "id": "aria-label",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "aria-label attribute does not exist or is empty"
+              },
+              {
+                "id": "aria-labelledby",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+              },
+              {
+                "id": "non-empty-title",
+                "data": {
+                  "messageKey": "noAttr"
+                },
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element has no title attribute"
+              },
+              {
+                "id": "implicit-label",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element does not have an implicit (wrapped) <label>"
+              },
+              {
+                "id": "explicit-label",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element does not have an explicit <label>"
+              },
+              {
+                "id": "presentational-role",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "critical",
+            "html": "<button id=\"unnamed\"></button>",
+            "target": [
+              "#unnamed"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+            "selector_match_count": 1,
+            "selector_supported": true
+          },
+          "target_path": [
+            "#unnamed"
+          ],
+          "selector_supported": true,
+          "selector_match_count": 1
+        },
+        "evidence_ids": [],
+        "created_at": "2026-11-15 15:31:15",
+        "page_url_key": "c4339593a75cf5660a5075f04020ac2aa09be4cf6296f74fc70e44e35f79efe0",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:31:15.177950+00:00",
+        "public_id": "A11Y-89e564095e",
+        "rule_id": "button-name",
+        "criterion": "4.1.2",
+        "recommendation": "Manual fix required: Provide an explicit, descriptive accessible name (via aria-label or visible inner text) for button '#unnamed' (live selector uniqueness not measured) (WCAG 4.1.2).",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [],
+        "screenshots": []
+      },
+      {
+        "id": "OCC-5842357b421ae40bba89",
+        "finding_id": 2,
+        "check_result_id": 110,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://audit-fixture.example/home",
+        "selector": "#unnamed",
+        "html": "<button id=\"unnamed\" data-a11y-findex=\"0\" data-a11y-name-index=\"0\"></button>",
+        "detail": {
+          "title": "Button has empty accessible name",
+          "accessible_name": "",
+          "accessible_name_source": "browser_ax",
+          "accessible_name_method": "none",
+          "name_diagnostics": [],
+          "visible_text": "",
+          "visible_label": "",
+          "visible_instructions": "",
+          "name_category": "missing_accessible_name",
+          "root_cause_mechanism": "missing_control_name",
+          "root_cause_selector": "#unnamed",
+          "description": "The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.",
+          "observed_condition": "Empty accessible name",
+          "expected_condition": "Descriptive accessible name identifying destination or action",
+          "html": "<button id=\"unnamed\" data-a11y-findex=\"0\" data-a11y-name-index=\"0\"></button>",
+          "reproduction_steps": "1. Inspect '#unnamed'.\n2. Provide descriptive text, aria-label, or aria-labelledby."
+        },
+        "evidence_ids": [
+          24
+        ],
+        "created_at": "2026-11-15 15:31:15",
+        "page_url_key": "c4339593a75cf5660a5075f04020ac2aa09be4cf6296f74fc70e44e35f79efe0",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:31:19.060438+00:00",
+        "public_id": "A11Y-89e564095e",
+        "rule_id": "button-name",
+        "criterion": "4.1.2",
+        "recommendation": "Manual fix required: Provide an explicit, descriptive accessible name (via aria-label or visible inner text) for button '#unnamed' (live selector uniqueness not measured) (WCAG 4.1.2).",
+        "root_cause_mechanism": "missing_control_name",
+        "root_cause_selector": "#unnamed",
+        "evidence": [
+          {
+            "id": 24,
+            "finding_id": 2,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"accessible_name\": \"\", \"accessible_name_method\": \"none\", \"accessible_name_source\": \"browser_ax\", \"description\": \"The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.\", \"expected_condition\": \"Descriptive accessible name identifying destination or action\", \"html\": \"<button id=\\\"unnamed\\\" data-a11y-findex=\\\"0\\\" data-a11y-name-index=\\\"0\\\"></button>\", \"name_category\": \"missing_accessible_name\", \"name_diagnostics\": [], \"observed_condition\": \"Empty accessible name\", \"reproduction_steps\": \"1. Inspect '#unnamed'.\\n2. Provide descriptive text, aria-label, or aria-labelledby.\", \"root_cause_mechanism\": \"missing_control_name\", \"root_cause_selector\": \"#unnamed\", \"title\": \"Button has empty accessible name\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:31:15"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "#unnamed"
+    ],
+    "root_cause_id": "A11Y-749deb74f0",
+    "occurrence_id": "OCC-83c5e57ffef8f6557e47",
+    "wcag_criterion": "4.1.2",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Buttons must have discernible text",
+    "occurrence_public_id": "A11Y-89e564095e",
+    "evidence_id": null
+  }
+]

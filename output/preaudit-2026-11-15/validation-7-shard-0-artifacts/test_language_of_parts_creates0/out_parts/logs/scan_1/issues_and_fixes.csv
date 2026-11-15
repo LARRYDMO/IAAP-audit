@@ -1,0 +1,8 @@
+record_type,id,scope,rule_id,criterion,detection_status,count,title,description,selector,affected_urls,recommendation,browser_preview,application_status,finding_status,remediation_status,verification_status,lifecycle_updated_at
+finding,A11Y-8cd918be09,page,page-language,3.1.1,FAIL,1,Page lang='en' does not match content language 'de',Element 'html' fails page-language: Page lang='en' does not match content language 'de'.,html,"[""http://127.0.0.1:57263/parts_language_test.html""]",Manual fix required: Document language cannot be reliably determined. Confirm primary language with content author.,"{""details"": ""Browser preview only; website source was not changed. Manual fix required: Document language cannot be reliably determined. Confirm primary language with content author. Not verifiable via automated injection."", ""scope"": ""temporary_browser_preview"", ""selector"": ""html"", ""status"": ""NEEDS_REVIEW"", ""verification_status"": ""NOT_VERIFIABLE"", ""verified_by_rescan"": false}",not_applied_to_source,OPEN,SUGGESTED,NOT_VERIFIED,2026-11-15T15:04:49.887950+00:00
+check_summary,,page,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NEEDS_REVIEW,2,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NOT_TESTED,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NEEDS_REVIEW,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NOT_TESTED,4,,,,,,,not_applied_to_source,,,,

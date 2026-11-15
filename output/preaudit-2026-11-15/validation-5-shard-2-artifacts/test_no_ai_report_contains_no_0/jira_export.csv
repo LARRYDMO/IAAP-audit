@@ -1,0 +1,2 @@
+id,criterion,priority,URL(sanitized),selector,fix,verification,in_scope,journey,rule_id,finding_status,remediation_status,verification_status,triage_verdict
+A11Y-f9cf1a9b1a,2.4.2,P4,https://example.com/,body,Manual fix required,NOT_VERIFIED,true,,unique-page-title,OPEN,NOT_STARTED,NOT_VERIFIED,

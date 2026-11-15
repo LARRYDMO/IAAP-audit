@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 1,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 0
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-f1959b8483",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T14:10:46.636117+00:00",
+      "scope": "page",
+      "rule_id": "link-name",
+      "criterion": "2.4.4",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "See https://example.test/help",
+      "description": "Read https://example.test/doc",
+      "selector": "a[href=\"https://example.test/a\"]",
+      "affected_urls": [
+        "https://example.test/a"
+      ],
+      "recommendation": "Use <a href=\"/help\">Help</a>; see https://example.test/help",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "FAIL",
+        "verification_status": "FAILED",
+        "verified_by_rescan": null,
+        "details": "Preview https://example.test/a"
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

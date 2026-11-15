@@ -1,0 +1,137 @@
+{
+  "checked_at": "2026-11-15T15:32:31.860146+00:00",
+  "assertions": {
+    "complete_checker_passed": true,
+    "complete_test_identity_proof": true,
+    "tested_source_unchanged": true,
+    "all_engine_identities_match": true,
+    "historical_inputs_unchanged": true,
+    "all_live_check_commands_passed": true,
+    "all_supplemental_checks_passed": true,
+    "all_pdf_visual_reviews_passed": true,
+    "fixture_export_hashes_match": true,
+    "live_underline_regression_verified": true
+  },
+  "passed": true,
+  "protected": {
+    "data\\a11y_audit.db": {
+      "baseline": "2144a1e3d7c541beb83bf723552055aa681e0382e227f94010764c674580b701",
+      "final": "2144a1e3d7c541beb83bf723552055aa681e0382e227f94010764c674580b701",
+      "unchanged": true
+    },
+    "eval\\golden_dataset.json": {
+      "baseline": "6dd0f2ff5f0d0e5d714282659b853da073cb26ca07a3f2177c27646bd6803668",
+      "final": "6dd0f2ff5f0d0e5d714282659b853da073cb26ca07a3f2177c27646bd6803668",
+      "unchanged": true
+    },
+    "eval\\expected_findings.json": {
+      "baseline": "081c24e5bbe49adc6773cb73ae700c4ba1d6f880109b9d8eea3e1c97231d9f8c",
+      "final": "081c24e5bbe49adc6773cb73ae700c4ba1d6f880109b9d8eea3e1c97231d9f8c",
+      "unchanged": true
+    },
+    "eval\\benchmark\\expected_findings.json": {
+      "baseline": "081c24e5bbe49adc6773cb73ae700c4ba1d6f880109b9d8eea3e1c97231d9f8c",
+      "final": "081c24e5bbe49adc6773cb73ae700c4ba1d6f880109b9d8eea3e1c97231d9f8c",
+      "unchanged": true
+    }
+  },
+  "changed_source_files": [],
+  "engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "e2515058cef63d5be4494ecf55e26d1e6ca3bbca815f19499e79139ebc4f1086",
+    "rule_fingerprint": "67ede733f1034370281c711b53ba2a5dff94a930dabc3d8ac69f7cf339e95335",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "engine_receipt_sources": [
+    "validation",
+    "current",
+    "supplemental",
+    "fixture_export",
+    "live_underline",
+    "neo-final",
+    "ollama-cache-final",
+    "ollama-pipeline-final",
+    "vision-final",
+    "live-neo-final-delivery",
+    "live-ollama-cache-delivery",
+    "live-ollama-pipeline-delivery",
+    "live-vision-delivery"
+  ],
+  "pdf_reviews": {
+    "qa-delivery": {
+      "pdf_path": "G:\\Larry\\IAAP-audit\\output\\preaudit-2026-11-15\\fixture-delivery\\report.pdf",
+      "pdf_sha256": "226806fa47256b050e443a3405eb323623706dfc74dc52cfeb3514c4708411e3",
+      "pages": 10,
+      "rendered_pages": 10,
+      "engine_provenance": {
+        "identity_version": 1,
+        "engine_fingerprint": "e2515058cef63d5be4494ecf55e26d1e6ca3bbca815f19499e79139ebc4f1086",
+        "rule_fingerprint": "67ede733f1034370281c711b53ba2a5dff94a930dabc3d8ac69f7cf339e95335",
+        "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+        "playwright_version": "1.65.0",
+        "browser_fingerprint": null
+      },
+      "visual_review": "PASS",
+      "reviewed_all_pages": true,
+      "detailed_pages": [
+        4,
+        5
+      ],
+      "observations": [
+        "All ten pages visually reviewed; source-preserving fix, navigation guidance and dense matrix remain readable without overlap or an empty AI appendix."
+      ]
+    },
+    "live-neo-final-delivery/qa": {
+      "pdf_path": "G:\\Larry\\IAAP-audit\\output\\preaudit-2026-11-15\\live-neo-final-delivery\\report.pdf",
+      "pdf_sha256": "931434f497cabd685efc45a80ae8eddbcfe77952894ed9771e8612bd3f4aaf41",
+      "pages": 10,
+      "rendered_pages": 10,
+      "engine_provenance": {
+        "identity_version": 1,
+        "engine_fingerprint": "e2515058cef63d5be4494ecf55e26d1e6ca3bbca815f19499e79139ebc4f1086",
+        "rule_fingerprint": "67ede733f1034370281c711b53ba2a5dff94a930dabc3d8ac69f7cf339e95335",
+        "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+        "playwright_version": "1.65.0",
+        "browser_fingerprint": null
+      },
+      "visual_review": "PASS",
+      "reviewed_all_pages": true,
+      "detailed_pages": [
+        5,
+        7
+      ],
+      "observations": [
+        "All ten rendered pages reviewed; source selector/fix and document-stage/matrix pages inspected at full size.",
+        "Already-underlined email is not a failing target; genuine unadorned link remains. Four HTTP404 documents remain NOT_TESTED.",
+        "No overlap, lost content or empty AI appendix."
+      ]
+    },
+    "live-ollama-pipeline-delivery/qa": {
+      "pdf_path": "G:\\Larry\\IAAP-audit\\output\\preaudit-2026-11-15\\live-ollama-pipeline-delivery\\report.pdf",
+      "pdf_sha256": "8b32ae9afa5e9120bbc244fcb0b5082a852bdf2c4129e3975242065f9cdb074b",
+      "pages": 7,
+      "rendered_pages": 7,
+      "engine_provenance": {
+        "identity_version": 1,
+        "engine_fingerprint": "e2515058cef63d5be4494ecf55e26d1e6ca3bbca815f19499e79139ebc4f1086",
+        "rule_fingerprint": "67ede733f1034370281c711b53ba2a5dff94a930dabc3d8ac69f7cf339e95335",
+        "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+        "playwright_version": "1.65.0",
+        "browser_fingerprint": null
+      },
+      "visual_review": "PASS",
+      "reviewed_all_pages": true,
+      "detailed_pages": [
+        4,
+        7
+      ],
+      "observations": [
+        "All seven rendered pages reviewed; finding, source-preserving suggested markup and actual AI health appendix inspected at full size.",
+        "Navigation uses the actual occurrence page URL with separate Inspect #ambiguous; suggested HTML has no injected attributes.",
+        "One real provider call and advisory are visible. Original FAIL remains OPEN/SUGGESTED/NOT_VERIFIED; no human decisions or source repair invented; no overlap or omitted content."
+      ]
+    }
+  }
+}

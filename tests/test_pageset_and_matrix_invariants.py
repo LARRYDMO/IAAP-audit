@@ -271,7 +271,10 @@ def test_provable_na_for_131_and_332(tmp_path: Path) -> None:
     by_id = {item["criterion"]: item for item in matrix}
     assert by_id["1.3.1"]["audit_outcome"] != "NOT_APPLICABLE"
     assert by_id["1.3.1"]["audit_outcome"] == "NOT_TESTED"
-    assert by_id["1.3.1"]["pages_executed"] == 0
+    # The label probe executed and found no applicable controls. That counts as
+    # one checked page, while its N/A result cannot establish a 1.3.1 verdict.
+    assert by_id["1.3.1"]["pages_executed"] == 1
+    assert by_id["1.3.1"]["pages_checked"] == 1
 
     # 2. When a 1.3.1 check actually PASSES on an inspected page (pages >= 1): 1.3.1 is PASS
     repo.add_check_result(

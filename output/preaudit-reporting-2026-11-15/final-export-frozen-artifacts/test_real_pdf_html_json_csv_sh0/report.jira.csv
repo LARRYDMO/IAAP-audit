@@ -1,0 +1,2 @@
+id,criterion,priority,URL(sanitized),selector,fix,verification,in_scope,journey,rule_id,finding_status,remediation_status,verification_status,triage_verdict
+A11Y-4ba72c6e39,4.1.2,P3,https://example.test/contact,#service,Manual fix required,NOT_VERIFIED,true,,select-name,OPEN,SUGGESTED,NOT_VERIFIED,

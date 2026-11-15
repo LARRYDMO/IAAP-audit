@@ -28,6 +28,7 @@ from .rules import (
     LINK_BUTTON_CLARITY,
     PAGE_LANGUAGE,
 )
+from .visual import VISUAL_HELPERS_JS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -1242,7 +1243,7 @@ def check_images_of_text(
 ) -> list[dict[str, Any]]:
     """Identify image text cases needing visual review under WCAG 1.4.5."""
     candidates: list[dict[str, Any]] = page.evaluate(
-        """() => {
+        "() => {\n" + VISUAL_HELPERS_JS + """
           const results = [];
           const rawImgs = Array.from(document.querySelectorAll("img, svg, [role='img']"));
           const bgSelector = "div, section, span, header, a, button, figure, footer, aside, nav";
@@ -1258,6 +1259,14 @@ def check_images_of_text(
             const style = window.getComputedStyle(img);
             const bgStyle = style.backgroundImage || "";
             const isBg = bgStyle && bgStyle !== "none" && bgStyle.includes("url(");
+            // A role=img wrapper with no separate painted/text content delegates
+            // to its innermost visual source; do not classify the same pixels twice.
+            const nestedVisuals = [...img.querySelectorAll("img,svg,[role='img']")];
+            if (!isBg && nestedVisuals.length === 1) {
+              const copy = img.cloneNode(true);
+              for (const child of copy.querySelectorAll("img,svg,[role='img']")) child.remove();
+              if (!(copy.textContent || '').trim()) continue;
+            }
             let bgUrl = "";
             if (isBg) {
               const bgMatch = bgStyle.match(/url\\(["']?(.*?)["']?\\)/);
@@ -1269,7 +1278,7 @@ def check_images_of_text(
             const ariaHidden = img.getAttribute("aria-hidden") === "true";
             const width = img.naturalWidth || img.width || img.offsetWidth || 0;
             const height = img.naturalHeight || img.height || img.offsetHeight || 0;
-            let isHidden = ariaHidden ||
+            let isHidden = isVisuallyHidden(img) || ariaHidden ||
                            role === "presentation" ||
                            role === "none" ||
                            img.hasAttribute("hidden") ||
@@ -2130,7 +2139,7 @@ def check_color_alone(
     """Check inline links in text blocks for non-color distinction (WCAG 1.4.1)."""
     links: list[dict[str, Any]] = evaluate_with_names(
         page,
-        """() => {
+        "() => {\n" + VISUAL_HELPERS_JS + """
           const results = [];
           const textLinks = [
             ...document.querySelectorAll("p a, li a, blockquote a, dd a, dt a")
@@ -2151,7 +2160,7 @@ def check_color_alone(
             const isNav = !!link.closest(navSel);
             const isFooter = !!link.closest(footerSel);
             const isCard = !!link.closest(cardSel);
-            if (isNav || isFooter || isCard || a11yHidden(link)) {
+            if (isNav || isFooter || isCard || a11yHidden(link) || isVisuallyHidden(link)) {
               continue;
             }
 

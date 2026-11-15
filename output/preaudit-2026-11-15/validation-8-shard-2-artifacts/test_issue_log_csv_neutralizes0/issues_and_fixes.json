@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 1,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 0
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-stable-id",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T15:22:44.138808+00:00",
+      "scope": "page",
+      "rule_id": "button-name",
+      "criterion": "4.1.2",
+      "detection_status": "FAIL",
+      "count": 2,
+      "title": "=1+1",
+      "description": "=1+1",
+      "selector": "=1+1",
+      "affected_urls": [
+        "https://example.test/a"
+      ],
+      "recommendation": "=1+1",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "PASS",
+        "verification_status": "VERIFIED",
+        "verified_by_rescan": null,
+        "details": "=1+1"
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

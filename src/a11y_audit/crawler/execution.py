@@ -61,6 +61,11 @@ def execution_coverage(observation: dict[str, Any]) -> str:
     if not observation.get("navigation_attempted") and not completed:
         return "NOT_ATTEMPTED"
     quality = str(observation.get("render_quality") or "UNKNOWN").upper()
+    http_status = observation.get("http_status")
+    if (type(http_status) is int and http_status >= 400) or observation.get(
+        "page_state"
+    ) == "FAILED":
+        return "FAILED"
     if not observation.get("loaded") or quality in UNUSABLE:
         return "FAILED"
     required = set(observation.get("required_stages") or [])
@@ -68,6 +73,7 @@ def execution_coverage(observation: dict[str, Any]) -> str:
         status == "completed"
         and observation.get("audit_mode") in {"deterministic", "full"}
         and quality not in PARTIAL_RENDER | {"UNKNOWN"}
+        and observation.get("page_state") != "PARTIAL"
         and required
         and required <= completed
         and not observation.get("failed_stages")

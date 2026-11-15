@@ -1,0 +1,2 @@
+id,criterion,priority,URL(sanitized),selector,fix,verification,in_scope,journey,rule_id,finding_status,remediation_status,verification_status,triage_verdict
+A11Y-749deb74f0,4.1.2,P3,https://audit-fixture.example/home,#unnamed,Manual fix required,NOT_VERIFIED,false,unscoped,button-name,OPEN,SUGGESTED,NOT_VERIFIED,

@@ -1,0 +1,211 @@
+{
+  "target": "https://www.neo.group/nwp_regulatory_notice",
+  "allowed_document_hosts": [
+    "neowealthpartners.com",
+    "www.neowealthpartners.com"
+  ],
+  "navigation": {
+    "body_length": 3498,
+    "main_text_length": 2580,
+    "main_present": true,
+    "text_start": "Neo Wealth Partners - Regulatory Notice\n\n\n\nRegulatory Notice\n\nNeo Wealth Partners Private Limited\nAMFI-registered Mutual Fund Distributor\nCIN: U01110MH2016PTC286990\nSEBI Registration No.: INA000017958\nBASL Member: 1994\nAMFI Registration Num",
+    "title": "NWP Regulatory Notice | Neo Group",
+    "shell_present": false,
+    "loading": false,
+    "initial_title": "NWP Regulatory Notice | Neo Group",
+    "initial_main_text_length": 2580,
+    "shell_changed": false,
+    "http_status": 200,
+    "redirect_chain": [
+      {
+        "url": "https://www.neo.group/nwp_regulatory_notice",
+        "status": 200
+      }
+    ],
+    "page_state": "OK",
+    "state_reason": "HTTP and rendered content readiness checks completed"
+  },
+  "documents": [
+    {
+      "summary": {
+        "file_name": "Investor_Charter.pdf",
+        "url": "https://neowealthpartners.com/Investor_Charter.pdf",
+        "host_page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "host_page_urls": [
+          "https://www.neo.group/nwp_regulatory_notice"
+        ],
+        "title": "",
+        "display_title": "Investor_Charter.pdf",
+        "page_count": 0,
+        "file_size_bytes": 0,
+        "status": "NOT_TESTED",
+        "error": "could not fetch: HTTP 404; browser-context retry failed: TypeError",
+        "issues": [
+          "could not fetch: HTTP 404; browser-context retry failed: TypeError"
+        ],
+        "fetch_status": "FAILED",
+        "parse_status": "NOT_TESTED",
+        "accessibility_status": "NOT_TESTED",
+        "resource_key": "6fdb07f4057b4357d96c743f168632fe850427766ccce28efcf7170935891ffd",
+        "resolved_url": "https://neowealthpartners.com/Investor_Charter.pdf",
+        "failure_url": "https://neowealthpartners.com/Investor_Charter.pdf",
+        "retrieval_status": "FAILED",
+        "transport_attempts": [
+          {
+            "transport": "http",
+            "status": "FAILED",
+            "reason": "HTTP 404"
+          },
+          {
+            "transport": "browser_context",
+            "status": "FAILED",
+            "reason": "browser-context retry failed: TypeError"
+          }
+        ],
+        "stages": {
+          "download": "FAILED",
+          "parse": "NOT_TESTED",
+          "accessibility_checks": "NOT_TESTED"
+        }
+      },
+      "findings": [],
+      "link_text": "Investor Charter"
+    },
+    {
+      "summary": {
+        "file_name": "Investor_Complaints_Reports.pdf",
+        "url": "https://neowealthpartners.com/Investor_Complaints_Reports.pdf",
+        "host_page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "host_page_urls": [
+          "https://www.neo.group/nwp_regulatory_notice"
+        ],
+        "title": "",
+        "display_title": "Investor_Complaints_Reports.pdf",
+        "page_count": 0,
+        "file_size_bytes": 0,
+        "status": "NOT_TESTED",
+        "error": "could not fetch: HTTP 404; browser-context retry failed: TypeError",
+        "issues": [
+          "could not fetch: HTTP 404; browser-context retry failed: TypeError"
+        ],
+        "fetch_status": "FAILED",
+        "parse_status": "NOT_TESTED",
+        "accessibility_status": "NOT_TESTED",
+        "resource_key": "a89531f8b99fc46c1a1077f46ff91e6be71c0e5b48b86c5ac022093d03717611",
+        "resolved_url": "https://neowealthpartners.com/Investor_Complaints_Reports.pdf",
+        "failure_url": "https://neowealthpartners.com/Investor_Complaints_Reports.pdf",
+        "retrieval_status": "FAILED",
+        "transport_attempts": [
+          {
+            "transport": "http",
+            "status": "FAILED",
+            "reason": "HTTP 404"
+          },
+          {
+            "transport": "browser_context",
+            "status": "FAILED",
+            "reason": "browser-context retry failed: TypeError"
+          }
+        ],
+        "stages": {
+          "download": "FAILED",
+          "parse": "NOT_TESTED",
+          "accessibility_checks": "NOT_TESTED"
+        }
+      },
+      "findings": [],
+      "link_text": "Investor Complaints Report"
+    },
+    {
+      "summary": {
+        "file_name": "Escalation_Matrix.pdf",
+        "url": "https://neowealthpartners.com/Escalation_Matrix.pdf",
+        "host_page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "host_page_urls": [
+          "https://www.neo.group/nwp_regulatory_notice"
+        ],
+        "title": "",
+        "display_title": "Escalation_Matrix.pdf",
+        "page_count": 0,
+        "file_size_bytes": 0,
+        "status": "NOT_TESTED",
+        "error": "could not fetch: HTTP 404; browser-context retry failed: TypeError",
+        "issues": [
+          "could not fetch: HTTP 404; browser-context retry failed: TypeError"
+        ],
+        "fetch_status": "FAILED",
+        "parse_status": "NOT_TESTED",
+        "accessibility_status": "NOT_TESTED",
+        "resource_key": "9968f2969d532f7bb7b9ffe8fa33700a1c461a4a6d73ad262840c01cf98a89a0",
+        "resolved_url": "https://neowealthpartners.com/Escalation_Matrix.pdf",
+        "failure_url": "https://neowealthpartners.com/Escalation_Matrix.pdf",
+        "retrieval_status": "FAILED",
+        "transport_attempts": [
+          {
+            "transport": "http",
+            "status": "FAILED",
+            "reason": "HTTP 404"
+          },
+          {
+            "transport": "browser_context",
+            "status": "FAILED",
+            "reason": "browser-context retry failed: TypeError"
+          }
+        ],
+        "stages": {
+          "download": "FAILED",
+          "parse": "NOT_TESTED",
+          "accessibility_checks": "NOT_TESTED"
+        }
+      },
+      "findings": [],
+      "link_text": "Escalation Matrix"
+    },
+    {
+      "summary": {
+        "file_name": "Investment_Advisor_Disclaimer.pdf",
+        "url": "https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf",
+        "host_page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "host_page_urls": [
+          "https://www.neo.group/nwp_regulatory_notice"
+        ],
+        "title": "",
+        "display_title": "Investment_Advisor_Disclaimer.pdf",
+        "page_count": 0,
+        "file_size_bytes": 0,
+        "status": "NOT_TESTED",
+        "error": "could not fetch: HTTP 404; browser-context retry failed: TypeError",
+        "issues": [
+          "could not fetch: HTTP 404; browser-context retry failed: TypeError"
+        ],
+        "fetch_status": "FAILED",
+        "parse_status": "NOT_TESTED",
+        "accessibility_status": "NOT_TESTED",
+        "resource_key": "b06d1e6e9d219ce72cc81c22baeccec31d17c5b572292abdc4b401ff855b7985",
+        "resolved_url": "https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf",
+        "failure_url": "https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf",
+        "retrieval_status": "FAILED",
+        "transport_attempts": [
+          {
+            "transport": "http",
+            "status": "FAILED",
+            "reason": "HTTP 404"
+          },
+          {
+            "transport": "browser_context",
+            "status": "FAILED",
+            "reason": "browser-context retry failed: TypeError"
+          }
+        ],
+        "stages": {
+          "download": "FAILED",
+          "parse": "NOT_TESTED",
+          "accessibility_checks": "NOT_TESTED"
+        }
+      },
+      "findings": [],
+      "link_text": "Investment Advisor Disclaimer"
+    }
+  ],
+  "runtime_seconds": 9.725
+}

@@ -48,6 +48,7 @@ def build_matrix(
     page_set: Any | None = None,
 ) -> list[dict[str, Any]]:
     """Compute one honest status for every criterion in the inventory."""
+    from ..crawler.execution import load_page_execution
     from ..pageset import PageSet
 
     criteria = load_criteria(criteria_path)
@@ -91,6 +92,15 @@ def build_matrix(
             1 for row in inspected_rows if row["render_quality"] == "EMBEDDED_DOCUMENT_OPAQUE"
         )
         n_comparable = len(ok_page_ids)
+
+    executions = load_page_execution(conn, scan_id)
+    failed_page_ids = {
+        page_id
+        for page_id, record in executions.items()
+        if record.get("page_state") == "FAILED" or record.get("coverage") == "FAILED"
+    }
+    ok_page_ids -= failed_page_ids
+    n_comparable = len(ok_page_ids)
 
     executed: dict[str, list[sqlite3.Row]] = {}
     query = f"""
@@ -208,6 +218,9 @@ def build_matrix(
                 for check_id in configured
             )
         ]
+        # An error document is not an evaluated website page. Retain the resource
+        # in execution accounting, but none of its checks may establish PASS/N/A.
+        rows = [row for row in rows if row["page_id"] not in failed_page_ids]
         results = {row["result"] for row in rows}
         check_ids = sorted({row["rule_id"] for row in rows})
         evidence_ids = [
@@ -252,14 +265,12 @@ def build_matrix(
         ok_pages_executed = {
             row["page_id"]
             for row in rows
-            if row["page_id"] in ok_page_ids
-            and row["result"] not in ("NOT_TESTED", "NOT_APPLICABLE")
+            if row["page_id"] in ok_page_ids and row["result"] != "NOT_TESTED"
         }
         if has_scan_level_check and any(
-            row["page_id"] is None and row["result"] not in ("NOT_TESTED", "NOT_APPLICABLE")
-            for row in rows
+            row["page_id"] is None and row["result"] != "NOT_TESTED" for row in rows
         ):
-            n_ok = n_comparable if n_comparable >= 1 else 1
+            n_ok = n_comparable
         else:
             n_ok = len(ok_pages_executed)
 
@@ -647,12 +658,24 @@ def build_matrix(
                 ),
                 "execution_status": execution_status,
                 "audit_outcome": audit_outcome,
-                "outcome": {"NEEDS_REVIEW": "REVIEW", "NOT_APPLICABLE": "N/A"}.get(
-                    audit_outcome, audit_outcome
+                "outcome": audit_outcome,
+                "pages_checked": n_ok,
+                "pages_flagged": len(
+                    {
+                        row["page_id"]
+                        for row in rows
+                        if row["page_id"] in ok_page_ids
+                        and row["result"] in {"FAIL", "NEEDS_REVIEW", "INCONCLUSIVE"}
+                    }
                 ),
                 "pages_executed": pages_executed,
                 "pages_executed_display": pages_executed_display,
                 "manual_review_needed": manual_review_needed,
+                "manual_review": "NO"
+                if audit_outcome == "NOT_APPLICABLE"
+                else "RECOMMENDED"
+                if audit_outcome == "PASS"
+                else "REQUIRED",
                 "default_automation": default_auto,
                 "status": status,
                 "check_ids": check_ids,

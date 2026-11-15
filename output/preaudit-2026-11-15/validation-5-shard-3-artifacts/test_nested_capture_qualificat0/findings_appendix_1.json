@@ -1,0 +1,123 @@
+[
+  {
+    "id": "OCC-c8917d08994639246ab2",
+    "finding_id": 1,
+    "check_result_id": 1,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://example.test/a",
+    "selector": "#target",
+    "html": "<h2 id=\"target\">Target</h2>",
+    "detail": {
+      "title": "Insufficient contrast",
+      "fg_color": "#aaa",
+      "bg_color": "#fff",
+      "contrast_ratio": 2.32,
+      "screenshot_capture": {
+        "status": "unavailable",
+        "usable": false,
+        "reason": "Target is obstructed by an overlay",
+        "method": "sampled_hit_test",
+        "blocked_samples": 9,
+        "samples": 9,
+        "limitation": "Sampled hit-testing does not prove every pixel is unobstructed."
+      }
+    },
+    "evidence_ids": [
+      1
+    ],
+    "created_at": "2026-11-15 14:41:07",
+    "page_url_key": "37f58c3315be7800d9d1452bf60ed10134e4cee73b8fde8ae2ba692ab4bc01e0",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "NOT_STARTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:41:06.331679+00:00",
+    "public_id": "A11Y-279b379ba3",
+    "rule_id": "color-contrast",
+    "criterion": "1.4.3",
+    "recommendation": null,
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 1,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"bg_color\": \"#fff\", \"contrast_ratio\": 2.32, \"fg_color\": \"#aaa\", \"screenshot_capture\": {\"blocked_samples\": 9, \"limitation\": \"Sampled hit-testing does not prove every pixel is unobstructed.\", \"method\": \"sampled_hit_test\", \"reason\": \"Target is obstructed by an overlay\", \"samples\": 9, \"status\": \"unavailable\", \"usable\": false}, \"title\": \"Insufficient contrast\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 14:41:07"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-c8917d08994639246ab2",
+        "finding_id": 1,
+        "check_result_id": 1,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://example.test/a",
+        "selector": "#target",
+        "html": "<h2 id=\"target\">Target</h2>",
+        "detail": {
+          "title": "Insufficient contrast",
+          "fg_color": "#aaa",
+          "bg_color": "#fff",
+          "contrast_ratio": 2.32,
+          "screenshot_capture": {
+            "status": "unavailable",
+            "usable": false,
+            "reason": "Target is obstructed by an overlay",
+            "method": "sampled_hit_test",
+            "blocked_samples": 9,
+            "samples": 9,
+            "limitation": "Sampled hit-testing does not prove every pixel is unobstructed."
+          }
+        },
+        "evidence_ids": [
+          1
+        ],
+        "created_at": "2026-11-15 14:41:07",
+        "page_url_key": "37f58c3315be7800d9d1452bf60ed10134e4cee73b8fde8ae2ba692ab4bc01e0",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "NOT_STARTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:41:06.331679+00:00",
+        "public_id": "A11Y-279b379ba3",
+        "rule_id": "color-contrast",
+        "criterion": "1.4.3",
+        "recommendation": null,
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 1,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"bg_color\": \"#fff\", \"contrast_ratio\": 2.32, \"fg_color\": \"#aaa\", \"screenshot_capture\": {\"blocked_samples\": 9, \"limitation\": \"Sampled hit-testing does not prove every pixel is unobstructed.\", \"method\": \"sampled_hit_test\", \"reason\": \"Target is obstructed by an overlay\", \"samples\": 9, \"status\": \"unavailable\", \"usable\": false}, \"title\": \"Insufficient contrast\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 14:41:07"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "#target"
+    ],
+    "root_cause_id": "A11Y-3d094306ee",
+    "occurrence_id": "OCC-c8917d08994639246ab2",
+    "wcag_criterion": "1.4.3",
+    "severity": "LOW",
+    "priority": "P4",
+    "title": "Insufficient contrast",
+    "occurrence_public_id": "A11Y-279b379ba3",
+    "evidence_id": null
+  }
+]

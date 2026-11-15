@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "url_key": "100680ad546ce6a577f42f52df33b4cfdca756859e664b8d7de329b150d09ce9",
+      "url": "https://example.com/",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Checks completed",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": "UNKNOWN"
+    },
+    {
+      "url_key": "e3eaa68b9168a9c66ace116f1b29dc46a495450c57dc16290b0cd78a4aae29b9",
+      "url": "https://example.com/extra",
+      "state": "SKIPPED",
+      "category": "SKIPPED",
+      "reason": "Page limit",
+      "final_url": "",
+      "http_status": null,
+      "loaded": false,
+      "referrers": [],
+      "audit_completeness": "NOT_ATTEMPTED",
+      "audit_mode": null
+    }
+  ],
+  "counts": {
+    "INSPECTED": 1,
+    "SKIPPED": 1
+  },
+  "total": 2,
+  "inspected": 1,
+  "not_inspected": 1
+}

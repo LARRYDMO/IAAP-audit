@@ -1,0 +1,393 @@
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m ruff check .
+All checks passed!
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m pytest -q
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- G:\Larry\IAAP-audit\.venv\Scripts\python.exe
+cachedir: outputpreaudit-2026-11-15\validation-4-shard-0-pytest-cache
+rootdir: G:\Larry\IAAP-audit
+configfile: pyproject.toml
+collecting ... collected 41 items
+
+tests/test_journey_scope.py::test_scope_profile_load_yaml ERROR          [  2%]
+tests/test_journey_scope.py::test_scope_profile_load_json ERROR          [  4%]
+tests/test_journey_scope.py::test_derive_draft_scope PASSED              [  7%]
+tests/test_journey_scope.py::test_shared_components_belong_to_all_journeys PASSED [  9%]
+tests/test_journey_scope.py::test_css_scope_patterns_do_not_become_regex_character_classes[#unnamed] PASSED [ 12%]
+tests/test_journey_scope.py::test_css_scope_patterns_do_not_become_regex_character_classes[.custom-widget] PASSED [ 14%]
+tests/test_journey_scope.py::test_css_scope_patterns_do_not_become_regex_character_classes[button] PASSED [ 17%]
+tests/test_journey_scope.py::test_css_scope_patterns_do_not_become_regex_character_classes[.policy-content-other] PASSED [ 19%]
+tests/test_journey_scope.py::test_css_scope_patterns_do_not_become_regex_character_classes[.navy-card] PASSED [ 21%]
+tests/test_journey_scope.py::test_css_scope_attribute_selectors_match_their_literal_target PASSED [ 24%]
+tests/test_journey_scope.py::test_finding_and_execution_inherit_the_measured_page_title_journey ERROR [ 26%]
+tests/test_journey_scope.py::test_priority_adjustments PASSED            [ 29%]
+tests/test_journey_scope.py::test_manual_review_queue_ordering PASSED    [ 31%]
+tests/test_journey_scope.py::test_export_jira_csv_includes_scope ERROR   [ 34%]
+tests/test_journey_scope.py::test_arvesta_scan_acceptance ERROR          [ 36%]
+tests/test_language_detection.py::test_validate_bcp47_tags PASSED        [ 39%]
+tests/test_language_detection.py::test_lang_tiny_text_produces_no_finding ERROR [ 41%]
+tests/test_language_detection.py::test_lang_real_mismatch_produces_fail_with_evidence ERROR [ 43%]
+tests/test_language_detection.py::test_invalid_lang_attribute_produces_fail ERROR [ 46%]
+tests/test_language_detection.py::test_embedded_document_skips_language_detection ERROR [ 48%]
+tests/test_language_detection.py::test_language_of_parts_creates_review_not_fail ERROR [ 51%]
+tests/test_pdf_shrink.py::test_build_checklist_groups_by_criterion_and_uses_page_count PASSED [ 53%]
+tests/test_pdf_shrink.py::test_inconclusive_items_grouped_by_criterion_and_rule PASSED [ 56%]
+tests/test_pdf_shrink.py::test_scan_53_pdf_has_fewer_than_150_pages ERROR [ 58%]
+tests/test_remediation_acceptance.py::test_metric_consistency ERROR      [ 60%]
+tests/test_remediation_acceptance.py::test_unknown_outcome_never_becomes_pass PASSED [ 63%]
+tests/test_remediation_acceptance.py::test_status_validity PASSED        [ 65%]
+tests/test_remediation_acceptance.py::test_deduplication_repeated_shared_component ERROR [ 68%]
+tests/test_remediation_acceptance.py::test_finding_separation_different_defects_same_criterion ERROR [ 70%]
+tests/test_remediation_acceptance.py::test_severity_missing_impact_not_silently_upgraded PASSED [ 73%]
+tests/test_remediation_acceptance.py::test_contrast_evidence_fields ERROR [ 75%]
+tests/test_remediation_acceptance.py::test_keyboard_evidence_focusable_list_alone_cannot_assert_trap PASSED [ 78%]
+tests/test_remediation_acceptance.py::test_crawler_safety_enforces_boundaries PASSED [ 80%]
+tests/test_remediation_acceptance.py::test_report_rendering_integrity ERROR [ 82%]
+tests/test_remediation_acceptance.py::test_historical_scan_immutability ERROR [ 85%]
+tests/test_remediation_acceptance.py::test_regression_metric_reconciliation_with_errors_and_skipped ERROR [ 87%]
+tests/test_remediation_acceptance.py::test_regression_contrast_threshold_consistency ERROR [ 90%]
+tests/test_remediation_acceptance.py::test_regression_duplicate_review_grouping_and_not_provided_confidence ERROR [ 92%]
+tests/test_remediation_acceptance.py::test_regression_coverage_matrix_separates_capability_execution_outcome ERROR [ 95%]
+tests/test_remediation_acceptance.py::test_regression_pdf_sample_scope_and_two_page_disclosure ERROR [ 97%]
+tests/test_remediation_acceptance.py::test_regression_scan7_canonical_metrics_and_report_reconciliation SKIPPED [100%]
+
+=================================== ERRORS ====================================
+_______________ ERROR at setup of test_scope_profile_load_yaml ________________
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+_______________ ERROR at setup of test_scope_profile_load_json ________________
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+_ ERROR at setup of test_finding_and_execution_inherit_the_measured_page_title_journey _
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+____________ ERROR at setup of test_export_jira_csv_includes_scope ____________
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+_______________ ERROR at setup of test_arvesta_scan_acceptance ________________
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+__________ ERROR at setup of test_lang_tiny_text_produces_no_finding __________
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+____ ERROR at setup of test_lang_real_mismatch_produces_fail_with_evidence ____
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+_________ ERROR at setup of test_invalid_lang_attribute_produces_fail _________
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+______ ERROR at setup of test_embedded_document_skips_language_detection ______
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+______ ERROR at setup of test_language_of_parts_creates_review_not_fail _______
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+_________ ERROR at setup of test_scan_53_pdf_has_fewer_than_150_pages _________
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+__________________ ERROR at setup of test_metric_consistency __________________
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+_______ ERROR at setup of test_deduplication_repeated_shared_component ________
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+_ ERROR at setup of test_finding_separation_different_defects_same_criterion __
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+_______________ ERROR at setup of test_contrast_evidence_fields _______________
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+______________ ERROR at setup of test_report_rendering_integrity ______________
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+_____________ ERROR at setup of test_historical_scan_immutability _____________
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+_ ERROR at setup of test_regression_metric_reconciliation_with_errors_and_skipped _
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+______ ERROR at setup of test_regression_contrast_threshold_consistency _______
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+_ ERROR at setup of test_regression_duplicate_review_grouping_and_not_provided_confidence _
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+_ ERROR at setup of test_regression_coverage_matrix_separates_capability_execution_outcome _
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+_ ERROR at setup of test_regression_pdf_sample_scope_and_two_page_disclosure __
+
+self = WindowsPath('G:/Larry/IAAP-audit/outputpreaudit-2026-11-15/validation-4-shard-0-artifacts')
+mode = 448, parents = False, exist_ok = False
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 3] The system cannot find the path specified: 'G:\\Larry\\IAAP-audit\\outputpreaudit-2026-11-15\\validation-4-shard-0-artifacts'
+
+C:\Users\Leroy Dmonte\AppData\Local\Programs\Python\Python312\Lib\pathlib.py:1311: FileNotFoundError
+- generated xml file: G:\Larry\IAAP-audit\outputpreaudit-2026-11-15\validation-4-shard-0-junit.xml -
+============================ slowest 15 durations =============================
+0.37s teardown tests/test_language_detection.py::test_language_of_parts_creates_review_not_fail
+0.01s setup    tests/test_language_detection.py::test_lang_tiny_text_produces_no_finding
+0.01s call     tests/test_pdf_shrink.py::test_inconclusive_items_grouped_by_criterion_and_rule
+0.01s call     tests/test_journey_scope.py::test_css_scope_patterns_do_not_become_regex_character_classes[#unnamed]
+
+(11 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ===========================
+ERROR tests/test_journey_scope.py::test_scope_profile_load_yaml - FileNotFoun...
+ERROR tests/test_journey_scope.py::test_scope_profile_load_json - FileNotFoun...
+ERROR tests/test_journey_scope.py::test_finding_and_execution_inherit_the_measured_page_title_journey
+ERROR tests/test_journey_scope.py::test_export_jira_csv_includes_scope - File...
+ERROR tests/test_journey_scope.py::test_arvesta_scan_acceptance - FileNotFoun...
+ERROR tests/test_language_detection.py::test_lang_tiny_text_produces_no_finding
+ERROR tests/test_language_detection.py::test_lang_real_mismatch_produces_fail_with_evidence
+ERROR tests/test_language_detection.py::test_invalid_lang_attribute_produces_fail
+ERROR tests/test_language_detection.py::test_embedded_document_skips_language_detection
+ERROR tests/test_language_detection.py::test_language_of_parts_creates_review_not_fail
+ERROR tests/test_pdf_shrink.py::test_scan_53_pdf_has_fewer_than_150_pages - F...
+ERROR tests/test_remediation_acceptance.py::test_metric_consistency - FileNot...
+ERROR tests/test_remediation_acceptance.py::test_deduplication_repeated_shared_component
+ERROR tests/test_remediation_acceptance.py::test_finding_separation_different_defects_same_criterion
+ERROR tests/test_remediation_acceptance.py::test_contrast_evidence_fields - F...
+ERROR tests/test_remediation_acceptance.py::test_report_rendering_integrity
+ERROR tests/test_remediation_acceptance.py::test_historical_scan_immutability
+ERROR tests/test_remediation_acceptance.py::test_regression_metric_reconciliation_with_errors_and_skipped
+ERROR tests/test_remediation_acceptance.py::test_regression_contrast_threshold_consistency
+ERROR tests/test_remediation_acceptance.py::test_regression_duplicate_review_grouping_and_not_provided_confidence
+ERROR tests/test_remediation_acceptance.py::test_regression_coverage_matrix_separates_capability_execution_outcome
+ERROR tests/test_remediation_acceptance.py::test_regression_pdf_sample_scope_and_two_page_disclosure
+================== 18 passed, 1 skipped, 22 errors in 2.01s ===================

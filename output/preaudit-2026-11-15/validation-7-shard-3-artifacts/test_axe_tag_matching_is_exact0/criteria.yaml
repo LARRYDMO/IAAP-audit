@@ -1,0 +1,26 @@
+
+
+meta:
+
+  human_verified: false
+
+criteria:
+
+  - id: "1.4.1"
+
+    title: "Use of Color"
+
+    level: "A"
+
+    principle: "Perceivable"
+
+    source_url: "https://www.w3.org/TR/WCAG22/#use-of-color"
+
+    vision_required: false
+
+    automation: "PARTIAL"
+
+    checks: ["axe-tag:wcag14"]
+
+    steps: []
+

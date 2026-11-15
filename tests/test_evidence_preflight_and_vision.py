@@ -51,7 +51,8 @@ def test_evidence_preflight_requires_all_fields_and_skips_call(caplog):
     assert caller.ask.call_count == 0
     # Must return needs_human at 0.0 (never 0.50)
     assert result.verdict == "needs_human"
-    assert result.confidence == 0.0
+    assert result.confidence is None
+    assert result.ai_status == "BLOCKED"
     assert "evidence_incomplete" in result.reason
 
 
@@ -123,7 +124,8 @@ def test_image_triage_never_calls_ai_without_pixel_evidence():
 
     assert caller.ask.call_count == 0
     assert result.verdict == "needs_human"
-    assert result.confidence == 0.0
+    assert result.confidence is None
+    assert result.ai_status == "BLOCKED"
     assert "Visual assessment unavailable" in result.reason
     assert "Manually inspect" in result.reason
 

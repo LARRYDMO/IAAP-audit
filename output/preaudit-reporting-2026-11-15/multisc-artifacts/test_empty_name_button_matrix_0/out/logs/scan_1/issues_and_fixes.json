@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 3,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 1,
+      "NOT_TESTED": 0
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 4
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-6cb6c45fc3",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T14:15:10.177495+00:00",
+      "scope": "page",
+      "rule_id": "button-name",
+      "criterion": "4.1.2",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Buttons must have discernible text",
+      "description": "Button '.prev' has no discernible accessible name or label.",
+      "selector": ".prev",
+      "affected_urls": [
+        "http://127.0.0.1:55801/carousel_arrows.html"
+      ],
+      "recommendation": "Add aria-label=\"Previous\" to 'button.carousel-arrow.prev' (live selector uniqueness not measured) as a suggestion (90% confidence, Matched left arrow / previous icon signature; confirm intent). Add aria-hidden=\"true\" focusable=\"false\" to inner SVG icons to avoid redundant screen reader output.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "PASS",
+        "verification_status": "VERIFIED",
+        "verified_by_rescan": true,
+        "details": "Browser preview only; website source was not changed. Before: FAIL, After: PASS. Added aria-label='Previous' and aria-hidden on SVG. Re-scan verified button accessible name.",
+        "selector": ".prev"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-71abf0d277",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T14:15:10.179496+00:00",
+      "scope": "page",
+      "rule_id": "button-name",
+      "criterion": "4.1.2",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Buttons must have discernible text",
+      "description": "Button '.next' has no discernible accessible name or label.",
+      "selector": ".next",
+      "affected_urls": [
+        "http://127.0.0.1:55801/carousel_arrows.html"
+      ],
+      "recommendation": "Add aria-label=\"Next\" to 'button.carousel-arrow.next' (live selector uniqueness not measured) as a suggestion (90% confidence, Matched right arrow / next icon signature; confirm intent). Add aria-hidden=\"true\" focusable=\"false\" to inner SVG icons to avoid redundant screen reader output.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "PASS",
+        "verification_status": "VERIFIED",
+        "verified_by_rescan": true,
+        "details": "Browser preview only; website source was not changed. Before: FAIL, After: PASS. Added aria-label='Next' and aria-hidden on SVG. Re-scan verified button accessible name.",
+        "selector": ".next"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-967a0480a1",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T14:15:15.506027+00:00",
+      "scope": "page",
+      "rule_id": "button-name",
+      "criterion": "4.1.2",
+      "detection_status": "FAIL",
+      "count": 2,
+      "title": "Button has empty accessible name",
+      "description": "Button '[data-a11y-name-index=\"1\"]' has no discernible accessible name or label.",
+      "selector": "[data-a11y-name-index=\"1\"]",
+      "affected_urls": [
+        "http://127.0.0.1:55801/carousel_arrows.html"
+      ],
+      "recommendation": "Add aria-label=\"Previous\" to 'button.carousel-arrow.prev' (live selector uniqueness not measured) as a suggestion (90% confidence, Matched left arrow / previous icon signature; confirm intent). Add aria-hidden=\"true\" focusable=\"false\" to inner SVG icons to avoid redundant screen reader output.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "PASS",
+        "verification_status": "VERIFIED",
+        "verified_by_rescan": true,
+        "details": "Browser preview only; website source was not changed. Before: FAIL, After: PASS. Added aria-label='Previous' and aria-hidden on SVG. Re-scan verified button accessible name.",
+        "selector": "[data-a11y-name-index=\"1\"]"
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

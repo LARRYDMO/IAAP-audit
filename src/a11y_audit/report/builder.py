@@ -35,6 +35,15 @@ from ..decision.quality_gate import (
 )
 from ..pageset import PageSet
 from ..url_utils import sanitize_html_snippet, sanitize_text, sanitize_url
+from .integrity import (
+    ai_distribution,
+    canonical_metrics,
+    finalize_findings,
+    lint_presentation,
+    reconcile_register,
+    user_groups,
+    validate_metrics,
+)
 from .occurrences import (
     recorded_page_count,
     recorded_page_urls,
@@ -43,7 +52,7 @@ from .occurrences import (
 )
 from .privacy import public_report_data, safe_csv_cell
 
-_BANNED_WORDS = re.compile(r"\b(?:compliant|certified)\b", re.IGNORECASE)
+_BANNED_WORDS = re.compile(r"\bcompliant\b|(?<!CPACC/WAS )\bcertified\b", re.IGNORECASE)
 LOGGER = logging.getLogger(__name__)
 _PRINCIPLES = {
     "1": "Perceivable",
@@ -243,6 +252,88 @@ def _normalize_finding_detail(item: dict[str, Any]) -> dict[str, Any]:
     return detail_dict
 
 
+_TOOL_TARGET_SELECTOR = re.compile(r"(?:[\w|*:-]+)?\[\s*data-a11y-[^\]]+\]", re.I)
+_UNMEASURED_TARGET = (
+    "the target shown in the recorded HTML and screenshot (original-source selector unmeasured)"
+)
+
+
+def _measured_source_selector(item: dict[str, Any], detail: dict[str, Any]) -> str:
+    """Read the unique source locator measured for this observation, if recorded."""
+    source_selector = str(detail.get("remediation_selector") or "").strip()
+    packet = detail.get("evidence_packet") or {}
+    packet_url = packet.get("page_url") if isinstance(packet, dict) else None
+    same_page = not packet_url or sanitize_url(packet_url) == sanitize_url(item.get("url"))
+    measured = (
+        detail.get("selector_match_count") == 1
+        and not isinstance(detail.get("selector_match_count"), bool)
+        and detail.get("selector_supported") is not False
+        and same_page
+        and source_selector
+        and not _TOOL_TARGET_SELECTOR.search(source_selector)
+    )
+    return source_selector if measured else ""
+
+
+def _reproduction_target(item: dict[str, Any], detail: dict[str, Any], selector: str) -> str:
+    """Use only this observation's measured source locator for a transient target."""
+    return _measured_source_selector(item, detail) or (
+        _UNMEASURED_TARGET if _TOOL_TARGET_SELECTOR.search(selector) else selector
+    )
+
+
+def _repair_selector_navigation(
+    steps: str, item: dict[str, Any], detail: dict[str, Any], selector: str
+) -> str:
+    """Separate a recorded selector from the page URL in a navigation instruction."""
+    if not selector or selector.startswith(("https://", "http://")):
+        return steps
+    lines = steps.splitlines()
+    navigation = re.compile(
+        r"(?i)^(\s*)(?:(\d+)\.\s*)?(?:navigate to|open|visit|load)\s+[\"']?"
+        + re.escape(selector)
+        + r"[\"']?\.?\s*$"
+    )
+    for index, line in enumerate(lines):
+        match = navigation.fullmatch(line)
+        if not match:
+            continue
+        url = sanitize_url(item.get("url"))
+        action = (
+            f"Navigate to '{url}'."
+            if url.startswith(("https://", "http://"))
+            else "Locate the page using the recorded page evidence."
+        )
+        target = _measured_source_selector(item, detail) or _UNMEASURED_TARGET
+        indent, number = match.groups()
+        if number:
+            following = [
+                re.sub(r"^(\s*)(\d+)(\.\s+)", lambda m: f"{m[1]}{int(m[2]) + 1}{m[3]}", remaining)
+                for remaining in lines[index + 1 :]
+            ]
+            lines[index:] = [
+                f"{indent}{number}. {action}",
+                f"{indent}{int(number) + 1}. Inspect '{target}'.",
+                *following,
+            ]
+        else:
+            lines[index : index + 1] = [f"{indent}{action}", f"{indent}Inspect '{target}'."]
+        break
+    return "\n".join(lines)
+
+
+def _public_reproduction_targets(steps: str, selector: str, target: str) -> str:
+    """Replace tool locators in prose while retaining reference URLs and raw evidence."""
+    parts = re.split(r"(https?://[^\s<>]+)", steps)
+    for index in range(0, len(parts), 2):
+        prose = parts[index]
+        if selector and _TOOL_TARGET_SELECTOR.search(selector):
+            prose = prose.replace(selector, target)
+        # A sibling's transient locator must never inherit the representative's measurement.
+        parts[index] = _TOOL_TARGET_SELECTOR.sub(_UNMEASURED_TARGET, prose)
+    return "".join(parts)
+
+
 def _reproduction_steps(
     item: dict[str, Any],
     detail_dict: dict[str, Any],
@@ -251,10 +342,12 @@ def _reproduction_steps(
     criterion: str,
 ) -> str:
     """Return reproduction steps, generating sensible defaults when missing."""
+    public_target = _reproduction_target(item, detail_dict, selector)
     existing = item.get("reproduction_steps") or detail_dict.get("reproduction_steps")
     placeholder = bool(existing and re.search(r"Navigate to ['\"]?Cross-page", str(existing)))
     if existing and not placeholder:
-        return str(existing)
+        steps = _repair_selector_navigation(str(existing), item, detail_dict, selector)
+        return _public_reproduction_targets(steps, selector, public_target)
 
     if item.get("url") == "Cross-page" or item.get("scan_check_result_id"):
         urls = recorded_page_urls({**item, "finding_detail": detail_dict})
@@ -268,7 +361,8 @@ def _reproduction_steps(
         listed = "\n".join(f"   - {url}" for url in urls)
         comparison = (
             "Compare the recorded help mechanisms, their landmark placement and relative order"
-            if rule_id == "consistent-help" else f"Compare the recorded '{rule_id}' evidence"
+            if rule_id == "consistent-help"
+            else f"Compare the recorded '{rule_id}' evidence"
         )
         return (
             f"1. Open these recorded affected pages:\n{listed}\n"
@@ -280,7 +374,7 @@ def _reproduction_steps(
     clean_r = rule_id.lower()
     url_str = sanitize_url(item.get("url")) or "page"
     observed = str(item.get("observed_condition") or "")
-    target = selector or item.get("target") or detail_dict.get("selector")
+    target = public_target or item.get("target") or detail_dict.get("selector")
     if not target and ("Elements not reached:" in observed or "Obscured elements:" in observed):
         target = "flagged interactive elements"
     elif not target:
@@ -290,8 +384,8 @@ def _reproduction_steps(
         meas = detail_dict.get("contrast_ratio")
         measured = (
             f" (recorded {meas}:1)"
-            if isinstance(meas, (int, float)) and not isinstance(meas, bool)
-            and math.isfinite(meas) else " and record the actual ratio"
+            if isinstance(meas, (int, float)) and not isinstance(meas, bool) and math.isfinite(meas)
+            else " and record the actual ratio"
         )
         return (
             f"1. Navigate to '{url_str}'.\n"
@@ -307,11 +401,15 @@ def _reproduction_steps(
         )
     if "visible" in clean_r:
         review = str(item.get("result") or item.get("status") or "").upper() in {
-            "REVIEW", "NEEDS_REVIEW", "INCONCLUSIVE", "NOT_TESTED",
+            "REVIEW",
+            "NEEDS_REVIEW",
+            "INCONCLUSIVE",
+            "NOT_TESTED",
         }
         observation = (
             "Inspect and record the actual visible focus cue in context."
-            if review else "Observe absence of visible outline, border, or box-shadow indicator."
+            if review
+            else "Observe absence of visible outline, border, or box-shadow indicator."
         )
         return (
             f"1. Navigate to '{url_str}'.\n"
@@ -346,17 +444,28 @@ def _capture_qualifications(item: dict[str, Any]) -> list[dict[str, Any]]:
         unavailable = (
             value.get("qualified") is False
             or value.get("pixels_captured") is False
-            or capture_scope and (
+            or capture_scope
+            and (
                 value.get("usable") is False
-                or str(value.get("status") or "").lower() in {
-                    "unavailable", "failed", "blocked", "timed_out", "error",
+                or str(value.get("status") or "").lower()
+                in {
+                    "unavailable",
+                    "failed",
+                    "blocked",
+                    "timed_out",
+                    "error",
                 }
             )
         )
         if not unavailable and not explicit_reason:
             return
-        reason = str(explicit_reason or value.get("reason") or value.get("failure_reason")
-                     or value.get("capture_failure_reason") or "No capture reason was recorded.")
+        reason = str(
+            explicit_reason
+            or value.get("reason")
+            or value.get("failure_reason")
+            or value.get("capture_failure_reason")
+            or "No capture reason was recorded."
+        )
         entry = qualifications.setdefault(reason, {"reason": reason})
         for key in ("method", "blocked_samples", "samples", "limitation", "reason_code"):
             if value.get(key) is not None:
@@ -375,11 +484,22 @@ def _capture_qualifications(item: dict[str, Any]) -> list[dict[str, Any]]:
                 visit(entry, depth + 1, capture_scope)
         elif isinstance(value, dict):
             add(value, capture_scope, value.get("capture_failure_reason"))
-            for key in ("finding_detail", "detail", "raw_detail", "evidence_packet",
-                        "raw_evidence", "screenshot_capture", "capture_qualification",
-                        "observations", "occurrences"):
-                visit(value.get(key), depth + 1,
-                      key in {"screenshot_capture", "capture_qualification"})
+            for key in (
+                "finding_detail",
+                "detail",
+                "raw_detail",
+                "evidence_packet",
+                "raw_evidence",
+                "screenshot_capture",
+                "capture_qualification",
+                "observations",
+                "occurrences",
+            ):
+                visit(
+                    value.get(key),
+                    depth + 1,
+                    key in {"screenshot_capture", "capture_qualification"},
+                )
 
     visit(item)
     return list(qualifications.values())
@@ -424,7 +544,9 @@ def _verified_evidence_bytes(item: dict[str, Any], data: bytes | None) -> bool:
     expected_hash = item.get("sha256")
     if data and expected_hash and hashlib.sha256(data).hexdigest() != expected_hash:
         item.update(
-            data_uri=None, evidence_type="note", integrity_status="HASH_MISMATCH",
+            data_uri=None,
+            evidence_type="note",
+            integrity_status="HASH_MISMATCH",
             content="Screenshot unavailable (recorded hash mismatch)",
         )
         return False
@@ -435,7 +557,9 @@ def _verified_evidence_bytes(item: dict[str, Any], data: bytes | None) -> bool:
             screenshot.verify()
     except (OSError, ValueError, TypeError):
         item.update(
-            data_uri=None, evidence_type="note", integrity_status="INVALID_IMAGE",
+            data_uri=None,
+            evidence_type="note",
+            integrity_status="INVALID_IMAGE",
             content="Screenshot unavailable (invalid image bytes)",
         )
         return False
@@ -534,8 +658,11 @@ def _load_evidence(
             if not _verified_evidence_bytes(ev_dict, raw_bytes):
                 evidence_list.append(ev_dict)
                 continue
-            if (raw_bytes and etype not in {"screenshot_crop", "element_screenshot"}
-                    and is_blank_screenshot_bytes(raw_bytes)):
+            if (
+                raw_bytes
+                and etype not in {"screenshot_crop", "element_screenshot"}
+                and is_blank_screenshot_bytes(raw_bytes)
+            ):
                 ev_dict["data_uri"] = None
                 ev_dict["evidence_type"] = "note"
                 ev_dict["content"] = "Screenshot unavailable (blank render)"
@@ -562,9 +689,12 @@ def _load_evidence(
                         evidence_list.append(ev_dict)
                         continue
 
-                    if (is_screenshot and raw_bytes
-                            and etype not in {"screenshot_crop", "element_screenshot"}
-                            and is_blank_screenshot_bytes(raw_bytes)):
+                    if (
+                        is_screenshot
+                        and raw_bytes
+                        and etype not in {"screenshot_crop", "element_screenshot"}
+                        and is_blank_screenshot_bytes(raw_bytes)
+                    ):
                         ev_dict["data_uri"] = None
                         ev_dict["evidence_type"] = "note"
                         ev_dict["content"] = "Screenshot unavailable (blank render)"
@@ -591,13 +721,14 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
     rule_id = str(item.get("rule_id") or item.get("cr_rule_id") or "")
     item["rule_id"] = rule_id
     selector = str(item.get("selector") or "").strip()
-    raw_detail = item.get('detail') or {}
+    raw_detail = item.get("detail") or {}
     try:
         raw_detail = json.loads(raw_detail) if isinstance(raw_detail, str) else raw_detail
     except (ValueError, TypeError):
         raw_detail = {}
-    supported_target = (not isinstance(raw_detail, dict)
-                        or raw_detail.get('selector_supported') is not False)
+    supported_target = (
+        not isinstance(raw_detail, dict) or raw_detail.get("selector_supported") is not False
+    )
     if supported_target and selector.lower() in {"component", "element", ""}:
         extracted = _extract_selector_from_html(
             str(item.get("dom_snippet") or item.get("html") or item.get("before_code") or "")
@@ -623,8 +754,18 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
             observed = f"Measured contrast ratio {ratio}:1 (fg: {fg}, bg: {bg})."
         from ..decision.severity_rubric import describe_actual_defect
 
-        item['original_description'] = item.get('description')
-        item['description'] = describe_actual_defect(rule_id, selector, detail=detail_dict)
+        item["original_description"] = item.get("description")
+        item["description"] = describe_actual_defect(rule_id, selector, detail=detail_dict)
+    elif rule_id == "color-alone":
+        from ..decision.severity_rubric import describe_actual_defect
+
+        item["original_description"] = item.get("description")
+        item["description"] = describe_actual_defect(
+            rule_id,
+            selector,
+            str(item.get("dom_snippet") or item.get("html") or item.get("before_code") or ""),
+            detail_dict,
+        )
     if observed:
         item["observed_condition"] = observed
 
@@ -695,14 +836,18 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
         try:
             parsed_v = json.loads(verif_val)
             if isinstance(parsed_v, dict):
-                if parsed_v.get('verification_scope') == 'live_target_rescan':
-                    item['rescan_observation'] = parsed_v
-                elif (parsed_v.get('validation_scope') == 'browser_snapshot'
-                      or parsed_v.get('source_applied') is False):
-                    item['preview_verification'] = {
-                        **parsed_v, 'scope': 'temporary_browser_preview'}
+                if parsed_v.get("verification_scope") == "live_target_rescan":
+                    item["rescan_observation"] = parsed_v
+                elif (
+                    parsed_v.get("validation_scope") == "browser_snapshot"
+                    or parsed_v.get("source_applied") is False
+                ):
+                    item["preview_verification"] = {
+                        **parsed_v,
+                        "scope": "temporary_browser_preview",
+                    }
                 else:
-                    item['legacy_verification_observation'] = {**parsed_v, 'scope': 'UNKNOWN'}
+                    item["legacy_verification_observation"] = {**parsed_v, "scope": "UNKNOWN"}
                 if parsed_v.get("details"):
                     item["remediation_verification"] = parsed_v["details"]
         except Exception:
@@ -939,6 +1084,8 @@ def _finding_data(
                         "vision_triage",
                         "ai_classification",
                         "ai_reason",
+                        "ai_status",
+                        "ai_error",
                         "duplicate_title_proposals",
                     ):
                         if k in detail_dict and item.get(k) is None:
@@ -1274,7 +1421,6 @@ def build_executive_summary(
     capability_counts = Counter(item.get("capability", "MANUAL") for item in matrix)
     execution_counts = Counter(item.get("execution_status", "NOT_EXECUTED") for item in matrix)
     outcome_counts = Counter(item.get("audit_outcome", "NOT_TESTED") for item in matrix)
-    manual_review_counts = Counter(item.get("manual_review_needed", "YES") for item in matrix)
 
     criterion_pass = outcome_counts.get("PASS", 0)
     criterion_fail = outcome_counts.get("FAIL", 0)
@@ -1289,12 +1435,14 @@ def build_executive_summary(
     import statistics
 
     pass_items = [item for item in matrix if item.get("audit_outcome") == "PASS"]
-    pass_pages = [int(item.get("pages_executed") or 1) for item in pass_items]
-    median_pass_pages = int(round(statistics.median(pass_pages))) if pass_pages else 1
+    pass_pages = [
+        int(item.get("pages_checked", item.get("pages_executed")) or 0) for item in pass_items
+    ]
+    median_pass_pages = int(round(statistics.median(pass_pages))) if pass_pages else 0
     page_unit = "page" if median_pass_pages == 1 else "pages"
     pass_headline = (
         f"{len(pass_items)} criteria PASS on the pages where they ran "
-        f"(median {median_pass_pages} {page_unit})"
+        f"(median {median_pass_pages} {page_unit}; parsed documents counted separately)"
     )
 
     criterion_metrics = {
@@ -1325,9 +1473,11 @@ def build_executive_summary(
         "capability_manual": capability_counts.get("MANUAL", 0),
         "executed_count": execution_counts.get("EXECUTED", 0),
         "not_executed_count": execution_counts.get("NOT_EXECUTED", 0),
-        "manual_required": manual_review_counts.get("YES", 0),
-        "manual_optional": manual_review_counts.get("OPTIONAL", 0),
-        "manual_no": manual_review_counts.get("NO", 0),
+        "manual_required": sum(
+            row.get("audit_outcome") not in {"PASS", "NOT_APPLICABLE"} for row in matrix
+        ),
+        "manual_optional": sum(row.get("audit_outcome") == "PASS" for row in matrix),
+        "manual_no": sum(row.get("audit_outcome") == "NOT_APPLICABLE" for row in matrix),
         "outcome_pass": criterion_pass,
         "outcome_fail": criterion_fail,
         "outcome_review": criterion_review,
@@ -1959,11 +2109,11 @@ def build_manual_review_queue(
     used_reasons: set[str] = set()
 
     # Consolidate inconclusive instances by (criterion, rule_id)
-    consolidated_items: dict[tuple[str, str, str], dict[str, Any]] = {}
+    consolidated_items: dict[tuple[str, str], dict[str, Any]] = {}
     for item in inconclusive:
         crit = str(item.get("criterion") or item.get("wcag_criterion") or "")
         rule = str(item.get("rule_id") or "")
-        key = (crit, rule, str(item.get("root_cause") or item.get("detail") or ""))
+        key = (crit, rule)
 
         occ_count = int(item.get("occurrence_count") or 1)
         urls = recorded_page_urls(item)
@@ -1978,9 +2128,12 @@ def build_manual_review_queue(
                     existing.setdefault("page_urls", []).append(u)
                     existing_urls.add(u)
             existing["page_count"] = recorded_page_count(existing)
-            if item.get("priority") in ("P1", "P2") or item.get("severity") in ("CRITICAL", "HIGH"):
-                existing["priority"] = item.get("priority") or "P2"
-                existing["severity"] = item.get("severity") or "HIGH"
+            for field, order in (
+                ("priority", {"P1": 0, "P2": 1, "P3": 2, "P4": 3}),
+                ("severity", {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}),
+            ):
+                if order.get(item.get(field), 9) < order.get(existing.get(field), 9):
+                    existing[field] = item[field]
         else:
             item_copy = dict(item)
             update_review_occurrences(item_copy, item)
@@ -2097,7 +2250,8 @@ def build_manual_review_queue(
             if page_urls:
                 action = (
                     "Compare the recorded help mechanisms, landmark placement and relative order"
-                    if rule == "consistent-help" else f"Compare the recorded '{rule}' evidence"
+                    if rule == "consistent-help"
+                    else f"Compare the recorded '{rule}' evidence"
                 ) + f" across the recorded affected page references; verify WCAG {crit}."
             else:
                 action = (
@@ -2244,8 +2398,11 @@ def export_jira_csv(findings: list[dict[str, Any]], output_path: str | Path) -> 
         "verification",
         "in_scope",
         "journey",
-        'rule_id', 'finding_status', 'remediation_status', 'verification_status',
-        'triage_verdict',
+        "rule_id",
+        "finding_status",
+        "remediation_status",
+        "verification_status",
+        "triage_verdict",
     ]
     rows = []
     for f in public_report_data(findings):
@@ -2279,11 +2436,11 @@ def export_jira_csv(findings: list[dict[str, Any]], output_path: str | Path) -> 
                 "verification": verif,
                 "in_scope": "true" if in_scope else "false",
                 "journey": j_val or ("unscoped" if not in_scope else ""),
-                'rule_id': str(f.get('rule_id') or ''),
-                'finding_status': str(f.get('finding_status') or 'OPEN'),
-                'remediation_status': str(f.get('remediation_status') or 'NOT_STARTED'),
-                'verification_status': str(f.get('verification_status') or 'NOT_VERIFIED'),
-                'triage_verdict': str(f.get('triage_verdict') or ''),
+                "rule_id": str(f.get("rule_id") or ""),
+                "finding_status": str(f.get("finding_status") or "OPEN"),
+                "remediation_status": str(f.get("remediation_status") or "NOT_STARTED"),
+                "verification_status": str(f.get("verification_status") or "NOT_VERIFIED"),
+                "triage_verdict": str(f.get("triage_verdict") or ""),
             }
         )
     with path.open("w", newline="", encoding="utf-8") as handle:
@@ -2415,24 +2572,35 @@ def _report_context(
     from ..evidence.screenshot_ledger import load_capture_accounting
 
     page_execution = load_page_execution(conn, scan_id)
-    page_execution_summary = summarize_page_execution(page_execution, crawl_ledger['total'])
-    page_execution_summary.update({
-        'discovery_states': crawl_ledger['counts'],
-        'discovery_failed': sum(crawl_ledger['counts'].get(key, 0)
-                                for key in ('FAILED', 'BLOCKED')),
-        'redirects': crawl_ledger['counts'].get('REDIRECTED', 0),
-        'duplicates': crawl_ledger['counts'].get('DUPLICATE', 0),
-        'excluded_or_skipped_during_discovery': crawl_ledger['counts'].get('SKIPPED', 0),
-    })
+    page_execution_summary = summarize_page_execution(page_execution, crawl_ledger["total"])
+    page_execution_summary.update(
+        {
+            "discovery_states": crawl_ledger["counts"],
+            "discovery_failed": sum(
+                crawl_ledger["counts"].get(key, 0) for key in ("FAILED", "BLOCKED")
+            ),
+            "redirects": crawl_ledger["counts"].get("REDIRECTED", 0),
+            "duplicates": crawl_ledger["counts"].get("DUPLICATE", 0),
+            "excluded_or_skipped_during_discovery": crawl_ledger["counts"].get("SKIPPED", 0),
+        }
+    )
     comparison_execution = {}
     for page_id, record in page_execution.items():
-        comparison_execution[record['requested_url_hash']] = {
-            'coverage': record['coverage'], 'audit_mode': record.get('audit_mode'),
-            'executed_rules': sorted({r[0] for r in conn.execute(
-                "SELECT DISTINCT rule_id FROM check_results WHERE page_id=? "
-                "AND result IN ('PASS','FAIL','NEEDS_REVIEW','INCONCLUSIVE','NOT_APPLICABLE')",
-                (page_id,))}),
-            'failed_stages': sorted(record.get('failed_stages') or {}),
+        comparison_execution[record["requested_url_hash"]] = {
+            "coverage": record["coverage"],
+            "audit_mode": record.get("audit_mode"),
+            "executed_rules": sorted(
+                {
+                    r[0]
+                    for r in conn.execute(
+                        "SELECT DISTINCT rule_id FROM check_results WHERE page_id=? "
+                        "AND result IN "
+                        "('PASS','FAIL','NEEDS_REVIEW','INCONCLUSIVE','NOT_APPLICABLE')",
+                        (page_id,),
+                    )
+                }
+            ),
+            "failed_stages": sorted(record.get("failed_stages") or {}),
         }
     screenshot_accounting = load_capture_accounting(conn, scan_id)
     ai_advisories = load_advisories(conn, scan_id)
@@ -2441,16 +2609,24 @@ def _report_context(
     page_set = PageSet.from_db(conn, scan_id)
     # Include failed, pending and skipped resources with explicit completeness.
     pages = [
-            _row_dict(row)
-            for row in conn.execute(
-                "SELECT * FROM pages WHERE scan_id = ? ORDER BY id", (scan_id,)
-            ).fetchall()
-        ]
+        _row_dict(row)
+        for row in conn.execute(
+            "SELECT * FROM pages WHERE scan_id = ? ORDER BY id", (scan_id,)
+        ).fetchall()
+    ]
     for p in pages:
-        p['page_url_key'] = url_identity(p['url'])
-        p['execution'] = page_execution[int(p['id'])]
-        p['audit_completeness'] = p['execution']['coverage']
+        p["page_url_key"] = url_identity(p["url"])
+        p["execution"] = page_execution[int(p["id"])]
+        p["audit_completeness"] = p["execution"]["coverage"]
         p["url"] = sanitize_url(p.get("url"))
+        try:
+            p["journeys"] = (
+                json.loads(p["journeys"])
+                if isinstance(p.get("journeys"), str)
+                else p.get("journeys") or []
+            )
+        except ValueError:
+            p["journeys"] = []
 
     # Core metrics and matrices
     from ..scope import Journey, ScopeProfile, derive_draft_scope
@@ -2488,6 +2664,7 @@ def _report_context(
         else:
             scope_profile = derive_draft_scope(pages=pages)
 
+    findings = finalize_findings(findings, pages, scope_profile)
     metrics = DecisionEngine(conn).metrics(scan_id)
     matrix = build_matrix(conn, scan_id, page_set=page_set)
     summary_data, criterion_metrics, automation_summary = build_executive_summary(
@@ -2496,6 +2673,17 @@ def _report_context(
     manual_review_queue = build_manual_review_queue(
         inconclusive, matrix, pages, scope_profile=scope_profile
     )
+    for item in manual_review_queue:
+        item["ai_distribution"] = ai_distribution(item.get("occurrences") or [])
+        item["page_breakdown"] = dict(
+            Counter(o.get("page_url") or "Unknown page" for o in item.get("occurrences") or [])
+        )
+        if len(item.get("occurrences") or []) > 1:
+            item["ai_classification"] = item["ai_reason"] = None
+        if "deterministic" in str(item.get("confidence_display")) or "uncalibrated" in str(
+            item.get("confidence_display")
+        ):
+            item["confidence_display"] = None
     manual_queue_pending = sum(
         1 for item in manual_review_queue if item.get("status") != "RESOLVED"
     )
@@ -2630,16 +2818,19 @@ def _report_context(
         check_result_counts.setdefault(result, 0)
     _validate_check_accounting(metrics, check_result_counts)
 
-    if not page_execution_summary['candidate_count']:
-        page_execution_summary['candidate_count'] = page_set.discovered_count
+    if not page_execution_summary["candidate_count"]:
+        page_execution_summary["candidate_count"] = page_set.discovered_count
     crawl_scope_label = (
         f"{page_execution_summary['attempted']} attempted; "
         f"{page_execution_summary['fully_audited']} full automated pipelines, "
         f"{page_execution_summary['partially_audited']} partial, "
-        f"{page_execution_summary['failed']} failed, "
-        f"{page_execution_summary['unknown']} historical completeness unknown; "
+        f"{page_execution_summary['failed']} failed; "
         f"{page_execution_summary['candidate_count']} URL candidates recorded"
     )
+    if page_execution_summary["unknown"]:
+        crawl_scope_label += (
+            f"; completeness unknown for {page_execution_summary['unknown']} historical pages"
+        )
 
     scan_dict = _row_dict(scan)
     raw_scan_urls = scan_dict.get("urls")
@@ -2756,7 +2947,8 @@ def _report_context(
     persisted_retried_requests = 0
     for request_row in conn.execute(
         "SELECT parsed_decision, cache_hit, retried, latency_seconds "
-        "FROM ai_runs WHERE scan_id = ?", (scan_id,),
+        "FROM ai_runs WHERE scan_id = ?",
+        (scan_id,),
     ):
         if request_row["cache_hit"]:
             continue
@@ -2864,7 +3056,7 @@ def _report_context(
 
     ai_runs_count = cache_misses
 
-    models_list = persisted_ai['models_sent_to_provider']
+    models_list = persisted_ai["models_sent_to_provider"]
     try:
         scan_config = json.loads(scan["config_json"] or "{}")
     except (TypeError, ValueError):
@@ -2929,9 +3121,7 @@ def _report_context(
         latest_actor = str(row["latest_transition_actor"] or "").strip().lower()
         if producer != "ai-triage" or latest_actor not in {"", "ai-triage"}:
             continue
-        current_triage.append(
-            (get_finding_lifecycle(row)["finding_status"], row["triage_verdict"])
-        )
+        current_triage.append((get_finding_lifecycle(row)["finding_status"], row["triage_verdict"]))
 
     resolved_fp = sum(
         1
@@ -2986,8 +3176,8 @@ def _report_context(
         resolution_rate = None
         resolution_rate_display = "n/a (0 current AI-attributed triage dispositions)"
 
-    suggestions_accepted = ai_advisories['state_counts'].get('ACCEPTED', 0)
-    suggestions_rejected = ai_advisories['state_counts'].get('REJECTED', 0)
+    suggestions_accepted = ai_advisories["state_counts"].get("ACCEPTED", 0)
+    suggestions_rejected = ai_advisories["state_counts"].get("REJECTED", 0)
 
     review_items_resolved = suggestions_accepted + suggestions_rejected
     total_ai_lookups = cache_hits + cache_misses
@@ -3027,12 +3217,8 @@ def _report_context(
         "ai_errors": total_ai_errors,
         "failed_attempts": persisted_ai["failed_attempts"],
         "blocked_without_request": persisted_ai["blocked_without_request"],
-        "suggestions_generated": (
-            timings.get("ai_suggestions_generated") if timings else None
-        ),
-        "suggestions_displayed": (
-            timings.get("ai_suggestions_displayed") if timings else None
-        ),
+        "suggestions_generated": (timings.get("ai_suggestions_generated") if timings else None),
+        "suggestions_displayed": (timings.get("ai_suggestions_displayed") if timings else None),
         "timeout_count": persisted_ai["timeout_count"],
         "models_used": models_display,
         "summed_model_latency_seconds": round(
@@ -3044,10 +3230,13 @@ def _report_context(
             else None
         ),
     }
-    ai_metrics['advisory_state_counts'] = ai_advisories['state_counts']
-    ai_metrics['advisory_review_decisions'] = ai_advisories['review_decisions']
-    ai_metrics['cache_invalidations'] = persisted_ai.get('cache_invalidations', 0)
-    ai_metrics['token_usage'] = persisted_ai.get('token_usage')
+    ai_metrics["advisory_state_counts"] = ai_advisories["state_counts"]
+    ai_metrics["advisory_review_decisions"] = ai_advisories["review_decisions"]
+    ai_metrics["cache_invalidations"] = persisted_ai.get("cache_invalidations", 0)
+    ai_metrics["token_usage"] = persisted_ai.get("token_usage")
+    ai_metrics["blocked_reason_distribution"] = (
+        persisted_ai.get("blocked_reason_distribution") or {}
+    )
 
     # Total runtime
     runtime_seconds = None
@@ -3202,8 +3391,10 @@ def _report_context(
     document_stage_counts = load_pdf_stage_counts(conn, scan_id)
     for r in doc_rows:
         # Stringifying SQLite 0 flags makes them truthy and changes PDF findings.
-        dd = {key: _safe_text(value) if isinstance(value, str) else value
-              for key, value in dict(r).items()}
+        dd = {
+            key: _safe_text(value) if isinstance(value, str) else value
+            for key, value in dict(r).items()
+        }
         raw_res: dict[str, Any] = {}
         if dd.get("raw_details"):
             with contextlib.suppress(Exception):
@@ -3214,6 +3405,22 @@ def _report_context(
         dd["download_status"] = summary.get("fetch_status", "LEGACY_UNRECORDED")
         dd["parse_status"] = summary.get("parse_status", "LEGACY_UNRECORDED")
         dd["accessibility_status"] = summary.get("accessibility_status", "UNKNOWN")
+        dd["document_key"] = str(summary.get("resource_key") or dd.get("url") or dd["id"])
+        dd["resolved_url"] = sanitize_url(summary.get("resolved_url") or dd.get("url"))
+        dd["retrieval_status"] = summary.get("retrieval_status") or dd["download_status"]
+        dd["transport_attempts"] = summary.get("transport_attempts") or []
+        host = next((p for p in pages if p.get("url") == sanitize_url(dd.get("page_url"))), {})
+        doc_journeys = list(host.get("journeys") or [])
+        if scope_profile:
+            for match in scope_profile.match_page_signals(
+                str(dd.get("url") or ""),
+                str(dd.get("title") or summary.get("title") or ""),
+                [{"kind": "document_title", "value": str(dd.get("file_name") or "")}],
+            ):
+                if match["journey"] not in doc_journeys:
+                    doc_journeys.append(match["journey"])
+        dd["journeys"] = doc_journeys
+        dd["in_scope"] = bool(doc_journeys) if scope_profile and scope_profile.journeys else True
 
         # Handle documents that could not be downloaded/fetched
         is_fetch_failed = (
@@ -3223,12 +3430,16 @@ def _report_context(
             or "could not fetch" in str(summary.get("error") or "").lower()
         )
         parse_failed = summary.get("parse_status") == "FAILED"
-        stage_unknown = (summary.get('parse_status') != 'COMPLETED'
-                         or summary.get('accessibility_status') != 'COMPLETED')
+        stage_unknown = (
+            summary.get("parse_status") != "COMPLETED"
+            or summary.get("accessibility_status") != "COMPLETED"
+        )
         if is_fetch_failed or parse_failed or stage_unknown:
             fetch_err = summary.get("error") or (
-                'Parsing or accessibility execution proof was not recorded'
-                if stage_unknown and not is_fetch_failed else 'could not fetch document')
+                "Parsing or accessibility execution proof was not recorded"
+                if stage_unknown and not is_fetch_failed
+                else "could not fetch document"
+            )
             clean_doc_url = sanitize_url(dd.get("url") or summary.get("url"))
             raw_file_name = (
                 dd.get("file_name")
@@ -3249,8 +3460,13 @@ def _report_context(
             dd["page_url"] = sanitize_url(host_page)
             dd["audit_outcome"] = "NOT_TESTED"
             dd["issues_list"] = [fetch_err]
-            dd["content_type"] = ('Parsing failed' if parse_failed else 'Execution unknown'
-                                  if stage_unknown and not is_fetch_failed else 'Not fetched')
+            dd["content_type"] = (
+                "Parsing failed"
+                if parse_failed
+                else "Execution unknown"
+                if stage_unknown and not is_fetch_failed
+                else "Not fetched"
+            )
             dd["forms_display"] = "N/A"
             dd["bookmarks_display"] = "N/A"
             dd["is_tagged"] = False
@@ -3395,7 +3611,7 @@ def _report_context(
         if failing_checks:
             dd["audit_outcome"] = "FAIL"
         elif review_checks:
-            dd["audit_outcome"] = "REVIEW"
+            dd["audit_outcome"] = "NEEDS_REVIEW"
         else:
             dd["audit_outcome"] = "PASS"
 
@@ -3418,6 +3634,39 @@ def _report_context(
         for d in document_audits
         if d.get("audit_outcome") == "NOT_TESTED" and d.get("issues_list")
     ]
+    all_checks = [
+        dict(row)
+        for row in conn.execute(
+            "SELECT cr.id,cr.criterion,cr.rule_id,cr.result,cr.detail,p.url FROM check_results cr "
+            "JOIN pages p ON p.id=cr.page_id WHERE p.scan_id=?",
+            (scan_id,),
+        )
+    ]
+    register_issues = (reference_audit or {}).get("issues", []) + manual_observations
+    manual_reconciliation = reconcile_register(register_issues, all_checks, pages)
+    for issue in (reference_audit or {}).get("issues", []):
+        issue["baseline_status"] = issue.get("status")
+        issue["users_affected"] = user_groups(
+            issue.get("user_group") or issue.get("users_affected")
+        )
+    if reference_audit:
+        reference_audit["reporting_notes"] = (
+            "Automated retests below use actual same-page/criterion check records from this scan. "
+            "NOT_TESTED means no usable automated retest was recorded; "
+            "a human pass remains required. "
+            "Baseline statuses and imported observations remain historical source statements. "
+            "Criterion-level agreement does not establish element-level or site-wide repair."
+        )
+    for row in manual_reconciliation:
+        if row["heuristic_gap"]:
+            fetch_warnings.append(
+                f"Heuristic gap: register issue {row['issue_number']} remains NOT FIXED "
+                f"but same-page automated checks returned PASS ({row['url']})."
+            )
+    for warning in scan_config.get("tool_warnings") or []:
+        fetch_warnings.append(
+            str(warning.get("message") or warning) if isinstance(warning, dict) else str(warning)
+        )
     confidence_and_limitations = {
         "pages_evaluated": page_set.sampled_count,
         "pages_discovered": page_set.discovered_count,
@@ -3427,6 +3676,8 @@ def _report_context(
         "criteria_not_tested_count": criterion_metrics.get("not_tested_count", 0),
         "criteria_not_tested_list": criteria_not_tested_list,
         "tool_warnings": fetch_warnings,
+        "ai_block_reasons": (timings or {}).get("ai_block_reasons")
+        or ai_metrics["blocked_reason_distribution"],
         "ai_enabled": ai_enabled,
         "ai_status_display": (
             f"AI: enabled ({ai_metrics.get('models_used') or 'Local Qwen'})"
@@ -3451,13 +3702,33 @@ def _report_context(
             j_pages = [p for p in in_scope_pages if j.name in (p.get("journeys") or [])]
             j_docs = [d for d in in_scope_docs if j.name in (d.get("journeys") or [])]
             j_findings = [f for f in in_scope_findings if j.name in (f.get("journeys") or [])]
+            coverage_gaps = [
+                {
+                    "type": "COVERAGE_GAP",
+                    "url": p.get("url"),
+                    "reason": p["execution"].get("state_reason") or p["audit_completeness"],
+                }
+                for p in j_pages
+                if p["audit_completeness"]
+                in {"FAILED", "PARTIAL", "UNKNOWN", "NOT_ATTEMPTED", "SKIPPED"}
+            ] + [
+                {
+                    "type": "COVERAGE_GAP",
+                    "url": d.get("document_url") or d.get("url"),
+                    "reason": "; ".join(d.get("issues_list") or []),
+                }
+                for d in j_docs
+                if d.get("audit_outcome") == "NOT_TESTED"
+            ]
             journey_stats.append(
                 {
                     "name": j.name,
                     "priority": j.priority,
                     "page_count": len(j_pages),
-                    "doc_count": len(j_docs),
+                    "doc_count": len({d["document_key"] for d in j_docs}),
                     "finding_count": len(j_findings),
+                    "coverage_incomplete": bool(coverage_gaps) or not (j_pages or j_docs),
+                    "coverage_gaps": coverage_gaps,
                     "url_patterns": j.url_patterns,
                     "documents": j.documents,
                 }
@@ -3470,11 +3741,11 @@ def _report_context(
         "docs_covered": [
             d.get("title") or d.get("file_name") or d.get("url") for d in in_scope_docs
         ],
-        "docs_covered_count": len(in_scope_docs),
+        "docs_covered_count": len({d["document_key"] for d in in_scope_docs}),
         "docs_not_covered": [
             d.get("title") or d.get("file_name") or d.get("url") for d in out_of_scope_docs
         ],
-        "docs_not_covered_count": len(out_of_scope_docs),
+        "docs_not_covered_count": len({d["document_key"] for d in out_of_scope_docs}),
         "pages_not_covered": [p.get("url") for p in out_of_scope_pages],
         "pages_not_covered_count": len(out_of_scope_pages),
         "notice": (
@@ -3491,6 +3762,9 @@ def _report_context(
     out_of_scope_priority = Counter(item.get("priority") or "P4" for item in out_of_scope_findings)
 
     executive_summary_counts = {
+        "total": len(findings),
+        "pages_matched": len(in_scope_pages),
+        "pages_total": len(pages),
         "in_scope": {
             "total": len(in_scope_findings),
             "p1": in_scope_priority.get("P1", 0),
@@ -3522,18 +3796,30 @@ def _report_context(
     )
     section_a_journeys = []
     seen_fids = set()
+    owners = {}
     for j in sorted_journeys:
-        j_findings = [f for f in in_scope_findings if j.name in (f.get("journeys") or [])]
+        all_j_findings = [f for f in in_scope_findings if j.name in (f.get("journeys") or [])]
+        j_findings = [f for f in all_j_findings if f.get("id") not in seen_fids]
+        references = [
+            {"root_cause_id": f["root_cause_id"], "journey": owners[f["id"]]}
+            for f in all_j_findings
+            if f.get("id") in seen_fids
+        ]
+        journey_coverage = next((s for s in journey_stats if s["name"] == j.name), {})
         section_a_journeys.append(
             {
                 "name": j.name,
                 "priority": j.priority,
                 "findings": j_findings,
                 "finding_count": len(j_findings),
+                "references": references,
+                "coverage_incomplete": journey_coverage.get("coverage_incomplete", False),
+                "coverage_gaps": journey_coverage.get("coverage_gaps", []),
             }
         )
         for f in j_findings:
             seen_fids.add(f.get("id"))
+            owners[f["id"]] = j.name
 
     untagged_in_scope = [f for f in in_scope_findings if f.get("id") not in seen_fids]
     if untagged_in_scope or not section_a_journeys:
@@ -3553,17 +3839,78 @@ def _report_context(
         )
 
     section_b_findings = list(out_of_scope_findings)
+    suspected_urls = set(scan_config.get("suspected_test_content_urls") or [])
+    for finding in findings:
+        if suspected_urls.intersection(finding.get("affected_urls_list") or [finding.get("url")]):
+            finding["flags"] = list(
+                dict.fromkeys((finding.get("flags") or []) + ["SUSPECTED_TEST_CONTENT"])
+            )
+    content_count_views = []
+    for exclude in (False, True):
+        selected = [
+            f
+            for f in findings
+            if not exclude or "SUSPECTED_TEST_CONTENT" not in (f.get("flags") or [])
+        ]
+        content_count_views.append(
+            {
+                "exclude_suspected": exclude,
+                "root_causes": len(selected),
+                "open_fail_root_causes": sum(f.get("outcome") == "FAIL" for f in selected),
+                "priority": dict(Counter(f["priority"] for f in selected)),
+                "severity": dict(Counter(f["severity"] for f in selected)),
+            }
+        )
 
-    return {
-        'report_schema_version': 3,
-        'page_execution_summary': page_execution_summary,
-        'page_execution': list(page_execution.values()),
-        'screenshot_accounting': screenshot_accounting,
-        'ai_advisories': ai_advisories,
-        'comparison_provenance': scan_config.get('engine_provenance') or {
-            'engine_fingerprint': None, 'rule_fingerprint': None,
-            'browser_fingerprint': None, 'historical_provenance': 'UNKNOWN'},
-        'comparison_execution': comparison_execution,
+    context = {
+        "content_count_views": content_count_views,
+        "report_schema_version": 3,
+        "manual_reconciliation": manual_reconciliation,
+        "page_summary": [
+            {
+                "url": p["url"],
+                "status": p["execution"].get("page_state")
+                or (
+                    "OK"
+                    if p["audit_completeness"] == "FULL"
+                    else "FAILED"
+                    if p["audit_completeness"] == "FAILED"
+                    else p["audit_completeness"]
+                ),
+                "http_status": p["execution"].get("http_status"),
+                "body_length": p["execution"].get("body_length"),
+                "reason": p["execution"].get("state_reason"),
+                "journeys": p["journeys"],
+                "axe_violations": sum(
+                    c["result"] == "FAIL" and bool(json.loads(c["detail"] or "{}").get("nodes"))
+                    for c in all_checks
+                    if c["url"] == p["url"]
+                ),
+                "heuristic_fails": sum(
+                    c["result"] == "FAIL" and not json.loads(c["detail"] or "{}").get("nodes")
+                    for c in all_checks
+                    if c["url"] == p["url"]
+                ),
+                "review_items": sum(
+                    c["result"] in {"NEEDS_REVIEW", "INCONCLUSIVE"}
+                    for c in all_checks
+                    if c["url"] == p["url"]
+                ),
+            }
+            for p in pages
+        ],
+        "page_execution_summary": page_execution_summary,
+        "page_execution": list(page_execution.values()),
+        "screenshot_accounting": screenshot_accounting,
+        "ai_advisories": ai_advisories,
+        "comparison_provenance": scan_config.get("engine_provenance")
+        or {
+            "engine_fingerprint": None,
+            "rule_fingerprint": None,
+            "browser_fingerprint": None,
+            "historical_provenance": "UNKNOWN",
+        },
+        "comparison_execution": comparison_execution,
         "scope_profile": scope_profile.to_dict() if scope_profile else None,
         "scope_method_box": scope_method_box,
         "executive_summary_counts": executive_summary_counts,
@@ -3647,6 +3994,60 @@ def _report_context(
             "review_tasks": len(inconclusive) + len(manual_reviews or []),
         },
     }
+    displayed_advisories = []
+    seen_advisories = set()
+    for item in manual_review_queue + findings:
+        for occurrence in item.get("occurrences") or []:
+            verdict = occurrence.get("ai_classification")
+            if not verdict or occurrence.get("ai_status") in {"BLOCKED", "ERROR", "NOT_ATTEMPTED"}:
+                continue
+            key = (
+                "image_purpose",
+                occurrence.get("check_id") or occurrence.get("check_result_id"),
+                occurrence.get("page_url"),
+                occurrence.get("selector"),
+            )
+            if key in seen_advisories:
+                continue
+            seen_advisories.add(key)
+            displayed_advisories.append(
+                {
+                    "kind": "image_purpose",
+                    "verdict": verdict,
+                    "reason": occurrence.get("ai_reason"),
+                    "url": occurrence.get("page_url"),
+                    "selector": occurrence.get("selector"),
+                }
+            )
+    for advisory in ai_advisories.get("suggestions") or []:
+        if advisory.get("kind") != "triage":
+            continue
+        suggestion = advisory.get("suggestion") or {}
+        key = ("triage", advisory.get("finding_id"), json.dumps(suggestion, sort_keys=True))
+        if key in seen_advisories:
+            continue
+        seen_advisories.add(key)
+        displayed_advisories.append(
+            {
+                "kind": "triage",
+                "advisory_id": advisory.get("advisory_id"),
+                "finding_reference": advisory.get("finding_id"),
+                "verdict": suggestion.get("verdict") or "NEEDS_REVIEW",
+                "reason": suggestion.get("reason") or suggestion.get("rationale"),
+                "state": advisory.get("state"),
+            }
+        )
+    context["displayed_ai_advisories"] = displayed_advisories
+    context["report_metrics"] = canonical_metrics(context)
+    ai_metrics["legacy_generation_counters"] = {
+        "ai_suggestions_generated": ai_metrics.get("suggestions_generated"),
+        "ai_suggestions_displayed": ai_metrics.get("suggestions_displayed"),
+    }
+    ai_metrics["suggestions_generated"] = ai_metrics["suggestions_displayed"] = context[
+        "report_metrics"
+    ]["suggestions"]
+    validate_metrics(context)
+    return context
 
 
 def render_report_html(
@@ -3686,6 +4087,12 @@ def _render_report_context(context: Mapping[str, Any]) -> str:
         return "WCAG 2.2"
 
     rendered = re.sub(r"\bWCAG\s+2\.1(\.[0-9]+)?\b", _replace_wcag_21, rendered)
+    rendered = re.sub(r"\b(\d+(?:\.\d+)?):1", lambda m: f"{float(m[1]):.2f}:1", rendered)
+    lint_presentation(rendered)
+    actual_cards = Counter(re.findall(r'<article[^>]*aria-labelledby="finding-([^\"]+)"', rendered))
+    expected_cards = Counter(f["root_cause_id"] for f in context.get("findings", []))
+    if actual_cards != expected_cards:
+        raise ValueError("Rendered report must contain each root-cause card exactly once")
     return rendered
 
 
@@ -3865,6 +4272,7 @@ def build_report(
         export_jira_csv(clean_context.get("findings", []), jira_csv_path)
         jira_sidecar = Path(output_pdf).with_suffix(".jira.csv")
         export_jira_csv(clean_context.get("findings", []), jira_sidecar)
+        validate_metrics(json.loads(json_path.read_text(encoding="utf-8")))
         if timing_sink is not None:
             timing_sink.report_json_seconds = perf_counter() - json_started
     except Exception:

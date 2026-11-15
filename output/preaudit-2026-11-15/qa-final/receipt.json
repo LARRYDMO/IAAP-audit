@@ -1,0 +1,26 @@
+{
+  "source": "G:\\Larry\\IAAP-audit\\output\\preaudit-reporting-2026-11-15\\final-export-frozen-artifacts\\test_real_pdf_html_json_csv_sh0",
+  "pdf_sha256": "85837f0a8233145c31dfbf8b4cde2756a55bbc80e5bf6066aaa80ddf9ee4d32e",
+  "pages": 10,
+  "engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "d1772f2d76d29614ba47d310412cec97742141dff4abcd0fe28a1fe610a3d231",
+    "rule_fingerprint": "015fb11f4d5e987ede9e4068659ee71d8af728f787ee1085eca310e7fda8361a",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "visual_review": "PASS",
+  "rendered_pages": 10,
+  "reviewed_all_pages": true,
+  "detailed_pages": [
+    4,
+    5,
+    6
+  ],
+  "observations": [
+    "All ten pages reviewed in rendered contact sheet; finding, remediation and dense matrix pages inspected at full size.",
+    "No overlapping text, omitted content or empty AI appendix. Long coverage rows continue across page boundaries with repeated table headers.",
+    "Priority, severity narrative and factor box agree for the displayed finding."
+  ]
+}

@@ -1,0 +1,2 @@
+id,criterion,priority,URL(sanitized),selector,fix,verification,in_scope,journey,rule_id,finding_status,remediation_status,verification_status,triage_verdict
+A11Y-4a258c2eac,1.4.1,P3,https://www.neo.group/nwp_regulatory_notice,"[data-a11y-name-index=""6""]",Manual fix required,NOT_VERIFIED,true,"Read policies and disclosures, Grievance redressal, Financial reporting",color-alone,OPEN,SUGGESTED,NOT_VERIFIED,

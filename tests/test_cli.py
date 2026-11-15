@@ -29,3 +29,25 @@ def test_scan_with_file(tmp_path, monkeypatch):
     assert result.exit_code == 1
     assert "config" in result.output.lower()
     assert "not authorized" in result.output.lower()
+
+
+def test_scan_loads_explicit_document_and_ai_profile(tmp_path, monkeypatch):
+    """An explicit profile is usable without replacing the user's default configuration."""
+    from a11y_audit.scan import ScanResult
+
+    profile = tmp_path / 'profile.yaml'
+    profile.write_text('allowed_document_hosts: [cdn.public.example]\nai_enabled_rules: []\n',
+                       encoding='utf-8')
+    received = []
+
+    def scan(urls, config, **kwargs):
+        received.append((config, kwargs))
+        return ScanResult(scan_id=1, report_path=None)
+
+    monkeypatch.setattr('a11y_audit.cli.load_authorized_domains', lambda: {'public.example'})
+    monkeypatch.setattr('a11y_audit.cli.run_scan', scan)
+    result = runner.invoke(app, ['scan', 'https://public.example', '--config', str(profile)])
+    assert result.exit_code == 0, result.output
+    assert received[0][0].allowed_document_hosts == ['cdn.public.example']
+    assert received[0][0].ai_enabled_rules == []
+    assert received[0][1]['exclude_test_urls'] is False

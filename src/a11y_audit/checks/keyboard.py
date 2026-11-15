@@ -13,6 +13,7 @@ from .rules import (
     KEYBOARD_REACHABLE,
     KEYBOARD_TRAP,
 )
+from .visual import VISUAL_HELPERS_JS
 
 LOGGER = logging.getLogger(__name__)
 
@@ -116,9 +117,9 @@ _FOCUS_BASELINE_SCRIPT = """() => {
   window[focusStoreKey] = baselines;
 }""".replace("() => {", "() => {\n" + _FOCUS_HELPERS, 1)
 
-FOCUSABLE_SCRIPT = r"""() => {
+FOCUSABLE_SCRIPT = "() => {\n" + VISUAL_HELPERS_JS + r"""
   const isVisible = (el) => {
-    if (!el || el.nodeType !== 1) return false;
+    if (!el || el.nodeType !== 1 || isVisuallyHidden(el)) return false;
     if (el.closest('[inert]') || el.closest('[aria-hidden="true"]')) return false;
     if (el.closest('dialog:not([open])')) return false;
     if (el.closest('details:not([open]) > :not(summary)')) return false;
@@ -176,7 +177,7 @@ FOCUSABLE_SCRIPT = r"""() => {
       name,
       tabIndex: element.tabIndex,
       inClosedDisclosure: inClosed,
-      html: element.outerHTML
+      html: cleanObservedHTML(element)
     };
   });
 }"""
@@ -498,7 +499,8 @@ def _focus_state(page: Any) -> dict[str, Any]:
             findex,
             tag: el.tagName.toLowerCase(),
             name: rawAccessibleName.trim().slice(0, 80),
-            html: el.outerHTML,
+            html: cleanObservedHTML(el),
+            visually_hidden: isVisuallyHidden(el),
             visible,
             focus_assessment: focusAssessment,
             focus_reason: focusReason,
@@ -531,7 +533,7 @@ def _focus_state(page: Any) -> dict[str, Any]:
               backgroundColor: style.backgroundColor
             }
           };
-        }""".replace("() => {", "() => {\n" + _FOCUS_HELPERS, 1)
+        }""".replace("() => {", "() => {\n" + _FOCUS_HELPERS + VISUAL_HELPERS_JS, 1)
     )
     if res and res.get("computed_styles"):
         c_st = res["computed_styles"]
@@ -1242,6 +1244,8 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
     uncertain_by_selector: dict[str, dict[str, Any]] = {}
     invisible_by_selector: dict[str, dict[str, Any]] = {}
     for state in focus_states:
+        if state.get("visually_hidden"):
+            continue
         selector = str(state.get("selector") or "")
         if not selector:
             continue
@@ -1387,6 +1391,8 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
     partial_overlays: dict[str, dict[str, Any]] = {}
     uncertain_obscuration: dict[str, dict[str, Any]] = {}
     for s in focus_states:
+        if s.get("visually_hidden"):
+            continue
         if (s.get("overlayInfo") or {}).get("obscuration_type") == "partially_obscured":
             partial_overlays.setdefault(s.get("selector", ""), s["overlayInfo"])
         if s.get("obscuration_uncertain"):

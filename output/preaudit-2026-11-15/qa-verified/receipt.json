@@ -1,0 +1,26 @@
+{
+  "pdf_path": "G:\\Larry\\IAAP-audit\\output\\preaudit-2026-11-15\\fixture-verified\\report.pdf",
+  "pdf_sha256": "40d6e51c20cc3c9efcd3e3b2397b4574abe4e69e89e66ef2dce3d334078dafcd",
+  "pages": 10,
+  "rendered_pages": 10,
+  "engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "8e43353e0cec1a5b7d3c6baf0bf1365e664f4612f9bf43450325245477d841ca",
+    "rule_fingerprint": "67ede733f1034370281c711b53ba2a5dff94a930dabc3d8ac69f7cf339e95335",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "visual_review": "PASS",
+  "reviewed_all_pages": true,
+  "detailed_pages": [
+    4,
+    5,
+    6
+  ],
+  "observations": [
+    "All ten rendered pages reviewed in contact sheet; finding, source-preserving remediation and dense coverage pages inspected at full size.",
+    "No overlap or empty AI appendix; long matrix rows continue with repeated headers.",
+    "Severity, rubric factors, lifecycle and suggested-fix state agree."
+  ]
+}

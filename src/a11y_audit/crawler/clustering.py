@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlparse
@@ -69,11 +70,21 @@ def cluster_by_skeleton(
     page_skeletons: dict[str, str],
     max_per_cluster: int = 3,
 ) -> tuple[list[str], dict[str, TemplateCluster]]:
-    """Cluster already-rendered pages by DOM skeleton hash and sample each cluster."""
+    """Cluster observed tag/class structures at >=.85 simhash similarity and landmark order."""
     clusters: dict[str, TemplateCluster] = {}
-    for url, skeleton in page_skeletons.items():
+    fingerprints: dict[str, tuple[int, tuple[str, ...]]] = {}
+    for url, skeleton in sorted(page_skeletons.items()):
         skeleton_hash = compute_dom_skeleton_hash(skeleton)
         template_id = f"tmpl_{skeleton_hash[:12]}"
+        fingerprint = structural_fingerprint(skeleton)
+        if skeleton in {'', 'body()'}:
+            template_id = f"tmpl_{hashlib.sha256(url.encode()).hexdigest()[:12]}"
+        else:
+            for existing, other in fingerprints.items():
+                if fingerprint[1] == other[1] and (fingerprint[0] ^ other[0]).bit_count() <= 9:
+                    template_id = existing
+                    break
+            fingerprints.setdefault(template_id, fingerprint)
         cluster = clusters.setdefault(
             template_id,
             TemplateCluster(
@@ -87,6 +98,20 @@ def cluster_by_skeleton(
         if len(cluster.sampled_urls) < max_per_cluster:
             cluster.sampled_urls.append(url)
     return [url for cluster in clusters.values() for url in cluster.sampled_urls], clusters
+
+
+def structural_fingerprint(skeleton: str) -> tuple[int, tuple[str, ...]]:
+    """64-bit simhash of structural token shingles plus the observed landmark sequence."""
+    tokens = re.findall(r'[\w.#=\[\]-]+|[(),]', skeleton)
+    features = Counter(' '.join(tokens[i:i + 5]) for i in range(max(1, len(tokens) - 4)))
+    weights = [0] * 64
+    for feature, count in features.items():
+        value = int.from_bytes(hashlib.sha256(feature.encode()).digest()[:8], 'big')
+        for bit in range(64):
+            weights[bit] += count if value & (1 << bit) else -count
+    fingerprint = sum(1 << bit for bit, weight in enumerate(weights) if weight >= 0)
+    landmarks = tuple(re.findall(r'\b(header|nav|main|footer|aside)\b', skeleton))
+    return fingerprint, landmarks
 
 
 def normalize_path_pattern(url: str) -> str:
@@ -119,8 +144,10 @@ def extract_dom_skeleton(page: Any) -> str:
                 const tag = node.tagName.toLowerCase();
                 if (["script", "style", "noscript", "svg"].includes(tag)) return "";
                 const role = node.getAttribute("role") || "";
-                const idAttr = node.id && !/\\d{4,}/.test(node.id) ? '#' + node.id : '';
-                const item = role ? `${tag}[role=${role}]` : (idAttr ? `${tag}${idAttr}` : tag);
+                const classes = [...node.classList].filter(c =>
+                  !/^(svelte-|css-|sc-|jsx-|a11y-)/.test(c)).sort().join('.');
+                const item = tag + (classes ? '.' + classes : '') +
+                  (role ? `[role=${role}]` : '');
 
                 const children = Array.from(node.children || [])
                   .map(c => getSkeleton(c, depth + 1))
@@ -136,9 +163,10 @@ def extract_dom_skeleton(page: Any) -> str:
 
 
 def compute_template_id(path_pattern: str, dom_skeleton: str) -> str:
-    """Compute stable 16-character template ID from path pattern and DOM structure skeleton."""
+    """Identify an observed structure independently of the content page's URL slug."""
     skeleton_hash = hashlib.sha256(dom_skeleton.encode("utf-8")).hexdigest()[:16]
-    combined = f"{path_pattern}::{skeleton_hash}"
+    # An empty/failed observation cannot justify grouping unrelated pages.
+    combined = skeleton_hash if dom_skeleton not in {"", "body()"} else path_pattern
     template_hash = hashlib.sha256(combined.encode("utf-8")).hexdigest()[:12]
     return f"tmpl_{template_hash}"
 
@@ -150,10 +178,14 @@ def cluster_discovered_urls(
 ) -> tuple[list[str], dict[str, TemplateCluster]]:
     """Cluster URLs, preferring rendered DOM skeletons when supplied."""
     if skeletons:
-        return cluster_by_skeleton(
+        sampled, clusters = cluster_by_skeleton(
             {url: skeletons[url] for url in urls if url in skeletons},
             max_per_cluster=max_per_cluster,
         )
+        unknown = [url for url in urls if url not in skeletons]
+        extra_sampled, extra_clusters = cluster_discovered_urls(unknown, max_per_cluster)
+        clusters.update(extra_clusters)
+        return sampled + extra_sampled, clusters
     clusters: dict[str, TemplateCluster] = {}
 
     for url in urls:

@@ -1,0 +1,8 @@
+record_type,id,scope,rule_id,criterion,detection_status,count,title,description,selector,affected_urls,recommendation,browser_preview,application_status,finding_status,remediation_status,verification_status,lifecycle_updated_at
+finding,A11Y-e5ca159d62,page,keyboard-trap,2.1.2,FAIL,1,Keyboard trap detected,"Element '[data-a11y-findex=""1""]' fails keyboard-trap: Keyboard trap detected.","[data-a11y-findex=""1""]","[""http://127.0.0.1:58289/true_keyboard_trap.html""]","Manual fix required: Ensure keyboard focus can leave '#trap-input' via Tab/Shift+Tab without getting trapped. Remove event.preventDefault() on Tab, or implement an Escape key handler that closes modal overlays and restores focus.","{""details"": ""Browser preview only; website source was not changed. Manual fix required: Ensure keyboard focus can leave '#trap-input' via Tab/Shift+Tab without getting trapped. Remove event.preventDefault() on Tab, or implement an Escape key handler that closes modal overlays and restores focus. Not verifiable via automated injection."", ""scope"": ""temporary_browser_preview"", ""selector"": ""[data-a11y-findex=\""1\""]"", ""status"": ""NEEDS_REVIEW"", ""verification_status"": ""NOT_VERIFIABLE"", ""verified_by_rescan"": false}",not_applied_to_source,OPEN,SUGGESTED,NOT_VERIFIED,2026-11-15T15:24:36.388207+00:00
+check_summary,,page,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NEEDS_REVIEW,6,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NOT_TESTED,1,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NEEDS_REVIEW,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NOT_TESTED,4,,,,,,,not_applied_to_source,,,,

@@ -1,0 +1,45 @@
+{
+  "generated_at": "2026-11-15T14:25:16.011999+00:00",
+  "test": "tests/test_preaudit_reporting_integrity.py::test_real_pdf_html_json_csv_share_canonical_root_counts",
+  "test_result": "PASS (1 passed in 11.91s)",
+  "source": "Final frozen production/config/fixtures/tests",
+  "generator_engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "d1772f2d76d29614ba47d310412cec97742141dff4abcd0fe28a1fe610a3d231",
+    "rule_fingerprint": "015fb11f4d5e987ede9e4068659ee71d8af728f787ee1085eca310e7fda8361a",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "fixture_comparison_provenance": {
+    "engine_fingerprint": null,
+    "rule_fingerprint": null,
+    "browser_fingerprint": null,
+    "historical_provenance": "UNKNOWN"
+  },
+  "note": "Fixture is inserted directly into SQLite; historical scan provenance is UNKNOWN. Generator provenance records the actual frozen engine used to export.",
+  "pdf_pages": 10,
+  "artifacts": {
+    "pdf": {
+      "path": "G:\\Larry\\IAAP-audit\\output\\preaudit-reporting-2026-11-15\\final-export-frozen-artifacts\\test_real_pdf_html_json_csv_sh0\\report.pdf",
+      "sha256": "85837f0a8233145c31dfbf8b4cde2756a55bbc80e5bf6066aaa80ddf9ee4d32e",
+      "bytes": 486446
+    },
+    "html": {
+      "path": "G:\\Larry\\IAAP-audit\\output\\preaudit-reporting-2026-11-15\\final-export-frozen-artifacts\\test_real_pdf_html_json_csv_sh0\\report.html",
+      "sha256": "8663a09e4f71f7075eef887d25a3603a887014dbbc737a4d9e4fcbabbf264760",
+      "bytes": 90513
+    },
+    "json": {
+      "path": "G:\\Larry\\IAAP-audit\\output\\preaudit-reporting-2026-11-15\\final-export-frozen-artifacts\\test_real_pdf_html_json_csv_sh0\\report.json",
+      "sha256": "a6a0e145ba1694444181d5a55a6a5b78da8c74238facc13956da5d4b3648b6b1",
+      "bytes": 103013
+    },
+    "jira.csv": {
+      "path": "G:\\Larry\\IAAP-audit\\output\\preaudit-reporting-2026-11-15\\final-export-frozen-artifacts\\test_real_pdf_html_json_csv_sh0\\report.jira.csv",
+      "sha256": "77b8a761ebe0df86dee83a91a458fddc47038ed8ea330fb6e18d736032a41638",
+      "bytes": 302
+    }
+  },
+  "visual_review": "PENDING_ROOT_RENDER_AND_REVIEW"
+}

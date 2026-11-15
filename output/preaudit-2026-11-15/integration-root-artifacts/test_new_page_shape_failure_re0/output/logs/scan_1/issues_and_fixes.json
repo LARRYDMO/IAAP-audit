@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 1,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 0
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 1,
+      "NOT_TESTED": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-dd9f375ccf",
+      "finding_status": "NEEDS_REVIEW",
+      "remediation_status": "NOT_STARTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T13:38:07.584027+00:00",
+      "scope": "scan",
+      "rule_id": "unique-page-title",
+      "criterion": "2.4.2",
+      "detection_status": "NEEDS_REVIEW",
+      "count": 2,
+      "title": "Duplicate page titles detected across distinct pages",
+      "description": "Duplicate title(s) ['Example'] detected on 2 pages. Auditor should verify if each title sufficiently describes topic or purpose.\n\nProposed unique page titles:\n\n| Page URL | Current Title | Proposed Title |\n| :--- | :--- | :--- |\n| `https://example.test/about` | Example | **Example – Example Test** |\n| `https://example.test/contact` | Example | **Example – Example Test** | (affects 2 URLs)",
+      "selector": ":root",
+      "affected_urls": [
+        "https://example.test/about",
+        "https://example.test/contact"
+      ],
+      "recommendation": "",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NOT_TESTED",
+        "verification_status": "UNVERIFIED",
+        "verified_by_rescan": null
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

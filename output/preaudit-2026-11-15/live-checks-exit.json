@@ -1,0 +1,50 @@
+[
+  {
+    "name": "neo-final",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "output/preaudit-2026-11-15/run_live_neo.py"
+    ],
+    "started_at": "2026-11-15T14:07:44.356421+00:00",
+    "finished_at": "2026-11-15T14:09:32.537684+00:00",
+    "seconds": 108.182,
+    "exit_code": 0
+  },
+  {
+    "name": "ollama-cache-final",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "eval/run_ollama_smoke.py",
+      "--model",
+      "qwen2.5:7b",
+      "--output",
+      "output\\preaudit-2026-11-15\\live-ollama-cache"
+    ],
+    "started_at": "2026-11-15T14:09:32.539676+00:00",
+    "finished_at": "2026-11-15T14:10:16.287993+00:00",
+    "seconds": 43.748,
+    "exit_code": 0
+  },
+  {
+    "name": "ollama-pipeline-final",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "output/preaudit-2026-11-15/run_live_ollama_pipeline.py"
+    ],
+    "started_at": "2026-11-15T14:10:16.289036+00:00",
+    "finished_at": "2026-11-15T14:11:48.950624+00:00",
+    "seconds": 92.661,
+    "exit_code": 0
+  },
+  {
+    "name": "vision-final",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "output/preaudit-2026-11-15/run_live_vision.py"
+    ],
+    "started_at": "2026-11-15T14:11:48.950624+00:00",
+    "finished_at": "2026-11-15T14:12:33.174110+00:00",
+    "seconds": 44.223,
+    "exit_code": 0
+  }
+]

@@ -1,0 +1,1 @@
+{"scan": {"config_json": "{\"execution_mode\": \"deterministic\"}"}, "comparison_provenance": {"identity_version": 1, "engine_fingerprint": "engine", "rule_fingerprint": "rules", "browser_fingerprint": "browser"}, "crawl_ledger": {"items": []}, "findings": []}

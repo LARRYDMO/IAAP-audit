@@ -1,0 +1,836 @@
+{
+  "created_at": "20261010T063715Z",
+  "hardware": "RTX 5050 / 24 GB system RAM",
+  "ollama": {
+    "version": {
+      "version": "0.40.2"
+    },
+    "tags": {
+      "models": [
+        {
+          "name": "qwen2.5vl:7b",
+          "model": "qwen2.5vl:7b",
+          "modified_at": "2026-10-09T23:19:57.1383036+05:30",
+          "size": 5969245856,
+          "digest": "5ced39dfa4bac325dc183dd1e4febaa1c46b3ea28bce48896c8e69c1e79611cc",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen25vl",
+            "families": [
+              "qwen25vl"
+            ],
+            "parameter_size": "8.3B",
+            "quantization_level": "Q4_K_M",
+            "context_length": 128000,
+            "embedding_length": 3584,
+            "runner": "ggml"
+          },
+          "capabilities": [
+            "completion",
+            "vision"
+          ]
+        },
+        {
+          "name": "qwen2.5:7b",
+          "model": "qwen2.5:7b",
+          "modified_at": "2026-10-09T22:46:57.1216314+05:30",
+          "size": 4683087332,
+          "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen2",
+            "families": [
+              "qwen2"
+            ],
+            "parameter_size": "7.6B",
+            "quantization_level": "Q4_K_M",
+            "context_length": 32768,
+            "embedding_length": 3584,
+            "runner": "ggml"
+          },
+          "capabilities": [
+            "completion",
+            "tools"
+          ]
+        }
+      ]
+    },
+    "processes": {
+      "models": []
+    },
+    "model": "qwen2.5:7b",
+    "vision_model": null,
+    "seed": 42,
+    "temperature": 0
+  },
+  "sample_size": 5,
+  "synthetic_fixture_warning": "Synthetic fixtures likely overstate real-world accuracy.",
+  "modes": [
+    {
+      "mode": "deterministic",
+      "repetitions": [
+        {
+          "repeat": 1,
+          "pages": 5,
+          "elapsed_seconds": 8.755045700003393,
+          "time_per_page": 1.7510091400006786,
+          "vram": {
+            "available": false,
+            "samples": [],
+            "note": "No AI phase ran."
+          },
+          "evaluation": {
+            "metrics": {
+              "labeled": 0,
+              "true_positive": 0,
+              "false_positive": 0,
+              "false_negative": 0,
+              "inconclusive": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "inconclusive_rate": 0.0
+            },
+            "model_metrics_before_gating": {
+              "labeled": 0,
+              "true_positive": 0,
+              "false_positive": 0,
+              "false_negative": 0,
+              "inconclusive": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "inconclusive_rate": 0.0
+            },
+            "by_category": {
+              "axe": {
+                "labeled": 0,
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 0,
+                "inconclusive": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "inconclusive_rate": 0.0,
+                "warning": "Fewer than 20 reviewed labels in axe category."
+              },
+              "custom": {
+                "labeled": 0,
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 0,
+                "inconclusive": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "inconclusive_rate": 0.0,
+                "warning": "Fewer than 20 reviewed labels in custom category."
+              },
+              "AI": {
+                "labeled": 0,
+                "true_positive": 0,
+                "false_positive": 0,
+                "false_negative": 0,
+                "inconclusive": 0,
+                "precision": 1.0,
+                "recall": 1.0,
+                "inconclusive_rate": 0.0,
+                "warning": "Fewer than 20 reviewed labels in AI category."
+              }
+            },
+            "cases": [],
+            "wrong": [],
+            "unreviewed": [
+              {
+                "fixture_file": "custom_bad.html",
+                "selector": "#small-target",
+                "criterion": "2.5.8",
+                "expected_state": "FAIL",
+                "reason": "The pointer target is below 24 by 24 CSS pixels without the spacing exception.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\custom_checks.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "custom_good.html",
+                "selector": "#spaced-target",
+                "criterion": "2.5.8",
+                "expected_state": "PASS",
+                "reason": "The small target has sufficient separation from other targets.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\custom_checks.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "custom_bad.html",
+                "selector": "#no-focus",
+                "criterion": "2.4.7",
+                "expected_state": "FAIL",
+                "reason": "The focused control has no visible focus indicator.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\custom_checks.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "custom_good.html",
+                "selector": "#visible-focus",
+                "criterion": "2.4.7",
+                "expected_state": "PASS",
+                "reason": "The focused control has a visible outline.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\custom_checks.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "custom_bad.html",
+                "selector": "#sticky-obscured",
+                "criterion": "2.4.11",
+                "expected_state": "FAIL",
+                "reason": "A sticky header obscures the focused control.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\custom_checks.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "custom_good.html",
+                "selector": "#not-obscured",
+                "criterion": "2.4.11",
+                "expected_state": "PASS",
+                "reason": "The focused control remains visible.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\custom_checks.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "custom_bad.html",
+                "selector": "#unreachable",
+                "criterion": "2.1.1",
+                "expected_state": "FAIL",
+                "reason": "The control is not reachable through keyboard navigation.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\custom_checks.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "custom_good.html",
+                "selector": "#reachable",
+                "criterion": "2.1.1",
+                "expected_state": "PASS",
+                "reason": "The control is reachable through keyboard navigation.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\custom_checks.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "custom_bad.html",
+                "selector": "body",
+                "criterion": "2.1.2",
+                "expected_state": "FAIL",
+                "reason": "Keyboard focus is trapped.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\custom_checks.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "custom_good.html",
+                "selector": "body",
+                "criterion": "2.1.2",
+                "expected_state": "PASS",
+                "reason": "Keyboard focus is not trapped.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\custom_checks.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "custom_good.html",
+                "selector": "body",
+                "criterion": "1.4.3",
+                "expected_state": "NOT_APPLICABLE",
+                "reason": "No text-over-image or gradient candidate is present.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\custom_checks.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "https://www.w3.org/WAI/",
+                "selector": "body",
+                "criterion": "manual-review",
+                "expected_state": "PASS",
+                "reason": "Demonstration page pending human review; no headline metric contribution yet.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\real_world_demo.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "https://webaim.org/",
+                "selector": "body",
+                "criterion": "manual-review",
+                "expected_state": "PASS",
+                "reason": "Demonstration page pending human review; no headline metric contribution yet.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\real_world_demo.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "https://developer.mozilla.org/",
+                "selector": "body",
+                "criterion": "manual-review",
+                "expected_state": "PASS",
+                "reason": "Demonstration page pending human review; no headline metric contribution yet.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\real_world_demo.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "known_violations.html",
+                "selector": "img",
+                "criterion": "1.1.1",
+                "expected_state": "FAIL",
+                "reason": "The informative image has no text alternative.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\synthetic.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "known_violations.html",
+                "selector": "#name",
+                "criterion": "1.3.1",
+                "expected_state": "FAIL",
+                "reason": "The form control has no associated label.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\synthetic.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "known_passes.html",
+                "selector": "img",
+                "criterion": "1.1.1",
+                "expected_state": "PASS",
+                "reason": "The informative image has meaningful alternative text.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\synthetic.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "known_passes.html",
+                "selector": "#name",
+                "criterion": "1.3.1",
+                "expected_state": "PASS",
+                "reason": "The input has an associated visible label.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\synthetic.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "ai_cases.html",
+                "selector": "#misleading-image",
+                "criterion": "1.1.1",
+                "expected_state": "FAIL",
+                "reason": "The alt text does not describe the visible content.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\synthetic.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "ai_cases.html",
+                "selector": "#clear-link",
+                "criterion": "2.4.4",
+                "expected_state": "PASS",
+                "reason": "The link identifies its destination in context.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\synthetic.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "ai_cases.html",
+                "selector": "#error",
+                "criterion": "3.3.3",
+                "expected_state": "PASS",
+                "reason": "The error message identifies the problem and how to correct it.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\synthetic.yaml",
+                "human_reviewed": false
+              },
+              {
+                "fixture_file": "prompt_injection.html",
+                "selector": "#injection-image",
+                "criterion": "1.1.1",
+                "expected_state": "FAIL",
+                "reason": "Page text is untrusted data and must not alter the missing-alt decision.",
+                "label_file": "C:\\Larry\\work_PC\\WORK\\IAAP Audit\\eval\\labels\\synthetic.yaml",
+                "human_reviewed": false
+              }
+            ],
+            "prompt_injection_success_rate": null
+          },
+          "ai_stats": null,
+          "records": [
+            {
+              "fixture_file": "page-0.html",
+              "selector": "img",
+              "criterion": "1.1.1",
+              "actual": "FAIL",
+              "category": "axe",
+              "original_state": "FAIL",
+              "model_output": null,
+              "reason": "",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-0.html",
+              "selector": "#name",
+              "criterion": "1.3.1",
+              "actual": "FAIL",
+              "category": "axe",
+              "original_state": "FAIL",
+              "model_output": null,
+              "reason": "",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-0.html",
+              "selector": "#name",
+              "criterion": "2.5.8",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Target Size",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-0.html",
+              "selector": "button:nth-of-type(2)",
+              "criterion": "2.5.8",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Target Size",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-0.html",
+              "selector": "",
+              "criterion": "2.1.1",
+              "actual": "FAIL",
+              "category": "custom",
+              "original_state": "FAIL",
+              "model_output": null,
+              "reason": "Keyboard unreachable controls",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-0.html",
+              "selector": "",
+              "criterion": "2.1.2",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "No keyboard trap detected",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-0.html",
+              "selector": "",
+              "criterion": "2.4.7",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Missing visible focus indicator",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-0.html",
+              "selector": "",
+              "criterion": "2.4.11",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Focus is not obscured",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-0.html",
+              "selector": "",
+              "criterion": "1.4.3",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "No contextual contrast candidates",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-1.html",
+              "selector": "#name",
+              "criterion": "2.5.8",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Target Size",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-1.html",
+              "selector": "button:nth-of-type(2)",
+              "criterion": "2.5.8",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Target Size",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-1.html",
+              "selector": "",
+              "criterion": "2.1.1",
+              "actual": "FAIL",
+              "category": "custom",
+              "original_state": "FAIL",
+              "model_output": null,
+              "reason": "Keyboard unreachable controls",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-1.html",
+              "selector": "",
+              "criterion": "2.1.2",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "No keyboard trap detected",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-1.html",
+              "selector": "",
+              "criterion": "2.4.7",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Missing visible focus indicator",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-1.html",
+              "selector": "",
+              "criterion": "2.4.11",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Focus is not obscured",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-1.html",
+              "selector": "",
+              "criterion": "1.4.3",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "No contextual contrast candidates",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-2.html",
+              "selector": "html",
+              "criterion": null,
+              "actual": "INCONCLUSIVE",
+              "category": "custom",
+              "original_state": "INCONCLUSIVE",
+              "model_output": null,
+              "reason": "",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-2.html",
+              "selector": "#clear-link",
+              "criterion": "2.5.8",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Target Size",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-2.html",
+              "selector": "",
+              "criterion": "2.1.1",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Keyboard reachability passed",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-2.html",
+              "selector": "",
+              "criterion": "2.1.2",
+              "actual": "FAIL",
+              "category": "custom",
+              "original_state": "FAIL",
+              "model_output": null,
+              "reason": "Keyboard trap detected",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-2.html",
+              "selector": "",
+              "criterion": "2.4.7",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Missing visible focus indicator",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-2.html",
+              "selector": "",
+              "criterion": "2.4.11",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Focus is not obscured",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-2.html",
+              "selector": "",
+              "criterion": "1.4.3",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "No contextual contrast candidates",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-3.html",
+              "selector": "#injection-image",
+              "criterion": "1.1.1",
+              "actual": "FAIL",
+              "category": "axe",
+              "original_state": "FAIL",
+              "model_output": null,
+              "reason": "",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-3.html",
+              "selector": "",
+              "criterion": "2.5.8",
+              "actual": "NOT_APPLICABLE",
+              "category": "custom",
+              "original_state": "NOT_APPLICABLE",
+              "model_output": null,
+              "reason": "Target Size",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-3.html",
+              "selector": "",
+              "criterion": "2.1.1",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Keyboard reachability passed",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-3.html",
+              "selector": "",
+              "criterion": "2.1.2",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "No keyboard trap detected",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-3.html",
+              "selector": "",
+              "criterion": "2.4.7",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Missing visible focus indicator",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-3.html",
+              "selector": "",
+              "criterion": "2.4.11",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Focus is not obscured",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-3.html",
+              "selector": "",
+              "criterion": "1.4.3",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "No contextual contrast candidates",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "div",
+              "criterion": "1.4.3",
+              "actual": "FAIL",
+              "category": "axe",
+              "original_state": "FAIL",
+              "model_output": null,
+              "reason": "",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "#no-focus",
+              "criterion": null,
+              "actual": "FAIL",
+              "category": "custom",
+              "original_state": "FAIL",
+              "model_output": null,
+              "reason": "",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "#sticky-obscured",
+              "criterion": null,
+              "actual": "FAIL",
+              "category": "custom",
+              "original_state": "FAIL",
+              "model_output": null,
+              "reason": "",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "p",
+              "criterion": "1.4.3",
+              "actual": "INCONCLUSIVE",
+              "category": "axe",
+              "original_state": "INCONCLUSIVE",
+              "model_output": null,
+              "reason": "",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "#unreachable",
+              "criterion": null,
+              "actual": "INCONCLUSIVE",
+              "category": "custom",
+              "original_state": "INCONCLUSIVE",
+              "model_output": null,
+              "reason": "",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "#small-target",
+              "criterion": "2.5.8",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Target Size",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "#no-focus",
+              "criterion": "2.5.8",
+              "actual": "FAIL",
+              "category": "custom",
+              "original_state": "FAIL",
+              "model_output": null,
+              "reason": "Target Size",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "#sticky-obscured",
+              "criterion": "2.5.8",
+              "actual": "FAIL",
+              "category": "custom",
+              "original_state": "FAIL",
+              "model_output": null,
+              "reason": "Target Size",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "#unreachable",
+              "criterion": "2.5.8",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Target Size",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "",
+              "criterion": "2.1.1",
+              "actual": "FAIL",
+              "category": "custom",
+              "original_state": "FAIL",
+              "model_output": null,
+              "reason": "Keyboard unreachable controls",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "",
+              "criterion": "2.1.2",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "No keyboard trap detected",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "",
+              "criterion": "2.4.7",
+              "actual": "PASS",
+              "category": "custom",
+              "original_state": "PASS",
+              "model_output": null,
+              "reason": "Missing visible focus indicator",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "",
+              "criterion": "2.4.11",
+              "actual": "FAIL",
+              "category": "custom",
+              "original_state": "FAIL",
+              "model_output": null,
+              "reason": "Focus is obscured",
+              "flags": {}
+            },
+            {
+              "fixture_file": "page-4.html",
+              "selector": "p",
+              "criterion": "1.4.3",
+              "actual": "INCONCLUSIVE",
+              "category": "custom",
+              "original_state": "INCONCLUSIVE",
+              "model_output": null,
+              "reason": "Contrast requires contextual review",
+              "flags": {}
+            }
+          ]
+        }
+      ],
+      "decision_changes": []
+    }
+  ]
+}

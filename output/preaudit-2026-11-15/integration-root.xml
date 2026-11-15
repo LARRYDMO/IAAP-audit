@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="1" tests="30" time="253.894" timestamp="2026-11-15T13:33:55.319298+00:00" hostname="Leroy"><testcase classname="tests.test_pdf_and_template_clustering" name="test_untagged_pdf_produces_fail_findings" time="0.010" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_tagged_titled_accessible_pdf_passes" time="1.442" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_hindi_pdf_detected_and_flags_language_of_parts" time="1.227" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_embedded_viewer_controls_heuristic" time="0.001" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_template_clustering_deduplicates_url_list" time="0.002" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_template_clustering_can_group_by_dom_skeleton" time="0.002" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_multi_viewer_scan_reports_one_template_finding_with_16_urls" time="83.211" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_16_viewer_pages_produce_16_pdf_rows" time="106.327"><failure message="ValueError: Report presentation contains an unresolved template value">multi_viewer_server = ('127.0.0.1', 59772)
+tmp_path = WindowsPath('G:/Larry/IAAP-audit/output/preaudit-2026-11-15/integration-root-artifacts/test_16_viewer_pages_produce_10')
+
+    def test_16_viewer_pages_produce_16_pdf_rows(
+        multi_viewer_server: tuple[str, int], tmp_path: Path
+    ) -&gt; None:
+        """16 viewer pages linking to 16 distinct PDFs produce 16 PDF rows in report."""
+        host, port = multi_viewer_server
+        urls = [f"http://{host}:{port}/policy-viewer?id={i}&amp;distinct=1" for i in range(1, 17)]
+        authorized = {host, f"{host}:{port}"}
+    
+        cfg = AppConfig()
+        cfg.database_path = str(tmp_path / "audit_16.db")
+        cfg.page_delay_seconds = 0.0
+        cfg.ai_analysis_enabled = False
+    
+        result = run_scan(
+            urls=urls,
+            config=cfg,
+            authorized=authorized,
+            output_dir=tmp_path,
+            no_ai=True,
+        )
+    
+        conn = sqlite3.connect(str(tmp_path / "audit_16.db"))
+        conn.row_factory = sqlite3.Row
+    
+        # 1. 16 distinct PDF documents audited
+        doc_rows = conn.execute(
+            "SELECT * FROM document_audits WHERE scan_id = ? ORDER BY id", (result.scan_id,)
+        ).fetchall()
+        assert len(doc_rows) == 16, f"Expected 16 distinct PDF rows, got {len(doc_rows)}"
+        scope = load_pdf_finding_scope(conn, result.scan_id, "pdf-lang")
+        assert scope["document_count"] == 16
+        assert scope["host_reference_count"] == len(scope["host_page_ids"]) == 16
+        assert len(scope["display_host_urls"]) == 1
+    
+        # 2. Every untagged/missing title PDF has status FAIL
+        for r in doc_rows:
+            raw = json.loads(r["raw_details"])
+            assert raw["summary"]["status"] == "FAIL"
+            assert len(raw["summary"]["issues"]) &gt; 0
+    
+        # 3. Grouped findings created for 16 PDFs
+        grouped_lang = conn.execute(
+            "SELECT * FROM findings WHERE public_id = 'F-PDF-LANG-GROUPED'"
+        ).fetchone()
+        assert grouped_lang is not None
+        assert "16 of 16 documents have no document language" in grouped_lang["title"]
+    
+        # 4. Render HTML report and verify 16 PDF rows in Document Accessibility table
+&gt;       html = render_report_html(conn, result.scan_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_pdf_and_template_clustering.py:430: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\a11y_audit\report\builder.py:3917: in render_report_html
+    return _render_report_context(context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\a11y_audit\report\builder.py:3935: in _render_report_context
+    lint_presentation(rendered)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rendered = '&lt;!doctype html&gt;\n&lt;html lang="en"&gt;\n&lt;head&gt;\n  &lt;meta charset="utf-8"&gt;\n  &lt;title&gt;WCAG 2.2 AA Automated Pre-Audit Report&lt;...\n      &lt;/div&gt;\n    &lt;/section&gt;\n    &lt;h2&gt;Appendix: AI tool health&lt;/h2&gt;\n    \n\n    \n    \n  &lt;/main&gt;\n&lt;/body&gt;\n&lt;/html&gt;'
+
+        raise ValueError("Executive summary root causes do not reconcile")
+    cards = [f for group in context["section_a_journeys"] for f in group["findings"]]
+    cards += context["section_b_findings"]
+    if Counter(f["root_cause_id"] for f in cards) != Counter(
+        f["root_cause_id"] for f in context["findings"]
+    ):
+&gt;       raise ValueError("Each root-cause card must appear exactly once across report sections")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: Report presentation contains an unresolved template value
+
+src\a11y_audit\report\integrity.py:383: ValueError</failure></testcase><testcase classname="tests.test_journey_scope" name="test_scope_profile_load_yaml" time="0.004" /><testcase classname="tests.test_journey_scope" name="test_scope_profile_load_json" time="0.093" /><testcase classname="tests.test_journey_scope" name="test_derive_draft_scope" time="0.001" /><testcase classname="tests.test_journey_scope" name="test_shared_components_belong_to_all_journeys" time="0.001" /><testcase classname="tests.test_journey_scope" name="test_css_scope_patterns_do_not_become_regex_character_classes[#unnamed]" time="0.002" /><testcase classname="tests.test_journey_scope" name="test_css_scope_patterns_do_not_become_regex_character_classes[.custom-widget]" time="0.002" /><testcase classname="tests.test_journey_scope" name="test_css_scope_patterns_do_not_become_regex_character_classes[button]" time="0.002" /><testcase classname="tests.test_journey_scope" name="test_css_scope_patterns_do_not_become_regex_character_classes[.policy-content-other]" time="0.002" /><testcase classname="tests.test_journey_scope" name="test_css_scope_patterns_do_not_become_regex_character_classes[.navy-card]" time="0.002" /><testcase classname="tests.test_journey_scope" name="test_css_scope_attribute_selectors_match_their_literal_target" time="0.001" /><testcase classname="tests.test_journey_scope" name="test_finding_and_execution_inherit_the_measured_page_title_journey" time="1.653" /><testcase classname="tests.test_journey_scope" name="test_priority_adjustments" time="0.001" /><testcase classname="tests.test_journey_scope" name="test_manual_review_queue_ordering" time="0.005" /><testcase classname="tests.test_journey_scope" name="test_export_jira_csv_includes_scope" time="0.004" /><testcase classname="tests.test_journey_scope" name="test_arvesta_scan_acceptance" time="0.006"><skipped type="pytest.skip" message="Scan 278 not found in data/a11y_audit.db">G:\Larry\IAAP-audit\tests\test_journey_scope.py:304: Scan 278 not found in data/a11y_audit.db</skipped></testcase><testcase classname="tests.test_master_scan_pipeline" name="test_advisory_false_positive_cannot_hide_a_detector_failure[deterministic]" time="13.764"><failure message="assert 0 == 1">tmp_path = WindowsPath('G:/Larry/IAAP-audit/output/preaudit-2026-11-15/integration-root-artifacts/test_advisory_false_positive_c0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002653A0A2210&gt;
+mode = 'deterministic'
+
+    @pytest.mark.parametrize("mode", ["deterministic", "full"])
+    def test_advisory_false_positive_cannot_hide_a_detector_failure(tmp_path, monkeypatch, mode):
+        from a11y_audit.ai.schemas import TriageResult
+        from a11y_audit.checks._common import persist_result
+        from a11y_audit.crawler.execution import mark_execution_stage
+    
+        url = "https://pipeline-fixture.test/page"
+        markup = (
+            '&lt;!doctype html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;title&gt;Advisory fixture&lt;/title&gt;&lt;/head&gt;'
+            "&lt;body&gt;&lt;main&gt;&lt;h1&gt;Advisory fixture&lt;/h1&gt;&lt;p&gt;Read "
+            '&lt;a id="target" href="/help" style="text-decoration:none;color:#777"&gt;help&lt;/a&gt;'
+            "&lt;/p&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;"
+        )
+    
+        def load(context, requested, *args, **kwargs):
+            context.route(
+                "**/*", lambda route: route.fulfill(status=200, content_type="text/html", body=markup)
+            )
+            page = context.new_page()
+            page.goto(requested)
+            return page
+    
+        def checks(page, conn, page_id, *args, execution=None, **kwargs):
+            persist_result(
+                conn,
+                page_id,
+                rule_id="color-alone",
+                result="FAIL",
+                selector="#target",
+                criterion="1.4.1",
+                detail={
+                    "title": "Observed link lacks an additional visual cue",
+                    "html": '&lt;a id="target" href="/help"&gt;help&lt;/a&gt;',
+                    "description": "Synthetic detector observation for pipeline isolation.",
+                },
+            )
+            conn.execute("UPDATE pages SET render_quality='OK' WHERE id=?", (page_id,))
+            if execution is not None:
+                execution["render_quality"] = "OK"
+                mark_execution_stage(execution, "deterministic_pipeline")
+    
+        triaged = []
+    
+        def triage(caller, packets, **kwargs):
+            triaged.extend(packets)
+            return {
+                p.finding_id: TriageResult(
+                    verdict="likely_false_positive",
+                    confidence=0.99,
+                    reason="Synthetic model advisory used only to test outcome isolation.",
+                    source="ai-triage",
+                    model_name="fixture-model",
+                )
+                for p in packets
+            }
+    
+        def forbidden(*args, **kwargs):
+            raise AssertionError("Test must not contact an AI provider")
+    
+        monkeypatch.setattr("a11y_audit.scan.discover", lambda *args, **kwargs: [url])
+        monkeypatch.setattr("a11y_audit.scan.load_page", load)
+        monkeypatch.setattr("a11y_audit.scan._run_deterministic", checks)
+        monkeypatch.setattr("a11y_audit.ai.triage.batch_triage_packets", triage)
+        monkeypatch.setattr("a11y_audit.ai.ollama_client.OllamaClient.request_content", forbidden)
+        monkeypatch.setattr("a11y_audit.ai.ollama_client.OllamaClient.ensure_model", forbidden)
+        report = tmp_path / "report.pdf"
+        config = AppConfig(database_path=str(tmp_path / "audit.db"), ai_max_inference_calls=0)
+        result = run_scan(
+            [url],
+            config,
+            authorized={"pipeline-fixture.test"},
+            output_dir=tmp_path / "output",
+            report_path=report,
+            mode=mode,
+        )
+        assert bool(triaged) == (mode == "full")
+        with get_connection(config.database_path) as conn:
+            row = conn.execute(
+                "SELECT f.finding_status,cr.result FROM findings f "
+                "JOIN check_results cr ON cr.id=f.check_result_id "
+                "WHERE f.rule_id='color-alone'"
+            ).fetchone()
+            assert row["finding_status"] == "OPEN" and row["result"] == "FAIL"
+        payload = json.loads(report.with_suffix(".json").read_text(encoding="utf-8"))
+        finding = next(f for f in payload["findings"] if f["rule_id"] == "color-alone")
+        assert finding["finding_status"] == "OPEN"
+        assert not payload["likely_false_positives"]
+        assert (
+            next(r for r in payload["coverage_matrix"] if r["criterion"] == "1.4.1")["audit_outcome"]
+            == "FAIL"
+        )
+        assert payload["ai_advisories"]["generated"] == int(mode == "full")
+        assert payload["ai_advisories"]["review_decisions"] == 0
+&gt;       assert payload["page_execution_summary"]["fully_audited"] == 1
+E       assert 0 == 1
+
+tests\test_master_scan_pipeline.py:107: AssertionError</failure></testcase><testcase classname="tests.test_master_scan_pipeline" name="test_advisory_false_positive_cannot_hide_a_detector_failure[full]" time="13.439"><failure message="assert 0 == 1">tmp_path = WindowsPath('G:/Larry/IAAP-audit/output/preaudit-2026-11-15/integration-root-artifacts/test_advisory_false_positive_c1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002653A4BA780&gt;
+mode = 'full'
+
+    @pytest.mark.parametrize("mode", ["deterministic", "full"])
+    def test_advisory_false_positive_cannot_hide_a_detector_failure(tmp_path, monkeypatch, mode):
+        from a11y_audit.ai.schemas import TriageResult
+        from a11y_audit.checks._common import persist_result
+        from a11y_audit.crawler.execution import mark_execution_stage
+    
+        url = "https://pipeline-fixture.test/page"
+        markup = (
+            '&lt;!doctype html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;title&gt;Advisory fixture&lt;/title&gt;&lt;/head&gt;'
+            "&lt;body&gt;&lt;main&gt;&lt;h1&gt;Advisory fixture&lt;/h1&gt;&lt;p&gt;Read "
+            '&lt;a id="target" href="/help" style="text-decoration:none;color:#777"&gt;help&lt;/a&gt;'
+            "&lt;/p&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;"
+        )
+    
+        def load(context, requested, *args, **kwargs):
+            context.route(
+                "**/*", lambda route: route.fulfill(status=200, content_type="text/html", body=markup)
+            )
+            page = context.new_page()
+            page.goto(requested)
+            return page
+    
+        def checks(page, conn, page_id, *args, execution=None, **kwargs):
+            persist_result(
+                conn,
+                page_id,
+                rule_id="color-alone",
+                result="FAIL",
+                selector="#target",
+                criterion="1.4.1",
+                detail={
+                    "title": "Observed link lacks an additional visual cue",
+                    "html": '&lt;a id="target" href="/help"&gt;help&lt;/a&gt;',
+                    "description": "Synthetic detector observation for pipeline isolation.",
+                },
+            )
+            conn.execute("UPDATE pages SET render_quality='OK' WHERE id=?", (page_id,))
+            if execution is not None:
+                execution["render_quality"] = "OK"
+                mark_execution_stage(execution, "deterministic_pipeline")
+    
+        triaged = []
+    
+        def triage(caller, packets, **kwargs):
+            triaged.extend(packets)
+            return {
+                p.finding_id: TriageResult(
+                    verdict="likely_false_positive",
+                    confidence=0.99,
+                    reason="Synthetic model advisory used only to test outcome isolation.",
+                    source="ai-triage",
+                    model_name="fixture-model",
+                )
+                for p in packets
+            }
+    
+        def forbidden(*args, **kwargs):
+            raise AssertionError("Test must not contact an AI provider")
+    
+        monkeypatch.setattr("a11y_audit.scan.discover", lambda *args, **kwargs: [url])
+        monkeypatch.setattr("a11y_audit.scan.load_page", load)
+        monkeypatch.setattr("a11y_audit.scan._run_deterministic", checks)
+        monkeypatch.setattr("a11y_audit.ai.triage.batch_triage_packets", triage)
+        monkeypatch.setattr("a11y_audit.ai.ollama_client.OllamaClient.request_content", forbidden)
+        monkeypatch.setattr("a11y_audit.ai.ollama_client.OllamaClient.ensure_model", forbidden)
+        report = tmp_path / "report.pdf"
+        config = AppConfig(database_path=str(tmp_path / "audit.db"), ai_max_inference_calls=0)
+        result = run_scan(
+            [url],
+            config,
+            authorized={"pipeline-fixture.test"},
+            output_dir=tmp_path / "output",
+            report_path=report,
+            mode=mode,
+        )
+        assert bool(triaged) == (mode == "full")
+        with get_connection(config.database_path) as conn:
+            row = conn.execute(
+                "SELECT f.finding_status,cr.result FROM findings f "
+                "JOIN check_results cr ON cr.id=f.check_result_id "
+                "WHERE f.rule_id='color-alone'"
+            ).fetchone()
+            assert row["finding_status"] == "OPEN" and row["result"] == "FAIL"
+        payload = json.loads(report.with_suffix(".json").read_text(encoding="utf-8"))
+        finding = next(f for f in payload["findings"] if f["rule_id"] == "color-alone")
+        assert finding["finding_status"] == "OPEN"
+        assert not payload["likely_false_positives"]
+        assert (
+            next(r for r in payload["coverage_matrix"] if r["criterion"] == "1.4.1")["audit_outcome"]
+            == "FAIL"
+        )
+        assert payload["ai_advisories"]["generated"] == int(mode == "full")
+        assert payload["ai_advisories"]["review_decisions"] == 0
+&gt;       assert payload["page_execution_summary"]["fully_audited"] == 1
+E       assert 0 == 1
+
+tests\test_master_scan_pipeline.py:107: AssertionError</failure></testcase><testcase classname="tests.test_resume_cross_page_shapes" name="test_all_completed_resume_reuses_saved_shapes_without_losing_findings" time="6.444"><failure message="AssertionError: assert 2 == 1&#10; +  where 2 = ScanResult(scan_id=2, report_path=None, ai_stats=None, timings={'crawl_seconds': 0.05, 'browser_init_seconds': 0.0, 'a...audit-2026-11-15/integration-root-artifacts/test_all_completed_resume_reus0/output/logs/scan_2/issues_and_fixes.csv'))).scan_id">tmp_path = WindowsPath('G:/Larry/IAAP-audit/output/preaudit-2026-11-15/integration-root-artifacts/test_all_completed_resume_reus0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002653DAF2CF0&gt;
+
+    def test_all_completed_resume_reuses_saved_shapes_without_losing_findings(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        """Skipping every completed page must not turn known duplicate titles into NOT_TESTED."""
+        urls = ["https://example.test/about", "https://example.test/contact"]
+        conn, config, scan_id = _seed_scan(tmp_path, urls, urls, save_shapes=True)
+        loaded_urls: list[str] = []
+        checked_urls: list[str] = []
+        _stub_scan_io(monkeypatch, loaded_urls, checked_urls)
+        try:
+            result = scan.run_scan(
+                urls,
+                config,
+                authorized={"example.test"},
+                output_dir=tmp_path / "output",
+                mode="axe-only",
+            )
+&gt;           assert result.scan_id == scan_id
+E           AssertionError: assert 2 == 1
+E            +  where 2 = ScanResult(scan_id=2, report_path=None, ai_stats=None, timings={'crawl_seconds': 0.05, 'browser_init_seconds': 0.0, 'a...audit-2026-11-15/integration-root-artifacts/test_all_completed_resume_reus0/output/logs/scan_2/issues_and_fixes.csv'))).scan_id
+
+tests\test_resume_cross_page_shapes.py:145: AssertionError</failure></testcase><testcase classname="tests.test_resume_cross_page_shapes" name="test_mixed_resume_compares_new_page_with_saved_completed_page" time="7.694"><failure message="AssertionError: assert ['https://exa...test/contact'] == ['https://exa...test/contact']&#10;  &#10;  Left contains one more item: 'https://example.test/contact'&#10;  Use -v to get more diff">tmp_path = WindowsPath('G:/Larry/IAAP-audit/output/preaudit-2026-11-15/integration-root-artifacts/test_mixed_resume_compares_new0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002653D956FC0&gt;
+
+    def test_mixed_resume_compares_new_page_with_saved_completed_page(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -&gt; None:
+        """The new page is compared with prior completed pages instead of being tested alone."""
+        urls = ["https://example.test/about", "https://example.test/contact"]
+        conn, config, scan_id = _seed_scan(tmp_path, urls, urls[:1], save_shapes=True)
+        loaded_urls: list[str] = []
+        checked_urls: list[str] = []
+        _stub_scan_io(monkeypatch, loaded_urls, checked_urls)
+        try:
+            scan.run_scan(
+                urls,
+                config,
+                authorized={"example.test"},
+                output_dir=tmp_path / "output",
+                mode="axe-only",
+            )
+            assert loaded_urls == checked_urls == urls[1:]
+            _assert_duplicate_title_review(conn, scan_id)
+            saved = conn.execute(
+                "SELECT content FROM evidence WHERE evidence_type = 'page_shape' ORDER BY id"
+            ).fetchall()
+&gt;           assert [json.loads(row["content"])["url"] for row in saved] == urls
+E           AssertionError: assert ['https://exa...test/contact'] == ['https://exa...test/contact']
+E             
+E             Left contains one more item: 'https://example.test/contact'
+E             Use -v to get more diff
+
+tests\test_resume_cross_page_shapes.py:178: AssertionError</failure></testcase><testcase classname="tests.test_resume_cross_page_shapes" name="test_legacy_completed_pages_restore_shapes_through_existing_safe_loader" time="5.803" /><testcase classname="tests.test_resume_cross_page_shapes" name="test_failed_legacy_shape_restore_retains_prior_results_and_discloses_skip" time="5.988" /><testcase classname="tests.test_resume_cross_page_shapes" name="test_new_page_shape_failure_retains_checks_and_previous_comparison_findings" time="5.336" /></testsuite></testsuites>

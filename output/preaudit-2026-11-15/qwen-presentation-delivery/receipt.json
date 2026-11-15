@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-11-15T15:12:50.972468+00:00",
+  "source_database": "G:\\Larry\\IAAP-audit\\output\\preaudit-2026-11-15\\live-ollama-pipeline-verified\\scan.db",
+  "source_database_sha256": "dd9a3bb677215267b945453aabfdca776346f4bae6c05588ddb72dc599a45a4f",
+  "source_database_unchanged": true,
+  "original_findings_checks_unchanged": true,
+  "generator_engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "e2515058cef63d5be4494ecf55e26d1e6ca3bbca815f19499e79139ebc4f1086",
+    "rule_fingerprint": "67ede733f1034370281c711b53ba2a5dff94a930dabc3d8ac69f7cf339e95335",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "purpose": "Saved real Qwen observation export replay; no model call or fresh audit.",
+  "assertions_passed": true,
+  "pdf_pages": 7,
+  "findings": [
+    {
+      "root_cause_id": "A11Y-b99bba58cf",
+      "url": "http://localhost:58821/semantic-fixture",
+      "selector": "#ambiguous",
+      "reproduction_steps": "1. Navigate to 'http://localhost:58821/semantic-fixture'.\n2. Inspect '#ambiguous'.\n3. Verify destination clarity from surrounding text or add aria-label.",
+      "after_code": "<a aria-label=\"Navigate to Resource\" id=\"ambiguous\" href=\"/resource\" style=\"display:inline-block;padding:16px\">Click here</a>"
+    }
+  ],
+  "artifacts": {
+    "pdf": {
+      "path": "G:\\Larry\\IAAP-audit\\output\\preaudit-2026-11-15\\qwen-presentation-delivery\\report.pdf",
+      "sha256": "654f757f7675fa08bf4be83eb35f592d69dba63224601ad74b244085ab1d118c",
+      "bytes": 520390
+    },
+    "html": {
+      "path": "G:\\Larry\\IAAP-audit\\output\\preaudit-2026-11-15\\qwen-presentation-delivery\\report.html",
+      "sha256": "9905d1c9a01f2d50a89bd26009c544d19518c9cb6143e72a56bcb42d7d41469f",
+      "bytes": 100225
+    },
+    "json": {
+      "path": "G:\\Larry\\IAAP-audit\\output\\preaudit-2026-11-15\\qwen-presentation-delivery\\report.json",
+      "sha256": "8156120d48cbc3b5eb3dbe5aa16638d65cdb87be7bda78420002819e69ca023a",
+      "bytes": 349321
+    },
+    "jira.csv": {
+      "path": "G:\\Larry\\IAAP-audit\\output\\preaudit-2026-11-15\\qwen-presentation-delivery\\report.jira.csv",
+      "sha256": "be369ceee9b1dfc264fbec12546378a678bb7cdd17e2843c82e5a0c6337ba3a2",
+      "bytes": 343
+    }
+  },
+  "visual_review": "PENDING_ROOT_RENDER_AND_REVIEW"
+}

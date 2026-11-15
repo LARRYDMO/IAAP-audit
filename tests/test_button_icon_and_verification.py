@@ -163,6 +163,8 @@ def test_button_fixture_gets_previous_next_and_verified(fixture_server: int, tmp
             assert status == "VERIFIED", f"Finding {f['id']} failed verification: {verif}"
             assert verif.get("verified_by_rescan") is True
             assert "Before: FAIL, After: PASS" in verif.get("details", "")
+            assert verif["verification_scope"] == "browser_snapshot_preview"
+            assert verif["source_applied"] is False
     finally:
         conn.close()
 
@@ -205,7 +207,10 @@ def test_contrast_fixture_gets_verified(fixture_server: int, tmp_path: Path):
             status = verif.get("verification_status")
             assert status == "VERIFIED", f"Finding {f['id']} not verified: {verif}"
             assert verif.get("verified_by_rescan") is True
-            assert "Before: FAIL, After: PASS" in verif.get("details", "")
+            assert verif["claimed_ratio"] == verif["recheck_ratio"]
+            assert verif["recheck_ratio"] >= 4.6
+            assert verif["verification_scope"] == "browser_snapshot_preview"
+            assert verif["source_applied"] is False
     finally:
         conn.close()
 

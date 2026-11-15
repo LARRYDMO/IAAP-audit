@@ -1,0 +1,1580 @@
+{
+  "target": "https://www.neo.group/nwp_regulatory_notice",
+  "purpose": "One-page live Neo regulatory scan with isolated persistence and all exports.",
+  "runtime_seconds": 105.288,
+  "engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "f65e42743b3659879b404c5f7e678e6effebc9dcc87ab44e729d678dd3551619",
+    "rule_fingerprint": "d642d423abfb1dfef3db98baa3001e29e0aa67be098fe4a399be16a5dfbdd577",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "assertions": {
+    "one_inspected_page": true,
+    "full_page_pipeline": true,
+    "four_documents_recorded": true,
+    "all_document_stage_statuses_honest": true,
+    "all_exports_exist": true,
+    "capture_accounting_reconciles": true,
+    "no_ai_requests_in_deterministic_mode": true,
+    "no_invented_human_decisions": true,
+    "empty_ai_appendix_suppressed": true
+  },
+  "page_execution_summary": {
+    "candidate_count": 39,
+    "page_records": 1,
+    "attempted": 1,
+    "loaded": 1,
+    "loaded_unknown": 0,
+    "fully_audited": 1,
+    "partially_audited": 0,
+    "failed": 0,
+    "skipped": 0,
+    "unknown": 0,
+    "not_attempted": 0,
+    "journey_matched": 1,
+    "outside_journey": 0,
+    "meaning": "FULL covers the configured automated pipeline, not all WCAG requirements.",
+    "discovery_states": {
+      "SKIPPED": 38,
+      "INSPECTED": 1
+    },
+    "discovery_failed": 0,
+    "redirects": 0,
+    "duplicates": 0,
+    "excluded_or_skipped_during_discovery": 38
+  },
+  "report_metrics": {
+    "root_causes": 1,
+    "open_fail_root_causes": 1,
+    "review_tasks": 10,
+    "pages": {
+      "candidate_count": 39,
+      "page_records": 1,
+      "attempted": 1,
+      "loaded": 1,
+      "loaded_unknown": 0,
+      "fully_audited": 1,
+      "partially_audited": 0,
+      "failed": 0,
+      "skipped": 0,
+      "unknown": 0,
+      "not_attempted": 0,
+      "journey_matched": 1,
+      "outside_journey": 0,
+      "meaning": "FULL covers the configured automated pipeline, not all WCAG requirements.",
+      "discovery_states": {
+        "SKIPPED": 38,
+        "INSPECTED": 1
+      },
+      "discovery_failed": 0,
+      "redirects": 0,
+      "duplicates": 0,
+      "excluded_or_skipped_during_discovery": 38
+    },
+    "criteria": {
+      "NEEDS_REVIEW": 8,
+      "NOT_APPLICABLE": 10,
+      "PASS": 31,
+      "FAIL": 1,
+      "NOT_TESTED": 5
+    },
+    "screenshots": {
+      "attempted": 9,
+      "captured": 9,
+      "failed_attempts": 0,
+      "not_attempted": 67,
+      "record_count": 76,
+      "historical_accounting": "RECORDED_ATTEMPTS"
+    },
+    "image_pixels": {
+      "total": 13,
+      "status_counts": {
+        "CAPTURED": 8,
+        "FAILED": 0,
+        "NOT_APPLICABLE": 5,
+        "SKIPPED": 0,
+        "TIMEOUT": 0,
+        "UNSUPPORTED": 0
+      },
+      "pixels_captured": 8,
+      "no_pixels_captured": 0,
+      "not_attempted": 5,
+      "items": [
+        {
+          "id": 1,
+          "scan_id": 1,
+          "page_id": 1,
+          "item_key": "b20f5285e59793ffe1c15130f1e1d0b46fe8104878d335df8c1f0e59db90e6e1",
+          "url": "https://www.neo.group/nwp_regulatory_notice",
+          "selector": "[data-a11y-capture-key=\"img0\"]",
+          "image_source": "https://www.neo.group/assets/logo.gif",
+          "image_type": "img",
+          "capture_status": "CAPTURED",
+          "failure_reason": null,
+          "screenshot_location": "1\\image-captures\\db58660215a0aa8e332d.png",
+          "evaluated_successfully": 0,
+          "observed_at": "2026-11-15T14:08:42.819376+00:00",
+          "attempts": [
+            {
+              "check_id": 208,
+              "rule_id": "images-of-text",
+              "selector": "img[data-a11y-imgtext-index=\"0\"]",
+              "status": "CAPTURED",
+              "method": "http_request",
+              "methods_tried": [],
+              "failure_reason": null,
+              "timestamp": "2026-11-15 14:08:32"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "scan_id": 1,
+          "page_id": 1,
+          "item_key": "948b371c8cc5ca46c07b4ccb7fa92719d2c0256595ef236651a13f4d9b053f2a",
+          "url": "https://www.neo.group/nwp_regulatory_notice",
+          "selector": "[data-a11y-capture-key=\"img1\"]",
+          "image_source": "https://www.neo.group/assets/neomi_btn.svg",
+          "image_type": "img",
+          "capture_status": "CAPTURED",
+          "failure_reason": null,
+          "screenshot_location": "1\\image-captures\\56c6152af881e385ca6f.png",
+          "evaluated_successfully": 0,
+          "observed_at": "2026-11-15T14:08:42.819376+00:00",
+          "attempts": [
+            {
+              "check_id": 209,
+              "rule_id": "images-of-text",
+              "selector": "img[data-a11y-imgtext-index=\"1\"]",
+              "status": "CAPTURED",
+              "method": "svg_screenshot",
+              "methods_tried": [],
+              "failure_reason": null,
+              "timestamp": "2026-11-15 14:08:32"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "scan_id": 1,
+          "page_id": 1,
+          "item_key": "570ad6ca642cb4fd507b3aba4122aa31971f228b4aaed336304cb9ff3a57a735",
+          "url": "https://www.neo.group/nwp_regulatory_notice",
+          "selector": "#menu",
+          "image_source": "https://www.neo.group/assets/navbar.svg",
+          "image_type": "img",
+          "capture_status": "NOT_APPLICABLE",
+          "failure_reason": "Hidden or explicitly decorative item.",
+          "screenshot_location": null,
+          "evaluated_successfully": 0,
+          "observed_at": "2026-11-15T14:08:42.819376+00:00",
+          "attempts": []
+        },
+        {
+          "id": 4,
+          "scan_id": 1,
+          "page_id": 1,
+          "item_key": "56b94669515498c63d4545278c2bb509e8642bd2f405c93e70592bfb30eb5ada",
+          "url": "https://www.neo.group/nwp_regulatory_notice",
+          "selector": "[data-a11y-capture-key=\"img3\"]",
+          "image_source": "https://www.neo.group/assets/golden-mandala.gif",
+          "image_type": "img",
+          "capture_status": "CAPTURED",
+          "failure_reason": null,
+          "screenshot_location": "1\\image-captures\\f1897ae83bfe19cb3304.png",
+          "evaluated_successfully": 0,
+          "observed_at": "2026-11-15T14:08:42.819376+00:00",
+          "attempts": [
+            {
+              "check_id": 201,
+              "rule_id": "alt-text-quality",
+              "selector": "img[data-a11y-image-index=\"3\"]",
+              "status": "CAPTURED",
+              "method": "canvas/SVG screenshot",
+              "methods_tried": [
+                "img request",
+                "canvas/SVG screenshot"
+              ],
+              "failure_reason": null,
+              "timestamp": "2026-11-15 14:08:27"
+            },
+            {
+              "check_id": 210,
+              "rule_id": "images-of-text",
+              "selector": "img[data-a11y-imgtext-index=\"3\"]",
+              "status": "CAPTURED",
+              "method": "canvas/SVG screenshot",
+              "methods_tried": [],
+              "failure_reason": null,
+              "timestamp": "2026-11-15 14:08:34"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "scan_id": 1,
+          "page_id": 1,
+          "item_key": "5f92cb1c257795abc18864f01105d77a0e9dc1fbc707c6e1e7d35e208602baac",
+          "url": "https://www.neo.group/nwp_regulatory_notice",
+          "selector": "[data-a11y-capture-key=\"img4\"]",
+          "image_source": "https://www.neo.group/assets/golden-mandala.gif",
+          "image_type": "img",
+          "capture_status": "CAPTURED",
+          "failure_reason": null,
+          "screenshot_location": "1\\image-captures\\f1897ae83bfe19cb3304.png",
+          "evaluated_successfully": 0,
+          "observed_at": "2026-11-15T14:08:42.819376+00:00",
+          "attempts": [
+            {
+              "check_id": 202,
+              "rule_id": "alt-text-quality",
+              "selector": "img[data-a11y-image-index=\"4\"]",
+              "status": "CAPTURED",
+              "method": "canvas/SVG screenshot",
+              "methods_tried": [
+                "img request",
+                "canvas/SVG screenshot"
+              ],
+              "failure_reason": null,
+              "timestamp": "2026-11-15 14:08:29"
+            },
+            {
+              "check_id": 211,
+              "rule_id": "images-of-text",
+              "selector": "img[data-a11y-imgtext-index=\"4\"]",
+              "status": "CAPTURED",
+              "method": "canvas/SVG screenshot",
+              "methods_tried": [],
+              "failure_reason": null,
+              "timestamp": "2026-11-15 14:08:36"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "scan_id": 1,
+          "page_id": 1,
+          "item_key": "7e77a08def0b37a0397a6cdc3b9351178d7fe34bfd191eb3b2cff75b28e4257b",
+          "url": "https://www.neo.group/nwp_regulatory_notice",
+          "selector": "[data-a11y-capture-key=\"img5\"]",
+          "image_source": "https://www.neo.group/assets/border.svg",
+          "image_type": "img",
+          "capture_status": "CAPTURED",
+          "failure_reason": null,
+          "screenshot_location": "1\\image-captures\\24598580c94dd49079aa.png",
+          "evaluated_successfully": 0,
+          "observed_at": "2026-11-15T14:08:42.819376+00:00",
+          "attempts": [
+            {
+              "check_id": 203,
+              "rule_id": "alt-text-quality",
+              "selector": "img[data-a11y-image-index=\"5\"]",
+              "status": "CAPTURED",
+              "method": "svg_screenshot",
+              "methods_tried": [
+                "canvas/SVG screenshot"
+              ],
+              "failure_reason": null,
+              "timestamp": "2026-11-15 14:08:30"
+            },
+            {
+              "check_id": 212,
+              "rule_id": "images-of-text",
+              "selector": "img[data-a11y-imgtext-index=\"5\"]",
+              "status": "CAPTURED",
+              "method": "svg_screenshot",
+              "methods_tried": [],
+              "failure_reason": null,
+              "timestamp": "2026-11-15 14:08:36"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "scan_id": 1,
+          "page_id": 1,
+          "item_key": "7e1a6ddaed03e2ca17fb2b2e63db62d8fd611b2b7428b4c43e8c809f6256c8e0",
+          "url": "https://www.neo.group/nwp_regulatory_notice",
+          "selector": "[data-a11y-capture-key=\"img6\"]",
+          "image_source": "https://www.neo.group/assets/border2.svg",
+          "image_type": "img",
+          "capture_status": "NOT_APPLICABLE",
+          "failure_reason": "Hidden or explicitly decorative item.",
+          "screenshot_location": null,
+          "evaluated_successfully": 0,
+          "observed_at": "2026-11-15T14:08:42.819376+00:00",
+          "attempts": []
+        },
+        {
+          "id": 8,
+          "scan_id": 1,
+          "page_id": 1,
+          "item_key": "fa3080d8c74f873bb44ca967f99c870919550ef04ed97a5544c9eaef3587d90d",
+          "url": "https://www.neo.group/nwp_regulatory_notice",
+          "selector": "[data-a11y-capture-key=\"img7\"]",
+          "image_source": "https://www.neo.group/assets/logo.gif",
+          "image_type": "img",
+          "capture_status": "CAPTURED",
+          "failure_reason": null,
+          "screenshot_location": "1\\image-captures\\db58660215a0aa8e332d.png",
+          "evaluated_successfully": 0,
+          "observed_at": "2026-11-15T14:08:42.819376+00:00",
+          "attempts": [
+            {
+              "check_id": 213,
+              "rule_id": "images-of-text",
+              "selector": "img[data-a11y-imgtext-index=\"7\"]",
+              "status": "CAPTURED",
+              "method": "http_request",
+              "methods_tried": [],
+              "failure_reason": null,
+              "timestamp": "2026-11-15 14:08:38"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "scan_id": 1,
+          "page_id": 1,
+          "item_key": "3efa0f5f8fbe261aa7ff5a01a5f25d34f67085c8eec07220720c5b2bb0a3e8eb",
+          "url": "https://www.neo.group/nwp_regulatory_notice",
+          "selector": "[data-a11y-capture-key=\"img8\"]",
+          "image_source": "https://www.neo.group/assets/linkedin.svg",
+          "image_type": "img",
+          "capture_status": "CAPTURED",
+          "failure_reason": null,
+          "screenshot_location": "1\\image-captures\\17ceb128e2387d3d4e97.png",
+          "evaluated_successfully": 0,
+          "observed_at": "2026-11-15T14:08:42.819376+00:00",
+          "attempts": [
+            {
+              "check_id": 214,
+              "rule_id": "images-of-text",
+              "selector": "img[data-a11y-imgtext-index=\"8\"]",
+              "status": "CAPTURED",
+              "method": "svg_screenshot",
+              "methods_tried": [],
+              "failure_reason": null,
+              "timestamp": "2026-11-15 14:08:38"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "scan_id": 1,
+          "page_id": 1,
+          "item_key": "6c1054e2032c0d23ab30aeeac92576dbe3b27b43599b07160ebbb5488ab580a6",
+          "url": "https://www.neo.group/nwp_regulatory_notice",
+          "selector": "[data-a11y-capture-key=\"img9\"]",
+          "image_source": "https://www.neo.group/assets/email.svg",
+          "image_type": "img",
+          "capture_status": "CAPTURED",
+          "failure_reason": null,
+          "screenshot_location": "1\\image-captures\\2a98d1126d8ec718ca69.png",
+          "evaluated_successfully": 0,
+          "observed_at": "2026-11-15T14:08:42.819376+00:00",
+          "attempts": [
+            {
+              "check_id": 215,
+              "rule_id": "images-of-text",
+              "selector": "img[data-a11y-imgtext-index=\"9\"]",
+              "status": "CAPTURED",
+              "method": "svg_screenshot",
+              "methods_tried": [],
+              "failure_reason": null,
+              "timestamp": "2026-11-15 14:08:38"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "scan_id": 1,
+          "page_id": 1,
+          "item_key": "1671bfb15b8684709be2123a1045c00a26a728e41ec491234ebf706c8014cb89",
+          "url": "https://www.neo.group/nwp_regulatory_notice",
+          "selector": "[data-a11y-capture-key=\"img10\"]",
+          "image_source": "https://www.neo.group/assets/logo.gif",
+          "image_type": "img",
+          "capture_status": "NOT_APPLICABLE",
+          "failure_reason": "Hidden or explicitly decorative item.",
+          "screenshot_location": null,
+          "evaluated_successfully": 0,
+          "observed_at": "2026-11-15T14:08:42.819376+00:00",
+          "attempts": []
+        },
+        {
+          "id": 12,
+          "scan_id": 1,
+          "page_id": 1,
+          "item_key": "b1c77109da76b1fa985e043b892c29c7de79f4fe8bc5e5ee5e31dab84146e040",
+          "url": "https://www.neo.group/nwp_regulatory_notice",
+          "selector": "[data-a11y-capture-key=\"img11\"]",
+          "image_source": "https://www.neo.group/assets/linkedin.svg",
+          "image_type": "img",
+          "capture_status": "NOT_APPLICABLE",
+          "failure_reason": "Hidden or explicitly decorative item.",
+          "screenshot_location": null,
+          "evaluated_successfully": 0,
+          "observed_at": "2026-11-15T14:08:42.819376+00:00",
+          "attempts": []
+        },
+        {
+          "id": 13,
+          "scan_id": 1,
+          "page_id": 1,
+          "item_key": "2b9be27c816e076938cb808a899f77b845f12d434202c0a24631ffe0a2f5303d",
+          "url": "https://www.neo.group/nwp_regulatory_notice",
+          "selector": "[data-a11y-capture-key=\"img12\"]",
+          "image_source": "https://www.neo.group/assets/email.svg",
+          "image_type": "img",
+          "capture_status": "NOT_APPLICABLE",
+          "failure_reason": "Hidden or explicitly decorative item.",
+          "screenshot_location": null,
+          "evaluated_successfully": 0,
+          "observed_at": "2026-11-15T14:08:42.819376+00:00",
+          "attempts": []
+        }
+      ],
+      "accounting_basis": "Unique DOM image/background items on inspected pages",
+      "limitations": "Cross-origin frame contents and unrendered dynamic states require review."
+    },
+    "documents": {
+      "total": 4,
+      "fetched": 0,
+      "failed_fetch": 4,
+      "parsed": 0,
+      "parse_failed": 0,
+      "checks_completed": 0,
+      "partially_tested": 0,
+      "not_tested": 4,
+      "fetch_unknown": 0,
+      "parse_unknown": 0,
+      "checks_unknown": 0
+    },
+    "advisories": 0,
+    "advisory_breakdown": {},
+    "suggestions": 1,
+    "triage": null,
+    "priority": {
+      "P3": 1
+    },
+    "severity": {
+      "MEDIUM": 1
+    }
+  },
+  "document_audits": [
+    {
+      "id": 1,
+      "scan_id": 1,
+      "page_id": 1,
+      "url": "https://neowealthpartners.com/Investor_Charter.pdf",
+      "file_name": "Investor_Charter.pdf",
+      "title": "Investor Charter",
+      "page_count": 0,
+      "file_size_bytes": 0,
+      "is_tagged": 0,
+      "has_struct_tree": 0,
+      "has_title": 0,
+      "display_doc_title": 0,
+      "catalog_lang": "",
+      "detected_lang": "",
+      "lang_match": 0,
+      "is_image_only": 0,
+      "has_alt_tags": 0,
+      "forms_have_tooltips": 0,
+      "has_bookmarks": 0,
+      "accessibility_permission": 0,
+      "raw_details": {
+        "summary": {
+          "file_name": "Investor_Charter.pdf",
+          "url": "https://neowealthpartners.com/Investor_Charter.pdf",
+          "host_page_url": "https://www.neo.group/nwp_regulatory_notice",
+          "host_page_urls": [
+            "https://www.neo.group/nwp_regulatory_notice"
+          ],
+          "title": "",
+          "display_title": "Investor Charter",
+          "page_count": 0,
+          "file_size_bytes": 0,
+          "status": "NOT_TESTED",
+          "error": "could not fetch: HTTP 404; browser-context retry failed: TypeError",
+          "issues": [
+            "could not fetch: HTTP 404; browser-context retry failed: TypeError"
+          ],
+          "fetch_status": "FAILED",
+          "parse_status": "NOT_TESTED",
+          "accessibility_status": "NOT_TESTED",
+          "resource_key": "6fdb07f4057b4357d96c743f168632fe850427766ccce28efcf7170935891ffd",
+          "requested_url": "https://neowealthpartners.com/Investor_Charter.pdf",
+          "resolved_url": "https://neowealthpartners.com/Investor_Charter.pdf",
+          "failure_url": "https://neowealthpartners.com/Investor_Charter.pdf",
+          "retrieval_status": "FAILED",
+          "transport_attempts": [
+            {
+              "transport": "http",
+              "status": "FAILED",
+              "reason": "HTTP 404"
+            },
+            {
+              "transport": "browser_context",
+              "status": "FAILED",
+              "reason": "browser-context retry failed: TypeError"
+            }
+          ],
+          "stages": {
+            "download": "FAILED",
+            "parse": "NOT_TESTED",
+            "accessibility_checks": "NOT_TESTED"
+          },
+          "host_page_ids": [
+            1
+          ]
+        },
+        "findings": []
+      },
+      "in_scope": 1,
+      "journeys": "[\"Grievance redressal\", \"Financial reporting\"]",
+      "created_at": "2026-11-15 14:08:41"
+    },
+    {
+      "id": 2,
+      "scan_id": 1,
+      "page_id": 1,
+      "url": "https://neowealthpartners.com/Investor_Complaints_Reports.pdf",
+      "file_name": "Investor_Complaints_Reports.pdf",
+      "title": "Investor Complaints Report",
+      "page_count": 0,
+      "file_size_bytes": 0,
+      "is_tagged": 0,
+      "has_struct_tree": 0,
+      "has_title": 0,
+      "display_doc_title": 0,
+      "catalog_lang": "",
+      "detected_lang": "",
+      "lang_match": 0,
+      "is_image_only": 0,
+      "has_alt_tags": 0,
+      "forms_have_tooltips": 0,
+      "has_bookmarks": 0,
+      "accessibility_permission": 0,
+      "raw_details": {
+        "summary": {
+          "file_name": "Investor_Complaints_Reports.pdf",
+          "url": "https://neowealthpartners.com/Investor_Complaints_Reports.pdf",
+          "host_page_url": "https://www.neo.group/nwp_regulatory_notice",
+          "host_page_urls": [
+            "https://www.neo.group/nwp_regulatory_notice"
+          ],
+          "title": "",
+          "display_title": "Investor Complaints Report",
+          "page_count": 0,
+          "file_size_bytes": 0,
+          "status": "NOT_TESTED",
+          "error": "could not fetch: HTTP 404; browser-context retry failed: TypeError",
+          "issues": [
+            "could not fetch: HTTP 404; browser-context retry failed: TypeError"
+          ],
+          "fetch_status": "FAILED",
+          "parse_status": "NOT_TESTED",
+          "accessibility_status": "NOT_TESTED",
+          "resource_key": "a89531f8b99fc46c1a1077f46ff91e6be71c0e5b48b86c5ac022093d03717611",
+          "requested_url": "https://neowealthpartners.com/Investor_Complaints_Reports.pdf",
+          "resolved_url": "https://neowealthpartners.com/Investor_Complaints_Reports.pdf",
+          "failure_url": "https://neowealthpartners.com/Investor_Complaints_Reports.pdf",
+          "retrieval_status": "FAILED",
+          "transport_attempts": [
+            {
+              "transport": "http",
+              "status": "FAILED",
+              "reason": "HTTP 404"
+            },
+            {
+              "transport": "browser_context",
+              "status": "FAILED",
+              "reason": "browser-context retry failed: TypeError"
+            }
+          ],
+          "stages": {
+            "download": "FAILED",
+            "parse": "NOT_TESTED",
+            "accessibility_checks": "NOT_TESTED"
+          },
+          "host_page_ids": [
+            1
+          ]
+        },
+        "findings": []
+      },
+      "in_scope": 1,
+      "journeys": "[\"Grievance redressal\", \"Financial reporting\"]",
+      "created_at": "2026-11-15 14:08:41"
+    },
+    {
+      "id": 3,
+      "scan_id": 1,
+      "page_id": 1,
+      "url": "https://neowealthpartners.com/Escalation_Matrix.pdf",
+      "file_name": "Escalation_Matrix.pdf",
+      "title": "Escalation Matrix",
+      "page_count": 0,
+      "file_size_bytes": 0,
+      "is_tagged": 0,
+      "has_struct_tree": 0,
+      "has_title": 0,
+      "display_doc_title": 0,
+      "catalog_lang": "",
+      "detected_lang": "",
+      "lang_match": 0,
+      "is_image_only": 0,
+      "has_alt_tags": 0,
+      "forms_have_tooltips": 0,
+      "has_bookmarks": 0,
+      "accessibility_permission": 0,
+      "raw_details": {
+        "summary": {
+          "file_name": "Escalation_Matrix.pdf",
+          "url": "https://neowealthpartners.com/Escalation_Matrix.pdf",
+          "host_page_url": "https://www.neo.group/nwp_regulatory_notice",
+          "host_page_urls": [
+            "https://www.neo.group/nwp_regulatory_notice"
+          ],
+          "title": "",
+          "display_title": "Escalation Matrix",
+          "page_count": 0,
+          "file_size_bytes": 0,
+          "status": "NOT_TESTED",
+          "error": "could not fetch: HTTP 404; browser-context retry failed: TypeError",
+          "issues": [
+            "could not fetch: HTTP 404; browser-context retry failed: TypeError"
+          ],
+          "fetch_status": "FAILED",
+          "parse_status": "NOT_TESTED",
+          "accessibility_status": "NOT_TESTED",
+          "resource_key": "9968f2969d532f7bb7b9ffe8fa33700a1c461a4a6d73ad262840c01cf98a89a0",
+          "requested_url": "https://neowealthpartners.com/Escalation_Matrix.pdf",
+          "resolved_url": "https://neowealthpartners.com/Escalation_Matrix.pdf",
+          "failure_url": "https://neowealthpartners.com/Escalation_Matrix.pdf",
+          "retrieval_status": "FAILED",
+          "transport_attempts": [
+            {
+              "transport": "http",
+              "status": "FAILED",
+              "reason": "HTTP 404"
+            },
+            {
+              "transport": "browser_context",
+              "status": "FAILED",
+              "reason": "browser-context retry failed: TypeError"
+            }
+          ],
+          "stages": {
+            "download": "FAILED",
+            "parse": "NOT_TESTED",
+            "accessibility_checks": "NOT_TESTED"
+          },
+          "host_page_ids": [
+            1
+          ]
+        },
+        "findings": []
+      },
+      "in_scope": 1,
+      "journeys": "[\"Grievance redressal\"]",
+      "created_at": "2026-11-15 14:08:41"
+    },
+    {
+      "id": 4,
+      "scan_id": 1,
+      "page_id": 1,
+      "url": "https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf",
+      "file_name": "Investment_Advisor_Disclaimer.pdf",
+      "title": "Investment Advisor Disclaimer",
+      "page_count": 0,
+      "file_size_bytes": 0,
+      "is_tagged": 0,
+      "has_struct_tree": 0,
+      "has_title": 0,
+      "display_doc_title": 0,
+      "catalog_lang": "",
+      "detected_lang": "",
+      "lang_match": 0,
+      "is_image_only": 0,
+      "has_alt_tags": 0,
+      "forms_have_tooltips": 0,
+      "has_bookmarks": 0,
+      "accessibility_permission": 0,
+      "raw_details": {
+        "summary": {
+          "file_name": "Investment_Advisor_Disclaimer.pdf",
+          "url": "https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf",
+          "host_page_url": "https://www.neo.group/nwp_regulatory_notice",
+          "host_page_urls": [
+            "https://www.neo.group/nwp_regulatory_notice"
+          ],
+          "title": "",
+          "display_title": "Investment Advisor Disclaimer",
+          "page_count": 0,
+          "file_size_bytes": 0,
+          "status": "NOT_TESTED",
+          "error": "could not fetch: HTTP 404; browser-context retry failed: TypeError",
+          "issues": [
+            "could not fetch: HTTP 404; browser-context retry failed: TypeError"
+          ],
+          "fetch_status": "FAILED",
+          "parse_status": "NOT_TESTED",
+          "accessibility_status": "NOT_TESTED",
+          "resource_key": "b06d1e6e9d219ce72cc81c22baeccec31d17c5b572292abdc4b401ff855b7985",
+          "requested_url": "https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf",
+          "resolved_url": "https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf",
+          "failure_url": "https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf",
+          "retrieval_status": "FAILED",
+          "transport_attempts": [
+            {
+              "transport": "http",
+              "status": "FAILED",
+              "reason": "HTTP 404"
+            },
+            {
+              "transport": "browser_context",
+              "status": "FAILED",
+              "reason": "browser-context retry failed: TypeError"
+            }
+          ],
+          "stages": {
+            "download": "FAILED",
+            "parse": "NOT_TESTED",
+            "accessibility_checks": "NOT_TESTED"
+          },
+          "host_page_ids": [
+            1
+          ]
+        },
+        "findings": []
+      },
+      "in_scope": 1,
+      "journeys": "[\"Read policies and disclosures\"]",
+      "created_at": "2026-11-15 14:08:41"
+    }
+  ],
+  "checks": [
+    {
+      "rule_id": "accessible-authentication",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "alt-text-quality",
+      "result": "NEEDS_REVIEW",
+      "count": 5
+    },
+    {
+      "rule_id": "area-alt",
+      "result": "NOT_APPLICABLE",
+      "count": 2
+    },
+    {
+      "rule_id": "aria-allowed-attr",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-braille-equivalent",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-command-name",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-conditional-attr",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-deprecated-role",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-hidden-body",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-hidden-focus",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-input-field-name",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-meter-name",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-progressbar-name",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-prohibited-attr",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-required-attr",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-required-children",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-required-parent",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-roles",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-toggle-field-name",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-tooltip-name",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-valid-attr",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "aria-valid-attr-value",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "audio-control",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "autocomplete-valid",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "avoid-inline-spacing",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "blink",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "button-name",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "bypass",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "character-key-shortcuts",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "color-alone",
+      "result": "FAIL",
+      "count": 18
+    },
+    {
+      "rule_id": "color-contrast",
+      "result": "NEEDS_REVIEW",
+      "count": 1
+    },
+    {
+      "rule_id": "color-contrast",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "content-hover-focus",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "contextual-contrast",
+      "result": "NEEDS_REVIEW",
+      "count": 35
+    },
+    {
+      "rule_id": "definition-list",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "dlitem",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "document-title",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "dragging-movements",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "duplicate-id-aria",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "error-prevention-transactional",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "flashing-threshold",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "focus-not-obscured",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "focus-order",
+      "result": "NEEDS_REVIEW",
+      "count": 1
+    },
+    {
+      "rule_id": "focus-visible",
+      "result": "NEEDS_REVIEW",
+      "count": 1
+    },
+    {
+      "rule_id": "form-error-helpfulness",
+      "result": "NEEDS_REVIEW",
+      "count": 2
+    },
+    {
+      "rule_id": "form-error-helpfulness",
+      "result": "NOT_TESTED",
+      "count": 1
+    },
+    {
+      "rule_id": "form-error-identification",
+      "result": "NEEDS_REVIEW",
+      "count": 1
+    },
+    {
+      "rule_id": "form-field-instructions",
+      "result": "NEEDS_REVIEW",
+      "count": 1
+    },
+    {
+      "rule_id": "form-field-multiple-labels",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "frame-focusable-content",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "frame-title",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "frame-title-unique",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "heading-label-quality",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "html-has-lang",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "html-lang-valid",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "html-xml-lang-mismatch",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "image-alt",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "images-of-text",
+      "result": "NEEDS_REVIEW",
+      "count": 8
+    },
+    {
+      "rule_id": "input-button-name",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "input-image-alt",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "input-purpose",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "keyboard-reachable",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "keyboard-trap",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "label",
+      "result": "PASS",
+      "count": 2
+    },
+    {
+      "rule_id": "label-in-name",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "link-button-clarity",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "link-in-text-block",
+      "result": "NEEDS_REVIEW",
+      "count": 1
+    },
+    {
+      "rule_id": "link-in-text-block",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "link-name",
+      "result": "PASS",
+      "count": 2
+    },
+    {
+      "rule_id": "list",
+      "result": "PASS",
+      "count": 2
+    },
+    {
+      "rule_id": "listitem",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "marquee",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "meaningful-sequence",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "media-live-captions",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "media-prerecorded",
+      "result": "NOT_APPLICABLE",
+      "count": 4
+    },
+    {
+      "rule_id": "meta-refresh",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "meta-viewport",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "motion-actuation",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "multiple-ways",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "nested-interactive",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "no-autoplay-audio",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "non-text-contrast",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "object-alt",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "on-focus",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "on-input",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "orientation",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "p-as-heading",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "page-language",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "page-title",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "pause-stop-hide",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "pointer-cancellation",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "pointer-gestures",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "redundant-entry",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "reflow",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "resize-text",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "role-img-alt",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "scrollable-region-focusable",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "select-name",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "sensory-characteristics",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "server-side-image-map",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "skip-link",
+      "result": "PASS",
+      "count": 2
+    },
+    {
+      "rule_id": "status-messages",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "summary-name",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "svg-img-alt",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "target-size",
+      "result": "PASS",
+      "count": 57
+    },
+    {
+      "rule_id": "td-headers-attr",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "text-spacing",
+      "result": "PASS",
+      "count": 2
+    },
+    {
+      "rule_id": "th-has-data-cells",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "timing-adjustable",
+      "result": "PASS",
+      "count": 1
+    },
+    {
+      "rule_id": "valid-lang",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    },
+    {
+      "rule_id": "video-caption",
+      "result": "NOT_APPLICABLE",
+      "count": 1
+    }
+  ],
+  "pdf_pages": 10,
+  "timings": {
+    "crawl_seconds": 12.22,
+    "browser_init_seconds": 1.0,
+    "axe_core_seconds": 2.45,
+    "custom_heuristics_seconds": 29.43,
+    "evidence_capture_seconds": 1.34,
+    "ai_init_seconds": 0.0,
+    "ai_inference_seconds": 0.0,
+    "aggregation_dedup_seconds": 0.37,
+    "recommendation_seconds": 1.98,
+    "report_generation_seconds": 42.6,
+    "report_html_seconds": 14.43,
+    "report_pdf_seconds": 9.19,
+    "report_json_seconds": 16.53,
+    "database_commit_seconds": 3.35,
+    "page_navigation_seconds": 6.26,
+    "screenshot_seconds": 1.02,
+    "total_seconds": 105.05,
+    "ai_call_count": 0,
+    "ai_cache_lookups": 0,
+    "ai_cache_hits": 0,
+    "ai_cache_misses": 0,
+    "ai_requests_sent": 0,
+    "ai_successful_responses": 0,
+    "ai_total_prompts": 0,
+    "ai_timeouts": 0,
+    "ai_retries": 0,
+    "ai_failures": 0,
+    "ai_model_latency_seconds": 0.0,
+    "ai_suggestions_generated": 0,
+    "ai_suggestions_displayed": 0,
+    "ai_block_reasons": {},
+    "ai_wall_budget_seconds": null,
+    "page_durations": [
+      {
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "page_id": 1,
+        "navigation_seconds": 6.26,
+        "total_seconds": 41.92
+      }
+    ],
+    "operation_durations": [
+      {
+        "stage": "crawler",
+        "operation": "browser_context_startup",
+        "page_url": "",
+        "seconds": 1.0089
+      },
+      {
+        "stage": "crawler_navigation",
+        "operation": "goto_load_settled",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 7.2759
+      },
+      {
+        "stage": "crawler",
+        "operation": "sitemap_fetch_parse",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.8478
+      },
+      {
+        "stage": "crawler",
+        "operation": "extract_links",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 2.4249
+      },
+      {
+        "stage": "crawler",
+        "operation": "rate_limit_delay",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0001
+      },
+      {
+        "stage": "scan_navigation",
+        "operation": "goto_load_settled",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 5.9417
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_document_structure",
+        "page_url": "",
+        "seconds": 0.036
+      },
+      {
+        "stage": "axe_core",
+        "operation": "run_axe",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 2.4515
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_page_metadata",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0244
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_target_size",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0872
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_keyboard",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 3.7201
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_contextual_contrast",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 8.5481
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_presentation",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.2211
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_accessible_authentication",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.005
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_dragging_movements",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0059
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_redundant_entry",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0062
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_media_and_timing",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0348
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_input_and_context",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.009
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_orientation",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0957
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_meaningful_sequence",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0101
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_sensory_characteristics",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0097
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_forms_and_input_assistance",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 1.4833
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_bypass_blocks",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0116
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_alt_text_quality",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 4.3536
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_link_button_clarity",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.1691
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_form_error_helpfulness",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0046
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_images_of_text",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 8.4998
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_heading_label_quality",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.008
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_label_in_name",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.2206
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_page_language",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.9263
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_color_alone",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.9607
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_line_height",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0047
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_pseudo_lists",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0052
+      },
+      {
+        "stage": "custom_heuristic",
+        "operation": "check_pseudo_headings",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 0.0032
+      },
+      {
+        "stage": "document_checks",
+        "operation": "audit_page_pdf_documents",
+        "page_url": "",
+        "seconds": 0.5234
+      },
+      {
+        "stage": "evidence_capture",
+        "operation": "conditional_page_and_element_evidence",
+        "page_url": "https://www.neo.group/nwp_regulatory_notice",
+        "seconds": 1.338
+      }
+    ],
+    "ai_request_telemetry": []
+  }
+}

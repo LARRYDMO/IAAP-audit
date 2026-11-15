@@ -1,0 +1,31 @@
+{
+  "engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "e2515058cef63d5be4494ecf55e26d1e6ca3bbca815f19499e79139ebc4f1086",
+    "rule_fingerprint": "67ede733f1034370281c711b53ba2a5dff94a930dabc3d8ac69f7cf339e95335",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "assertions": {
+    "original_underlined_email_not_failed": true,
+    "unadorned_bse_link_failure_retained": true
+  },
+  "color_alone_fail_observations": 14,
+  "observed_snippets": [
+    "<a href=\"https://www.bseindia.com/\" target=\"_blank\" data-a11y-name-index=\"11\" data-a11y-findex=\"16\">BSE</a>",
+    "<a href=\"https://www.nseindia.com/\" target=\"_blank\" data-a11y-name-index=\"12\" data-a11y-findex=\"17\">NSE</a>",
+    "<a href=\"https://www.mcxindia.com/home/\" target=\"_blank\" data-a11y-name-index=\"13\" data-a11y-findex=\"18\">MCX</a>",
+    "<a href=\"https://www.sebi.gov.in/\" target=\"_blank\" data-a11y-name-index=\"14\" data-a11y-findex=\"19\">SEBI</a>",
+    "<a href=\"https://www.amfiindia.com/\" target=\"_blank\" data-a11y-name-index=\"15\" data-a11y-findex=\"20\">AMFI</a>",
+    "<a href=\"https://www.bseasl.com/\" target=\"_blank\" data-a11y-name-index=\"16\" data-a11y-findex=\"21\">BASL</a>",
+    "<a href=\"https://neowealthpartners.com/Investor_Charter.pdf\" target=\"_blank\" data-a11y-name-index=\"17\" data-a11y-findex=\"22\">Investor Charter</a>",
+    "<a href=\"https://neowealthpartners.com/Investor_Complaints_Reports.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" data-a11y-name-index=\"18\" data-a11y-findex=\"23\">Investor Complaints Report</a>",
+    "<a href=\"https://neowealthpartners.com/standard_account_opening_documents\" target=\"_blank\" data-a11y-name-index=\"19\" data-a11y-findex=\"24\">Standard Account Opening Documents</a>",
+    "<a href=\"https://neowealthpartners.com/mutual-fund-distribution\" target=\"_blank\" data-a11y-name-index=\"20\" data-a11y-findex=\"25\">Mutual Fund Distribution</a>",
+    "<a href=\"https://smartodr.in/login\" target=\"_blank\" data-a11y-name-index=\"21\" data-a11y-findex=\"26\">Common Online Dispute Resolution Portal</a>",
+    "<a href=\"https://neowealthpartners.com/investment_advisory_audit_reports\" target=\"_blank\" data-a11y-name-index=\"22\" data-a11y-findex=\"27\">Investment Advisory Audit Reports</a>",
+    "<a href=\"https://neowealthpartners.com/Escalation_Matrix.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" data-a11y-name-index=\"23\" data-a11y-findex=\"28\">Escalation Matrix</a>",
+    "<a href=\"https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf\" target=\"_blank\" rel=\"noopener noreferrer\" data-a11y-name-index=\"24\" data-a11y-findex=\"29\">Investment Advisor Disclaimer</a>"
+  ]
+}

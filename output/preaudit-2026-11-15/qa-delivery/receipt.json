@@ -1,0 +1,23 @@
+{
+  "pdf_path": "G:\\Larry\\IAAP-audit\\output\\preaudit-2026-11-15\\fixture-delivery\\report.pdf",
+  "pdf_sha256": "226806fa47256b050e443a3405eb323623706dfc74dc52cfeb3514c4708411e3",
+  "pages": 10,
+  "rendered_pages": 10,
+  "engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "e2515058cef63d5be4494ecf55e26d1e6ca3bbca815f19499e79139ebc4f1086",
+    "rule_fingerprint": "67ede733f1034370281c711b53ba2a5dff94a930dabc3d8ac69f7cf339e95335",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "visual_review": "PASS",
+  "reviewed_all_pages": true,
+  "detailed_pages": [
+    4,
+    5
+  ],
+  "observations": [
+    "All ten pages visually reviewed; source-preserving fix, navigation guidance and dense matrix remain readable without overlap or an empty AI appendix."
+  ]
+}

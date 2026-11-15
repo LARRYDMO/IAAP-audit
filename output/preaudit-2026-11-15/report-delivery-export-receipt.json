@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-11-15T15:13:03.925972+00:00",
+  "test": "tests/test_preaudit_reporting_integrity.py::test_real_pdf_html_json_csv_share_canonical_root_counts",
+  "test_result": "PASS (1 passed in 11.15s)",
+  "source_state": "Frozen after same-observation navigation and suggested HTML cleanup",
+  "generator_engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "e2515058cef63d5be4494ecf55e26d1e6ca3bbca815f19499e79139ebc4f1086",
+    "rule_fingerprint": "67ede733f1034370281c711b53ba2a5dff94a930dabc3d8ac69f7cf339e95335",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "fixture_comparison_provenance": {
+    "engine_fingerprint": null,
+    "rule_fingerprint": null,
+    "browser_fingerprint": null,
+    "historical_provenance": "UNKNOWN"
+  },
+  "note": "Fixture observations are inserted directly into SQLite; historical scan provenance is UNKNOWN. Generator provenance identifies the actual frozen export engine.",
+  "pdf_pages": 10,
+  "artifacts": {
+    "pdf": {
+      "path": "G:\\Larry\\IAAP-audit\\output\\preaudit-reporting-2026-11-15\\delivery-export-artifacts\\test_real_pdf_html_json_csv_sh0\\report.pdf",
+      "sha256": "226806fa47256b050e443a3405eb323623706dfc74dc52cfeb3514c4708411e3",
+      "bytes": 486445
+    },
+    "html": {
+      "path": "G:\\Larry\\IAAP-audit\\output\\preaudit-reporting-2026-11-15\\delivery-export-artifacts\\test_real_pdf_html_json_csv_sh0\\report.html",
+      "sha256": "2c28896294787bd9d1b40ee250335b3592caa7d4cfd4229248e068df0ede3d78",
+      "bytes": 90516
+    },
+    "json": {
+      "path": "G:\\Larry\\IAAP-audit\\output\\preaudit-reporting-2026-11-15\\delivery-export-artifacts\\test_real_pdf_html_json_csv_sh0\\report.json",
+      "sha256": "2e87a433f48594d4bc843db1e3c2bb9bb3bd11d89080f6e27c14497d0e79367e",
+      "bytes": 103013
+    },
+    "jira.csv": {
+      "path": "G:\\Larry\\IAAP-audit\\output\\preaudit-reporting-2026-11-15\\delivery-export-artifacts\\test_real_pdf_html_json_csv_sh0\\report.jira.csv",
+      "sha256": "77b8a761ebe0df86dee83a91a458fddc47038ed8ea330fb6e18d736032a41638",
+      "bytes": 302
+    }
+  },
+  "visual_review": "PASS",
+  "visual_review_receipt": "output\\preaudit-2026-11-15\\qa-delivery\\receipt.json"
+}

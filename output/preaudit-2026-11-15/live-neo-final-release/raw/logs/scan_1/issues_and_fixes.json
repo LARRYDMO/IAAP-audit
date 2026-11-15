@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 1,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 56,
+      "NOT_TESTED": 1
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 4
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-4f0b8ba31d",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T14:54:49.038448+00:00",
+      "scope": "page",
+      "rule_id": "color-alone",
+      "criterion": "1.4.1",
+      "detection_status": "FAIL",
+      "count": 18,
+      "title": "Link indistinguishable from surrounding text",
+      "description": "Inline link 'info.transwealth@neowealthpartners.com' inside a text block lacks an underline or border, relying solely on color to convey interactive state.",
+      "selector": "[data-a11y-name-index=\"6\"]",
+      "affected_urls": [
+        "https://www.neo.group/nwp_regulatory_notice"
+      ],
+      "recommendation": "Add an underline or border to the inline link scoped to '#main-content > div > p > u:nth-of-type(1) > a' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "PASS",
+        "verification_status": "VERIFIED",
+        "verified_by_rescan": true,
+        "details": "Browser preview only; website source was not changed. Before: FAIL, After: PASS. Non-color visual cue applied to '[data-a11y-name-index=\"6\"]'. Re-scan verified.",
+        "selector": "[data-a11y-name-index=\"6\"]"
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

@@ -1,0 +1,1038 @@
+[
+  {
+    "id": "OCC-f4f529512b20a4672a4e",
+    "finding_id": 2,
+    "check_result_id": 2,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "http://127.0.0.1:50503/carousel_arrows.html",
+    "selector": ".next",
+    "html": "<button class=\"carousel-arrow next\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+    "detail": {
+      "title": "Buttons must have discernible text",
+      "description": "Ensure buttons have discernible text",
+      "recommendation": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+      "impact": "critical",
+      "severity": "CRITICAL",
+      "html": "<button class=\"carousel-arrow next\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+      "expected_condition": "Element must satisfy requirement: Buttons must have discernible text",
+      "observed_condition": "Violation of rule 'button-name' detected on element.",
+      "id": "button-name",
+      "tags": [
+        "cat.name-role-value",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT"
+      ],
+      "help": "Buttons must have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "button-has-visible-text",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have inner text that is visible to screen readers"
+            },
+            {
+              "id": "aria-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "aria-label attribute does not exist or is empty"
+            },
+            {
+              "id": "aria-labelledby",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+            },
+            {
+              "id": "non-empty-title",
+              "data": {
+                "messageKey": "noAttr"
+              },
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element has no title attribute"
+            },
+            {
+              "id": "implicit-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have an implicit (wrapped) <label>"
+            },
+            {
+              "id": "explicit-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have an explicit <label>"
+            },
+            {
+              "id": "presentational-role",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "critical",
+          "html": "<button class=\"carousel-arrow next\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+          "target": [
+            ".next"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "selector_match_count": 1,
+          "selector_supported": true
+        }
+      ],
+      "validation_scope": "live_page",
+      "target_node": {
+        "any": [
+          {
+            "id": "button-has-visible-text",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element does not have inner text that is visible to screen readers"
+          },
+          {
+            "id": "aria-label",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "aria-label attribute does not exist or is empty"
+          },
+          {
+            "id": "aria-labelledby",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+          },
+          {
+            "id": "non-empty-title",
+            "data": {
+              "messageKey": "noAttr"
+            },
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element has no title attribute"
+          },
+          {
+            "id": "implicit-label",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element does not have an implicit (wrapped) <label>"
+          },
+          {
+            "id": "explicit-label",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element does not have an explicit <label>"
+          },
+          {
+            "id": "presentational-role",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          }
+        ],
+        "all": [],
+        "none": [],
+        "impact": "critical",
+        "html": "<button class=\"carousel-arrow next\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+        "target": [
+          ".next"
+        ],
+        "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+        "selector_match_count": 1,
+        "selector_supported": true
+      },
+      "target_path": [
+        ".next"
+      ],
+      "selector_supported": true,
+      "selector_match_count": 1
+    },
+    "evidence_ids": [],
+    "created_at": "2026-11-15 14:43:17",
+    "page_url_key": "b5355ce52e4acefc1bc61b37bbad27da98ec93aa38fd202bcc51856c088287e4",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:43:17.619559+00:00",
+    "public_id": "A11Y-71abf0d277",
+    "rule_id": "button-name",
+    "criterion": "4.1.2",
+    "recommendation": "Add aria-label=\"Next\" to 'button.carousel-arrow.next' (live selector uniqueness not measured) as a suggestion (90% confidence, Matched right arrow / next icon signature; confirm intent). Add aria-hidden=\"true\" focusable=\"false\" to inner SVG icons to avoid redundant screen reader output.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-f4f529512b20a4672a4e",
+        "finding_id": 2,
+        "check_result_id": 2,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "http://127.0.0.1:50503/carousel_arrows.html",
+        "selector": ".next",
+        "html": "<button class=\"carousel-arrow next\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+        "detail": {
+          "title": "Buttons must have discernible text",
+          "description": "Ensure buttons have discernible text",
+          "recommendation": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+          "impact": "critical",
+          "severity": "CRITICAL",
+          "html": "<button class=\"carousel-arrow next\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+          "expected_condition": "Element must satisfy requirement: Buttons must have discernible text",
+          "observed_condition": "Violation of rule 'button-name' detected on element.",
+          "id": "button-name",
+          "tags": [
+            "cat.name-role-value",
+            "wcag2a",
+            "wcag412",
+            "section508",
+            "section508.22.a",
+            "TTv5",
+            "TT6.a",
+            "EN-301-549",
+            "EN-9.4.1.2",
+            "ACT"
+          ],
+          "help": "Buttons must have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "button-has-visible-text",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have inner text that is visible to screen readers"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "critical",
+              "html": "<button class=\"carousel-arrow next\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+              "target": [
+                ".next"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "selector_match_count": 1,
+              "selector_supported": true
+            }
+          ],
+          "validation_scope": "live_page",
+          "target_node": {
+            "any": [
+              {
+                "id": "button-has-visible-text",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element does not have inner text that is visible to screen readers"
+              },
+              {
+                "id": "aria-label",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "aria-label attribute does not exist or is empty"
+              },
+              {
+                "id": "aria-labelledby",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+              },
+              {
+                "id": "non-empty-title",
+                "data": {
+                  "messageKey": "noAttr"
+                },
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element has no title attribute"
+              },
+              {
+                "id": "implicit-label",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element does not have an implicit (wrapped) <label>"
+              },
+              {
+                "id": "explicit-label",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element does not have an explicit <label>"
+              },
+              {
+                "id": "presentational-role",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "critical",
+            "html": "<button class=\"carousel-arrow next\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+            "target": [
+              ".next"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+            "selector_match_count": 1,
+            "selector_supported": true
+          },
+          "target_path": [
+            ".next"
+          ],
+          "selector_supported": true,
+          "selector_match_count": 1
+        },
+        "evidence_ids": [],
+        "created_at": "2026-11-15 14:43:17",
+        "page_url_key": "b5355ce52e4acefc1bc61b37bbad27da98ec93aa38fd202bcc51856c088287e4",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:43:17.619559+00:00",
+        "public_id": "A11Y-71abf0d277",
+        "rule_id": "button-name",
+        "criterion": "4.1.2",
+        "recommendation": "Add aria-label=\"Next\" to 'button.carousel-arrow.next' (live selector uniqueness not measured) as a suggestion (90% confidence, Matched right arrow / next icon signature; confirm intent). Add aria-hidden=\"true\" focusable=\"false\" to inner SVG icons to avoid redundant screen reader output.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      ".next"
+    ],
+    "root_cause_id": "A11Y-029b0cf959",
+    "occurrence_id": "OCC-f4f529512b20a4672a4e",
+    "wcag_criterion": "4.1.2",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Buttons must have discernible text",
+    "occurrence_public_id": "A11Y-71abf0d277",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-e493d1a0161db64146e8",
+    "finding_id": 1,
+    "check_result_id": 1,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "http://127.0.0.1:50503/carousel_arrows.html",
+    "selector": ".prev",
+    "html": "<button class=\"carousel-arrow prev\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+    "detail": {
+      "title": "Buttons must have discernible text",
+      "description": "Ensure buttons have discernible text",
+      "recommendation": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+      "impact": "critical",
+      "severity": "CRITICAL",
+      "html": "<button class=\"carousel-arrow prev\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+      "expected_condition": "Element must satisfy requirement: Buttons must have discernible text",
+      "observed_condition": "Violation of rule 'button-name' detected on element.",
+      "id": "button-name",
+      "tags": [
+        "cat.name-role-value",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT"
+      ],
+      "help": "Buttons must have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "button-has-visible-text",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have inner text that is visible to screen readers"
+            },
+            {
+              "id": "aria-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "aria-label attribute does not exist or is empty"
+            },
+            {
+              "id": "aria-labelledby",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+            },
+            {
+              "id": "non-empty-title",
+              "data": {
+                "messageKey": "noAttr"
+              },
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element has no title attribute"
+            },
+            {
+              "id": "implicit-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have an implicit (wrapped) <label>"
+            },
+            {
+              "id": "explicit-label",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element does not have an explicit <label>"
+            },
+            {
+              "id": "presentational-role",
+              "data": null,
+              "relatedNodes": [],
+              "impact": "critical",
+              "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "critical",
+          "html": "<button class=\"carousel-arrow prev\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+          "target": [
+            ".prev"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+          "selector_match_count": 1,
+          "selector_supported": true
+        }
+      ],
+      "validation_scope": "live_page",
+      "target_node": {
+        "any": [
+          {
+            "id": "button-has-visible-text",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element does not have inner text that is visible to screen readers"
+          },
+          {
+            "id": "aria-label",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "aria-label attribute does not exist or is empty"
+          },
+          {
+            "id": "aria-labelledby",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+          },
+          {
+            "id": "non-empty-title",
+            "data": {
+              "messageKey": "noAttr"
+            },
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element has no title attribute"
+          },
+          {
+            "id": "implicit-label",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element does not have an implicit (wrapped) <label>"
+          },
+          {
+            "id": "explicit-label",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element does not have an explicit <label>"
+          },
+          {
+            "id": "presentational-role",
+            "data": null,
+            "relatedNodes": [],
+            "impact": "critical",
+            "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          }
+        ],
+        "all": [],
+        "none": [],
+        "impact": "critical",
+        "html": "<button class=\"carousel-arrow prev\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+        "target": [
+          ".prev"
+        ],
+        "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+        "selector_match_count": 1,
+        "selector_supported": true
+      },
+      "target_path": [
+        ".prev"
+      ],
+      "selector_supported": true,
+      "selector_match_count": 1
+    },
+    "evidence_ids": [],
+    "created_at": "2026-11-15 14:43:17",
+    "page_url_key": "b5355ce52e4acefc1bc61b37bbad27da98ec93aa38fd202bcc51856c088287e4",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:43:17.617561+00:00",
+    "public_id": "A11Y-6cb6c45fc3",
+    "rule_id": "button-name",
+    "criterion": "4.1.2",
+    "recommendation": "Add aria-label=\"Previous\" to 'button.carousel-arrow.prev' (live selector uniqueness not measured) as a suggestion (90% confidence, Matched left arrow / previous icon signature; confirm intent). Add aria-hidden=\"true\" focusable=\"false\" to inner SVG icons to avoid redundant screen reader output.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-e493d1a0161db64146e8",
+        "finding_id": 1,
+        "check_result_id": 1,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "http://127.0.0.1:50503/carousel_arrows.html",
+        "selector": ".prev",
+        "html": "<button class=\"carousel-arrow prev\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+        "detail": {
+          "title": "Buttons must have discernible text",
+          "description": "Ensure buttons have discernible text",
+          "recommendation": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+          "impact": "critical",
+          "severity": "CRITICAL",
+          "html": "<button class=\"carousel-arrow prev\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+          "expected_condition": "Element must satisfy requirement: Buttons must have discernible text",
+          "observed_condition": "Violation of rule 'button-name' detected on element.",
+          "id": "button-name",
+          "tags": [
+            "cat.name-role-value",
+            "wcag2a",
+            "wcag412",
+            "section508",
+            "section508.22.a",
+            "TTv5",
+            "TT6.a",
+            "EN-301-549",
+            "EN-9.4.1.2",
+            "ACT"
+          ],
+          "help": "Buttons must have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/button-name",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "button-has-visible-text",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have inner text that is visible to screen readers"
+                },
+                {
+                  "id": "aria-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-label attribute does not exist or is empty"
+                },
+                {
+                  "id": "aria-labelledby",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+                },
+                {
+                  "id": "non-empty-title",
+                  "data": {
+                    "messageKey": "noAttr"
+                  },
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element has no title attribute"
+                },
+                {
+                  "id": "implicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an implicit (wrapped) <label>"
+                },
+                {
+                  "id": "explicit-label",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element does not have an explicit <label>"
+                },
+                {
+                  "id": "presentational-role",
+                  "data": null,
+                  "relatedNodes": [],
+                  "impact": "critical",
+                  "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "critical",
+              "html": "<button class=\"carousel-arrow prev\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+              "target": [
+                ".prev"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+              "selector_match_count": 1,
+              "selector_supported": true
+            }
+          ],
+          "validation_scope": "live_page",
+          "target_node": {
+            "any": [
+              {
+                "id": "button-has-visible-text",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element does not have inner text that is visible to screen readers"
+              },
+              {
+                "id": "aria-label",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "aria-label attribute does not exist or is empty"
+              },
+              {
+                "id": "aria-labelledby",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty"
+              },
+              {
+                "id": "non-empty-title",
+                "data": {
+                  "messageKey": "noAttr"
+                },
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element has no title attribute"
+              },
+              {
+                "id": "implicit-label",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element does not have an implicit (wrapped) <label>"
+              },
+              {
+                "id": "explicit-label",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element does not have an explicit <label>"
+              },
+              {
+                "id": "presentational-role",
+                "data": null,
+                "relatedNodes": [],
+                "impact": "critical",
+                "message": "Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "critical",
+            "html": "<button class=\"carousel-arrow prev\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+            "target": [
+              ".prev"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\"",
+            "selector_match_count": 1,
+            "selector_supported": true
+          },
+          "target_path": [
+            ".prev"
+          ],
+          "selector_supported": true,
+          "selector_match_count": 1
+        },
+        "evidence_ids": [],
+        "created_at": "2026-11-15 14:43:17",
+        "page_url_key": "b5355ce52e4acefc1bc61b37bbad27da98ec93aa38fd202bcc51856c088287e4",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:43:17.617561+00:00",
+        "public_id": "A11Y-6cb6c45fc3",
+        "rule_id": "button-name",
+        "criterion": "4.1.2",
+        "recommendation": "Add aria-label=\"Previous\" to 'button.carousel-arrow.prev' (live selector uniqueness not measured) as a suggestion (90% confidence, Matched left arrow / previous icon signature; confirm intent). Add aria-hidden=\"true\" focusable=\"false\" to inner SVG icons to avoid redundant screen reader output.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      ".prev"
+    ],
+    "root_cause_id": "A11Y-365459595f",
+    "occurrence_id": "OCC-e493d1a0161db64146e8",
+    "wcag_criterion": "4.1.2",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Buttons must have discernible text",
+    "occurrence_public_id": "A11Y-6cb6c45fc3",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-bf123cfc26bef0cec9e7",
+    "finding_id": 3,
+    "check_result_id": 114,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "http://127.0.0.1:50503/carousel_arrows.html",
+    "selector": "[data-a11y-name-index=\"2\"]",
+    "html": "<button class=\"carousel-arrow next\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+    "detail": {
+      "title": "Button has empty accessible name",
+      "accessible_name": "",
+      "accessible_name_source": "browser_ax",
+      "accessible_name_method": "none",
+      "name_diagnostics": [],
+      "visible_text": "",
+      "visible_label": "",
+      "visible_instructions": "",
+      "name_category": "missing_accessible_name",
+      "root_cause_mechanism": "missing_control_name",
+      "root_cause_selector": "[data-a11y-name-index=\"2\"]",
+      "description": "The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.",
+      "observed_condition": "Empty accessible name",
+      "expected_condition": "Descriptive accessible name identifying destination or action",
+      "html": "<button class=\"carousel-arrow next\" type=\"button\" data-a11y-findex=\"2\" data-a11y-name-index=\"2\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"2\"]'.\n2. Provide descriptive text, aria-label, or aria-labelledby."
+    },
+    "evidence_ids": [
+      15
+    ],
+    "created_at": "2026-11-15 14:43:18",
+    "page_url_key": "b5355ce52e4acefc1bc61b37bbad27da98ec93aa38fd202bcc51856c088287e4",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:43:22.045209+00:00",
+    "public_id": "A11Y-967a0480a1",
+    "rule_id": "button-name",
+    "criterion": "4.1.2",
+    "recommendation": "Add aria-label=\"Previous\" to 'button.carousel-arrow.prev' (live selector uniqueness not measured) as a suggestion (90% confidence, Matched left arrow / previous icon signature; confirm intent). Add aria-hidden=\"true\" focusable=\"false\" to inner SVG icons to avoid redundant screen reader output.",
+    "root_cause_mechanism": "missing_control_name",
+    "root_cause_selector": "[data-a11y-name-index=\"2\"]",
+    "evidence": [
+      {
+        "id": 15,
+        "finding_id": 3,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"accessible_name\": \"\", \"accessible_name_method\": \"none\", \"accessible_name_source\": \"browser_ax\", \"description\": \"The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.\", \"expected_condition\": \"Descriptive accessible name identifying destination or action\", \"html\": \"<button class=\\\"carousel-arrow next\\\" type=\\\"button\\\" data-a11y-findex=\\\"2\\\" data-a11y-name-index=\\\"2\\\">\\n        <svg width=\\\"24\\\" height=\\\"24\\\" viewBox=\\\"0 0 24 24\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\">\\n          <path d=\\\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\\\" fill=\\\"currentColor\\\"></path>\\n        </svg>\\n      </button>\", \"name_category\": \"missing_accessible_name\", \"name_diagnostics\": [], \"observed_condition\": \"Empty accessible name\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"2\\\"]'.\\n2. Provide descriptive text, aria-label, or aria-labelledby.\", \"root_cause_mechanism\": \"missing_control_name\", \"root_cause_selector\": \"[data-a11y-name-index=\\\"2\\\"]\", \"title\": \"Button has empty accessible name\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 14:43:18"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-bf123cfc26bef0cec9e7",
+        "finding_id": 3,
+        "check_result_id": 114,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "http://127.0.0.1:50503/carousel_arrows.html",
+        "selector": "[data-a11y-name-index=\"2\"]",
+        "html": "<button class=\"carousel-arrow next\" type=\"button\" data-a11y-findex=\"2\" data-a11y-name-index=\"2\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+        "detail": {
+          "title": "Button has empty accessible name",
+          "accessible_name": "",
+          "accessible_name_source": "browser_ax",
+          "accessible_name_method": "none",
+          "name_diagnostics": [],
+          "visible_text": "",
+          "visible_label": "",
+          "visible_instructions": "",
+          "name_category": "missing_accessible_name",
+          "root_cause_mechanism": "missing_control_name",
+          "root_cause_selector": "[data-a11y-name-index=\"2\"]",
+          "description": "The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.",
+          "observed_condition": "Empty accessible name",
+          "expected_condition": "Descriptive accessible name identifying destination or action",
+          "html": "<button class=\"carousel-arrow next\" type=\"button\" data-a11y-findex=\"2\" data-a11y-name-index=\"2\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"2\"]'.\n2. Provide descriptive text, aria-label, or aria-labelledby."
+        },
+        "evidence_ids": [
+          15
+        ],
+        "created_at": "2026-11-15 14:43:18",
+        "page_url_key": "b5355ce52e4acefc1bc61b37bbad27da98ec93aa38fd202bcc51856c088287e4",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:43:22.045209+00:00",
+        "public_id": "A11Y-967a0480a1",
+        "rule_id": "button-name",
+        "criterion": "4.1.2",
+        "recommendation": "Add aria-label=\"Previous\" to 'button.carousel-arrow.prev' (live selector uniqueness not measured) as a suggestion (90% confidence, Matched left arrow / previous icon signature; confirm intent). Add aria-hidden=\"true\" focusable=\"false\" to inner SVG icons to avoid redundant screen reader output.",
+        "root_cause_mechanism": "missing_control_name",
+        "root_cause_selector": "[data-a11y-name-index=\"2\"]",
+        "evidence": [
+          {
+            "id": 15,
+            "finding_id": 3,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"accessible_name\": \"\", \"accessible_name_method\": \"none\", \"accessible_name_source\": \"browser_ax\", \"description\": \"The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.\", \"expected_condition\": \"Descriptive accessible name identifying destination or action\", \"html\": \"<button class=\\\"carousel-arrow next\\\" type=\\\"button\\\" data-a11y-findex=\\\"2\\\" data-a11y-name-index=\\\"2\\\">\\n        <svg width=\\\"24\\\" height=\\\"24\\\" viewBox=\\\"0 0 24 24\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\">\\n          <path d=\\\"M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z\\\" fill=\\\"currentColor\\\"></path>\\n        </svg>\\n      </button>\", \"name_category\": \"missing_accessible_name\", \"name_diagnostics\": [], \"observed_condition\": \"Empty accessible name\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"2\\\"]'.\\n2. Provide descriptive text, aria-label, or aria-labelledby.\", \"root_cause_mechanism\": \"missing_control_name\", \"root_cause_selector\": \"[data-a11y-name-index=\\\"2\\\"]\", \"title\": \"Button has empty accessible name\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 14:43:18"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"2\"]"
+    ],
+    "root_cause_id": "A11Y-c2ba7d9fb2",
+    "occurrence_id": "OCC-bf123cfc26bef0cec9e7",
+    "wcag_criterion": "4.1.2",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Button has empty accessible name",
+    "occurrence_public_id": "A11Y-967a0480a1",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-f2695074b648b157856b",
+    "finding_id": 3,
+    "check_result_id": 113,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "http://127.0.0.1:50503/carousel_arrows.html",
+    "selector": "[data-a11y-name-index=\"1\"]",
+    "html": "<button class=\"carousel-arrow prev\" type=\"button\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+    "detail": {
+      "title": "Button has empty accessible name",
+      "accessible_name": "",
+      "accessible_name_source": "browser_ax",
+      "accessible_name_method": "none",
+      "name_diagnostics": [],
+      "visible_text": "",
+      "visible_label": "",
+      "visible_instructions": "",
+      "name_category": "missing_accessible_name",
+      "root_cause_mechanism": "missing_control_name",
+      "root_cause_selector": "[data-a11y-name-index=\"1\"]",
+      "description": "The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.",
+      "observed_condition": "Empty accessible name",
+      "expected_condition": "Descriptive accessible name identifying destination or action",
+      "html": "<button class=\"carousel-arrow prev\" type=\"button\" data-a11y-findex=\"1\" data-a11y-name-index=\"1\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+      "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"1\"]'.\n2. Provide descriptive text, aria-label, or aria-labelledby."
+    },
+    "evidence_ids": [
+      14
+    ],
+    "created_at": "2026-11-15 14:43:18",
+    "page_url_key": "b5355ce52e4acefc1bc61b37bbad27da98ec93aa38fd202bcc51856c088287e4",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:43:22.045209+00:00",
+    "public_id": "A11Y-967a0480a1",
+    "rule_id": "button-name",
+    "criterion": "4.1.2",
+    "recommendation": "Add aria-label=\"Previous\" to 'button.carousel-arrow.prev' (live selector uniqueness not measured) as a suggestion (90% confidence, Matched left arrow / previous icon signature; confirm intent). Add aria-hidden=\"true\" focusable=\"false\" to inner SVG icons to avoid redundant screen reader output.",
+    "root_cause_mechanism": "missing_control_name",
+    "root_cause_selector": "[data-a11y-name-index=\"1\"]",
+    "evidence": [
+      {
+        "id": 14,
+        "finding_id": 3,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"accessible_name\": \"\", \"accessible_name_method\": \"none\", \"accessible_name_source\": \"browser_ax\", \"description\": \"The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.\", \"expected_condition\": \"Descriptive accessible name identifying destination or action\", \"html\": \"<button class=\\\"carousel-arrow prev\\\" type=\\\"button\\\" data-a11y-findex=\\\"1\\\" data-a11y-name-index=\\\"1\\\">\\n        <svg width=\\\"24\\\" height=\\\"24\\\" viewBox=\\\"0 0 24 24\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\">\\n          <path d=\\\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\\\" fill=\\\"currentColor\\\"></path>\\n        </svg>\\n      </button>\", \"name_category\": \"missing_accessible_name\", \"name_diagnostics\": [], \"observed_condition\": \"Empty accessible name\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"1\\\"]'.\\n2. Provide descriptive text, aria-label, or aria-labelledby.\", \"root_cause_mechanism\": \"missing_control_name\", \"root_cause_selector\": \"[data-a11y-name-index=\\\"1\\\"]\", \"title\": \"Button has empty accessible name\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 14:43:18"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-f2695074b648b157856b",
+        "finding_id": 3,
+        "check_result_id": 113,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "http://127.0.0.1:50503/carousel_arrows.html",
+        "selector": "[data-a11y-name-index=\"1\"]",
+        "html": "<button class=\"carousel-arrow prev\" type=\"button\" data-a11y-findex=\"1\" data-a11y-name-index=\"1\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+        "detail": {
+          "title": "Button has empty accessible name",
+          "accessible_name": "",
+          "accessible_name_source": "browser_ax",
+          "accessible_name_method": "none",
+          "name_diagnostics": [],
+          "visible_text": "",
+          "visible_label": "",
+          "visible_instructions": "",
+          "name_category": "missing_accessible_name",
+          "root_cause_mechanism": "missing_control_name",
+          "root_cause_selector": "[data-a11y-name-index=\"1\"]",
+          "description": "The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.",
+          "observed_condition": "Empty accessible name",
+          "expected_condition": "Descriptive accessible name identifying destination or action",
+          "html": "<button class=\"carousel-arrow prev\" type=\"button\" data-a11y-findex=\"1\" data-a11y-name-index=\"1\">\n        <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n          <path d=\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\" fill=\"currentColor\"></path>\n        </svg>\n      </button>",
+          "reproduction_steps": "1. Inspect '[data-a11y-name-index=\"1\"]'.\n2. Provide descriptive text, aria-label, or aria-labelledby."
+        },
+        "evidence_ids": [
+          14
+        ],
+        "created_at": "2026-11-15 14:43:18",
+        "page_url_key": "b5355ce52e4acefc1bc61b37bbad27da98ec93aa38fd202bcc51856c088287e4",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:43:22.045209+00:00",
+        "public_id": "A11Y-967a0480a1",
+        "rule_id": "button-name",
+        "criterion": "4.1.2",
+        "recommendation": "Add aria-label=\"Previous\" to 'button.carousel-arrow.prev' (live selector uniqueness not measured) as a suggestion (90% confidence, Matched left arrow / previous icon signature; confirm intent). Add aria-hidden=\"true\" focusable=\"false\" to inner SVG icons to avoid redundant screen reader output.",
+        "root_cause_mechanism": "missing_control_name",
+        "root_cause_selector": "[data-a11y-name-index=\"1\"]",
+        "evidence": [
+          {
+            "id": 14,
+            "finding_id": 3,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"accessible_name\": \"\", \"accessible_name_method\": \"none\", \"accessible_name_source\": \"browser_ax\", \"description\": \"The button element has no accessible name from inner text, aria-label, aria-labelledby, or title attribute.\", \"expected_condition\": \"Descriptive accessible name identifying destination or action\", \"html\": \"<button class=\\\"carousel-arrow prev\\\" type=\\\"button\\\" data-a11y-findex=\\\"1\\\" data-a11y-name-index=\\\"1\\\">\\n        <svg width=\\\"24\\\" height=\\\"24\\\" viewBox=\\\"0 0 24 24\\\" aria-hidden=\\\"true\\\" focusable=\\\"false\\\">\\n          <path d=\\\"M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z\\\" fill=\\\"currentColor\\\"></path>\\n        </svg>\\n      </button>\", \"name_category\": \"missing_accessible_name\", \"name_diagnostics\": [], \"observed_condition\": \"Empty accessible name\", \"reproduction_steps\": \"1. Inspect '[data-a11y-name-index=\\\"1\\\"]'.\\n2. Provide descriptive text, aria-label, or aria-labelledby.\", \"root_cause_mechanism\": \"missing_control_name\", \"root_cause_selector\": \"[data-a11y-name-index=\\\"1\\\"]\", \"title\": \"Button has empty accessible name\", \"visible_instructions\": \"\", \"visible_label\": \"\", \"visible_text\": \"\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 14:43:18"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "[data-a11y-name-index=\"1\"]"
+    ],
+    "root_cause_id": "A11Y-c2ba7d9fb2",
+    "occurrence_id": "OCC-f2695074b648b157856b",
+    "wcag_criterion": "4.1.2",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Button has empty accessible name",
+    "occurrence_public_id": "A11Y-967a0480a1",
+    "evidence_id": null
+  }
+]

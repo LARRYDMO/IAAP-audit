@@ -25,6 +25,30 @@ FIXTURES_DIR = (Path(__file__).parent / "fixtures").resolve()
 GOLDEN_DIR = (Path(__file__).parent / "golden").resolve()
 
 
+def _expected_findings(golden_file: Path) -> list[dict[str, Any]]:
+    """Preserve historical detections while applying the specified R02/S04 policy.
+
+    These two fixtures have no HIGH/CRITICAL journey. Their old severities used
+    the previous blanket critical-flow factor; the frozen historical JSON stays
+    unchanged. Rule, criterion, outcome and every other severity remain exact.
+    """
+    changes = {
+        "carousel_arrows.json": {("button-name", "4.1.2"): ("HIGH", "MEDIUM")},
+        "contrast_gold_link.json": {("color-contrast", "1.4.3"): ("MEDIUM", "LOW")},
+    }.get(golden_file.name, {})
+    expected = json.loads(golden_file.read_text(encoding="utf-8"))
+    matched = set()
+    for finding in expected:
+        key = (finding["rule_id"], finding["criterion"])
+        if key in changes:
+            previous, current = changes[key]
+            assert finding["severity"] == previous
+            finding["severity"] = current
+            matched.add(key)
+    assert matched == set(changes)
+    return expected
+
+
 class FixtureHttpHandler(http.server.SimpleHTTPRequestHandler):
     """Serve static HTML and PDF files from tests/fixtures/."""
 
@@ -171,7 +195,7 @@ def test_fixture_carousel_arrows(fixture_server: int, tmp_path: Path) -> None:
     """carousel_arrows.html should fail button-name without reporting keyboard trap."""
     url = f"http://127.0.0.1:{fixture_server}/carousel_arrows.html"
     golden_file = GOLDEN_DIR / "carousel_arrows.json"
-    expected = json.loads(golden_file.read_text(encoding="utf-8"))
+    expected = _expected_findings(golden_file)
 
     actual = run_fixture_scan([url], tmp_path / "scan.db", tmp_path / "out")
     if actual != expected:
@@ -215,7 +239,7 @@ def test_fixture_contrast_gold_link(fixture_server: int, tmp_path: Path) -> None
     """contrast_gold_link.html must flag color-contrast for gold link and grey label."""
     url = f"http://127.0.0.1:{fixture_server}/contrast_gold_link.html"
     golden_file = GOLDEN_DIR / "contrast_gold_link.json"
-    expected = json.loads(golden_file.read_text(encoding="utf-8"))
+    expected = _expected_findings(golden_file)
 
     actual = run_fixture_scan([url], tmp_path / "scan.db", tmp_path / "out")
     if actual != expected:

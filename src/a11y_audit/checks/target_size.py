@@ -4,36 +4,17 @@ from typing import Any
 
 from ._common import persist_result
 from .rules import TARGET_SIZE
+from .visual import VISUAL_HELPERS_JS
 
-TARGET_SCRIPT = """() => {
+TARGET_SCRIPT = "() => {\n" + VISUAL_HELPERS_JS + """
   const selector = 'a[href],button,input,select,textarea,[role="button"],' +
     '[role="link"],[tabindex]:not([tabindex="-1"])';
 
-  function getStableSelector(el, idx) {
-    if (el.id) return `#${CSS.escape(el.id)}`;
-    const tag = el.tagName.toLowerCase();
-    if (tag === 'a' && el.getAttribute('href')) {
-      const href = el.getAttribute('href');
-      if (href && href.length < 80) return `a[href="${CSS.escape(href)}"]`;
-    }
-    if (el.getAttribute('aria-label')) {
-      return `${tag}[aria-label="${CSS.escape(el.getAttribute('aria-label'))}"]`;
-    }
-    if (el.getAttribute('name')) {
-      return `${tag}[name="${CSS.escape(el.getAttribute('name'))}"]`;
-    }
-    const classes = [...el.classList].filter(c => !c.match(/^[a-z0-9_-]{10,}$/i));
-    if (classes.length > 0) {
-      return `${tag}.${classes.slice(0, 2).map(c => CSS.escape(c)).join('.')}`;
-    }
-    return `${tag}:nth-of-type(${idx + 1})`;
-  }
+  const getStableSelector = el => stableTargetSelector(el).selector;
 
   const targets = [...document.querySelectorAll(selector)]
     .filter((element) => {
-      const style = getComputedStyle(element);
-      return style.display !== 'none' && style.visibility !== 'hidden' &&
-        element.getClientRects().length > 0;
+      return !isVisuallyHidden(element);
     })
     .map((element, index) => {
       const rect = element.getBoundingClientRect();

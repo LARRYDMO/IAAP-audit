@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="15" time="8.690" timestamp="2026-11-15T13:38:51.967153+00:00" hostname="Leroy"><testcase classname="tests.test_preaudit_transport_execution" name="test_http_failure_never_counts_as_a_full_pipeline" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_persistent_shell_never_counts_as_a_full_pipeline" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_structurally_identical_biographies_share_a_template" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_unobserved_skeleton_is_not_silently_discarded" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_grievance_journey_matches_document_content_not_just_slug" time="0.002" /><testcase classname="tests.test_preaudit_transport_execution" name="test_suspected_test_content_and_metadata_are_flagged[https://public.example/people/dummy-person]" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_suspected_test_content_and_metadata_are_flagged[https://public.example/xss-fixture]" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_suspected_test_content_and_metadata_are_flagged[http://169.254.169.254/latest/meta-data/]" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_actual_browser_records_final_http_and_rendered_body[500-&lt;main&gt;500 - An unexpected error occurred&lt;/main&gt;-FAILED]" time="1.864" /><testcase classname="tests.test_preaudit_transport_execution" name="test_actual_browser_records_final_http_and_rendered_body[200-&lt;main&gt;500 - An unexpected error occurred&lt;/main&gt;-PARTIAL]" time="1.542" /><testcase classname="tests.test_preaudit_transport_execution" name="test_actual_browser_records_final_http_and_rendered_body[200-&lt;div id=&quot;app&quot;&gt;&lt;main aria-busy=&quot;true&quot;&gt;Loading...&lt;/main&gt;&lt;/div&gt;-PARTIAL]" time="1.599" /><testcase classname="tests.test_preaudit_transport_execution" name="test_actual_browser_records_final_http_and_rendered_body[200-&lt;main&gt;Short page&lt;/main&gt;-PARTIAL]" time="1.497" /><testcase classname="tests.test_preaudit_transport_execution" name="test_actual_browser_records_final_http_and_rendered_body[200-markup4-OK]" time="1.522" /><testcase classname="tests.test_preaudit_transport_execution" name="test_discovery_http_failure_survives_into_report_and_navigation_warning" time="0.328"><failure message="AssertionError: assert 34 == 33&#10; +  where 34 = len(b'500 - An unexpected error occurred')&#10; +    where b'500 - An unexpected error occurred' = &lt;built-in method encode of str object at 0x0000024C75D279B0&gt;()&#10; +      where &lt;built-in method encode of str object at 0x0000024C75D279B0&gt; = '500 - An unexpected error occurred'.encode">tmp_path = WindowsPath('G:/Larry/IAAP-audit/output/preaudit-2026-11-15/c01-integration-artifacts/test_discovery_http_failure_su0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000024C770CEC90&gt;
+
+    def test_discovery_http_failure_survives_into_report_and_navigation_warning(tmp_path, monkeypatch):
+        import json
+        from contextlib import contextmanager
+    
+        from a11y_audit.checks._common import persist_result
+        from a11y_audit.config import AppConfig
+        from a11y_audit.crawler.browser import chromium_context
+        from a11y_audit.crawler.execution import mark_execution_stage
+        from a11y_audit.db.models import get_connection
+        from a11y_audit.report.builder import render_report_html
+        from a11y_audit.scan import run_scan
+    
+        error = '500 - An unexpected error occurred'
+&gt;       assert len(error.encode()) == 33
+E       AssertionError: assert 34 == 33
+E        +  where 34 = len(b'500 - An unexpected error occurred')
+E        +    where b'500 - An unexpected error occurred' = &lt;built-in method encode of str object at 0x0000024C75D279B0&gt;()
+E        +      where &lt;built-in method encode of str object at 0x0000024C75D279B0&gt; = '500 - An unexpected error occurred'.encode
+
+tests\test_preaudit_transport_execution.py:99: AssertionError</failure></testcase><testcase classname="tests.test_preaudit_transport_execution" name="test_twenty_five_full_and_one_failed_pipeline_reconcile" time="0.001" /></testsuite></testsuites>

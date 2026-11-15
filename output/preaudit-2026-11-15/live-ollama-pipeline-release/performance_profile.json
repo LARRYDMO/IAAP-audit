@@ -1,0 +1,272 @@
+{
+  "crawl_seconds": 4.17,
+  "browser_init_seconds": 0.81,
+  "axe_core_seconds": 0.41,
+  "custom_heuristics_seconds": 4.51,
+  "evidence_capture_seconds": 0.53,
+  "ai_init_seconds": 0.01,
+  "ai_inference_seconds": 42.04,
+  "aggregation_dedup_seconds": 2.7,
+  "recommendation_seconds": 3.94,
+  "report_generation_seconds": 7.55,
+  "report_html_seconds": 1.05,
+  "report_pdf_seconds": 5.07,
+  "report_json_seconds": 0.49,
+  "database_commit_seconds": 7.52,
+  "page_navigation_seconds": 0.75,
+  "screenshot_seconds": 0.27,
+  "total_seconds": 78.76,
+  "ai_call_count": 1,
+  "ai_cache_lookups": 1,
+  "ai_cache_hits": 0,
+  "ai_cache_misses": 1,
+  "ai_requests_sent": 1,
+  "ai_successful_responses": 1,
+  "ai_total_prompts": 1,
+  "ai_timeouts": 0,
+  "ai_retries": 0,
+  "ai_failures": 0,
+  "ai_model_latency_seconds": 40.88,
+  "ai_suggestions_generated": 0,
+  "ai_suggestions_displayed": 0,
+  "ai_block_reasons": {},
+  "ai_wall_budget_seconds": 180.0,
+  "page_durations": [
+    {
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "page_id": 1,
+      "navigation_seconds": 0.748,
+      "total_seconds": 9.426
+    }
+  ],
+  "operation_durations": [
+    {
+      "stage": "crawler",
+      "operation": "browser_context_startup",
+      "page_url": "",
+      "seconds": 0.7445
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.5555
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 2.1237
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0636
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.5488
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_document_structure",
+      "page_url": "",
+      "seconds": 0.0081
+    },
+    {
+      "stage": "axe_core",
+      "operation": "run_axe",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.4106
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_metadata",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0079
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_target_size",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.005
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_keyboard",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 1.5032
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_contextual_contrast",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0113
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_presentation",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0376
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_accessible_authentication",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0047
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_dragging_movements",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0029
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_redundant_entry",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0038
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_media_and_timing",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0054
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_input_and_context",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0039
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_orientation",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0111
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_meaningful_sequence",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.003
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_sensory_characteristics",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0034
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_forms_and_input_assistance",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0062
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_bypass_blocks",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.003
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_alt_text_quality",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0041
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_link_button_clarity",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0234
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_form_error_helpfulness",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0029
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_images_of_text",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.004
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_heading_label_quality",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0033
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_label_in_name",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0179
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_page_language",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 2.8226
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_color_alone",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0101
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_line_height",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0029
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_lists",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0033
+    },
+    {
+      "stage": "custom_heuristic",
+      "operation": "check_pseudo_headings",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.0032
+    },
+    {
+      "stage": "document_checks",
+      "operation": "audit_page_pdf_documents",
+      "page_url": "",
+      "seconds": 0.0062
+    },
+    {
+      "stage": "evidence_capture",
+      "operation": "conditional_page_and_element_evidence",
+      "page_url": "http://localhost:56374/semantic-fixture",
+      "seconds": 0.5347
+    }
+  ],
+  "ai_request_telemetry": [
+    {
+      "task_name": "triage_finding",
+      "model": "qwen2.5:7b",
+      "prompt_version": "triage-v4",
+      "latency_seconds": 40.883,
+      "cache_hit": false,
+      "retried": false,
+      "final_state": "COMPLETED",
+      "request_sent": true
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+﻿{
+    "stopped_at_utc":  "2026-11-15T13:54:43.2341782Z",
+    "status":  "INTERRUPTED",
+    "process_ids":  [
+                        17260,
+                        10172,
+                        5424,
+                        17404,
+                        16592,
+                        9240,
+                        7268,
+                        3080,
+                        15544,
+                        2560,
+                        9668
+                    ],
+    "reason":  "Two focused integration fixture expectations require updates for actual resolved URLs and explicit completed AI-advisory status. The incomplete run is not acceptance evidence."
+}

@@ -1,0 +1,18 @@
+
+journeys:
+  - name: "Read policies and disclosures"
+    priority: "critical"
+    url_patterns:
+      - "*policy*"
+      - "*terms*"
+    selectors:
+      - ".policy-content"
+    documents:
+      - "*policy*.pdf"
+  - name: "Contact and support"
+    priority: "high"
+    url_patterns:
+      - "*contact*"
+      - "*support*"
+    selectors:
+      - "#contact-form"

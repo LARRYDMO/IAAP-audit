@@ -1,0 +1,8 @@
+[
+  {
+    "rule_id": "focus-visible",
+    "criterion": "2.4.7",
+    "outcome": "FAIL",
+    "severity": "HIGH"
+  }
+]

@@ -1,0 +1,119 @@
+{
+  "status": "INTERRUPTED_DIAGNOSTIC",
+  "timestamp": "2026-11-15T14:59:51.5058366Z",
+  "reason": "Original live source/evidence proved ancestor-underline false positive. Replace with complete frozen validation-7 after narrow detection fix.",
+  "process_tree": [
+    {
+      "ProcessId": 13468,
+      "ParentProcessId": 20556,
+      "Name": "python.exe",
+      "CommandLine": "\"G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe\" output/preaudit-2026-11-15/run_sharded_validation_final.py validation-6"
+    },
+    {
+      "ProcessId": 17768,
+      "ParentProcessId": 13468,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" output/preaudit-2026-11-15/run_sharded_validation_final.py validation-6"
+    },
+    {
+      "ProcessId": 13676,
+      "ParentProcessId": 17768,
+      "Name": "python.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe scripts/check_project.py"
+    },
+    {
+      "ProcessId": 12872,
+      "ParentProcessId": 17768,
+      "Name": "python.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe scripts/check_project.py"
+    },
+    {
+      "ProcessId": 16780,
+      "ParentProcessId": 17768,
+      "Name": "python.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe scripts/check_project.py"
+    },
+    {
+      "ProcessId": 26300,
+      "ParentProcessId": 12872,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" scripts/check_project.py"
+    },
+    {
+      "ProcessId": 24968,
+      "ParentProcessId": 16780,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" scripts/check_project.py"
+    },
+    {
+      "ProcessId": 21024,
+      "ParentProcessId": 13676,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" scripts/check_project.py"
+    },
+    {
+      "ProcessId": 16528,
+      "ParentProcessId": 26300,
+      "Name": "python.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe -m pytest -q"
+    },
+    {
+      "ProcessId": 15780,
+      "ParentProcessId": 21024,
+      "Name": "python.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe -m pytest -q"
+    },
+    {
+      "ProcessId": 17984,
+      "ParentProcessId": 16528,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m pytest -q"
+    },
+    {
+      "ProcessId": 21920,
+      "ParentProcessId": 24968,
+      "Name": "python.exe",
+      "CommandLine": "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe -m pytest -q"
+    },
+    {
+      "ProcessId": 13828,
+      "ParentProcessId": 15780,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m pytest -q"
+    },
+    {
+      "ProcessId": 13892,
+      "ParentProcessId": 21920,
+      "Name": "python.exe",
+      "CommandLine": "\"C:\\Users\\Leroy Dmonte\\AppData\\Local\\Programs\\Python\\Python312\\python.exe\" -m pytest -q"
+    }
+  ],
+  "completed_markers_by_shard": {
+    "0": {
+      "PASSED": 38,
+      "FAILED": 0,
+      "SKIPPED": 2,
+      "ERROR": 0
+    },
+    "1": {
+      "PASSED": 138,
+      "FAILED": 0,
+      "SKIPPED": 0,
+      "ERROR": 0
+    },
+    "2": {
+      "PASSED": 158,
+      "FAILED": 0,
+      "SKIPPED": 1,
+      "ERROR": 0
+    },
+    "3": {
+      "PASSED": 148,
+      "FAILED": 0,
+      "SKIPPED": 0,
+      "ERROR": 0
+    }
+  },
+  "acceptance": false,
+  "preserved_runner": "run_sharded_validation_validation6.py"
+}

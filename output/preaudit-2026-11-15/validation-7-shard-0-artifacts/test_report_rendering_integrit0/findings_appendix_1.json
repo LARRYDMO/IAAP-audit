@@ -1,0 +1,109 @@
+[
+  {
+    "id": "OCC-bb31f0e70b1305a11b2d",
+    "finding_id": 1,
+    "check_result_id": 1,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "https://example.test/landing",
+    "selector": "a.nav-link",
+    "html": "",
+    "detail": {
+      "title": "Target size below minimum",
+      "impact": "moderate",
+      "description": "Interactive target is 16x16px.",
+      "expected_condition": "Interactive target must be at least 24x24px.",
+      "observed_condition": "Measured target is 16x16px.",
+      "recommendation": "Increase padding or element dimensions to at least 24x24 CSS pixels."
+    },
+    "evidence_ids": [
+      1
+    ],
+    "created_at": "2026-11-15 15:05:05",
+    "page_url_key": "ed472d2213ef7e25986be8af2c0b60bf79f13f62a35cceb025d521a9a1561cc8",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T15:05:05.394703+00:00",
+    "public_id": "A11Y-5cbca8c7c7",
+    "rule_id": "target-size",
+    "criterion": "2.5.8",
+    "recommendation": "Increase padding or element dimensions to at least 24x24 CSS pixels.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 1,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"description\": \"Interactive target is 16x16px.\", \"expected_condition\": \"Interactive target must be at least 24x24px.\", \"impact\": \"moderate\", \"observed_condition\": \"Measured target is 16x16px.\", \"recommendation\": \"Increase padding or element dimensions to at least 24x24 CSS pixels.\", \"title\": \"Target size below minimum\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 15:05:05"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-bb31f0e70b1305a11b2d",
+        "finding_id": 1,
+        "check_result_id": 1,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "https://example.test/landing",
+        "selector": "a.nav-link",
+        "html": "",
+        "detail": {
+          "title": "Target size below minimum",
+          "impact": "moderate",
+          "description": "Interactive target is 16x16px.",
+          "expected_condition": "Interactive target must be at least 24x24px.",
+          "observed_condition": "Measured target is 16x16px.",
+          "recommendation": "Increase padding or element dimensions to at least 24x24 CSS pixels."
+        },
+        "evidence_ids": [
+          1
+        ],
+        "created_at": "2026-11-15 15:05:05",
+        "page_url_key": "ed472d2213ef7e25986be8af2c0b60bf79f13f62a35cceb025d521a9a1561cc8",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T15:05:05.394703+00:00",
+        "public_id": "A11Y-5cbca8c7c7",
+        "rule_id": "target-size",
+        "criterion": "2.5.8",
+        "recommendation": "Increase padding or element dimensions to at least 24x24 CSS pixels.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 1,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"description\": \"Interactive target is 16x16px.\", \"expected_condition\": \"Interactive target must be at least 24x24px.\", \"impact\": \"moderate\", \"observed_condition\": \"Measured target is 16x16px.\", \"recommendation\": \"Increase padding or element dimensions to at least 24x24 CSS pixels.\", \"title\": \"Target size below minimum\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 15:05:05"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "a.nav-link"
+    ],
+    "root_cause_id": "A11Y-cf82245f1c",
+    "occurrence_id": "OCC-bb31f0e70b1305a11b2d",
+    "wcag_criterion": "2.5.8",
+    "severity": "LOW",
+    "priority": "P4",
+    "title": "Target size below minimum",
+    "occurrence_public_id": "A11Y-5cbca8c7c7",
+    "evidence_id": null
+  }
+]

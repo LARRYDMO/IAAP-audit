@@ -1,0 +1,425 @@
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m ruff check .
+All checks passed!
+Running: G:\Larry\IAAP-audit\.venv\Scripts\python.exe -m pytest -q
+============================= test session starts =============================
+platform win32 -- Python 3.12.6, pytest-9.2.0, pluggy-1.7.0 -- G:\Larry\IAAP-audit\.venv\Scripts\python.exe
+cachedir: output\preaudit-2026-11-15\validation-5-shard-1-pytest-cache
+rootdir: G:\Larry\IAAP-audit
+configfile: pyproject.toml
+collecting ... collected 297 items
+
+tests/test_accuracy_capture_contrast.py::test_all_image_items_have_one_outcome_and_failed_attempts_survive PASSED [  0%]
+tests/test_accuracy_capture_contrast.py::test_unknown_or_translucent_colours_are_not_assumed_opaque[#zzzzzz] PASSED [  0%]
+tests/test_accuracy_capture_contrast.py::test_unknown_or_translucent_colours_are_not_assumed_opaque[rgba(0,0,0,0.5)] PASSED [  1%]
+tests/test_accuracy_capture_contrast.py::test_unknown_or_translucent_colours_are_not_assumed_opaque[#ffffff80] PASSED [  1%]
+tests/test_accuracy_capture_contrast.py::test_unknown_or_translucent_colours_are_not_assumed_opaque[rgb(999,0,0)] PASSED [  1%]
+tests/test_accuracy_capture_contrast.py::test_contrast_uses_unrounded_luminance_for_threshold_decisions PASSED [  2%]
+tests/test_accuracy_capture_contrast.py::test_contrast_fix_has_configurable_margin_and_never_invents_background PASSED [  2%]
+tests/test_advisory_cli.py::test_advice_cli_lists_and_reviews_only_the_bound_suggestion PASSED [  2%]
+tests/test_ai_client.py::test_malformed_output_retries_once_then_is_inconclusive PASSED [  3%]
+tests/test_ai_client.py::test_prompt_injection_is_delimited_and_does_not_change_decision PASSED [  3%]
+tests/test_ai_client.py::test_switching_models_unloads_previous_model PASSED [  3%]
+tests/test_ai_client.py::test_recommendation_calls_are_counted_and_timed PASSED [  4%]
+tests/test_ai_layer.py::test_ground_rules_in_system_prompt PASSED        [  4%]
+tests/test_ai_layer.py::test_call_wrapper_success_and_metadata PASSED    [  4%]
+tests/test_ai_layer.py::test_call_wrapper_caching_by_input_hash PASSED   [  5%]
+tests/test_ai_layer.py::test_cache_key_separates_model_prompt_and_image_evidence PASSED [  5%]
+tests/test_ai_layer.py::test_call_wrapper_retries_once_on_malformed_json PASSED [  5%]
+tests/test_ai_layer.py::test_call_wrapper_fails_after_retry_if_still_malformed PASSED [  6%]
+tests/test_ai_layer.py::test_call_wrapper_enforces_budget_and_spend_cap PASSED [  6%]
+tests/test_ai_layer.py::test_call_wrapper_batch_helper PASSED            [  6%]
+tests/test_ai_layer.py::test_evidence_packet_model_schema PASSED         [  7%]
+tests/test_ai_layer.py::test_build_evidence_packet_with_mock_page PASSED [  7%]
+tests/test_ai_layer.py::test_page_level_selectors_do_not_capture_whole_page[] PASSED [  7%]
+tests/test_ai_layer.py::test_page_level_selectors_do_not_capture_whole_page[body] PASSED [  8%]
+tests/test_ai_layer.py::test_page_level_selectors_do_not_capture_whole_page[html] PASSED [  8%]
+tests/test_ai_layer.py::test_page_level_selectors_do_not_capture_whole_page[:root] PASSED [  8%]
+tests/test_ai_layer.py::test_page_level_selectors_do_not_capture_whole_page[*] PASSED [  9%]
+tests/test_ai_layer.py::test_looks_like_tool_bug_heuristic PASSED        [  9%]
+tests/test_ai_layer.py::test_retest_keyboard_trace_collection PASSED     [  9%]
+tests/test_ai_layer.py::test_interpret_keyboard_trace_assessment PASSED  [ 10%]
+tests/test_ai_layer.py::test_classify_decorative_vs_content PASSED       [ 10%]
+tests/test_ai_layer.py::test_contrast_ratio_wcag_formula PASSED          [ 10%]
+tests/test_ai_layer.py::test_passing_colors_computed_in_code PASSED      [ 11%]
+tests/test_ai_layer.py::test_propose_fix_generation PASSED               [ 11%]
+tests/test_ai_layer.py::test_validate_fix_marks_verified_by_rescan PASSED [ 11%]
+tests/test_ai_layer.py::test_focus_obscured_fix_requires_live_hit_test[False-verified_by_rescan] PASSED [ 12%]
+tests/test_ai_layer.py::test_focus_obscured_fix_requires_live_hit_test[True-unverified] PASSED [ 12%]
+tests/test_ai_layer.py::test_severity_rubric_deterministic_scoring PASSED [ 12%]
+tests/test_ai_layer.py::test_precluster_in_code_and_evidence_dedup PASSED [ 13%]
+tests/test_ai_layer.py::test_cluster_findings_by_root_cause_model PASSED [ 13%]
+tests/test_ai_layer.py::test_triage_finding_and_routing PASSED           [ 13%]
+tests/test_ai_layer.py::test_draft_manual_review_and_logging PASSED      [ 14%]
+tests/test_ai_layer.py::test_report_renders_false_positives_and_fix_status PASSED [ 14%]
+tests/test_ai_layer.py::test_run_scan_full_ai_mode PASSED                [ 14%]
+tests/test_axe_and_evidence.py::test_bad_fixture_produces_axe_findings_and_hashed_evidence PASSED [ 15%]
+tests/test_benchmark_code_heuristics_and_diffs.py::test_line_height_heuristic_fails_under_1_5 PASSED [ 15%]
+tests/test_benchmark_code_heuristics_and_diffs.py::test_line_height_heuristic_passes_above_1_5 PASSED [ 15%]
+tests/test_benchmark_code_heuristics_and_diffs.py::test_pseudo_list_heuristic_detects_bullet_glyphs PASSED [ 16%]
+tests/test_benchmark_code_heuristics_and_diffs.py::test_pseudo_heading_heuristic_detects_bold_large_div_or_p PASSED [ 16%]
+tests/test_benchmark_code_heuristics_and_diffs.py::test_language_detection_page_and_parts_mismatch PASSED [ 16%]
+tests/test_benchmark_code_heuristics_and_diffs.py::test_language_of_parts_detection_for_foreign_phrases PASSED [ 17%]
+tests/test_benchmark_code_heuristics_and_diffs.py::test_focus_outline_debug_dump PASSED [ 17%]
+tests/test_benchmark_code_heuristics_and_diffs.py::test_category_breakdown_and_comparison_formatting PASSED [ 17%]
+tests/test_benchmark_code_heuristics_and_diffs.py::test_format_page_level_diffs_reports_changes PASSED [ 18%]
+tests/test_benchmark_expected.py::test_expected_findings_file_exists PASSED [ 18%]
+tests/test_benchmark_expected.py::test_default_findings_load_without_optional_root_copy PASSED [ 18%]
+tests/test_benchmark_expected.py::test_expected_findings_count_and_schema PASSED [ 19%]
+tests/test_benchmark_expected.py::test_specific_wcag_a_aa_anchor_cases PASSED [ 19%]
+tests/test_benchmark_expected.py::test_best_practice_cases_flagged PASSED [ 19%]
+tests/test_benchmark_expected.py::test_lookup_flexibility PASSED         [ 20%]
+tests/test_cli_automation.py::test_scan_defaults_to_unattended_even_with_a_terminal PASSED [ 20%]
+tests/test_cli_automation.py::test_interactive_mode_can_decline_without_scanning PASSED [ 20%]
+tests/test_cli_automation.py::test_unauthorized_scan_fails_before_pipeline[flags0] PASSED [ 21%]
+tests/test_cli_automation.py::test_unauthorized_scan_fails_before_pipeline[flags1] PASSED [ 21%]
+tests/test_cli_automation.py::test_unauthorized_scan_fails_before_pipeline[flags2] PASSED [ 21%]
+tests/test_cli_automation.py::test_empty_url_file_fails_and_indented_comments_are_ignored PASSED [ 22%]
+tests/test_cli_automation.py::test_invalid_page_limit_never_runs_pipeline PASSED [ 22%]
+tests/test_cli_automation.py::test_report_urls_remove_credentials_and_query_secrets PASSED [ 22%]
+tests/test_context_fields_and_claim_support.py::test_context_fields_extraction PASSED [ 23%]
+tests/test_context_fields_and_claim_support.py::test_fail_finding_when_claim_is_unsupported PASSED [ 23%]
+tests/test_context_fields_and_claim_support.py::test_severity_determination_and_barrier_description_built_from_data_only PASSED [ 23%]
+tests/test_context_fields_and_claim_support.py::test_skip_color_alone_for_nav_footer_card_in_triage PASSED [ 24%]
+tests/test_context_fields_and_claim_support.py::test_retriage_color_alone_items_reporting PASSED [ 24%]
+tests/test_crawl_ledger.py::test_http_failure_redirect_duplicate_and_skip_reasons_are_accounted PASSED [ 24%]
+tests/test_crawl_ledger.py::test_limit_and_depth_skip_every_unvisited_discovered_url PASSED [ 25%]
+tests/test_crawl_ledger.py::test_persisted_ledger_keeps_query_identity_without_persisting_secrets PASSED [ 25%]
+tests/test_custom_checks.py::test_custom_check_outputs_use_the_shared_rule_registry PASSED [ 25%]
+tests/test_custom_checks.py::test_bad_fixture_reports_custom_defects PASSED [ 26%]
+tests/test_custom_checks.py::test_good_fixture_has_no_failures PASSED    [ 26%]
+tests/test_custom_checks.py::test_wcag22_checks_detect_issues PASSED     [ 26%]
+tests/test_deterministic_coverage_expansion.py::test_focus_order_positive_tabindex PASSED [ 27%]
+tests/test_deterministic_coverage_expansion.py::test_focus_order_visual_jump_needs_review PASSED [ 27%]
+tests/test_deterministic_coverage_expansion.py::test_focus_order_normal_pass PASSED [ 27%]
+tests/test_deterministic_coverage_expansion.py::test_meaningful_sequence_detected PASSED [ 28%]
+tests/test_deterministic_coverage_expansion.py::test_sensory_characteristics_detected PASSED [ 28%]
+tests/test_deterministic_coverage_expansion.py::test_forms_assistance_transactional PASSED [ 28%]
+tests/test_deterministic_coverage_expansion.py::test_forms_assistance_no_forms_auto_na PASSED [ 29%]
+tests/test_deterministic_coverage_expansion.py::test_bypass_blocks_skip_link_pass PASSED [ 29%]
+tests/test_deterministic_coverage_expansion.py::test_bypass_blocks_missing_fail PASSED [ 29%]
+tests/test_deterministic_coverage_expansion.py::test_bypass_blocks_browser_failure_is_persisted_without_false_result PASSED [ 30%]
+tests/test_deterministic_coverage_expansion.py::test_bypass_blocks_unusable_payload_is_inconclusive[missing] PASSED [ 30%]
+tests/test_deterministic_coverage_expansion.py::test_bypass_blocks_unusable_payload_is_inconclusive[empty-mapping] PASSED [ 30%]
+tests/test_deterministic_coverage_expansion.py::test_bypass_blocks_unusable_payload_is_inconclusive[list] PASSED [ 31%]
+tests/test_deterministic_coverage_expansion.py::test_bypass_blocks_unusable_payload_is_inconclusive[text] PASSED [ 31%]
+tests/test_deterministic_coverage_expansion.py::test_bypass_blocks_unusable_payload_is_inconclusive[missing-observations] PASSED [ 31%]
+tests/test_deterministic_coverage_expansion.py::test_bypass_blocks_unusable_payload_is_inconclusive[negative-count] PASSED [ 32%]
+tests/test_deterministic_coverage_expansion.py::test_bypass_blocks_unusable_payload_is_inconclusive[boolean-count] PASSED [ 32%]
+tests/test_deterministic_coverage_expansion.py::test_bypass_blocks_unusable_payload_is_inconclusive[missing-header-observation] PASSED [ 32%]
+tests/test_deterministic_coverage_expansion.py::test_bypass_blocks_observed_minimal_page_still_passes PASSED [ 33%]
+tests/test_deterministic_coverage_expansion.py::test_export_jira_csv PASSED [ 33%]
+tests/test_deterministic_coverage_expansion.py::test_build_manual_review_queue_risk_sorted PASSED [ 34%]
+tests/test_discovery.py::test_discover_finds_linked_and_sitemap_pages PASSED [ 34%]
+tests/test_discovery.py::test_same_domain_handles_www_and_subdomains PASSED [ 34%]
+tests/test_discovery.py::test_discovery_does_not_activate_arbitrary_keyword_buttons PASSED [ 35%]
+tests/test_discovery.py::test_discovery_keeps_redirect_query_and_deduplicates_repeated_links PASSED [ 35%]
+tests/test_discovery.py::test_disclosure_delayed_post_is_blocked_until_discovery_page_closes PASSED [ 35%]
+tests/test_discovery.py::test_sitemap_network_failure_does_not_abort_discovery PASSED [ 36%]
+tests/test_eval_reporting.py::test_undefined_metrics_are_null_and_human_readable PASSED [ 36%]
+tests/test_eval_reporting.py::test_ollama_process_sampler_reports_memory_fields PASSED [ 36%]
+tests/test_eval_reporting.py::test_ollama_process_sampler_explains_missing_memory_fields PASSED [ 37%]
+tests/test_eval_reporting.py::test_evaluation_hardware_metadata_is_observed_or_unknown PASSED [ 37%]
+tests/test_evidence_capture_obstruction.py::test_overlay_is_not_promoted_to_target_evidence PASSED [ 37%]
+tests/test_evidence_capture_obstruction.py::test_enrichment_retains_dom_failure_and_original_evidence_when_crop_obstructed PASSED [ 38%]
+tests/test_evidence_capture_obstruction.py::test_unobstructed_packet_has_qualified_target_crop PASSED [ 38%]
+tests/test_evidence_capture_obstruction.py::test_scrolled_target_crop_matches_target_pixels PASSED [ 38%]
+tests/test_evidence_capture_obstruction.py::test_hidden_target_does_not_use_visible_parent_pixels PASSED [ 39%]
+tests/test_evidence_capture_obstruction.py::test_wide_target_is_not_silently_cut_at_eight_hundred_pixels PASSED [ 39%]
+tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control0-] PASSED [ 39%]
+tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control1-Service] PASSED [ 40%]
+tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<label for="target">Email</label><input id="target" aria-label="Newsletter email">-Newsletter email] PASSED [ 40%]
+tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[control3-Search documents] PASSED [ 40%]
+tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<input id="target" value="Entered value">-] PASSED [ 41%]
+tests/test_evidence_packet_name_and_contrast.py::test_packet_uses_shared_browser_name_instead_of_value_or_option_text[<button id="target"><img alt="Save"><img alt="document"></button>-Save document] PASSED [ 41%]
+tests/test_evidence_packet_name_and_contrast.py::test_packet_parent_name_uses_labelledby_precedence_over_aria_label PASSED [ 41%]
+tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id="target" style="color:rgba(255,255,255,.05);background:black">DO GOOD</p>] PASSED [ 42%]
+tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id="target" style="color:black;background:rgba(255,255,255,.5)">Text</p>] PASSED [ 42%]
+tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id="target" style="color:white;background:linear-gradient(black,white)">Text</p>] PASSED [ 42%]
+tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<p id="target" style="color:black">Unknown canvas</p>] PASSED [ 43%]
+tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style="opacity:.2"><p id="target" style="color:black;background:white">Text</p></div>] PASSED [ 43%]
+tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[<div style="filter:opacity(.2)"><p id="target" style="color:black;background:white">Text</p></div>] PASSED [ 43%]
+tests/test_evidence_packet_name_and_contrast.py::test_uncertain_compositing_never_becomes_fabricated_packet_contrast[markup6] PASSED [ 44%]
+tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[<p id="target" style="color:black;background:white">Text</p>] PASSED [ 44%]
+tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[markup1] PASSED [ 44%]
+tests/test_evidence_packet_name_and_contrast.py::test_text_packet_contrast_uses_established_background_not_parent_text_color[markup2] PASSED [ 45%]
+tests/test_evidence_packet_name_and_contrast.py::test_link_distinction_ratio_stays_relative_to_surrounding_text PASSED [ 45%]
+tests/test_evidence_packet_name_and_contrast.py::test_color_helper_does_not_discard_alpha[rgba(255,255,255,.05)] PASSED [ 45%]
+tests/test_evidence_packet_name_and_contrast.py::test_color_helper_does_not_discard_alpha[rgb(255 255 255 / 5%)] PASSED [ 46%]
+tests/test_evidence_packet_name_and_contrast.py::test_color_helper_does_not_discard_alpha[#ffffff0d] PASSED [ 46%]
+tests/test_evidence_packet_name_and_contrast.py::test_packet_contrast_is_not_rounded_up_at_aa_threshold PASSED [ 46%]
+tests/test_evidence_packet_name_and_contrast.py::test_reconstructed_text_packet_does_not_use_parent_text_as_background PASSED [ 47%]
+tests/test_evidence_packet_name_and_contrast.py::test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[False] PASSED [ 47%]
+tests/test_evidence_packet_name_and_contrast.py::test_packet_truncation_preserves_attribute_boundary_and_marks_evidence_excerpt[True] PASSED [ 47%]
+tests/test_finding_lifecycle.py::test_preview_pass_does_not_mean_source_implemented PASSED [ 48%]
+tests/test_finding_lifecycle.py::test_canonical_columns_are_authoritative_over_legacy_disposition PASSED [ 48%]
+tests/test_finding_lifecycle.py::test_inconsistent_state_combinations_are_invalid[state0] PASSED [ 48%]
+tests/test_finding_lifecycle.py::test_inconsistent_state_combinations_are_invalid[state1] PASSED [ 49%]
+tests/test_finding_lifecycle.py::test_inconsistent_state_combinations_are_invalid[state2] PASSED [ 49%]
+tests/test_finding_lifecycle.py::test_inconsistent_state_combinations_are_invalid[state3] PASSED [ 49%]
+tests/test_finding_lifecycle.py::test_inconsistent_state_combinations_are_invalid[state4] PASSED [ 50%]
+tests/test_finding_lifecycle.py::test_suggestion_cannot_pass_or_resolve_and_invalid_changes_have_no_history PASSED [ 50%]
+tests/test_finding_lifecycle.py::test_explicit_implementation_and_fresh_success_resolve_together PASSED [ 50%]
+tests/test_finding_lifecycle.py::test_verification_requires_fresh_matching_unambiguous_execution[old_scan] PASSED [ 51%]
+tests/test_finding_lifecycle.py::test_verification_requires_fresh_matching_unambiguous_execution[wrong_url] PASSED [ 51%]
+tests/test_finding_lifecycle.py::test_verification_requires_fresh_matching_unambiguous_execution[wrong_rule] PASSED [ 51%]
+tests/test_finding_lifecycle.py::test_verification_requires_fresh_matching_unambiguous_execution[mixed_error] PASSED [ 52%]
+tests/test_finding_lifecycle.py::test_verification_requires_fresh_matching_unambiguous_execution[mixed_fail] PASSED [ 52%]
+tests/test_finding_lifecycle.py::test_failed_verification_keeps_finding_and_original_evidence PASSED [ 52%]
+tests/test_finding_lifecycle.py::test_false_positive_is_a_disposition_not_repair PASSED [ 53%]
+tests/test_finding_lifecycle.py::test_scan_level_finding_can_be_verified_with_fresh_scan_check PASSED [ 53%]
+tests/test_finding_lifecycle.py::test_unrelated_evidence_cannot_change_state_or_history PASSED [ 53%]
+tests/test_finding_lifecycle.py::test_recheck_records_observations_without_promoting_unimplemented_suggestion PASSED [ 54%]
+tests/test_finding_lifecycle.py::test_recheck_can_verify_explicit_implementation PASSED [ 54%]
+tests/test_finding_lifecycle.py::test_legacy_migration_is_idempotent_and_preserves_links_and_evidence PASSED [ 54%]
+tests/test_finding_lifecycle.py::test_implementation_history_has_explicit_reference PASSED [ 55%]
+tests/test_finding_lifecycle.py::test_deferred_transition_respects_caller_rollback PASSED [ 55%]
+tests/test_focus_visible_benchmark.py::test_focus_visible_does_not_pass_when_outline_none PASSED [ 55%]
+tests/test_focus_visible_benchmark.py::test_benchmark_delegates_example_pages PASSED [ 56%]
+tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid transparent}] PASSED [ 56%]
+tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid rgba(0,0,255,0)}] PASSED [ 56%]
+tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{outline:4px solid color(srgb 0 0 1 / 0)}] PASSED [ 57%]
+tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{box-shadow:0 0 0 4px rgba(255,0,0,0)}] PASSED [ 57%]
+tests/test_keyboard_focus_regressions.py::test_transparent_computed_changes_are_not_visible_indicators[button:focus{background:rgba(255,0,0,0)}button{background:transparent}] PASSED [ 57%]
+tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{outline:3px solid blue}] PASSED [ 58%]
+tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{box-shadow:0 0 0 3px blue}] PASSED [ 58%]
+tests/test_keyboard_focus_regressions.py::test_nontransparent_painted_cues_are_observed[button:focus-visible{border:3px solid blue}] PASSED [ 58%]
+tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[.group:focus-within{outline:3px solid blue}-<div class="group"><button id="target">Open</button></div>-ancestor] PASSED [ 59%]
+tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[button:focus span{outline:3px solid blue}-<button id="target"><span>Open</span></button>-descendant] PASSED [ 59%]
+tests/test_keyboard_focus_regressions.py::test_focus_within_context_cues_are_observed[.group:focus-within .indicator{outline:3px solid blue}-<div class="group"><button id="target">Open</button><span class="indicator">Selected</span></div>-sibling_context] PASSED [ 59%]
+tests/test_keyboard_focus_regressions.py::test_focus_pseudo_element_indicator_is_observed PASSED [ 60%]
+tests/test_keyboard_focus_regressions.py::test_inspection_never_blurs_or_refocuses_application_control PASSED [ 60%]
+tests/test_keyboard_focus_regressions.py::test_animated_focus_state_is_explicitly_uncertain PASSED [ 60%]
+tests/test_keyboard_focus_regressions.py::test_99_percent_overlay_is_partial_and_not_entire_obstruction PASSED [ 61%]
+tests/test_keyboard_focus_regressions.py::test_entire_opaque_rectangular_overlay_is_obstruction PASSED [ 61%]
+tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[opacity:.5] PASSED [ 61%]
+tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[background:rgba(255,255,255,.5)] PASSED [ 62%]
+tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[border-radius:20px] PASSED [ 62%]
+tests/test_keyboard_focus_regressions.py::test_unsupported_full_overlay_appearance_is_review_not_failure[pointer-events:none] PASSED [ 62%]
+tests/test_keyboard_focus_regressions.py::test_repeated_hrefs_and_names_keep_exact_unique_focus_selectors PASSED [ 63%]
+tests/test_keyboard_focus_regressions.py::test_missing_focus_indicator_has_bounded_before_after_evidence_without_activating PASSED [ 63%]
+tests/test_keyboard_focus_regressions.py::test_nontransparent_outline_matching_background_cannot_get_false_pass PASSED [ 63%]
+tests/test_keyboard_focus_regressions.py::test_unavailable_focus_screenshots_require_review PASSED [ 64%]
+tests/test_keyboard_focus_regressions.py::test_focus_screenshot_sampling_limit_is_disclosed_and_not_generalized_to_unvisited_states PASSED [ 64%]
+tests/test_keyboard_focus_regressions.py::test_partial_coverage_is_informational_in_aa_result PASSED [ 64%]
+tests/test_keyboard_focus_regressions.py::test_empty_page_cannot_get_focus_visibility_or_obstruction_pass PASSED [ 65%]
+tests/test_keyboard_focus_regressions.py::test_empty_frame_surface_gets_baseline_and_ignores_previous_outline_disappearing PASSED [ 65%]
+tests/test_keyboard_focus_regressions.py::test_focus_inside_populated_frame_does_not_blame_its_outer_boundary PASSED [ 65%]
+tests/test_master_render_quality.py::test_readable_short_page_is_not_blank_or_partial[<h1>Done</h1><p>Saved.</p>] PASSED [ 66%]
+tests/test_master_render_quality.py::test_readable_short_page_is_not_blank_or_partial[<button>Show documents</button>] PASSED [ 66%]
+tests/test_master_render_quality.py::test_failed_dom_and_pixel_inspection_do_not_invent_a_blank_page PASSED [ 67%]
+tests/test_master_scan_pipeline.py::test_advisory_false_positive_cannot_hide_a_detector_failure[deterministic] PASSED [ 67%]
+tests/test_master_scan_pipeline.py::test_advisory_false_positive_cannot_hide_a_detector_failure[full] PASSED [ 67%]
+tests/test_occurrence_preservation.py::test_criterion_does_not_imply_shared_fix_mechanism PASSED [ 68%]
+tests/test_occurrence_preservation.py::test_distinct_nodes_survive_same_page_duplicate_merging_and_grouping PASSED [ 68%]
+tests/test_occurrence_preservation.py::test_asset_basename_and_shared_criterion_cannot_merge_unrelated_repairs PASSED [ 68%]
+tests/test_occurrence_preservation.py::test_different_lifecycle_states_do_not_merge PASSED [ 69%]
+tests/test_occurrence_preservation.py::test_same_control_image_and_button_share_one_mechanism_but_keep_all_evidence PASSED [ 69%]
+tests/test_occurrence_preservation.py::test_persisted_repeated_findings_keep_exact_html_check_and_evidence PASSED [ 69%]
+tests/test_occurrence_preservation.py::test_template_coverage_is_not_counted_as_observed_defects PASSED [ 70%]
+tests/test_occurrence_preservation.py::test_cross_page_occurrences_have_their_own_page_evidence PASSED [ 70%]
+tests/test_occurrence_preservation.py::test_observed_query_distinct_host_pages_keep_identity_after_url_redaction PASSED [ 70%]
+tests/test_occurrence_preservation.py::test_current_scan_consolidation_retains_original_proof_history_and_redirect PASSED [ 71%]
+tests/test_occurrence_preservation.py::test_generic_selector_keeps_each_observed_element_and_its_evidence PASSED [ 71%]
+tests/test_occurrence_preservation.py::test_consolidation_refuses_different_states_and_historical_scans PASSED [ 71%]
+tests/test_opaque_link_sanitization.py::test_opaque_link_identity_survives_url_html_and_public_text_redaction[mailto:hello@neo.group-mailto:hello@neo.group] PASSED [ 72%]
+tests/test_opaque_link_sanitization.py::test_opaque_link_identity_survives_url_html_and_public_text_redaction[MAILTO:hello@neo.group?subject=private-subject#private-fragment-mailto:hello@neo.group] PASSED [ 72%]
+tests/test_opaque_link_sanitization.py::test_opaque_link_identity_survives_url_html_and_public_text_redaction[mailto:policy-viewer@example.test?title=private-title-mailto:policy-viewer@example.test] PASSED [ 72%]
+tests/test_opaque_link_sanitization.py::test_opaque_link_identity_survives_url_html_and_public_text_redaction[tel:+441234567890-tel:+441234567890] PASSED [ 73%]
+tests/test_opaque_link_sanitization.py::test_opaque_link_identity_survives_url_html_and_public_text_redaction[TEL:+441234567890?token=private-token#private-fragment-tel:+441234567890] PASSED [ 73%]
+tests/test_opaque_link_sanitization.py::test_opaque_scheme_allowlist_does_not_preserve_executable_schemes[javascript:alert(1)] PASSED [ 73%]
+tests/test_opaque_link_sanitization.py::test_opaque_scheme_allowlist_does_not_preserve_executable_schemes[data:text/html,payload] PASSED [ 74%]
+tests/test_opaque_link_sanitization.py::test_saved_snapshot_preview_matches_sanitized_opaque_link[mailto:hello@neo.group] PASSED [ 74%]
+tests/test_opaque_link_sanitization.py::test_saved_snapshot_preview_matches_sanitized_opaque_link[tel:+441234567890] PASSED [ 74%]
+tests/test_pageset_and_matrix_invariants.py::test_pageset_model_and_summary_label PASSED [ 75%]
+tests/test_pageset_and_matrix_invariants.py::test_matrix_worst_of_aggregation_invariant PASSED [ 75%]
+tests/test_pageset_and_matrix_invariants.py::test_single_page_scan_reports_cross_page_not_tested PASSED [ 75%]
+tests/test_pageset_and_matrix_invariants.py::test_two_page_scan_produces_real_cross_page_result PASSED [ 76%]
+tests/test_pageset_and_matrix_invariants.py::test_provable_na_for_131_and_332 FAILED [ 76%]
+tests/test_pageset_and_matrix_invariants.py::test_invariant_outcome_pass_requires_pages_executed_ge_1 PASSED [ 76%]
+tests/test_pageset_and_matrix_invariants.py::test_form_error_identification_331_and_333_rules PASSED [ 77%]
+tests/test_preaudit_ai.py::test_two_scans_reuse_at_least_ninety_percent_despite_transient_ids_and_paths PASSED [ 77%]
+tests/test_preaudit_ai.py::test_no_pixels_never_enters_inference_or_creates_zero_confidence_advisory PASSED [ 77%]
+tests/test_preaudit_ai.py::test_rule_opt_out_retains_deterministic_review_without_inference PASSED [ 78%]
+tests/test_preaudit_ai.py::test_actual_timeout_is_visible_on_the_affected_occurrence PASSED [ 78%]
+tests/test_preaudit_ai.py::test_default_fraction_and_explicit_live_test_override_keep_absolute_cap PASSED [ 78%]
+tests/test_preaudit_ai.py::test_canonical_cache_keeps_authored_routes_and_selectors_but_drops_capture_paths PASSED [ 79%]
+tests/test_preaudit_ai.py::test_cache_does_not_reuse_changed_semantic_input[model] PASSED [ 79%]
+tests/test_preaudit_ai.py::test_cache_does_not_reuse_changed_semantic_input[prompt] PASSED [ 79%]
+tests/test_preaudit_ai.py::test_cache_does_not_reuse_changed_semantic_input[context] PASSED [ 80%]
+tests/test_preaudit_ai.py::test_cache_does_not_reuse_changed_semantic_input[pixels] PASSED [ 80%]
+tests/test_preaudit_ai.py::test_cache_does_not_reuse_changed_semantic_input[rule] PASSED [ 80%]
+tests/test_preaudit_fixture_contract.py::test_frozen_fixture_outcomes[text-over-image.html] PASSED [ 81%]
+tests/test_preaudit_fixture_contract.py::test_frozen_fixture_outcomes[text-on-solid.html] PASSED [ 81%]
+tests/test_preaudit_fixture_contract.py::test_frozen_fixture_outcomes[sr-only.html] PASSED [ 81%]
+tests/test_preaudit_fixture_contract.py::test_frozen_fixture_outcomes[selector-uniqueness.html] PASSED [ 82%]
+tests/test_preaudit_fixture_contract.py::test_frozen_fixture_outcomes[autoplay-loop.html] PASSED [ 82%]
+tests/test_preaudit_fixture_contract.py::test_frozen_fixture_outcomes[autoplay-sound.html] PASSED [ 82%]
+tests/test_preaudit_fixture_contract.py::test_frozen_fixture_outcomes[nine-h1.html] PASSED [ 83%]
+tests/test_preaudit_fixture_contract.py::test_frozen_fixture_outcomes[aria-expanded-on-li.html] PASSED [ 83%]
+tests/test_preaudit_fixture_contract.py::test_frozen_fixture_outcomes[footer-policy-row.html] PASSED [ 83%]
+tests/test_preaudit_fixture_contract.py::test_frozen_fixture_outcomes[duplicate-link-names.html] PASSED [ 84%]
+tests/test_preaudit_fixture_contract.py::test_frozen_fixture_outcomes[contact-form.html] PASSED [ 84%]
+tests/test_preaudit_fixture_contract.py::test_frozen_fixture_outcomes[consistent-help-ok.html] PASSED [ 84%]
+tests/test_render_quality.py::test_pixel_analysis_on_synthetic_white_png PASSED [ 85%]
+tests/test_render_quality.py::test_pixel_analysis_on_content_page PASSED [ 85%]
+tests/test_render_quality.py::test_assess_render_quality_blank_pdf_viewer PASSED [ 85%]
+tests/test_render_quality.py::test_assess_render_quality_normal_page PASSED [ 86%]
+tests/test_render_quality.py::test_apply_render_quality_policy_converts_pass_to_not_tested PASSED [ 86%]
+tests/test_render_quality.py::test_apply_render_quality_policy_preserves_iframe_focus_indicator_finding PASSED [ 86%]
+tests/test_render_quality.py::test_scan_blank_pdf_viewer_yields_iframe_focus_finding PASSED [ 87%]
+tests/test_render_quality.py::test_blank_screenshot_replaced_with_note_in_evidence PASSED [ 87%]
+tests/test_report_ai_request_latency.py::test_report_excludes_blocked_and_cached_latency_but_counts_sent_timeout PASSED [ 87%]
+tests/test_report_ai_request_latency.py::test_request_latency_legacy_fallback_and_walltime_aliases[ai_inference_seconds] PASSED [ 88%]
+tests/test_report_ai_request_latency.py::test_request_latency_legacy_fallback_and_walltime_aliases[ai_stage_seconds] PASSED [ 88%]
+tests/test_report_ai_request_latency.py::test_request_latency_legacy_fallback_and_walltime_aliases[ai_pass_seconds] PASSED [ 88%]
+tests/test_report_ai_request_latency.py::test_no_sent_requests_has_no_request_latency PASSED [ 89%]
+tests/test_scan_183_telemetry_and_remediation.py::test_ai_call_wrapper_telemetry_counters PASSED [ 89%]
+tests/test_scan_183_telemetry_and_remediation.py::test_report_builder_telemetry_reconciliation PASSED [ 89%]
+tests/test_scan_183_telemetry_and_remediation.py::test_accessible_name_decorative_when_enclosing_control_already_named PASSED [ 90%]
+tests/test_scan_183_telemetry_and_remediation.py::test_accessible_name_reliable_destinations PASSED [ 90%]
+tests/test_scan_183_telemetry_and_remediation.py::test_accessible_name_unknown_destination_avoids_invented_text PASSED [ 90%]
+tests/test_scan_183_telemetry_and_remediation.py::test_focus_obscured_sticky_header_vs_large_overlay FAILED [ 91%]
+tests/test_scan_183_telemetry_and_remediation.py::test_suggest_advice_focus_obscured_large_overlay FAILED [ 91%]
+tests/test_scan_183_telemetry_and_remediation.py::test_severity_rubric_footer_social_icons_standardized_to_medium PASSED [ 91%]
+tests/test_scan_183_telemetry_and_remediation.py::test_severity_rubric_primary_nav_and_actions_high_or_critical FAILED [ 92%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[unrelated-menu-is-not-skip] PASSED [ 92%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[valid-skip-after-unrelated-fragment] PASSED [ 92%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[missing-target] PASSED [ 93%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[hidden-link] PASSED [ 93%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[negative-tabindex] PASSED [ 93%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[valid-main-target] PASSED [ 94%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[navigation-is-not-content] PASSED [ 94%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[main-alternative-needs-review] PASSED [ 94%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[heading-alternative-needs-review] PASSED [ 95%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[valid-skip-after-broken-skip] PASSED [ 95%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[disabled-controls-do-not-hide-early-skip] PASSED [ 95%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[focus-is-actually-checked] PASSED [ 96%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[hidden-until-focused] PASSED [ 96%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[content-id-target] PASSED [ 96%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[banner-is-not-content] PASSED [ 97%]
+tests/test_skip_link_browser.py::test_skip_link_checks_agree_on_real_observed_candidates[measured-no-repeated-blocks] PASSED [ 97%]
+tests/test_skip_link_browser.py::test_skip_link_candidates_must_be_early_in_keyboard_order PASSED [ 97%]
+tests/test_ui.py::test_parse_urls_ignores_blank_and_comments PASSED      [ 98%]
+tests/test_universal_severity_rubric.py::test_every_known_rule_maps_to_deterministic_priority_and_no_unknown PASSED [ 98%]
+tests/test_universal_severity_rubric.py::test_same_rule_always_maps_to_same_priority PASSED [ 98%]
+tests/test_universal_severity_rubric.py::test_unknown_rule_has_safe_fallback_and_not_unknown PASSED [ 99%]
+tests/test_universal_severity_rubric.py::test_format_rule_priority_table PASSED [ 99%]
+tests/test_universal_severity_rubric.py::test_rubric_table_inputs_to_expected_priority PASSED [100%]
+
+================================== FAILURES ===================================
+______________________ test_provable_na_for_131_and_332 _______________________
+
+tmp_path = WindowsPath('G:/Larry/IAAP-audit/output/preaudit-2026-11-15/validation-5-shard-1-artifacts/test_provable_na_for_131_and_30')
+
+    def test_provable_na_for_131_and_332(tmp_path: Path) -> None:
+        """1.3.1 can never be N/A on a page with content; 3.3.2 is N/A only if no forms exist."""
+        conn, scan_id = _create_test_scan(tmp_path)
+        p1 = repo.create_page(conn, scan_id, "https://example.com/")
+        conn.execute(
+            "UPDATE pages SET status = 'completed', render_quality = 'OK' WHERE id = ?",
+            (p1,),
+        )
+    
+        # 1. Page with content: if 0 checks pass, 1.3.1 is NOT_TESTED (never PASS on 0 pages, never N/A)
+        repo.add_check_result(
+            conn,
+            p1,
+            rule_id="label",
+            result="NOT_APPLICABLE",
+            criterion="1.3.1",
+        )
+        conn.commit()
+    
+        matrix = build_matrix(conn, scan_id)
+        by_id = {item["criterion"]: item for item in matrix}
+        assert by_id["1.3.1"]["audit_outcome"] != "NOT_APPLICABLE"
+        assert by_id["1.3.1"]["audit_outcome"] == "NOT_TESTED"
+>       assert by_id["1.3.1"]["pages_executed"] == 0
+E       assert 1 == 0
+
+tests\test_pageset_and_matrix_invariants.py:274: AssertionError
+_____________ test_focus_obscured_sticky_header_vs_large_overlay ______________
+
+    def test_focus_obscured_sticky_header_vs_large_overlay():
+        """Verify compact sticky headers get scroll-margin; large overlays get focus trapping."""
+        # 1. Compact sticky header (height = 64px)
+        fix_sticky = generate_rule_fix(
+            rule_id="focus-not-obscured",
+            selector="button.header-action",
+            dom_snippet='<button class="header-action">Action</button>',
+            detail={
+                "overlay_info": {
+                    "selector": "#site-header",
+                    "overlay_rect": {"top": 0, "height": 64, "width": 1280},
+                    "element_rect": {"top": 40, "height": 30, "width": 100},
+                    "viewport_rect": {"height": 720, "width": 1280},
+                }
+            },
+        )
+>       assert "scroll-margin-top: 72px" in fix_sticky.after_code
+E       assert 'scroll-margin-top: 72px' in ''
+E        +  where '' = RemediationSuggestion(root_cause='A unique visible source selector has not been measured.', recommended_change="Ensure keyboard focus on 'the recorded target' is not obscured by sticky banners, modals, or fixed position overlays", before_code='<button class="header-action">Action</button>', after_code='', implementation_instructions="Resolve the recorded DOM path uniquely, then scope the rule to the component's own class in source. Live match count is unmeasured.", validation_criteria=['Measure exactly one visible target for the proposed selector.', 'Re-run the original rule after the source change.']).after_code
+
+tests\test_scan_183_telemetry_and_remediation.py:251: AssertionError
+______________ test_suggest_advice_focus_obscured_large_overlay _______________
+
+    def test_suggest_advice_focus_obscured_large_overlay():
+        """Verify _specific_fix_advice in suggest.py also handles large overlays."""
+        rec, after, instr, verif = _specific_fix_advice(
+            rule_id="focus-not-obscured",
+            selector=".modal-content",
+            criterion="2.4.11",
+            detail={
+                "overlay_info": {
+                    "selector": ".modal-backdrop",
+                    "overlay_rect": {"height": 600, "width": 1000},
+                }
+            },
+            framework_name="plain HTML",
+        )
+        assert "scroll-margin-top: 608px" not in after
+>       assert "inert" in rec or "modal" in rec
+E       AssertionError: assert ('inert' in 'Use scroll-margin and sticky offsets to keep focus visible.' or 'modal' in 'Use scroll-margin and sticky offsets to keep focus visible.')
+
+tests\test_scan_183_telemetry_and_remediation.py:290: AssertionError
+________ test_severity_rubric_primary_nav_and_actions_high_or_critical ________
+
+    def test_severity_rubric_primary_nav_and_actions_high_or_critical():
+        """Primary navigation hamburger and form submit buttons without names must receive P1 or P2."""
+        # Hamburger / Menu toggle
+        p_menu, s_menu, f_menu = evaluate_element_rubric(
+            rule_id="button-name",
+            element_html='<button id="menu-toggle" class="navbar-toggle"></button>',
+            selector="#menu-toggle",
+            page_count=5,
+        )
+        assert p_menu in {"P1", "P2"}
+        assert s_menu in {"CRITICAL", "HIGH"}
+        assert f_menu["blocks_task"] is True
+>       assert f_menu["on_critical_flow"] is True
+E       assert False is True
+
+tests\test_scan_183_telemetry_and_remediation.py:333: AssertionError
+- generated xml file: G:\Larry\IAAP-audit\output\preaudit-2026-11-15\validation-5-shard-1-junit.xml -
+============================ slowest 15 durations =============================
+35.93s call     tests/test_axe_and_evidence.py::test_bad_fixture_produces_axe_findings_and_hashed_evidence
+25.55s call     tests/test_render_quality.py::test_scan_blank_pdf_viewer_yields_iframe_focus_finding
+22.30s call     tests/test_occurrence_preservation.py::test_observed_query_distinct_host_pages_keep_identity_after_url_redaction
+18.82s call     tests/test_master_scan_pipeline.py::test_advisory_false_positive_cannot_hide_a_detector_failure[full]
+18.77s call     tests/test_master_scan_pipeline.py::test_advisory_false_positive_cannot_hide_a_detector_failure[deterministic]
+17.74s call     tests/test_preaudit_ai.py::test_two_scans_reuse_at_least_ninety_percent_despite_transient_ids_and_paths
+13.01s call     tests/test_preaudit_fixture_contract.py::test_frozen_fixture_outcomes[text-on-solid.html]
+11.05s call     tests/test_custom_checks.py::test_custom_check_outputs_use_the_shared_rule_registry
+10.98s call     tests/test_custom_checks.py::test_bad_fixture_reports_custom_defects
+10.51s call     tests/test_discovery.py::test_discovery_keeps_redirect_query_and_deduplicates_repeated_links
+9.84s setup    tests/test_deterministic_coverage_expansion.py::test_bypass_blocks_skip_link_pass
+9.32s call     tests/test_custom_checks.py::test_good_fixture_has_no_failures
+8.47s setup    tests/test_deterministic_coverage_expansion.py::test_forms_assistance_no_forms_auto_na
+8.18s call     tests/test_discovery.py::test_discovery_does_not_activate_arbitrary_keyword_buttons
+7.54s call     tests/test_ai_layer.py::test_run_scan_full_ai_mode
+=========================== short test summary info ===========================
+FAILED tests/test_pageset_and_matrix_invariants.py::test_provable_na_for_131_and_332
+FAILED tests/test_scan_183_telemetry_and_remediation.py::test_focus_obscured_sticky_header_vs_large_overlay
+FAILED tests/test_scan_183_telemetry_and_remediation.py::test_suggest_advice_focus_obscured_large_overlay
+FAILED tests/test_scan_183_telemetry_and_remediation.py::test_severity_rubric_primary_nav_and_actions_high_or_critical
+================== 4 failed, 293 passed in 604.21s (0:10:04) ==================

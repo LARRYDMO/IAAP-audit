@@ -180,7 +180,8 @@ def share_root_cause(
 
 
 def _details(finding: dict[str, Any]) -> dict[str, Any]:
-    detail = finding.get("detail") or {}
+    detail = (finding.get("detail") or finding.get("finding_detail")
+              or finding.get("raw_detail") or {})
     if isinstance(detail, str):
         try:
             detail = json.loads(detail)
@@ -455,6 +456,15 @@ def extract_element_root_cause_key(finding: dict[str, Any]) -> str:
         "root_cause_selector"
     )
     prefix = f"{mechanism}::{state_key}"
+    if mechanism == 'color-contrast':
+        from ..remediation.colors import parse_color
+
+        detail = _details(finding)
+        # A shared CSS ID does not prove identical colors, state or required threshold.
+        # Unknown historical measurements stay unknown and cannot generate numeric fixes.
+        variant = [parse_color(detail.get('fg_color')), parse_color(detail.get('bg_color')),
+                   detail.get('background_kind'), detail.get('required_ratio'), detail.get('state')]
+        prefix += '::measurement::' + json.dumps(variant, separators=(',', ':'))
     if explicit_selector:
         return f"{prefix}::component::{norm_sel}"
     snippet = str(

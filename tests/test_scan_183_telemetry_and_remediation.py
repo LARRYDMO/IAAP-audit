@@ -233,61 +233,136 @@ def test_accessible_name_unknown_destination_avoids_invented_text():
 
 
 def test_focus_obscured_sticky_header_vs_large_overlay():
-    """Verify compact sticky headers get scroll-margin; large overlays get focus trapping."""
-    # 1. Compact sticky header (height = 64px)
-    fix_sticky = generate_rule_fix(
-        rule_id="focus-not-obscured",
-        selector="button.header-action",
-        dom_snippet='<button class="header-action">Action</button>',
-        detail={
-            "overlay_info": {
-                "selector": "#site-header",
-                "overlay_rect": {"top": 0, "height": 64, "width": 1280},
-                "element_rect": {"top": 40, "height": 30, "width": 100},
-                "viewport_rect": {"height": 720, "width": 1280},
-            }
-        },
-    )
-    assert "scroll-margin-top: 72px" in fix_sticky.after_code
-    assert "scroll-margin" in fix_sticky.recommended_change
+    """Use measured unique targets for compact-header and large-overlay advice."""
+    from playwright.sync_api import sync_playwright
 
-    # 2. Large modal / video overlay (height = 720px)
-    fix_large = generate_rule_fix(
-        rule_id="focus-not-obscured",
-        selector="button.video-pause",
-        dom_snippet='<button class="video-pause">Pause</button>',
-        detail={
-            "overlay_info": {
-                "selector": ".hero-video-overlay",
-                "overlay_rect": {"top": 0, "height": 720, "width": 1280},
-                "element_rect": {"top": 300, "height": 40, "width": 40},
-                "viewport_rect": {"height": 720, "width": 1280},
-            }
-        },
-    )
-    # Must NOT recommend 728px scroll-margin!
-    assert "728px" not in fix_large.after_code
-    assert "scroll-margin-top: 728px" not in fix_large.after_code
-    assert "inert" in fix_large.recommended_change or "trap" in fix_large.recommended_change
-    assert "inert" in fix_large.after_code
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page(viewport={"width": 1280, "height": 720})
+
+            def measure(selector, overlay_selector):
+                target = page.locator(selector)
+                overlay = page.locator(overlay_selector)
+                assert overlay.count() == 1
+                return {
+                    "selector_match_count": target.count(),
+                    "visible": target.is_visible(),
+                    "overlay_info": {
+                        "selector": overlay_selector,
+                        "overlay_rect": overlay.evaluate(
+                            "el => el.getBoundingClientRect().toJSON()"
+                        ),
+                        "element_rect": target.evaluate(
+                            "el => el.getBoundingClientRect().toJSON()"
+                        ),
+                        "viewport_rect": page.evaluate(
+                            "() => ({height: innerHeight, width: innerWidth})"
+                        ),
+                    },
+                }
+
+            page.set_content(
+                '<style>body{margin:0}#site-header{position:fixed;top:0;width:100%;'
+                'height:64px;background:white;z-index:2}.header-action{position:absolute;'
+                'top:40px;width:100px;height:30px}</style>'
+                '<header id="site-header">Navigation</header>'
+                '<button class="header-action">Action</button>'
+            )
+            sticky_detail = measure("button.header-action", "#site-header")
+            sticky_snippet = page.locator("button.header-action").evaluate("el => el.outerHTML")
+            unmeasured = generate_rule_fix(
+                rule_id="focus-not-obscured",
+                selector="button.header-action",
+                dom_snippet=sticky_snippet,
+                detail={"overlay_info": sticky_detail["overlay_info"]},
+            )
+            assert not unmeasured.after_code
+            assert "unmeasured" in unmeasured.implementation_instructions
+
+            fix_sticky = generate_rule_fix(
+                rule_id="focus-not-obscured",
+                selector="button.header-action",
+                dom_snippet=sticky_snippet,
+                detail=sticky_detail,
+            )
+            assert "scroll-margin-top: 72px" in fix_sticky.after_code
+            assert "scroll-margin" in fix_sticky.recommended_change
+
+            page.set_content(
+                '<style>body{margin:0}.hero-video-overlay{position:fixed;inset:0;'
+                'background:white;z-index:2}.video-pause{position:absolute;top:300px;'
+                'width:40px;height:40px}</style>'
+                '<div class="hero-video-overlay">Video overlay</div>'
+                '<button class="video-pause">Pause</button>'
+            )
+            fix_large = generate_rule_fix(
+                rule_id="focus-not-obscured",
+                selector="button.video-pause",
+                dom_snippet=page.locator("button.video-pause").evaluate("el => el.outerHTML"),
+                detail=measure("button.video-pause", ".hero-video-overlay"),
+            )
+            assert "728px" not in fix_large.after_code
+            assert "scroll-margin-top: 728px" not in fix_large.after_code
+            assert "inert" in fix_large.recommended_change or "trap" in fix_large.recommended_change
+            assert "inert" in fix_large.after_code
+        finally:
+            browser.close()
 
 
 def test_suggest_advice_focus_obscured_large_overlay():
-    """Verify _specific_fix_advice in suggest.py also handles large overlays."""
-    rec, after, instr, verif = _specific_fix_advice(
-        rule_id="focus-not-obscured",
-        selector=".modal-content",
-        criterion="2.4.11",
-        detail={
-            "overlay_info": {
-                "selector": ".modal-backdrop",
-                "overlay_rect": {"height": 600, "width": 1000},
+    """Large-overlay advice requires a measured unique visible source target."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page(viewport={"width": 1280, "height": 720})
+            page.set_content(
+                '<style>.modal-backdrop{position:fixed;top:0;left:0;height:600px;'
+                'width:1000px;background:white;z-index:2}</style>'
+                '<div class="modal-backdrop">Modal backdrop</div>'
+                '<button class="modal-content">Pause</button>'
+            )
+            target = page.locator(".modal-content")
+            overlay = page.locator(".modal-backdrop")
+            assert overlay.count() == 1
+            detail = {
+                "selector_match_count": target.count(),
+                "visible": target.is_visible(),
+                "overlay_info": {
+                    "selector": ".modal-backdrop",
+                    "overlay_rect": overlay.evaluate("el => el.getBoundingClientRect().toJSON()"),
+                    "element_rect": target.evaluate("el => el.getBoundingClientRect().toJSON()"),
+                    "viewport_rect": page.evaluate(
+                        "() => ({height: innerHeight, width: innerWidth})"
+                    ),
+                },
             }
-        },
-        framework_name="plain HTML",
-    )
-    assert "scroll-margin-top: 608px" not in after
-    assert "inert" in rec or "modal" in rec
+            _, unmeasured_code, instructions, _ = _specific_fix_advice(
+                rule_id="focus-not-obscured",
+                selector=".modal-content",
+                criterion="2.4.11",
+                detail={"overlay_info": detail["overlay_info"]},
+                framework_name="plain HTML",
+            )
+            assert not unmeasured_code
+            assert "unmeasured" in instructions
+
+            rec, after, instr, verif = _specific_fix_advice(
+                rule_id="focus-not-obscured",
+                selector=".modal-content",
+                criterion="2.4.11",
+                detail=detail,
+                framework_name="plain HTML",
+            )
+            assert "scroll-margin-top: 608px" not in after
+            assert "inert" in rec or "modal" in rec
+            assert "inert" in after
+            assert "trapping" in instr
+            assert any("keyboard focus" in step for step in verif)
+        finally:
+            browser.close()
 
 
 # ============================================================================
@@ -319,26 +394,41 @@ def test_severity_rubric_footer_social_icons_standardized_to_medium():
 
 
 def test_severity_rubric_primary_nav_and_actions_high_or_critical():
-    """Primary navigation hamburger and form submit buttons without names must receive P1 or P2."""
-    # Hamburger / Menu toggle
-    p_menu, s_menu, f_menu = evaluate_element_rubric(
-        rule_id="button-name",
-        element_html='<button id="menu-toggle" class="navbar-toggle"></button>',
-        selector="#menu-toggle",
-        page_count=5,
-    )
-    assert p_menu in {"P1", "P2"}
-    assert s_menu in {"CRITICAL", "HIGH"}
-    assert f_menu["blocks_task"] is True
-    assert f_menu["on_critical_flow"] is True
+    """Unnamed essential controls block tasks; journey evidence owns the critical factor."""
+    controls = [
+        ('<button id="menu-toggle" class="navbar-toggle"></button>', "#menu-toggle"),
+        ('<button type="submit" class="submit"></button>', "form button.submit"),
+    ]
+    for element_html, selector in controls:
+        critical_priority, critical_severity, critical_factors = evaluate_element_rubric(
+            rule_id="button-name",
+            element_html=element_html,
+            selector=selector,
+            finding_data={"critical_flow": True},
+            page_count=5,
+        )
+        normal_priority, normal_severity, normal_factors = evaluate_element_rubric(
+            rule_id="button-name",
+            element_html=element_html,
+            selector=selector,
+            finding_data={"critical_flow": False},
+            page_count=5,
+        )
+        # Proven task blockage without a workaround retains its P1 uplift in either journey.
+        assert (critical_priority, critical_severity) == ("P1", "CRITICAL")
+        assert (normal_priority, normal_severity) == ("P1", "CRITICAL")
+        assert critical_factors["blocks_task"] is True
+        assert normal_factors["blocks_task"] is True
+        assert critical_factors["on_critical_flow"] is True
+        assert normal_factors["on_critical_flow"] is False
+        assert critical_factors["score"] == normal_factors["score"] + 2
 
-    # Form submit
-    p_sub, s_sub, f_sub = evaluate_element_rubric(
-        rule_id="button-name",
-        element_html='<button type="submit" class="submit"></button>',
-        selector="form button.submit",
-        page_count=5,
-    )
-    assert p_sub in {"P1", "P2"}
-    assert s_sub in {"CRITICAL", "HIGH"}
-    assert f_sub["blocks_task"] is True
+        # A control's selector alone must not invent membership in a critical journey.
+        _, _, unscoped_factors = evaluate_element_rubric(
+            rule_id="button-name",
+            element_html=element_html,
+            selector=selector,
+            page_count=5,
+        )
+        assert unscoped_factors["on_critical_flow"] is False
+        assert unscoped_factors["score"] == normal_factors["score"]

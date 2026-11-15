@@ -1,0 +1,74 @@
+[
+  {
+    "case": "ancestor-u-link-only",
+    "before_check_html": "<a id=\"target\" href=\"mailto:info.transwealth@neowealthpartners.com\">info.transwealth@neowealthpartners.com</a>",
+    "measured": {
+      "linkDecoration": "none",
+      "parentDecoration": "underline",
+      "cue": {
+        "hasRenderedCue": false,
+        "hasPartialRenderedCue": false,
+        "renderedTextNodes": 1,
+        "renderedColors": [
+          "rgb(0, 0, 0)"
+        ]
+      }
+    },
+    "outcomes": [
+      {
+        "rule": "color-alone",
+        "result": "FAIL",
+        "selector": "#target",
+        "description": "The link 'info.transwealth@neowealthpartners.com' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed."
+      }
+    ]
+  },
+  {
+    "case": "direct-link-underline",
+    "before_check_html": "<a id=\"target\" style=\"text-decoration:underline\" href=\"mailto:info.transwealth@neowealthpartners.com\">info.transwealth@neowealthpartners.com</a>",
+    "measured": {
+      "linkDecoration": "underline",
+      "parentDecoration": "none",
+      "cue": {
+        "hasRenderedCue": true,
+        "hasPartialRenderedCue": false,
+        "renderedTextNodes": 1,
+        "renderedColors": [
+          "rgb(0, 0, 0)"
+        ]
+      }
+    },
+    "outcomes": [
+      {
+        "rule": "color-alone",
+        "result": "PASS",
+        "selector": "",
+        "description": "Observed 1 inline link(s) with a non-color cue."
+      }
+    ]
+  },
+  {
+    "case": "ancestor-paragraph-shared",
+    "before_check_html": "<a id=\"target\" href=\"mailto:info.transwealth@neowealthpartners.com\">info.transwealth@neowealthpartners.com</a>",
+    "measured": {
+      "linkDecoration": "none",
+      "parentDecoration": "underline",
+      "cue": {
+        "hasRenderedCue": false,
+        "hasPartialRenderedCue": false,
+        "renderedTextNodes": 1,
+        "renderedColors": [
+          "rgb(0, 0, 0)"
+        ]
+      }
+    },
+    "outcomes": [
+      {
+        "rule": "color-alone",
+        "result": "FAIL",
+        "selector": "#target",
+        "description": "The link 'info.transwealth@neowealthpartners.com' has no underline and the exact same color (rgb(0, 0, 0)) as the surrounding text. No persistent non-color distinction was observed."
+      }
+    ]
+  }
+]

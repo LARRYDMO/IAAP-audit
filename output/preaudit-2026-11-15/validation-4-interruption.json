@@ -1,0 +1,6 @@
+﻿{
+    "status":  "INTERRUPTED_HARNESS_PATH_ERROR",
+    "timestamp":  "2026-11-15T14:25:37.5934470Z",
+    "reason":  "Windows backslashes in PYTEST_ADDOPTS were treated as escapes. No project source changes required; normalize runner option paths to POSIX before complete validation-5.",
+    "stopped_owned_process_count":  19
+}

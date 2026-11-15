@@ -1,0 +1,2796 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>WCAG 2.2 AA Automated Pre-Audit Report</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --accent-light: #e0f2fe;
+      --border: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --bg-card: #f8fafc;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --info: #2563eb;
+      --purple: #7c3aed;
+    }
+    * { box-sizing: border-box; }
+    body {
+      color: var(--ink);
+      background: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.45;
+      margin: 0;
+      padding: 0;
+    }
+    h1, h2, h3, h4 { color: #0f172a; page-break-after: avoid; }
+    h1 { font-size: 22pt; margin-top: 10mm; line-height: 1.2; }
+    h2 {
+      font-size: 13pt;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 4px;
+      margin-top: 10mm;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    h3 { font-size: 11pt; margin-bottom: 4px; margin-top: 10px; }
+    h4 { font-size: 9.5pt; margin-bottom: 2px; color: var(--muted); }
+    p, li { max-width: 95ch; }
+    
+    .cover {
+      min-height: 220mm;
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 15mm 8mm;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-size: 9pt;
+      margin-bottom: 6px;
+    }
+    .cover-meta {
+      margin: 20px 0;
+      padding: 14px;
+      background: var(--bg-card);
+      border-left: 4px solid var(--accent);
+      font-size: 9pt;
+    }
+    .notice {
+      background: var(--accent-light);
+      border-left: 5px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 4px 4px 0;
+      margin: 10px 0;
+      font-size: 9pt;
+    }
+    .notice-warning {
+      background: #fffbeb;
+      border-left-color: var(--warning);
+    }
+    
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      background: var(--bg-card);
+      text-align: center;
+    }
+    .metric strong {
+      display: block;
+      font-size: 18pt;
+      color: var(--accent-dark);
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .metric-sub {
+      font-size: 8pt;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      font-weight: 700;
+      display: block;
+    }
+    .metric-detail {
+      font-size: 7.5pt;
+      color: var(--muted);
+      display: block;
+      margin-top: 3px;
+    }
+    
+    /* Split Panel */
+    .split-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+      page-break-inside: avoid;
+    }
+    .split-box {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      background: #ffffff;
+    }
+    .split-box.automated { border-top: 4px solid var(--success); }
+    .split-box.human { border-top: 4px solid var(--warning); }
+    
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      font-size: 7.5pt;
+      font-weight: 700;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    .badge-critical { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+    .badge-high { background: #ffedd5; color: #9a3412; border: 1px solid #fb923c; }
+    .badge-medium { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .badge-low { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .badge-unknown { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    
+    .badge-p1 { background: #fee2e2; color: #991b1b; border: 1px solid #dc2626; font-weight: 800; }
+    .badge-p2 { background: #ffedd5; color: #c2410c; border: 1px solid #ea580c; }
+    .badge-p3 { background: #fef3c7; color: #b45309; border: 1px solid #d97706; }
+    .badge-p4 { background: #f1f5f9; color: #475569; border: 1px solid #94a3b8; }
+    
+    .badge-automated { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .badge-partial { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+    .badge-manual { background: #fef3c7; color: #854d0e; border: 1px solid #fde047; }
+    
+    .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+    .chart { border: 1px solid var(--border); border-radius: 6px; padding: 10px; background: var(--bg-card); }
+    .bar { background: var(--border-subtle); height: 8px; border-radius: 3px; margin: 3px 0 8px; overflow: hidden; }
+    .bar span { background: var(--accent); display: block; height: 100%; }
+    
+    /* Findings Cards */
+    .finding {
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--warning);
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      background: #ffffff;
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+    .finding-header, .condition-grid, .solution-box, .problem-box {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .finding.critical { border-left-color: var(--danger); }
+    .finding.high { border-left-color: #ea580c; }
+    .finding.medium { border-left-color: var(--warning); }
+    .finding.low { border-left-color: var(--info); }
+    .finding.unknown { border-left-color: var(--muted); }
+    .finding.review-finding {
+      border-left-color: #d97706; /* Amber */
+      background: #fffdf5;
+    }
+
+    /* Reference Baseline Register */
+    .ref-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .ref-stat-card {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      text-align: center;
+      background: var(--bg-card);
+    }
+    .ref-stat-card strong {
+      display: block;
+      font-size: 14pt;
+      font-weight: 800;
+    }
+    .ref-issue-card {
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin: 8px 0;
+      background: #ffffff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .ref-issue-card.fixed { border-left-color: #16a34a; }
+    .ref-issue-card.partially-fixed { border-left-color: #d97706; }
+    .ref-issue-card.not-fixed { border-left-color: #dc2626; }
+    .ref-issue-card.not-verified { border-left-color: #64748b; }
+
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--border);
+      padding: 3px 6px;
+      font-size: 7.5pt;
+      line-height: 1.25;
+      vertical-align: top;
+    }
+    .occurrence-table th, .occurrence-table td {
+      border: 1px solid var(--border-subtle);
+      padding: 2px 4px;
+      font-size: 7pt;
+      text-align: left;
+    }
+    
+    .finding-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 4px;
+    }
+    .finding-title {
+      font-size: 11pt;
+      font-weight: 700;
+      margin: 2px 0;
+      color: #0f172a;
+    }
+    .meta { color: var(--muted); font-size: 8pt; margin: 2px 0 6px; }
+    .problem-box {
+      background: #fff5f5;
+      border: 1px solid #fed7d7;
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin: 6px 0;
+      font-size: 8.5pt;
+    }
+    .solution-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin: 6px 0;
+      font-size: 8.5pt;
+    }
+    .condition-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 6px 0;
+      font-size: 8.5pt;
+    }
+    .condition-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 6px 8px;
+    }
+    
+    .evidence { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .evidence img {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      max-width: 320px;
+      max-height: 180px;
+      object-fit: contain;
+      background: #fafafa;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 4px;
+      padding: 8px;
+      font-size: 8pt;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      margin: 4px 0;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 10px 0;
+      font-size: 8pt;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--accent-light);
+      color: var(--accent-dark);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 7.5pt;
+      letter-spacing: .03em;
+    }
+    tr:nth-child(even) td { background: var(--bg-card); }
+    
+    .inconclusive-box {
+      border: 1px solid #fcd34d;
+      background: #fffbeb;
+      border-radius: 4px;
+      padding: 8px 10px;
+      margin: 6px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    
+    .page-break { break-before: auto; page-break-before: auto; margin-top: 18px; }
+    .section-break { break-before: page; page-break-before: always; }
+    article.finding { break-inside: auto; page-break-inside: auto; margin-bottom: 14px; }
+    .evidence { break-inside: avoid; page-break-inside: avoid; }
+    @media print {
+      button[data-review-id] { display: none; }
+      body { font-size: 9pt; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- PAGE 1: COVER & MANDATORY SCOPE DISCLOSURE -->
+  <section class="cover" aria-labelledby="report-title">
+    <p class="eyebrow">Automated Pre-Audit Findings &bull; Accessibility Evaluation Support</p>
+    <h1 id="report-title">WCAG 2.2 AA Automated Pre-Audit Report</h1>
+    <p style="font-size: 12pt; color: var(--muted); margin-top: 0;">Automated WCAG 2.2 Level A/AA Pre-Evaluation & Auditor Action Guide</p>
+    
+    <div class="cover-meta">
+      <p><strong>Scan Reference:</strong> Scan #1 &bull; <strong>Date:</strong> 2026-11-15 14:46:20</p>
+      <p><strong>Target URL(s):</strong> <code>https://audit-fixture.example/home</code></p>
+      <p><strong>Scope Evaluated:</strong> 1 attempted; 0 full automated pipelines, 1 partial, 0 failed; 1 URL candidates recorded &bull; Full inventory listed in Appendix</p>
+      <p><strong>Page execution:</strong> 1 loaded;
+        0 full automated pipelines;
+        1 partial;
+        0 failed;
+        0 skipped;
+        0 not attempted.
+        Discovery recorded 0 failures or blocks,
+        0 redirects and
+        0 duplicates separately.
+        </p>
+      <p><strong>Screenshot attempts (page/element captures):</strong> 22 attempted /
+        22 captured / 0 failed;
+        64 unavailable or skipped before capture.
+        
+        Image inventory counts use a separate denominator.</p>
+      <p><strong>AI advisories:</strong> 0 per-occurrence verdicts displayed;
+        <strong>Suggestions (fix snippets):</strong> 0 displayed;
+        Suggestions do not resolve deterministic findings or verify source changes.</p>
+      <p><strong>Audit duration:</strong> 11.47s (report export measured separately in performance_profile.json)</p>
+      <p><strong>Accessibility Standard:</strong> WCAG 2.2 Level A & AA (55 Success Criteria Inventory)</p>
+      <p><strong>Evaluation Engines:</strong> axe-core 4.10.2 + WCAG Semantic Heuristics (Deterministic Suite • AI: disabled)</p>
+      <p><strong>Automated outcome distribution (not an accessibility score):</strong>
+        27 criteria PASS on the pages where they ran (median 1 page; parsed documents counted separately) / 1 FAIL / 2 NEEDS_REVIEW / 20 NOT_APPLICABLE / 5 NOT_TESTED across 55 criteria.
+        <br><span style="font-size:7.5pt; color:var(--muted); font-style:italic;">PASS describes executed automated checks only. Where manual verification is required, criterion outcomes remain subject to auditor review.</span>
+      </p>
+      
+      <p><strong>AI: disabled</strong></p>
+      
+      <p><strong>Browser Runtime:</strong> Playwright Chromium (Headless, viewport 1280&times;720)</p>
+      <p><strong>Standard Exclusions:</strong> WCAG 4.1.1 Parsing (obsolete per official W3C errata)</p>
+    </div>
+
+    <div class="notice">
+      <strong>Automated Pre-Audit Notice &amp; Legal Boundary:</strong> This report is an automated pre-audit. It is not a WCAG 2.2 conformance claim and does not replace an evaluation by a qualified accessibility professional (e.g. IAAP CPACC/WAS certified auditor).
+    </div>
+  </section>
+
+  <main>
+    <!-- PAGE 2: DECISION-ORIENTED OUTCOME METRICS -->
+    <h2 class="page-break">Executive summary</h2>
+    <p class="meta">Decision-oriented outcome metrics derived from stored evaluation outcomes:</p>
+    <details><summary>Root-cause count view (suspected test content)</summary>
+      <label><input type="checkbox" id="exclude-suspected" onchange="document.getElementById('counts-all').hidden=this.checked;document.getElementById('counts-filtered').hidden=!this.checked;"> Exclude SUSPECTED_TEST_CONTENT from this count view</label>
+      <div id="counts-all" >
+      <p>1 root causes; 1 open FAIL root causes.</p><p>Priority: P3 1 . Severity: MEDIUM 1 .</p></div><div id="counts-filtered" hidden>
+      <p>1 root causes; 1 open FAIL root causes.</p><p>Priority: P3 1 . Severity: MEDIUM 1 .</p></div>
+      <p class="meta">The report and exports retain all findings. Headline and scope summaries include all observations; this optional count view excludes only explicitly flagged suspected test content.</p>
+    </details>
+    <div class="metrics">
+      <div class="metric">
+        <strong>1</strong>
+        <span class="metric-sub">Open FAIL root causes</span>
+        <span class="metric-detail">1 total root-cause cards</span>
+      </div>
+      <div class="metric">
+        <strong>2</strong>
+        <span class="metric-sub">Review tasks</span>
+      </div>
+      <div class="metric">
+        <strong>1</strong>
+        <span class="metric-sub">Pages failed or partial</span>
+      </div>
+      <div class="metric">
+        <strong>51/55</strong>
+        <span class="metric-sub">Criteria Executed</span>
+        <span class="metric-detail">51 executed &bull; 4 not executed</span>
+        <span class="metric-detail" style="font-size:7pt;">27 PASS &bull; 1 FAIL &bull; 2 NEEDS_REVIEW &bull; 20 NOT_APPLICABLE</span>
+      </div>
+    </div>
+
+    <!-- Scope & Method Box -->
+    
+    <div class="scope-method-box" style="margin: 14px 0; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 4px;">
+      <h3 style="margin-top: 0; margin-bottom: 6px; font-size: 10pt; color: #0f172a; text-transform: uppercase; letter-spacing: 0.03em;">Scope &amp; Method: Journey-Scoped Audit</h3>
+      <p class="meta">Documents matched to journeys: 0 of 0 discovered resources. Documents outside journeys: 0.</p>
+      <p style="font-size: 8.5pt; color: #334155; margin: 0 0 10px;">
+        <strong>Audit Journeys &amp; Coverage:</strong> Evaluated user journeys, pages, and documents representing key user workflows:
+      </p>
+
+      
+      <div style="margin-bottom: 10px;">
+        <table style="width: 100%; font-size: 8pt; border-collapse: collapse; margin-bottom: 8px;">
+          <thead>
+            <tr style="background: #f1f5f9; text-align: left;">
+              <th style="padding: 4px 8px; border: 1px solid var(--border);">Journey Name</th>
+              <th style="padding: 4px 8px; border: 1px solid var(--border); width: 15%;">Priority</th>
+              <th style="padding: 4px 8px; border: 1px solid var(--border); width: 22%;">In-Scope Findings</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+            <tr>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);"><strong>Read policies and disclosures</strong></td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">
+                <span class="badge badge-critical">CRITICAL</span>
+              </td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">0 finding(s)<br><strong>Coverage incomplete</strong> (0 coverage gap(s))</td>
+            </tr>
+            
+            <tr>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);"><strong>Grievance redressal</strong></td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">
+                <span class="badge badge-critical">CRITICAL</span>
+              </td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">0 finding(s)<br><strong>Coverage incomplete</strong> (0 coverage gap(s))</td>
+            </tr>
+            
+            <tr>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);"><strong>Contact and support</strong></td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">
+                <span class="badge badge-high">HIGH</span>
+              </td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">0 finding(s)<br><strong>Coverage incomplete</strong> (0 coverage gap(s))</td>
+            </tr>
+            
+            <tr>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);"><strong>Apply or enquire (forms)</strong></td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">
+                <span class="badge badge-high">HIGH</span>
+              </td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">0 finding(s)<br><strong>Coverage incomplete</strong> (0 coverage gap(s))</td>
+            </tr>
+            
+            <tr>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);"><strong>Financial reporting</strong></td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">
+                <span class="badge badge-neutral">NORMAL</span>
+              </td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">0 finding(s)<br><strong>Coverage incomplete</strong> (0 coverage gap(s))</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      
+
+      <div style="font-size: 8pt; color: #475569; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+        <div><strong>Journey-matched pages:</strong> 0 scanned page(s) matching the scope profile</div>
+        <div><strong>Documents in scope:</strong> 0 discovered document(s).
+          Retrieval and audit outcomes are listed separately below.</div>
+        
+        <div style="grid-column: 1 / -1;"><strong>Other scanned pages:</strong> 1 page(s) outside the journey profile</div>
+        
+      </div>
+
+      <p style="margin: 6px 0 0; font-size: 8pt; font-weight: 600; color: #b45309; background: #fffbeb; padding: 6px 10px; border-radius: 4px; border: 1px solid #fde68a;">
+        Out-of-scope areas were scanned but are not part of the audited scope; absence of findings there does not mean conformance.
+      </p>
+    </div>
+    
+
+    <!-- Findings Summary by Scope (In-Scope First, Out-of-Scope Separately) -->
+    
+    <div style="margin: 14px 0;">
+      <h3 style="font-size: 9.5pt; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.03em;">Executive Findings Summary by Scope</h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div style="padding: 10px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 4px;">
+          <h4 style="margin: 0 0 4px; font-size: 9pt; color: #166534;">In-Scope Findings (Audited Journeys)</h4>
+          <p class="meta">0 of 1 pages matched to journeys</p>
+          <div style="font-size: 16pt; font-weight: 700; color: #15803d;">0</div>
+          <div style="font-size: 8pt; color: #166534; margin-top: 3px;">
+            <strong>Priority:</strong> P1: 0 &bull; P2: 0 &bull; P3: 0 &bull; P4: 0
+          </div>
+          <div style="font-size: 7.5pt; color: #166534; margin-top: 2px;">
+            <strong>Severity:</strong> Critical: 0 &bull; High: 0 &bull; Medium: 0 &bull; Low: 0
+          </div>
+        </div>
+
+        <div style="padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px;">
+          <h4 style="margin: 0 0 4px; font-size: 9pt; color: #475569;">Out-of-Scope Findings (Scanned / Appendix)</h4>
+          <div style="font-size: 16pt; font-weight: 700; color: #334155;">1</div>
+          <div style="font-size: 8pt; color: #64748b; margin-top: 3px;">
+            <strong>Priority:</strong> P1: 0 &bull; P2: 0 &bull; P3: 1 &bull; P4: 0
+          </div>
+          <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">
+            <strong>Severity:</strong> Critical: 0 &bull; High: 0 &bull; Medium: 1 &bull; Low: 0
+          </div>
+        </div>
+      </div>
+      <p><strong>Total root causes: 1</strong> = in-scope 0 + appendix 1.</p>
+    </div>
+    
+
+    <!-- Confidence & Limitations Box -->
+    <div class="confidence-limitations-box" style="margin: 12px 0; padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px;">
+      <h3 style="margin-top: 0; margin-bottom: 6px; font-size: 9.5pt; color: #0f172a; text-transform: uppercase; letter-spacing: 0.03em;">Confidence &amp; Limitations</h3>
+      
+      <div style="font-size: 8.5pt; color: #334155; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div><strong>URL inspection scope:</strong> 1 attempted; 0 full automated pipelines, 1 partial, 0 failed; 1 URL candidates recorded</div>
+        <div><strong>Pages with Opaque/Blank Render:</strong> 0 page(s)</div>
+        <div><strong>Criteria Not Tested:</strong> 5 criteria (1.3.1, 3.1.2, 3.2.3, 3.2.4, 3.2.6)</div>
+        <div><strong>AI Evaluation:</strong> AI: disabled</div>
+        
+      </div>
+    </div>
+
+    
+
+    
+
+    <!-- Detailed Outcome Counts Breakdown -->
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin: 10px 0; font-size:8pt; background:var(--bg-card); padding:8px 12px; border-radius:4px; border:1px solid var(--border);">
+      <span><strong>Element check outcomes:</strong></span>
+      <span><span class="badge badge-automated">Automated PASS outcomes: 38</span></span>
+      <span><span class="badge badge-critical">FAIL: 2</span></span>
+      <span><span class="badge badge-manual">NEEDS_REVIEW: 1</span></span>
+      <span><span class="badge badge-unknown">NOT_APPLICABLE: 78</span></span>
+      
+      
+      
+    </div>
+    <p class="meta" style="font-size:7.5pt; margin-top:-4px; margin-bottom:8px;">
+      <strong>Check Accounting Note:</strong> Executed denominator (41) = PASS (38) + FAIL (2) + NEEDS_REVIEW (1). The 78 NOT_APPLICABLE checks evaluated features demonstrably absent on the sampled pages (such as captions for audio/video or missing form structures) and are recorded separately from the pass-rate denominator.
+    </p>
+
+    <!-- Crawl Coverage & Template Clusters -->
+    
+    <div class="crawl-coverage-card" style="margin: 10px 0; padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; font-size: 8pt;">
+      <div style="font-weight: 700; font-size: 8.5pt; margin-bottom: 4px;">Crawl Coverage &amp; Discovery</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 6px;">
+        <span><strong>Loaded for discovery / sampled for checks:</strong> 1 / 1 pages; URL candidate dispositions appear in the ledger below</span>
+        
+        
+      </div>
+      
+      <div style="margin-top: 4px; font-size: 7.5pt; color: var(--muted);">
+        <strong>Template Clusters:</strong>
+        
+          <code>/home</code> (1 pages share this template, 1 sampled)
+        
+      </div>
+      
+      
+    </div>
+    
+
+    <p>This 1-page sample audit records each requested resource and its execution status; it is not a site-wide assessment. Execution and discovery scope are recorded in the header.</p>
+    <h3>Per-page summary</h3>
+    <table><thead><tr><th>Page</th><th>Status / HTTP</th><th>axe violations</th><th>Heuristic FAILs</th><th>Review items</th><th>Journey</th></tr></thead>
+    <tbody><tr><td>https://audit-fixture.example/home</td><td>PARTIAL / Unknown</td><td>1</td><td>1</td><td>1</td><td></td></tr></tbody></table>
+    
+    
+
+    <!-- Priority and Severity Charts -->
+    <div class="chart-grid">
+      <section class="chart" aria-labelledby="priority-title">
+        <h3 id="priority-title">Issues by Remediation Priority</h3>
+        
+        <div style="display:flex; justify-content:space-between; font-size:8.5pt; margin-top:3px;">
+          <span><strong>P3</strong></span><span>1 issue(s)</span>
+        </div>
+        <div class="bar" role="img" aria-label="P3: 1">
+          <span style="width: 100.0%"></span>
+        </div>
+        
+      </section>
+      
+      <section class="chart" aria-labelledby="severity-title">
+        <h3 id="severity-title">Issues by Barrier Severity</h3>
+        
+        <div style="display:flex; justify-content:space-between; font-size:8.5pt; margin-top:3px;">
+          <span><strong>MEDIUM</strong></span><span>1 issue(s)</span>
+        </div>
+        <div class="bar" role="img" aria-label="MEDIUM: 1">
+          <span style="width: 100.0%"></span>
+        </div>
+        
+      </section>
+    </div>
+
+    <!-- Automated Coverage & Scope Limitations -->
+    <h2>Automated coverage disclosure</h2>
+    <div class="notice notice-warning">
+      <strong>Coverage Limitations:</strong> An automated check execution does not constitute full criterion conformance. Out of 55 Level A/AA criteria:
+      <strong>0</strong> are fully automated,
+      <strong>55</strong> have partial automated heuristics requiring human review, and
+      <strong>0</strong> require complete human manual evaluation.
+      On this evaluated sample, <strong>51</strong> criteria had automated checks executed, while <strong>4</strong> were not executed on the sampled pages.
+      Semantic heuristics (alternative text quality, link purpose, error suggestions, images of text, headings/labels, label-in-name, page language, and use of color) use programmatic signals only and do not prove complete WCAG conformance.
+      NEEDS_REVIEW items are listed separately and require human review.
+    </div>
+
+    
+
+    <!-- PAGE 3: COVERAGE MATRIX SUMMARY & DEDUPLICATED MANUAL REVIEW QUEUE -->
+    <h2 class="page-break">WCAG Coverage &amp; Manual Review Queue</h2>
+    <p>The queue below consolidates all items requiring human auditor verification, sorted by risk, detailing why automated software could not reach a definitive verdict:</p>
+    
+    <p class="meta" style="font-size: 8pt; color: var(--muted); margin: 2px 0 6px;">
+      <strong>Review status:</strong> 2 pending &bull; 0 resolved
+    </p>
+    
+    
+    <p class="meta" style="font-size: 8pt; color: var(--muted); margin: 2px 0 6px;">
+      <strong>Image Assessment Status:</strong> 3 image item(s) inventoried (0 captured, 0 failed or timed out, 3 not attempted).
+      
+      This historical scan predates full image accounting.
+    </p>
+    
+    
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 10%;">Risk</th>
+          <th style="width: 20%;">Criterion &amp; Rule</th>
+          <th style="width: 16%;">Scope / Selector</th>
+          <th style="width: 30%;">Why Tool Could Not Decide</th>
+          <th style="width: 24%;">Auditor Verification Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      
+        <tr>
+          <td><span class="badge badge-warning">MEDIUM</span></td>
+          <td><strong>1.4.1</strong><br><span class="meta">Use of Color</span></td>
+          <td>
+            <span style="font-weight:600;">1 page(s) sampled</span>
+            
+          </td>
+          <td>
+            Color is used to convey information or state; tool cannot evaluate if non- color cues are sufficient for users.
+            
+            
+            
+            
+            
+          </td>
+          <td>Verify charts, required fields, and state changes include icons, text labels, or patterns alongside color.</td>
+        </tr>
+      
+        <tr>
+          <td><span class="badge badge-neutral">LOW</span></td>
+          <td><strong>2.4.5</strong><br><span class="meta">multiple-ways</span></td>
+          <td>
+            <span style="font-weight:600;">1 occurrence(s) across 1 page(s); 1 instance(s) grouped</span>
+            
+          </td>
+          <td>
+            Multiple ways requires verifying at least two mechanisms exist to locate pages (e.g. search, site map, navigation).
+            
+            
+            
+            
+            
+          </td>
+          <td>Confirm users can find destination pages through multiple pathways, such as a site search input and a navigation menu.</td>
+        </tr>
+      
+      </tbody>
+    </table>
+    
+
+    <!-- FINDING CARD MACRO -->
+    
+
+    <!-- SECTION A: IN-SCOPE FINDINGS GROUPED BY JOURNEY -->
+    <h2 class="page-break" id="section-a-findings">Section A: In-Scope Findings Grouped by Journey</h2>
+    <p>In-scope findings are mapped to user journeys representing key user workflows and business priorities:</p>
+
+    
+    <section class="journey-group" style="margin-top: 18px; margin-bottom: 24px;" aria-labelledby="journey-head-1">
+      <div style="background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 8px 14px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div>
+          <h3 id="journey-head-1" style="margin: 0; font-size: 10.5pt; color: #0f172a;">
+            Journey: Grievance redressal
+            <span class="badge badge-critical">
+              CRITICAL
+            </span>
+          </h3>
+          <p class="meta" style="margin: 2px 0 0; font-size: 8pt; color: var(--muted);">
+            0 in-scope finding(s) in this journey
+          </p>
+        </div>
+      </div>
+
+      
+      
+      <p><strong>Coverage incomplete</strong></p>
+    </section>
+    
+    <section class="journey-group" style="margin-top: 18px; margin-bottom: 24px;" aria-labelledby="journey-head-2">
+      <div style="background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 8px 14px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div>
+          <h3 id="journey-head-2" style="margin: 0; font-size: 10.5pt; color: #0f172a;">
+            Journey: Read policies and disclosures
+            <span class="badge badge-critical">
+              CRITICAL
+            </span>
+          </h3>
+          <p class="meta" style="margin: 2px 0 0; font-size: 8pt; color: var(--muted);">
+            0 in-scope finding(s) in this journey
+          </p>
+        </div>
+      </div>
+
+      
+      
+      <p><strong>Coverage incomplete</strong></p>
+    </section>
+    
+    <section class="journey-group" style="margin-top: 18px; margin-bottom: 24px;" aria-labelledby="journey-head-3">
+      <div style="background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 8px 14px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div>
+          <h3 id="journey-head-3" style="margin: 0; font-size: 10.5pt; color: #0f172a;">
+            Journey: Apply or enquire (forms)
+            <span class="badge badge-high">
+              HIGH
+            </span>
+          </h3>
+          <p class="meta" style="margin: 2px 0 0; font-size: 8pt; color: var(--muted);">
+            0 in-scope finding(s) in this journey
+          </p>
+        </div>
+      </div>
+
+      
+      
+      <p><strong>Coverage incomplete</strong></p>
+    </section>
+    
+    <section class="journey-group" style="margin-top: 18px; margin-bottom: 24px;" aria-labelledby="journey-head-4">
+      <div style="background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 8px 14px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div>
+          <h3 id="journey-head-4" style="margin: 0; font-size: 10.5pt; color: #0f172a;">
+            Journey: Contact and support
+            <span class="badge badge-high">
+              HIGH
+            </span>
+          </h3>
+          <p class="meta" style="margin: 2px 0 0; font-size: 8pt; color: var(--muted);">
+            0 in-scope finding(s) in this journey
+          </p>
+        </div>
+      </div>
+
+      
+      
+      <p><strong>Coverage incomplete</strong></p>
+    </section>
+    
+    <section class="journey-group" style="margin-top: 18px; margin-bottom: 24px;" aria-labelledby="journey-head-5">
+      <div style="background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); padding: 8px 14px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div>
+          <h3 id="journey-head-5" style="margin: 0; font-size: 10.5pt; color: #0f172a;">
+            Journey: Financial reporting
+            <span class="badge badge-neutral">
+              NORMAL
+            </span>
+          </h3>
+          <p class="meta" style="margin: 2px 0 0; font-size: 8pt; color: var(--muted);">
+            0 in-scope finding(s) in this journey
+          </p>
+        </div>
+      </div>
+
+      
+      
+      <p><strong>Coverage incomplete</strong></p>
+    </section>
+    
+
+    <!-- SECTION B (APPENDIX): OTHER FINDINGS -->
+    <h2 class="page-break" id="section-b-findings">Section B (Appendix): Other Findings</h2>
+    <p class="meta">The following findings were detected during the automated scan on out-of-scope pages or unscoped components. As documented in the audit scope, out-of-scope areas are not part of the primary audited scope; absence of findings there does not imply conformance.</p>
+
+    
+      
+        
+    
+    <article class="finding medium" aria-labelledby="finding-A11Y-749deb74f0">
+      <div class="finding-header">
+        <div>
+          <span class="badge badge-p3">P3</span>
+          <span class="badge badge-medium">MEDIUM</span>
+          <span class="badge badge-partial">SC 4.1.2</span>
+          
+          <span class="badge badge-unknown">Lifecycle: OPEN</span>
+          
+          
+          <span class="badge badge-unknown" style="font-size:7pt;">Out-of-Scope (Appendix)</span>
+          
+          
+          <span class="badge" style="background:#0284c7; color:#fff;">Suggested Fix</span>
+          
+          
+        </div>
+        <span class="meta">
+          <strong>A11Y-749deb74f0</strong> &bull;
+          
+          Occurrences: <strong>1</strong>
+          
+        </span>
+      </div>
+
+      <h3 id="finding-A11Y-749deb74f0" class="finding-title">Buttons must have discernible text</h3>
+      <p class="meta">Original observation IDs: A11Y-89e564095e.</p>
+      
+      
+      
+      <p class="meta" style="font-size:7.5pt; color:var(--muted); margin:2px 0 6px;">
+        <strong>Severity Determination:</strong> Priority P3 (MEDIUM) — Button &#39;#unnamed&#39; has no discernible accessible name or label.
+      </p>
+      
+      <p class="meta">
+        <strong>Source:</strong> <code>axe</code> &bull;
+        
+      </p>
+      <p class="meta">
+        <strong>Rule:</strong> <code>button-name</code> (axe-core + custom) &bull;
+        <strong>Selector:</strong> <code>#unnamed</code>
+        
+        
+      </p>
+      
+      <div class="meta">
+        <strong>Related checks for this root cause:</strong>
+        <ul>
+          
+          <li>
+            <code>button-name</code> (axe)
+            — <code>https://audit-fixture.example/home</code>
+            — <code>#unnamed</code>
+            (WCAG 4.1.2)
+            — 3 evidence item(s)
+          </li>
+          
+          <li>
+            <code>button-name</code> (heuristic)
+            — <code>https://audit-fixture.example/home</code>
+            — <code>#unnamed</code>
+            (WCAG 4.1.2)
+            — 3 evidence item(s)
+          </li>
+          
+        </ul>
+      </div>
+      
+
+      
+      <div style="font-size: 8pt; color: #334155; margin: 4px 0 6px 0; background: #f8fafc; padding: 4px 8px; border-radius: 4px; border: 1px solid #cbd5e1;">
+        <strong>Severity Rubric Factors:</strong>
+        Blocks Task: <code>True</code> &bull;
+        Affects: <code>screen_reader</code> &bull;
+        Critical Flow: <code>False</code> &bull;
+        
+        Rubric Score: <code>3 &rarr; P3</code>
+      </div>
+      
+
+      
+      <p class="meta"><strong>URL:</strong> https://audit-fixture.example/home</p>
+      
+      
+      <div class="problem-box">
+        <strong>Barrier Description:</strong> Button &#39;#unnamed&#39; has no discernible accessible name or label.
+        
+      </div>
+
+      
+
+      
+      <div class="condition-grid">
+        <div class="condition-box">
+          <strong>Expected:</strong> Element must satisfy requirement: Buttons must have discernible text
+        </div>
+        <div class="condition-box">
+          <strong>Observed:</strong> Violation of rule &#39;button-name&#39; detected on element.
+        </div>
+      </div>
+      
+      
+
+      
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:8px 10px; border-radius:4px; margin:6px 0; font-size:8.5pt;">
+        <strong>Reproduction Instructions:</strong>
+        <div style="white-space: pre-line; margin-top: 3px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 8pt; color: #1e293b;">1. Navigate to &#39;https://audit-fixture.example/home&#39;.
+2. Inspect &#39;#unnamed&#39; in DOM.
+3. Test against WCAG 4.1.2 requirements.</div>
+      </div>
+      
+      
+      <div class="solution-box">
+        <strong>Recommended Fix:</strong> Manual fix required: Provide an explicit, descriptive accessible name (via aria-label or visible inner text) for button &#39;#unnamed&#39; (live selector uniqueness not measured) (WCAG 4.1.2).
+      </div>
+
+      
+      <h4>Remediation Snippet (Suggested)</h4>
+      
+        <p class="meta" style="margin-bottom:2px;">Observed HTML:</p>
+        <pre><code>&lt;button id=&#34;unnamed&#34;&gt;&lt;/button&gt;</code></pre>
+      
+      
+      
+
+      
+      <div style="font-size: 8pt; margin: 4px 0;">
+        <strong>Finding:</strong> OPEN &bull;
+        <strong>Remediation:</strong> SUGGESTED &bull;
+        <strong>Verification:</strong> NOT_VERIFIED.
+        
+        <br><strong>Temporary browser preview:</strong> NEEDS_REVIEW.
+        
+        Preview only &mdash; source not modified.
+      </div>
+      
+
+      
+      
+      <h4>Representative Evidence</h4>
+      <div class="evidence">
+        
+        
+          
+          <div style="margin-bottom: 4px;">
+            <img src="data:image/png;base64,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" alt="Evidence screenshot for A11Y-749deb74f0" style="border: 1px solid var(--border); border-radius: 4px; max-width: 260px; max-height: 140px; object-fit: contain; display: block; background: #f8fafc;">
+          </div>
+          
+        
+          
+          <div style="background:var(--bg-card); border:1px solid var(--border); padding:3px 6px; border-radius:4px; font-size:7.5pt; width:100%; margin-bottom: 2px;">
+            <strong>element_snippet:</strong> <code>#unnamed</code>
+          </div>
+          
+        
+          
+        
+        
+        
+        <p class="meta" style="font-size:7pt; color:var(--muted); margin:2px 0;">+ 19 more evidence item(s) in JSON appendix</p>
+        
+      </div>
+      
+    </article>
+    
+      
+    
+
+    <!-- LIKELY FALSE POSITIVES -->
+    
+
+    <!-- DOCUMENT ACCESSIBILITY SECTION -->
+    <h2 class="page-break" id="document-accessibility">Document accessibility</h2>
+    <p class="meta">PDF documents discovered or embedded on sampled pages. Selected structure and metadata checks run where parsing succeeds. Reading order, semantic tags, alternative text quality and assistive technology use require document review.</p>
+    <p>Documents: 0 discovered;
+      0 downloaded; 0 download failures;
+      0 parsed; 0 parse failures;
+      0 with outstanding checks;
+      0 not tested.</p>
+    
+    <p class="meta">No linked or embedded PDF documents were identified on the sampled pages.</p>
+    
+
+    <!-- COMPLETE WCAG COVERAGE MATRIX -->
+    <h2 class="page-break">Complete WCAG 2.2 Level A/AA Coverage Matrix</h2>
+    <p>Separation of tool capability, execution status, audit outcome, and manual review requirements across all 55 criteria:</p>
+    
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin: 8px 0 12px; font-size:7.5pt; background:var(--bg-card); padding:8px 12px; border-radius:4px; border:1px solid var(--border);">
+      <div><strong>Evaluation Scope:</strong> Evaluated across 1 inspected page(s).</div>
+      <div><strong>Tool Capability:</strong> 0 Automated &bull; 55 Partial &bull; 0 Manual</div>
+      <div><strong>Execution on Sample:</strong> 51 Executed &bull; 4 Not Executed</div>
+      <div><strong>Sample Outcomes:</strong> 27 PASS &bull; 1 FAIL &bull; 2 NEEDS_REVIEW &bull; 20 NOT_APPLICABLE &bull; 5 NOT_TESTED</div>
+      <div><strong>Auditor Review:</strong> 8 Required &bull; 27 Optional &bull; 20 No</div>
+    </div>
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th style="width: 7%;">ID</th>
+          <th style="width: 20%;">Criterion Title</th>
+          <th style="width: 5%;">Level</th>
+          <th style="width: 10%;">Capability</th>
+          <th>Pages checked</th><th>Pages flagged</th>
+          <th style="width: 10%;">Execution</th>
+          <th style="width: 10%;">Outcome</th>
+          <th style="width: 11%;">Manual Review</th>
+          <th style="width: 19%;">Coverage Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+      
+      <tr>
+        <td><strong>1.1.1</strong></td>
+        <td>Non-text Content<br><span class="meta">Perceivable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Feature or content type not present on inspected pages.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.2.1</strong></td>
+        <td>Audio-only and Video-only (Prerecorded)<br><span class="meta">Perceivable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Feature or content type not present on inspected pages.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.2.2</strong></td>
+        <td>Captions (Prerecorded)<br><span class="meta">Perceivable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Feature or content type not present on inspected pages.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.2.3</strong></td>
+        <td>Audio Description or Media Alternative (Prerecorded)<br><span class="meta">Perceivable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Feature or content type not present on inspected pages.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.2.4</strong></td>
+        <td>Captions (Live)<br><span class="meta">Perceivable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Feature or content type not present on inspected pages.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.2.5</strong></td>
+        <td>Audio Description (Prerecorded)<br><span class="meta">Perceivable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Feature or content type not present on inspected pages.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.3.1</strong></td>
+        <td>Info and Relationships<br><span class="meta">Perceivable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_TESTED</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">REQUIRED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">No automated check executed for this criterion on sampled pages.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.3.2</strong></td>
+        <td>Meaningful Sequence<br><span class="meta">Perceivable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.3.3</strong></td>
+        <td>Sensory Characteristics<br><span class="meta">Perceivable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.3.4</strong></td>
+        <td>Orientation<br><span class="meta">Perceivable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.3.5</strong></td>
+        <td>Identify Input Purpose<br><span class="meta">Perceivable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">No personal-data inputs found on inspected pages (checked input[autocomplete*=name/email/tel/address], input[type=email/tel]).</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.4.1</strong></td>
+        <td>Use of Color<br><span class="meta">Perceivable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-manual">NEEDS_REVIEW</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">REQUIRED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated signals captured; expert auditor verification required.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.4.2</strong></td>
+        <td>Audio Control<br><span class="meta">Perceivable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.4.3</strong></td>
+        <td>Contrast (Minimum)<br><span class="meta">Perceivable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.4.4</strong></td>
+        <td>Resize Text<br><span class="meta">Perceivable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.4.5</strong></td>
+        <td>Images of Text<br><span class="meta">Perceivable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Feature or content type not present on inspected pages.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.4.10</strong></td>
+        <td>Reflow<br><span class="meta">Perceivable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.4.11</strong></td>
+        <td>Non-text Contrast<br><span class="meta">Perceivable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.4.12</strong></td>
+        <td>Text Spacing<br><span class="meta">Perceivable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>1.4.13</strong></td>
+        <td>Content on Hover or Focus<br><span class="meta">Perceivable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.1.1</strong></td>
+        <td>Keyboard<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.1.2</strong></td>
+        <td>No Keyboard Trap<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.1.4</strong></td>
+        <td>Character Key Shortcuts<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">No single-character key handlers detected on inspected pages (checked [accesskey], [data-key-shortcut], [data-hotkey]).</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.2.1</strong></td>
+        <td>Timing Adjustable<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.2.2</strong></td>
+        <td>Pause, Stop, Hide<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.3.1</strong></td>
+        <td>Three Flashes or Below Threshold<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.4.1</strong></td>
+        <td>Bypass Blocks<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.4.2</strong></td>
+        <td>Page Titled<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.4.3</strong></td>
+        <td>Focus Order<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.4.4</strong></td>
+        <td>Link Purpose (In Context)<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Feature or content type not present on inspected pages.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.4.5</strong></td>
+        <td>Multiple Ways<br><span class="meta">Operable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>1</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-manual">NEEDS_REVIEW</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">REQUIRED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Cross-page evaluation requires at least 2 inspected comparable pages; 1 page(s) inspected.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.4.6</strong></td>
+        <td>Headings and Labels<br><span class="meta">Operable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.4.7</strong></td>
+        <td>Focus Visible<br><span class="meta">Operable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.4.11</strong></td>
+        <td>Focus Not Obscured (Minimum)<br><span class="meta">Operable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.5.1</strong></td>
+        <td>Pointer Gestures<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.5.2</strong></td>
+        <td>Pointer Cancellation<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.5.3</strong></td>
+        <td>Label in Name<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Feature or content type not present on inspected pages.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.5.4</strong></td>
+        <td>Motion Actuation<br><span class="meta">Operable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">No devicemotion or orientation listeners detected on inspected pages (checked DeviceMotionEvent, DeviceOrientationEvent).</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.5.7</strong></td>
+        <td>Dragging Movements<br><span class="meta">Operable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">No draggable elements found on inspected pages (checked [draggable=true], [role=slider], input[type=range], .draggable).</td>
+      </tr>
+      
+      <tr>
+        <td><strong>2.5.8</strong></td>
+        <td>Target Size (Minimum)<br><span class="meta">Operable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>3.1.1</strong></td>
+        <td>Language of Page<br><span class="meta">Understandable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>3.1.2</strong></td>
+        <td>Language of Parts<br><span class="meta">Understandable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-unknown">
+            0
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-unknown">
+            NOT_EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_TESTED</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">REQUIRED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">No automated check executed for this criterion on sampled pages.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>3.2.1</strong></td>
+        <td>On Focus<br><span class="meta">Understandable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>3.2.2</strong></td>
+        <td>On Input<br><span class="meta">Understandable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-automated">PASS</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">RECOMMENDED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks passed all configured rules.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>3.2.3</strong></td>
+        <td>Consistent Navigation<br><span class="meta">Understandable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-unknown">
+            0
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            NOT_EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_TESTED</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">REQUIRED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Cross-page evaluation requires at least 2 inspected comparable pages; 1 page(s) inspected.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>3.2.4</strong></td>
+        <td>Consistent Identification<br><span class="meta">Understandable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-unknown">
+            0
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            NOT_EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_TESTED</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">REQUIRED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Cross-page evaluation requires at least 2 inspected comparable pages; 1 page(s) inspected.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>3.2.6</strong></td>
+        <td>Consistent Help<br><span class="meta">Understandable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-unknown">
+            0
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            NOT_EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_TESTED</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">REQUIRED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Cross-page evaluation requires at least 2 inspected comparable pages; 1 page(s) inspected.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>3.3.1</strong></td>
+        <td>Error Identification<br><span class="meta">Understandable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">No form controls found on inspected pages (checked input, select, textarea, [role=textbox], [role=combobox]).</td>
+      </tr>
+      
+      <tr>
+        <td><strong>3.3.2</strong></td>
+        <td>Labels or Instructions<br><span class="meta">Understandable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">No form controls found on inspected pages (checked input, select, textarea, [role=textbox], [role=combobox]).</td>
+      </tr>
+      
+      <tr>
+        <td><strong>3.3.3</strong></td>
+        <td>Error Suggestion<br><span class="meta">Understandable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">No form controls found on inspected pages (checked input, select, textarea, [role=textbox], [role=combobox]).</td>
+      </tr>
+      
+      <tr>
+        <td><strong>3.3.4</strong></td>
+        <td>Error Prevention (Legal, Financial, Data)<br><span class="meta">Understandable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">No form controls found (checked input:not([type=&#34;hidden&#34;]), select, textarea, [role=&#34;textbox&#34;]).</td>
+      </tr>
+      
+      <tr>
+        <td><strong>3.3.7</strong></td>
+        <td>Redundant Entry<br><span class="meta">Understandable</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">No multi-step forms found on inspected pages (checked form, [role=form], .step, .wizard).</td>
+      </tr>
+      
+      <tr>
+        <td><strong>3.3.8</strong></td>
+        <td>Accessible Authentication (Minimum)<br><span class="meta">Understandable</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">No login or authentication inputs found on inspected pages (checked input[type=password], [autocomplete*=password], [autocomplete=username]).</td>
+      </tr>
+      
+      <tr>
+        <td><strong>4.1.2</strong></td>
+        <td>Name, Role, Value<br><span class="meta">Robust</span></td>
+        <td><strong>A</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>1</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-critical">FAIL</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">REQUIRED</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">Automated checks detected accessibility violations.</td>
+      </tr>
+      
+      <tr>
+        <td><strong>4.1.3</strong></td>
+        <td>Status Messages<br><span class="meta">Robust</span></td>
+        <td><strong>AA</strong></td>
+        <td>
+          
+          <span class="badge badge-partial">Partial</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-low">
+            1
+          </span>
+        </td>
+        <td>0</td>
+        <td>
+          <span class="badge badge-low">
+            EXECUTED
+          </span>
+        </td>
+        <td>
+          
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
+          
+        </td>
+        <td>
+          <span class="badge badge-manual">NO</span>
+        </td>
+        <td style="font-size: 7pt; line-height: 1.2;">No status messages or live regions found on inspected pages (checked [role=status], [role=alert], [aria-live], output).</td>
+      </tr>
+      
+      </tbody>
+    </table>
+
+    
+    
+    
+    <!-- Limitations -->
+    <h2>Pre-Audit Limitations</h2>
+    <ul>
+      <li>Automated checks cannot evaluate all assistive technology interactions or dynamic user states.</li>
+      <li>Visual, keyboard, and brand content semantics require expert auditor confirmation.</li>
+      <li>Evidence reflects the captured DOM state at scan execution time.</li>
+      <li>Authenticated workflows and complex single-page transactions should be tested manually.</li>
+    </ul>
+
+    <!-- Appendix: Evaluated Pages & Artifacts -->
+    
+    <h2>Discovered URL dispositions</h2>
+    <p>1 discovered URL records; 1 inspected;
+      0 had no completed page checks.
+       INSPECTED: 1.
+      The inventory includes out-of-scope links and redirects as well as sampled pages.</p>
+    <table>
+      <thead><tr><th>URL</th><th>Final state</th><th>Reason</th></tr></thead>
+      <tbody><tr>
+        <td>https://audit-fixture.example/home</td><td>INSPECTED</td><td>Configured page checks executed; see criterion coverage.</td>
+      </tr></tbody>
+    </table>
+    
+    
+    <section class="appendix" aria-labelledby="appendix-pages" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);">
+      <h2 id="appendix-pages">Sampled pages (1)</h2>
+      
+      <div style="margin: 8px 0 12px; padding: 8px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; font-size: 7.5pt;">
+        <strong>Audit Data Artifacts:</strong>
+        
+        &bull; Complete finding occurrences appendix: <code>findings_appendix_1.json</code>
+        
+        
+        &bull; Full URL inventory: <code>url_inventory_1.json</code>
+        
+      </div>
+      
+      <p class="meta">Comprehensive inventory of all 1 sampled URLs evaluated during this audit run:</p>
+      <div style="columns: 2; column-gap: 24px; font-size: 7pt; word-break: break-all;">
+        <ol style="margin: 0; padding-left: 20px;">
+          
+          <li style="margin-bottom: 2px;"><code>https://audit-fixture.example/home</code></li>
+          
+        </ol>
+      </div>
+    </section>
+    
+
+  </main>
+</body>
+</html>

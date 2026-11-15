@@ -1,0 +1,19 @@
+scope: derived draft profile with 5 journey(s)
+crawl: discovering authorized same-domain pages
+crawl: discovered 1 page(s) in 12.22s
+page 1/1: evidence and checks
+PDF download not tested for https://neowealthpartners.com/Investor_Charter.pdf: HTTP 404; browser-context retry failed: TypeError
+PDF download not tested for https://neowealthpartners.com/Investor_Complaints_Reports.pdf: HTTP 404; browser-context retry failed: TypeError
+PDF download not tested for https://neowealthpartners.com/Escalation_Matrix.pdf: HTTP 404; browser-context retry failed: TypeError
+PDF download not tested for https://neowealthpartners.com/Investment_Advisor_Disclaimer.pdf: HTTP 404; browser-context retry failed: TypeError
+documents: auditing linked and embedded PDF documents across all discovered pages
+browser: released before AI pass
+ai: skipped (deterministic mode active)
+scope: mapping findings and components to user journeys
+recommend: generating finding recommendations
+recommend 1/1: A11Y-4f0b8ba31d
+issues: written output\preaudit-2026-11-15\live-neo-final\raw\logs\scan_1\issues_and_fixes.json and output\preaudit-2026-11-15\live-neo-final\raw\logs\scan_1\issues_and_fixes.csv
+report: rendering PDF
+report: written output\preaudit-2026-11-15\live-neo-final\report.pdf in 42.60s
+timings: total=105.05s (crawl=12.22s, axe=2.45s, heuristics=29.43s, ai=0.00s/0 call(s), report=42.60s)
+{"assertions": {"one_inspected_page": true, "full_page_pipeline": true, "four_documents_recorded": true, "all_document_stage_statuses_honest": true, "all_exports_exist": true, "capture_accounting_reconciles": true, "no_ai_requests_in_deterministic_mode": true, "no_invented_human_decisions": true, "empty_ai_appendix_suppressed": true}, "runtime_seconds": 105.288}

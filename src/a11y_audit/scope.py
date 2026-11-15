@@ -7,6 +7,7 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +40,31 @@ SHARED_COMPONENT_SELECTORS: tuple[str, ...] = (
 )
 
 PRIORITY_LEVELS: tuple[str, ...] = ("P4", "P3", "P2", "P1")
+
+
+class _ContentSignals(HTMLParser):
+    """Extract authored headings/link text and destinations, without executing markup."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.signals: list[dict[str, str]] = []
+        self.active: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"h1", "h2", "h3", "h4", "a"}:
+            self.active.append(tag)
+            if tag == "a":
+                href = dict(attrs).get("href") or ""
+                if href:
+                    self.signals.append({"kind": "link_destination", "value": href})
+
+    def handle_endtag(self, tag):
+        if tag in self.active:
+            self.active.remove(tag)
+
+    def handle_data(self, data):
+        if self.active and data.strip():
+            self.signals.append({"kind": "content_text", "value": data.strip()[:500]})
 
 
 @dataclass
@@ -163,12 +189,28 @@ class ScopeProfile:
 
     def match_page(self, url: str, title: str = "", html: str = "") -> list[str]:
         """Return names of journeys that match the given page URL or content."""
-        matched: list[str] = []
+        parser = _ContentSignals()
+        parser.feed(html)
+        return list(dict.fromkeys(item["journey"] for item in self.match_page_signals(
+            url, title, parser.signals
+        )))
+
+    def match_page_signals(
+        self, url: str, title: str = "", signals: list[dict[str, str]] | None = None,
+    ) -> list[dict[str, str]]:
+        """Return each matched journey with the exact observed signal that justified it."""
+        matched: list[dict[str, str]] = []
         for j in self.journeys:
-            if _matches_any_pattern(url, j.url_patterns) or (
-                title and _matches_any_pattern(title, j.url_patterns)
-            ):
-                matched.append(j.name)
+            candidates = [{"kind": "url", "value": url}, {"kind": "title", "value": title}]
+            candidates.extend(signals or [])
+            patterns = j.url_patterns + j.documents
+            if "grievance" in j.name.lower():
+                patterns += ["*grievance*", "*complaint*", "*escalation*", "*investor*charter*"]
+            for signal in candidates:
+                if _matches_any_pattern(str(signal.get("value") or ""), patterns):
+                    matched.append({"journey": j.name, "signal": str(signal.get("kind")),
+                                    "value": str(signal.get("value") or "")[:500]})
+                    break
         return matched
 
     def match_document(self, url_or_filename: str) -> list[str]:
@@ -326,7 +368,8 @@ def derive_draft_scope(
     policy_docs = ["*policy*", "*disclosure*", "*terms*", "*privacy*"]
 
     grievance_urls = ["*grievance*", "*redressal*", "*ombudsman*", "*complaint*", "*nodal*"]
-    grievance_docs = ["*grievance*", "*redressal*", "*ombudsman*"]
+    grievance_docs = ["*grievance*", "*redressal*", "*ombudsman*", "*complaint*",
+                      "*escalation*", "*investor*charter*"]
 
     contact_urls = ["*contact*", "*support*", "*help*", "*reach-us*", "*branches*"]
 
@@ -421,7 +464,22 @@ def apply_scope_to_scan(
         pid = p["id"]
         url = str(p["url"] or "")
         title = str(p["title"] or "")
-        matched = profile.match_page(url, title)
+        discovered = cfg.get('discovered_page_content', {}).get(url, {})
+        signals = discovered.get('content_signals', [])
+        title = title or discovered.get('title', '')
+        shape_row = conn.execute(
+            "SELECT content FROM evidence WHERE page_id=? AND evidence_type='page_shape' "
+            "ORDER BY id DESC LIMIT 1", (pid,),
+        ).fetchone()
+        if shape_row:
+            try:
+                signals = json.loads(shape_row[0]).get("content_signals") or signals
+            except (TypeError, ValueError, AttributeError):
+                signals = []
+        matches = profile.match_page_signals(url, title, signals)
+        matched = list(dict.fromkeys(item["journey"] for item in matches))
+        conn.execute("INSERT INTO evidence(page_id,evidence_type,content) VALUES(?,?,?)",
+                     (pid, "journey_matches", json.dumps(matches)))
         page_journey_map[pid] = matched
         in_scope = 1 if matched else 0
         conn.execute(

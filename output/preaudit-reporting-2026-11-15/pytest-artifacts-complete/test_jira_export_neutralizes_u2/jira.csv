@@ -1,0 +1,2 @@
+id,criterion,priority,URL(sanitized),selector,fix,verification,in_scope,journey,rule_id,finding_status,remediation_status,verification_status,triage_verdict
+A11Y-1,,P4,,'-UNTRUSTED(),'-UNTRUSTED(),OPEN,true,'-UNTRUSTED(),,OPEN,NOT_STARTED,NOT_VERIFIED,

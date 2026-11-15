@@ -28,6 +28,7 @@ from .colors import (
     relative_luminance,
     solve_hue_preserving_contrast,
 )
+from .guidance import CSS_RULES, STRUCTURAL_ADVICE
 from .icon_inference import infer_icon_button_name
 from .selectors import generate_most_specific_selector
 from .suggest import RemediationSuggestion
@@ -395,7 +396,8 @@ def get_rule_specific_manual_sentence(
 ) -> str:
     """Return a precise, rule-specific action sentence for manual fixes."""
     clean_rule = str(rule_id or "").lower().strip()
-    target = str(selector or "element").strip()
+    target = str(selector or ("this document" if clean_rule.startswith("pdf-")
+                              else "the recorded target")).strip()
     det = detail or {}
     rule_label = det.get("title") or rule_id or "WCAG criteria"
 
@@ -513,7 +515,7 @@ def get_rule_specific_manual_sentence(
         )
     if clean_rule in {"focus-visible"}:
         return (
-            f"Provide a visible keyboard focus indicator with at least 3:1 contrast ratio "
+            f"Provide a visible :focus-visible outline with at least 3:1 contrast ratio "
             f"against the background for '{target}'"
         )
     if clean_rule in {"focus-not-obscured"}:
@@ -569,6 +571,8 @@ def generate_rule_fix(
     """Generate precise remediation advice matching WCAG rules and banned advice constraints."""
     clean_rule = (rule_id or "").lower().strip()
     det = detail or {}
+    if det.get("selector_match_count") == 1 and det.get("remediation_selector"):
+        selector = str(det["remediation_selector"])
     if det.get('selector_supported') is False:
         return RemediationSuggestion(
             root_cause='The detector recorded a frame or shadow target path.',
@@ -580,8 +584,51 @@ def generate_rule_fix(
                                  'Repeat the original rule in that document context.'],
         )
 
+    if clean_rule in STRUCTURAL_ADVICE:
+        return RemediationSuggestion(
+            root_cause=str(det.get("description") or "Observed semantics require review."),
+            recommended_change=STRUCTURAL_ADVICE[clean_rule],
+            before_code=dom_snippet, after_code="",
+            implementation_instructions="Update the component owning the recorded target in "
+            "source; retain its existing content and behavior.",
+            validation_criteria=["Re-run the same rule on the original target and page.",
+                                 "Check the intended structure and keyboard behavior."],
+        )
+
+    if clean_rule in CSS_RULES and (det.get("selector_match_count") != 1
+                                   or det.get("visible") is not True):
+        return RemediationSuggestion(
+            root_cause="A unique visible source selector has not been measured.",
+            recommended_change=get_rule_specific_manual_sentence(clean_rule, "the recorded target"),
+            before_code=dom_snippet, after_code="",
+            implementation_instructions="Resolve the recorded DOM path uniquely, then scope "
+            "the rule to the component's own class in source. Live match count is unmeasured.",
+            validation_criteria=["Measure exactly one visible target for the proposed selector.",
+                                 "Re-run the original rule after the source change."],
+        )
+
     # 1. Color Contrast
     if clean_rule in {"color-contrast", "contextual-contrast", "non-text-contrast"}:
+        hit = det.get("hit_test") or {}
+        capture = det.get("screenshot_capture") or {}
+        if (det.get("fix_eligible") is not True or det.get("visible") is not True
+                or det.get("background_kind") != "SOLID"
+                or det.get("selector_match_count") != 1 or hit.get("sampled") != 9
+                or hit.get("blocked", 0) > 0 or hit.get("outside_viewport", 0) > 0
+                or capture.get("blocked_samples", 0) > 0
+                or det.get("measurement_limitation")):
+            return RemediationSuggestion(
+                root_cause="Rendered background or target visibility requires review.",
+                recommended_change="Rendered contrast needs measurement before changing CSS.",
+                before_code=dom_snippet, after_code="",
+                implementation_instructions="Capture an unobstructed visible target and its "
+                "effective background. Scope a reviewed change to the component's own class "
+                "in source.",
+                validation_criteria=[
+                    "Confirm a solid background and nine clear hit-test points.",
+                    "Repeat the same contrast calculation after the source change.",
+                ],
+            )
         bg = None
         fg = None
         is_large = False
@@ -604,10 +651,15 @@ def generate_rule_fix(
         scoped_sel, match_count = generate_most_specific_selector(
             dom_snippet=dom_snippet, selector_hint=selector
         )
+        match_count = int(det.get("selector_match_count") or match_count)
+        if det.get("remediation_selector"):
+            scoped_sel = str(det["remediation_selector"])
+        if match_count == 1 and selector and "data-a11y-" not in selector:
+            scoped_sel = str(det.get("remediation_selector") or selector)
         match_info = (
             f" (matches {match_count} element on page)"
             if match_count == 1
-            else f" (matches {match_count} elements on page)"
+            else " (live uniqueness not measured; scope to the component class in source)"
         )
 
         if clean_rule == "non-text-contrast" or "1.4.11" in str(det.get("criterion") or ""):
@@ -646,14 +698,14 @@ def generate_rule_fix(
             passing_color, new_ratio = solved
             rec = (
                 f"Update the text color of '{scoped_sel}'{match_info} from {fg} to {passing_color} "
-                f"(achieved contrast ratio: {new_ratio}:1 vs background {bg}, "
+                f"(achieved contrast ratio: {new_ratio:.2f}:1 vs background {bg}, "
                 f"meets or exceeds {req_ratio}:1 requirement for {ratio_label}). "
                 f"Original color: {fg}."
             )
             after = (
                 f"/* CSS: Passing contrast ratio >= {req_ratio}:1 */\n"
                 f"{scoped_sel} {{\n"
-                f"  color: {passing_color}; /* New ratio: {new_ratio}:1 vs {bg} (orig: {fg}) */\n"
+                f"  color: {passing_color}; /* Ratio: {new_ratio:.2f}:1 vs {bg} */\n"
                 f"}}"
             )
             instr = (
@@ -661,7 +713,7 @@ def generate_rule_fix(
             )
             verif = [
                 f"Inspect '{scoped_sel}' computed style; confirm color is {passing_color}.",
-                f"Confirm contrast ratio against {bg} reaches {new_ratio}:1.",
+                f"Confirm contrast ratio against {bg} reaches {new_ratio:.2f}:1.",
                 "Re-run color-contrast check to confirm pass.",
             ]
             return RemediationSuggestion(
@@ -702,7 +754,7 @@ def generate_rule_fix(
         match_info = (
             f" (matches {match_count} element on page)"
             if match_count == 1
-            else f" (matches {match_count} elements on page)"
+            else " (live selector uniqueness not measured)"
         )
         el_bg = det.get("bg_color") or det.get("element_bg")
         page_bg = det.get("page_bg")
@@ -1153,7 +1205,7 @@ def generate_rule_fix(
         match_info = (
             f" (matches {match_count} element on page)"
             if match_count == 1
-            else f" (matches {match_count} elements on page)"
+            else " (live selector uniqueness not measured)"
         )
         cand_name, conf, reason = infer_icon_button_name(dom_snippet, scoped_sel, page_url)
         if cand_name:
@@ -1590,6 +1642,8 @@ def is_advice_compliant(
             return False, "Focus-not-obscured fix must use scroll-margin or sticky-offset."
 
     elif clean_rule in {"color-contrast", "contextual-contrast"}:
+        if not suggestion.after_code and any(word in lower_text for word in ("review", "measure")):
+            return True, "Review-only contrast guidance; no unqualified CSS emitted."
         if "contrast ratio" not in lower_text or ":" not in suggestion.recommended_change:
             return (
                 False,
@@ -1690,9 +1744,8 @@ def validate_rule_fix_in_playwright(
     )
     result["verification_scope"] = "browser_snapshot_preview"
     result["source_applied"] = False
-    result["details"] = "Browser preview only; website source was not changed. " + result.get(
-        "details", ""
-    )
+    disclaimer = "Browser preview only; website source was not changed. "
+    result["details"] = disclaimer + result.get("details", "").replace(disclaimer, "")
     return result
 
 
@@ -1780,105 +1833,50 @@ def _validate_rule_fix_preview(
             ),
         }
 
-    # 2. Color Contrast: verify threshold (4.5 vs 3.0) with 0.1 margin
+    # Contrast previews use the detector's exact background/visibility policy and
+    # the shared unrounded Python ratio, rather than a second JS implementation.
     if clean_rule in {"color-contrast", "contextual-contrast", "non-text-contrast"}:
-        req_ratio = 4.5
-        req_val = det.get("required_ratio")
-        if req_val is not None:
-            try:
-                req_ratio = float(req_val)
-            except (ValueError, TypeError):
-                req_ratio = 4.5
-        else:
-            exp_str = str(det.get("expectedContrastRatio") or "")
-            if (
-                "3:1" in exp_str
-                or "3.0" in exp_str
-                or det.get("text_classification") == "large text"
-                or clean_rule == "non-text-contrast"
-                or "1.4.11" in str(det.get("criterion") or "")
-                or "3.0" in fix.recommended_change
-            ):
-                req_ratio = 3.0
-            else:
-                req_ratio = 4.5
+        from ..checks.contrast import qualify_contrast_target
 
+        hit = det.get("hit_test") or {}
+        capture = det.get("screenshot_capture") or {}
+        if (not fix.after_code or det.get("fix_eligible") is False
+                or det.get("background_kind", "SOLID") != "SOLID"
+                or hit.get("blocked", 0) or hit.get("outside_viewport", 0)
+                or capture.get("blocked_samples", 0)):
+            return _unverified_preview(rule_id, scoped_sel,
+                                       "Contrast target/background is not qualified for preview.")
+        measured = qualify_contrast_target(page, scoped_sel)
+        if not measured or measured.get("background_kind") != "SOLID":
+            return _unverified_preview(rule_id, scoped_sel, "No visible solid-background target.")
+        live_hit = measured.get("hit_test") or {}
+        if (live_hit.get("sampled") != 9 or live_hit.get("blocked")
+                or live_hit.get("outside_viewport") or measured.get("measurement_limitation")):
+            return _unverified_preview(rule_id, scoped_sel, "Target is obstructed or unmeasurable.")
         color_match = re.search(r"color:\s*(#[0-9a-fA-F]{3,8})", fix.after_code)
-        passing_color = color_match.group(1) if color_match else "#000000"
-        patch = (
-            f"(() => {{\n"
-            f"{js_finder}\n"
-            f"  const el = getTarget({json.dumps(scoped_sel)}, null);\n"
-            f"  if (el) {{ el.style.color = '{passing_color}'; el.style.opacity = '1'; }}\n"
-            f"}})()"
-        )
+        if not color_match or parse_color(measured.get("bg_color")) is None:
+            return _unverified_preview(rule_id, scoped_sel, "No measured colour pair for preview.")
+        passing_color = color_match.group(1)
+        claimed = contrast_ratio(passing_color, measured["bg_color"])
+        patch = (f"document.querySelector({json.dumps(scoped_sel)}).style.color = "
+                 f"{json.dumps(passing_color)}")
         page.evaluate(patch)
-
-        measured_ratio = page.evaluate(
-            f"(() => {{\n"
-            f"{js_finder}\n"
-            f"  const el = getTarget({json.dumps(scoped_sel)}, null);\n"
-            f"  if (!el) return 0.0;\n"
-            f"  function getLuminance(r, g, b) {{\n"
-            f"    const a = [r, g, b].map(v => {{\n"
-            f"      v /= 255;\n"
-            f"      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);\n"
-            f"    }});\n"
-            f"    return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;\n"
-            f"  }}\n"
-            f"  function parseRgb(str) {{\n"
-            f"    const m = (str || '').match(/\\d+/g);\n"
-            f"    return m && m.length >= 3\n"
-            f"      ? [parseInt(m[0]), parseInt(m[1]), parseInt(m[2])]\n"
-            f"      : [0, 0, 0];\n"
-            f"  }}\n"
-            f"  const s = window.getComputedStyle(el);\n"
-            f"  const fg = parseRgb(s.color);\n"
-            f"  let bg = [255, 255, 255];\n"
-            f"  let cur = el;\n"
-            f"  while (cur && cur !== document.documentElement) {{\n"
-            f"    const cs = window.getComputedStyle(cur);\n"
-            f"    const cBg = cs.backgroundColor || '';\n"
-            f"    if (cBg && cBg !== 'transparent' && !cBg.includes('rgba(0, 0, 0, 0)')) {{\n"
-            f"      bg = parseRgb(cBg);\n"
-            f"      break;\n"
-            f"    }}\n"
-            f"    cur = cur.parentElement;\n"
-            f"  }}\n"
-            f"  const l1 = getLuminance(fg[0], fg[1], fg[2]);\n"
-            f"  const l2 = getLuminance(bg[0], bg[1], bg[2]);\n"
-            f"  const lighter = Math.max(l1, l2);\n"
-            f"  const darker = Math.min(l1, l2);\n"
-            f"  return (lighter + 0.05) / (darker + 0.05);\n"
-            f"}})()"
-        )
-        try:
-            measured_ratio_float = float(measured_ratio)
-        except (ValueError, TypeError):
-            measured_ratio_float = 0.0
-
-        target_ratio = 3.0 if req_ratio <= 3.0 else 4.5
-        rescan_pass = measured_ratio_float >= target_ratio
-        return {
-            "status": "PASS" if rescan_pass else "FAIL",
-            "verification_status": "VERIFIED" if rescan_pass else "FAILED",
-            "verified_by_rescan": bool(rescan_pass),
-            "rule_id": rule_id,
-            "selector": scoped_sel,
-            "applied_patch": patch,
-            "details": (
-                (
-                    f"Before: FAIL, After: PASS. Color set to {passing_color}. Re-scan verified "
-                    f"contrast ratio {measured_ratio_float:.2f}:1 meets required "
-                    f"{target_ratio:.1f}:1 threshold (margin >= {target_ratio:.1f})."
-                )
-                if rescan_pass
-                else (
-                    f"Before: FAIL, After: FAIL. Color {passing_color} contrast ratio "
-                    f"{measured_ratio_float:.2f}:1 fails required {target_ratio:.1f}:1 threshold."
-                )
-            ),
-        }
+        after = qualify_contrast_target(page, scoped_sel)
+        if not after or after.get("measurement_limitation"):
+            return _unverified_preview(rule_id, scoped_sel, "Recheck measurement unavailable.")
+        actual = contrast_ratio(after["fg_color"], after["bg_color"])
+        if abs(claimed - actual) > 0.05:
+            LOGGER.error("Contrast preview ratio disagreement selector=%s claimed=%s actual=%s",
+                         scoped_sel, claimed, actual)
+            return _unverified_preview(rule_id, scoped_sel,
+                                       "Internal contrast ratio disagreement; fix suppressed.")
+        threshold = float(det.get("required_ratio") or measured.get("required_ratio") or 4.5)
+        passed = actual >= threshold
+        return {"status": "PASS" if passed else "FAIL",
+                "verification_status": "VERIFIED" if passed else "FAILED",
+                "verified_by_rescan": passed, "rule_id": rule_id, "selector": scoped_sel,
+                "applied_patch": patch, "claimed_ratio": claimed, "recheck_ratio": actual,
+                "details": f"Contrast ratio {actual:.2f}:1; required {threshold:.2f}:1."}
 
     # 3. Focus Visible
     if clean_rule in {"focus-visible"}:

@@ -1,0 +1,10 @@
+{
+  "targets": 50,
+  "total_browser_evaluations": 2,
+  "same_target_comparison_round_trips": 0,
+  "batched_identity_evaluations": 1,
+  "seconds": 0.1720000000004802,
+  "outcomes": [
+    "PASS"
+  ]
+}

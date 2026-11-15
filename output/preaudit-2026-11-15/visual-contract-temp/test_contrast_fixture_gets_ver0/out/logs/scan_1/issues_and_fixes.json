@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 2,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 4,
+      "NOT_TESTED": 1
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 4
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-42ff505034",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T13:41:06.118283+00:00",
+      "scope": "page",
+      "rule_id": "color-contrast",
+      "criterion": "1.4.3",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Elements must meet minimum color contrast ratio thresholds",
+      "description": "Element 'a' text (#ac8a3a) has recorded contrast ratio of 3.25:1 against background (#ffffff); required threshold 4.5:1.",
+      "selector": "a",
+      "affected_urls": [
+        "http://127.0.0.1:53015/contrast_gold_link.html"
+      ],
+      "recommendation": "Update the text color of 'a.gold-link' (matches 1 element on page) from #ac8a3a to #866C2D (achieved contrast ratio: 5.00:1 vs background #ffffff, meets or exceeds 4.5:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #ac8a3a.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Browser preview only; website source was not changed. No visible solid-background target.",
+        "selector": "a"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-dbfc6f9b0d",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T13:41:06.120283+00:00",
+      "scope": "page",
+      "rule_id": "color-contrast",
+      "criterion": "1.4.3",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Elements must meet minimum color contrast ratio thresholds",
+      "description": "Element 'label' text (#8d8d8d) has recorded contrast ratio of 3.31:1 against background (#ffffff); required threshold 4.5:1.",
+      "selector": "label",
+      "affected_urls": [
+        "http://127.0.0.1:53015/contrast_gold_link.html"
+      ],
+      "recommendation": "Rendered contrast needs measurement before changing CSS.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NEEDS_REVIEW",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Manual fix required: Rendered contrast needs measurement before changing CSS. Not verifiable via automated injection.",
+        "selector": "label"
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

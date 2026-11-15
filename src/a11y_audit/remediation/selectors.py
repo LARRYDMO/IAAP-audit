@@ -93,208 +93,60 @@ def generate_most_specific_selector(
     selector_hint: str = "",
     page: Any | None = None,
 ) -> tuple[str, int]:
-    """Generate the most specific stable selector.
+    """Return a non-mutating exact selector and measured count (0 means unmeasured).
 
-    Order: id > data-testid > stable attribute > class combo > nth path.
-    Never emits unescaped Tailwind utility class chains.
-    Returns:
-        (scoped_selector, match_count)
+    A snippet cannot establish live uniqueness. Never claim it did. Live targets
+    must already resolve uniquely; synthesis must not arbitrarily pick a match.
     """
-    clean_hint = (selector_hint or "").strip()
-    snippet = (dom_snippet or "").strip()
+    from ..checks.visual import VISUAL_HELPERS_JS
 
-    # If page is available, inspect live element if target exists
-    if page is not None and clean_hint:
+    hint = (selector_hint or "").strip()
+    if page is not None and hint:
         try:
-            js_script = """(target) => {
-                let el = null;
-                try { el = document.querySelector(target); } catch(e) {}
-                if (!el) return null;
-
-                const tag = el.tagName.toLowerCase();
-
-                // 1. ID
-                if (el.id) {
-                    const idSel = '#' + CSS.escape(el.id);
-                    try {
-                        const count = document.querySelectorAll(idSel).length;
-                        if (count === 1) return { sel: idSel, count: 1 };
-                    } catch(e) {}
-                }
-
-                // 2. data-testid
-                for (const attr of ['data-testid', 'data-test-id']) {
-                    const val = el.getAttribute(attr);
-                    if (val) {
-                        const testSel = `${tag}[${attr}="${CSS.escape(val)}"]`;
-                        try {
-                            const count = document.querySelectorAll(testSel).length;
-                            return { sel: testSel, count: count };
-                        } catch(e) {}
-                    }
-                }
-
-                // 3. Stable attribute (name, type, role, href)
-                for (const attr of ['name', 'type', 'role', 'aria-label', 'placeholder']) {
-                    const val = el.getAttribute(attr);
-                    if (val && val.length < 50) {
-                        const attrSel = `${tag}[${attr}="${CSS.escape(val)}"]`;
-                        try {
-                            const count = document.querySelectorAll(attrSel).length;
-                            if (count === 1) return { sel: attrSel, count: 1 };
-                        } catch(e) {}
-                    }
-                }
-
-                // 4. Semantic classes (filter out utility & framework classes)
-                const isUtil = (c) => {
-                    const low = c.toLowerCase();
-                    if (['flex','grid','hidden','block','relative','absolute',
-                         'fixed','sticky','underline','btn'].includes(low)) return true;
-                    if (c.includes('/') || c.includes('[') || c.includes(']') ||
-                        c.includes('#') || c.includes(':')) return true;
-                    const isPref = (
-                        /^-?(top|bottom|left|right|translate|inset|z|w|h|p|m|bg|text|border|rounded|cursor)-/
-                    );
-                    if (isPref.test(c)) return true;
-                    return false;
-                };
-                const classes = Array.from(el.classList || []).filter(
-                    c => !c.startsWith('svelte-') && !c.startsWith('ng-') && !isUtil(c)
-                );
-                if (classes.length > 0) {
-                    const classSel = tag + '.' + classes.map(c => CSS.escape(c)).join('.');
-                    try {
-                        const count = document.querySelectorAll(classSel).length;
-                        if (count === 1) return { sel: classSel, count: 1 };
-                    } catch(e) {}
-                }
-
-                // 5. Hierarchical path / nth-of-type
-                let path = [];
-                let curr = el;
-                const docEl = document.documentElement;
-                while (curr && curr.nodeType === Node.ELEMENT_NODE && curr !== docEl) {
-                    let part = curr.tagName.toLowerCase();
-                    if (curr.id) {
-                        const idCand = '#' + CSS.escape(curr.id);
-                        try {
-                            if (document.querySelectorAll(idCand).length === 1) {
-                                path.unshift(idCand);
-                                break;
-                            }
-                        } catch(e) {}
-                    }
-                    const cList = Array.from(curr.classList || []).filter(
-                        c => !c.startsWith('svelte-') && !c.startsWith('ng-') && !isUtil(c)
-                    );
-                    if (cList.length > 0) {
-                        part += '.' + cList.map(c => CSS.escape(c)).join('.');
-                    }
-                    const parent = curr.parentElement;
-                    if (parent) {
-                        const siblings = Array.from(parent.children).filter(
-                            child => child.tagName.toLowerCase() === curr.tagName.toLowerCase()
-                        );
-                        if (siblings.length > 1) {
-                            const idx = siblings.indexOf(curr) + 1;
-                            part += `:nth-of-type(${idx})`;
-                        }
-                    }
-                    path.unshift(part);
-                    const candidate = path.join(' > ');
-                    try {
-                        const count = document.querySelectorAll(candidate).length;
-                        if (count === 1) return { sel: candidate, count: 1 };
-                    } catch(e) {}
-                    curr = curr.parentElement;
-                }
-                const fullPath = path.join(' > ');
-                const matchCount = document.querySelectorAll(fullPath).length;
-                return { sel: fullPath, count: matchCount };
-            }"""
-            res = page.evaluate(js_script, clean_hint)
-            if res and isinstance(res, dict) and res.get("sel"):
-                return res["sel"], int(res.get("count", 1))
+            result = page.evaluate("target => {" + VISUAL_HELPERS_JS + """
+                let nodes;
+                try { nodes = document.querySelectorAll(target); } catch (_) { return null; }
+                if (nodes.length !== 1) return null;
+                return stableTargetSelector(nodes[0]);
+            }""", hint)
+            if result and result.get("match_count") == 1:
+                return str(result["selector"]), 1
         except Exception:
             pass
+        return "", 0
+    if (hint and hint.lower() not in BARE_TAGS and "data-a11y-" not in hint
+            and not re.search(r"(?:svelte-|css-|sc-|jsx-)", hint)
+            and not re.fullmatch(r"[a-z][a-z0-9-]*:nth-of-type\(\d+\)", hint)
+            and not re.fullmatch(r"a\[href=[\"']/[\"']\]", hint)):
+        return hint, 0
+    root = re.match(r"^<([a-zA-Z0-9_-]+)([^>]*)>", (dom_snippet or "").strip())
+    tag, attrs = (root.group(1).lower(), root.group(2)) if root else ("", "")
+    identifier = re.search(r"\bid=[\"']([^\"']+)[\"']", attrs)
+    if identifier and not identifier.group(1).startswith(("__a11y", "a11y-")):
+        return "#" + css_escape(identifier.group(1)), 0
+    classes = re.search(r"\bclass=[\"']([^\"']+)[\"']", attrs)
+    stable = [c for c in (classes.group(1).split() if classes else [])
+              if not c.startswith(("svelte-", "css-", "sc-", "jsx-", "ng-", "a11y-"))
+              and not is_utility_class(c)]
+    if tag and stable:
+        return tag + "".join("." + css_escape(c) for c in stable), 0
+    for attribute in ("href", "name", "type", "aria-label"):
+        value = re.search(rf'''\b{attribute}=["']([^"']+)["']''', attrs)
+        if value and value.group(1) != "/":
+            escaped = value.group(1).replace("\\", "\\\\").replace('"', '\\"')
+            return f'{tag}[{attribute}="{escaped}"]', 0
+    return "", 0
 
-    # Static DOM snippet analysis
-    root_tag_match = re.match(r"^<([a-zA-Z0-9_-]+)([^>]*)>", snippet)
-    tag = root_tag_match.group(1).lower() if root_tag_match else ""
-    root_attrs = root_tag_match.group(2) if root_tag_match else snippet
 
-    # 1. ID on root element
-    id_match = re.search(r'\bid=["\']([^"\']+)["\']', root_attrs)
-    if id_match:
-        return f"#{css_escape(id_match.group(1))}", 1
+def qualify_visual_selector(page: Any, selector: str) -> dict[str, Any]:
+    """Measure target uniqueness and shared visibility without altering source markup."""
+    from ..checks.visual import VISUAL_HELPERS_JS
 
-    # 2. data-testid on root element
-    test_id_match = re.search(r'\b(data-testid|data-test-id)=["\']([^"\']+)["\']', root_attrs)
-    if test_id_match:
-        prefix = tag if tag else ""
-        attr_name = test_id_match.group(1)
-        val = css_escape(test_id_match.group(2))
-        return f'{prefix}[{attr_name}="{val}"]', 1
-
-    # 3. Semantic class combination on root element (excluding utility classes)
-    class_match = re.search(r'\bclass=["\']([^"\']+)["\']', root_attrs)
-    if class_match:
-        classes = [
-            c
-            for c in class_match.group(1).split()
-            if not c.startswith("svelte-") and not c.startswith("ng-")
-        ]
-        semantic = [c for c in classes if not is_utility_class(c)]
-        if semantic:
-            prefix = tag if tag else "element"
-            class_str = "." + ".".join(css_escape(c) for c in semantic)
-            candidate = f"{prefix}{class_str}"
-            if candidate not in BARE_TAGS:
-                return candidate, 1
-
-    # 4. Stable attribute on root element (href, name, aria-label, placeholder)
-    if tag == "a":
-        href_match = re.search(r'\bhref=["\']([^"\']+)["\']', root_attrs)
-        if href_match and not href_match.group(1).startswith("#"):
-            return f'a[href="{href_match.group(1)}"]', 1
-
-    for attr in ("name", "aria-label", "placeholder"):
-        attr_match = re.search(rf'\b{attr}=["\']([^"\']+)["\']', root_attrs)
-        if attr_match and len(attr_match.group(1)) < 50:
-            prefix = tag if tag else ""
-            return f'{prefix}[{attr}="{css_escape(attr_match.group(1))}"]', 1
-
-    if tag == "input":
-        type_match = re.search(r'\btype=["\']([^"\']+)["\']', root_attrs)
-        if type_match:
-            return f'input[type="{css_escape(type_match.group(1))}"]', 1
-
-    # 5. ID anywhere in snippet
-    id_match_any = re.search(r'\bid=["\']([^"\']+)["\']', snippet)
-    if id_match_any:
-        return f"#{css_escape(id_match_any.group(1))}", 1
-
-    # 6. Fallback to clean_hint if valid CSS and not bare tag/utility class
-    if clean_hint and clean_hint.lower() not in BARE_TAGS:
-        # Check if clean_hint contains unescaped special characters
-        patterns = (
-            r'\[[a-zA-Z0-9_-]+="[^"]*"\]',
-            r"#[a-zA-Z0-9_-]+",
-            r":nth-of-type\(\d+\)",
-        )
-        has_unescaped = any(ch in clean_hint for ch in ("/", "[", "]", "#", ":")) and not any(
-            re.search(p, clean_hint) for p in patterns
-        )
-        if not has_unescaped and not is_utility_class(clean_hint.lstrip(".")):
-            match_count = 1
-            if page is not None:
-                try:
-                    match_count = page.locator(clean_hint).count()
-                except Exception:
-                    match_count = 1
-            return clean_hint, match_count
-
-    # 7. Fallback based on tag + tag boundary
-    fallback = f"{tag}:nth-of-type(1)" if tag else "element"
-    return fallback, 1
+    return page.evaluate("selector => {" + VISUAL_HELPERS_JS + """
+      let matches;
+      try { matches = document.querySelectorAll(selector); } catch (_) { return {}; }
+      if (matches.length !== 1) return {selector_match_count: matches.length, visible:false};
+      const el = matches[0], target = stableTargetSelector(el);
+      return {selector_match_count:target.match_count, visible:!isVisuallyHidden(el),
+              remediation_selector:target.selector};
+    }""", selector)

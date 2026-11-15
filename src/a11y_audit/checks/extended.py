@@ -6,6 +6,7 @@ from typing import Any
 from ._common import persist_result
 from .accessible_name import evaluate_with_names, name_evidence
 from .cross_page import SKIP_LINK_INSPECTION
+from .forms import FORM_INVENTORY_HELPERS, observe_form_errors
 from .rules import (
     AUDIO_CONTROL,
     CHARACTER_KEY_SHORTCUTS,
@@ -14,7 +15,9 @@ from .rules import (
     FLASHING_THRESHOLD,
     FORM_ERROR_HELPFULNESS,
     FORM_ERROR_IDENTIFICATION,
+    FORM_FIELD_INSTRUCTIONS,
     FORM_FIELD_MULTIPLE_LABELS,
+    FORM_FIELD_NO_NAME,
     INPUT_PURPOSE,
     MEANINGFUL_SEQUENCE,
     MEDIA_LIVE_CAPTIONS,
@@ -70,361 +73,136 @@ def check_media_and_timing(
     conn: sqlite3.Connection | None = None,
     page_id: int | None = None,
 ) -> list[dict[str, Any]]:
-    """Check prerecorded media, autoplay audio, page timeouts, and moving content."""
-    payload = page.evaluate(
-        """() => {
-          const videos = [...document.querySelectorAll("video")];
-          const audios = [...document.querySelectorAll("audio")];
-          const embeds = [
-            ...document.querySelectorAll(
-              'iframe[src*="youtube" i], iframe[src*="vimeo" i], iframe[src*="twitch" i], ' +
-              'embed[type*="video" i], embed[type*="audio" i], object[type*="video" i]'
-            )
-          ];
-          const liveStreamSelectors = [
-            '[data-livestream]', '[class*="livestream" i]', '[class*="live-stream" i]',
-            '[aria-label*="live stream" i]', '[aria-label*="livestream" i]'
-          ];
-          const liveIndicators = [...document.querySelectorAll(liveStreamSelectors.join(', '))];
-          const hasMedia = videos.length > 0 || audios.length > 0 || embeds.length > 0;
-          const hasLiveStream = liveIndicators.length > 0;
-          let videoMissingCaptions = false;
-          let audioAutoplays = false;
-          let autoplayVideoWithoutControls = false;
-          let autoplayVideoCount = 0;
-          let videoSnippet = "";
-          for (const v of videos) {
-            const tracks = [...v.querySelectorAll("track")];
-            const hasCaption = tracks.some(t => {
-              const k = (t.getAttribute("kind") || "").toLowerCase();
-              return k === "captions" || k === "subtitles";
-            });
-            const isMuted = v.muted || v.hasAttribute("muted");
-            if (!hasCaption && !isMuted) videoMissingCaptions = true;
-            if (v.autoplay && !isMuted && !v.controls) audioAutoplays = true;
+    """Use one inventory for media alternatives, captions, sound and moving content."""
+    from .media import media_inventory
 
-            const isAutoplay = v.autoplay || v.hasAttribute("autoplay");
-            const isLoop = v.loop || v.hasAttribute("loop");
-            const hasControls = v.controls || v.hasAttribute("controls");
-            if (isAutoplay && (isLoop || !hasControls)) {
-              autoplayVideoCount++;
-              if (!videoSnippet) videoSnippet = v.outerHTML.slice(0, 300);
-            }
-          }
-          if (autoplayVideoCount > 0) {
-            const candidateButtons = [
-              ...document.querySelectorAll("button, [role='button'], a, input[type='button']")
-            ];
-            const hasPause = candidateButtons.some(b => {
-              const txt = (b.textContent || "").toLowerCase();
-              const aria = (b.getAttribute("aria-label") || "").toLowerCase();
-              const title = (b.getAttribute("title") || "").toLowerCase();
-              const combined = `${txt} ${aria} ${title}`;
-              return (
-                combined.includes("pause")
-                || combined.includes("stop")
-                || combined.includes("video control")
-              );
-            });
-            if (!hasPause) {
-              autoplayVideoWithoutControls = true;
-            }
-          }
-          for (const a of audios) {
-            if (a.autoplay && !a.muted && !a.controls) audioAutoplays = true;
-          }
-          const metaRefresh = document.querySelector('meta[http-equiv="refresh" i]');
-          let refreshSec = null;
-          if (metaRefresh) {
-            const content = metaRefresh.getAttribute("content") || "";
-            const match = content.match(/^\\d+/);
-            if (match) refreshSec = parseInt(match[0], 10);
-          }
-          const marquees = [...document.querySelectorAll("marquee, blink")];
-          return {
-            hasMedia,
-            hasLiveStream,
-            videoMissingCaptions,
-            audioAutoplays,
-            hasRefresh: metaRefresh !== null,
-            refreshSec,
-            hasMarquee: marquees.length > 0,
-            autoplayVideoWithoutControls,
-            autoplayVideoCount,
-            videoSnippet
-          };
-        }"""
-    )
-    results = []
-    checked_media_selectors = [
-        "video",
-        "audio",
-        "iframe[src*='youtube']",
-        "iframe[src*='vimeo']",
-        "iframe[src*='twitch']",
-        "embed[type*='video']",
-        "embed[type*='audio']",
-        "object[type*='video']",
-        "[data-livestream]",
-        "[class*='livestream']",
-        "[aria-label*='live stream']",
-    ]
-    # 1.2.1, 1.2.2, 1.2.3, 1.2.5 Media Prerecorded & 1.2.4 Live Captions
-    if not payload.get("hasMedia") and not payload.get("hasLiveStream"):
-        for crit in ("1.2.1", "1.2.2", "1.2.3", "1.2.5"):
-            results.append(
-                persist_result(
-                    conn,
-                    page_id,
-                    rule_id=MEDIA_PRERECORDED,
-                    criterion=crit,
-                    result="NOT_APPLICABLE",
-                    detail={
-                        "title": f"No media elements found for criterion {crit}",
-                        "checked_selectors": checked_media_selectors,
-                        "proof": (
-                            "No audio, video, third-party embeds (YouTube/Vimeo), "
-                            "or live-stream indicators found on page."
-                        ),
-                    },
-                )
-            )
-        results.append(
-            persist_result(
-                conn,
-                page_id,
-                rule_id=MEDIA_LIVE_CAPTIONS,
-                criterion="1.2.4",
-                result="NOT_APPLICABLE",
-                detail={
-                    "title": "No live media or live-stream broadcasts on page (1.2.4)",
-                    "checked_selectors": checked_media_selectors,
-                    "proof": "No synchronized live-streaming video or audio elements detected.",
-                },
-            )
-        )
-    elif payload.get("hasLiveStream"):
-        results.append(
-            persist_result(
-                conn,
-                page_id,
-                rule_id=MEDIA_LIVE_CAPTIONS,
-                criterion="1.2.4",
-                result="NEEDS_REVIEW",
-                selector="[data-livestream], [class*='livestream']",
-                detail={
-                    "title": "Live media broadcast detected on page",
-                    "description": (
-                        "Live stream indicators found. Verify that real-time captions "
-                        "are provided for live audio content (WCAG 1.2.4)."
-                    ),
-                    "expected_condition": "Provide synchronized captions for live media.",
-                    "reproduction_steps": (
-                        "1. Play live stream.\n2. Confirm live caption track is active."
-                    ),
-                },
-            )
-        )
-    elif payload["videoMissingCaptions"]:
-        results.append(
-            persist_result(
-                conn,
-                page_id,
-                rule_id=MEDIA_PRERECORDED,
-                criterion="1.2.2",
-                result="FAIL",
-                selector="video",
-                detail={
-                    "title": "Video element lacks synchronized captions track",
-                    "description": "Video was found without a <track kind='captions'> element.",
-                    "recommendation": "Provide text captions track using the WebVTT format.",
-                },
-            )
-        )
+    try:
+        payload = media_inventory(page)
+    except Exception as exc:
+        return [persist_result(
+            conn, page_id, rule_id=rule, criterion=criterion, result="NOT_TESTED",
+            detail={"title": "Media inventory unavailable", "reason": str(exc)},
+        ) for criterion, rule in [
+            *((criterion, MEDIA_PRERECORDED) for criterion in
+              ("1.2.1", "1.2.2", "1.2.3", "1.2.5")),
+            ("1.2.4", MEDIA_LIVE_CAPTIONS), ("1.4.2", AUDIO_CONTROL),
+            ("2.2.1", TIMING_ADJUSTABLE), ("2.2.2", PAUSE_STOP_HIDE),
+            ("2.3.1", FLASHING_THRESHOLD),
+        ]]
+    items = payload.get("items", [])
+    # Legacy test/adapter payloads have no track-level evidence. Retain their
+    # positive observations without treating absent metadata as proof of no audio.
+    if "items" not in payload and payload.get("hasMedia"):
+        items = [{"kind": "video", "has_audio_track": None,
+                  "selector": "video", "html": payload.get("videoSnippet", "")}]
+    videos = [item for item in items if item.get("kind") == "video"]
+    audible = [item for item in items if item.get("has_audio_track") is True]
+    unknown = [item for item in items if item.get("has_audio_track") is None]
+    video_only = [item for item in videos if item.get("has_audio_track") is False]
+    live = payload.get("hasLiveStream", False)
+    results: list[dict[str, Any]] = []
+
+    def add(rule: str, criterion: str, outcome: str, title: str,
+            description: str, targets: list[dict[str, Any]] | None = None) -> None:
+        targets = targets or [{}]
+        for target in targets:
+            results.append(persist_result(
+                conn, page_id, rule_id=rule, criterion=criterion, result=outcome,
+                selector=target.get("selector", ""), dom_snippet=target.get("html"),
+                detail={"title": title, "description": description,
+                        "media_inventory": items, "media_item": target,
+                        "media_count": len(items), "inventory_version": 1,
+                        "checked_selectors": ["video", "audio", "embedded media"]},
+            ))
+
+    if not items and not live:
+        for criterion in ("1.2.1", "1.2.2", "1.2.3", "1.2.5"):
+            add(MEDIA_PRERECORDED, criterion, "NOT_APPLICABLE", "No media elements found",
+                "The shared inventory contains no audio, video or supported embedded player.")
     else:
-        results.append(
-            persist_result(
-                conn,
-                page_id,
-                rule_id=MEDIA_PRERECORDED,
-                criterion="1.2.2",
-                result="PASS",
-                detail={"title": "Video elements provide captions tracks."},
-            )
-        )
-
-    # 1.4.2 Audio Control
-    if payload["audioAutoplays"]:
-        results.append(
-            persist_result(
-                conn,
-                page_id,
-                rule_id=AUDIO_CONTROL,
-                criterion="1.4.2",
-                result="FAIL",
-                selector="audio, video",
-                detail={
-                    "title": "Audio autoplays without user control mechanism",
-                    "description": "Media autoplays audio without controls to pause or stop.",
-                    "recommendation": (
-                        "Do not autoplay audio, or provide accessible mute/pause controls."
-                    ),
-                },
-            )
-        )
-    else:
-        results.append(
-            persist_result(
-                conn,
-                page_id,
-                rule_id=AUDIO_CONTROL,
-                criterion="1.4.2",
-                result="PASS",
-                detail={"title": "No uncontrolled autoplaying audio detected."},
-            )
-        )
-
-    # 2.2.1 Timing Adjustable
-    if payload["hasRefresh"]:
-        sec = payload["refreshSec"]
-        if sec is not None and 0 < sec < 72000:
-            results.append(
-                persist_result(
-                    conn,
-                    page_id,
-                    rule_id=TIMING_ADJUSTABLE,
-                    criterion="2.2.1",
-                    result="FAIL",
-                    selector="meta[http-equiv='refresh']",
-                    detail={
-                        "title": f"Page enforces automatic refresh ({sec}s) without user control",
-                        "description": "Meta refresh reloads the page with a time limit.",
-                        "recommendation": (
-                            "Remove automatic meta refresh or allow user to adjust time limit."
-                        ),
-                    },
-                )
-            )
+        add(MEDIA_PRERECORDED, "1.2.1",
+            "NEEDS_REVIEW" if video_only or unknown or any(
+                item.get("kind") == "audio" for item in items) else "NOT_APPLICABLE",
+            "Review alternatives for audio-only or video-only media",
+            "Confirm purely decorative video; informative video-only content needs a text "
+            "alternative. Muting alone does not prove the file has no audio track.")
+        missing = [item for item in audible if item.get("kind") == "video"
+                   and not item.get("has_captions_track")]
+        if missing:
+            add(MEDIA_PRERECORDED, "1.2.2", "FAIL", "Video lacks a captions track",
+                "An audio track was observed, but no captions or subtitles track is present.",
+                missing)
+        elif unknown:
+            add(MEDIA_PRERECORDED, "1.2.2", "NEEDS_REVIEW", "Video audio track is unknown",
+                "Audio-track metadata or embedded-player contents could not be confirmed; "
+                "verify captions when speech or other meaningful audio is present.", unknown)
         else:
-            results.append(
-                persist_result(
-                    conn,
-                    page_id,
-                    rule_id=TIMING_ADJUSTABLE,
-                    criterion="2.2.1",
-                    result="PASS",
-                    detail={"title": "Meta refresh is disabled or immediate."},
-                )
-            )
-    else:
-        results.append(
-            persist_result(
-                conn,
-                page_id,
-                rule_id=TIMING_ADJUSTABLE,
-                criterion="2.2.1",
-                result="PASS",
-                detail={"title": "No automatic page reload or timeout detected."},
-            )
-        )
+            captioned = [item for item in audible if item.get("kind") == "video"]
+            add(MEDIA_PRERECORDED, "1.2.2", "NEEDS_REVIEW" if captioned else "NOT_APPLICABLE",
+                "Caption track needs content review" if captioned else "No video with audio found",
+                "Track presence does not establish caption accuracy or synchronization."
+                if captioned else "No inventory item requires prerecorded synchronized captions.")
+        for criterion in ("1.2.3", "1.2.5"):
+            relevant = [item for item in audible if item.get("kind") == "video"] + unknown
+            add(MEDIA_PRERECORDED, criterion, "NEEDS_REVIEW" if relevant else "NOT_APPLICABLE",
+                "Review audio description or media alternative" if relevant else
+                "No synchronized video with audio found",
+                "Verify descriptions of meaningful visual information in synchronized media."
+                if relevant else "The shared inventory has no synchronized video with audio.")
+    add(MEDIA_LIVE_CAPTIONS, "1.2.4", "NEEDS_REVIEW" if live else "NOT_APPLICABLE",
+        "Review live captions" if live else "No live media detected",
+        "Live indicators require real-time caption verification." if live else
+        "No live-stream indicators were observed in the shared inventory.")
 
-    # 2.2.2 Pause, Stop, Hide & 2.3.1 Flashing
-    if payload["hasMarquee"]:
-        results.append(
-            persist_result(
-                conn,
-                page_id,
-                rule_id=PAUSE_STOP_HIDE,
-                criterion="2.2.2",
-                result="FAIL",
-                selector="marquee, blink",
-                detail={
-                    "title": "Obsolete moving/blinking element detected",
-                    "description": "Page uses <marquee> or <blink> which cannot be paused.",
-                    "recommendation": (
-                        "Remove <marquee>/<blink> tags and use static or pausable content."
-                    ),
-                },
-            )
-        )
-    elif payload.get("autoplayVideoWithoutControls"):
-        cnt = payload.get("autoplayVideoCount", 1)
-        results.append(
-            persist_result(
-                conn,
-                page_id,
-                rule_id=PAUSE_STOP_HIDE,
-                criterion="2.2.2",
-                result="FAIL",
-                selector="video[autoplay]",
-                dom_snippet=payload.get("videoSnippet", ""),
-                detail={
-                    "title": "Autoplaying moving video lacks mechanism to pause, stop, or hide",
-                    "description": (
-                        f"Page contains {cnt} autoplaying video element(s) that play or loop "
-                        "automatically without accessible controls or mechanism to pause, "
-                        "stop, or hide the moving content (WCAG 2.2.2)."
-                    ),
-                    "observed_condition": (
-                        f"{cnt} video(s) set to autoplay/loop; "
-                        "pause or stop controls on page: none."
-                    ),
-                    "expected_condition": (
-                        "Accessible mechanism (e.g. pause/stop button) operable via keyboard "
-                        "and assistive technologies to control moving content."
-                    ),
-                    "recommendation": (
-                        "Provide an accessible playback control (such as a pause or stop button "
-                        "operable via keyboard and screen reader) to allow users to pause, stop, "
-                        "or hide autoplaying video content."
-                    ),
-                    "reproduction_steps": (
-                        "1. Open page in browser.\n"
-                        "2. Observe background or banner video starts playing automatically.\n"
-                        "3. Inspect page for keyboard-accessible pause or stop control."
-                    ),
-                },
-            )
-        )
+    sound = [item for item in audible if item.get("autoplay") and not item.get("muted")
+             and not item.get("has_pause_control") and
+             (item.get("loop") or (item.get("duration") or 0) > 3)]
+    unknown_sound = [item for item in items if item.get("autoplay")
+                     and not item.get("muted") and not item.get("has_pause_control")
+                     and (item.get("has_audio_track") is None or item.get("duration") is None)]
+    if sound or payload.get("audioAutoplays"):
+        add(AUDIO_CONTROL, "1.4.2", "FAIL", "Audio autoplays without user control",
+            "Audio starts automatically for more than three seconds or loops without "
+            "visible playback controls in the same component.", sound)
+    elif unknown_sound:
+        add(AUDIO_CONTROL, "1.4.2", "NEEDS_REVIEW", "Autoplay sound duration is unknown",
+            "Verify audio duration, track presence and an accessible pause or volume control.",
+            unknown_sound)
     else:
-        results.append(
-            persist_result(
-                conn,
-                page_id,
-                rule_id=PAUSE_STOP_HIDE,
-                criterion="2.2.2",
-                result="PASS",
-                detail={"title": "No unpauseable moving or blinking elements found."},
-            )
-        )
+        add(AUDIO_CONTROL, "1.4.2", "PASS", "No uncontrolled autoplay sound observed",
+            "No observed item met the uncontrolled audible autoplay conditions.")
 
-    if payload["hasMarquee"]:
-        results.append(
-            persist_result(
-                conn,
-                page_id,
-                rule_id=FLASHING_THRESHOLD,
-                criterion="2.3.1",
-                result="FAIL",
-                selector="marquee, blink",
-                detail={
-                    "title": "Flashing content detected",
-                    "description": "Content blinks or flashes above safe frequency.",
-                    "recommendation": "Avoid flashing content that can trigger seizures.",
-                },
-            )
-        )
+    refresh = payload.get("refreshSec")
+    timed = payload.get("hasRefresh") and refresh is not None and 0 < refresh < 72000
+    add(TIMING_ADJUSTABLE, "2.2.1", "FAIL" if timed else "PASS",
+        "Automatic timed refresh" if timed else "No timed meta refresh observed",
+        f"Meta refresh delay: {refresh} seconds." if timed else
+        "No positive-delay meta refresh below twenty hours was found.")
+    moving = [item for item in items if item.get("autoplay") and
+              (item.get("loop") or (item.get("duration") or 0) > 5)
+              and not item.get("has_pause_control")]
+    uncertain_motion = [item for item in items if item.get("autoplay")
+                        and item.get("duration") is None and not item.get("loop")
+                        and not item.get("has_pause_control")]
+    if payload.get("hasMarquee"):
+        add(PAUSE_STOP_HIDE, "2.2.2", "FAIL", "Uncontrolled moving or blinking content",
+            "Obsolete marquee or blink markup was detected.")
+    elif moving or payload.get("autoplayVideoWithoutControls"):
+        add(PAUSE_STOP_HIDE, "2.2.2", "FAIL",
+            "Autoplaying moving video lacks mechanism to pause, stop, or hide",
+            "Autoplay media loops or lasts longer than five seconds without native controls "
+            "or a visible keyboard-focusable pause/stop/play control in its component.", moving)
+    elif payload.get("animations") or uncertain_motion:
+        add(PAUSE_STOP_HIDE, "2.2.2", "NEEDS_REVIEW", "Review automatic motion controls",
+            "Large infinite CSS animation or unknown autoplay duration needs review.",
+            payload.get("animations", []) + uncertain_motion)
     else:
-        results.append(
-            persist_result(
-                conn,
-                page_id,
-                rule_id=FLASHING_THRESHOLD,
-                criterion="2.3.1",
-                result="PASS",
-                detail={"title": "No hazardous flashing content detected."},
-            )
-        )
+        add(PAUSE_STOP_HIDE, "2.2.2", "PASS", "No uncontrolled automatic motion observed",
+            "No observed moving item met the unpauseable motion conditions.")
+    add(FLASHING_THRESHOLD, "2.3.1", "NEEDS_REVIEW" if payload.get("hasMarquee") else "PASS",
+        "Review flashing frequency" if payload.get("hasMarquee") else
+        "No flashing signal observed",
+        "Markup alone does not measure flashing frequency or establish a seizure threshold.")
     return results
 
 
@@ -1207,17 +985,31 @@ def check_sensory_characteristics(
 
 
 FORM_CONTROL_SELECTORS = [
-    'input:not([type="hidden"])',
-    "select",
-    "textarea",
-    "label",
-    '[role="textbox"]',
-    '[role="combobox"]',
-    '[role="listbox"]',
-    '[role="searchbox"]',
-    '[role="spinbutton"]',
-    '[role="slider"]',
+    'input:not([type="hidden"])', 'select', 'textarea',
+    *[f'[role="{role}"]' for role in (
+        "textbox", "combobox", "listbox", "searchbox", "spinbutton", "slider",
+        "checkbox", "radio", "switch")],
+    'form [tabindex]', 'open shadow roots',
 ]
+
+
+def _form_error_result(conn: Any, page_id: int | None, validation: dict[str, Any],
+                       inventory: dict[str, int]) -> dict[str, Any]:
+    """A native validation bubble alone never establishes accessible error messaging."""
+    complete = validation.get("tested") and validation.get("complete")
+    return persist_result(
+        conn, page_id, rule_id=FORM_ERROR_IDENTIFICATION, criterion="3.3.1",
+        result="PASS" if complete else "NEEDS_REVIEW",
+        detail={
+            "title": "Error text, field association and announcement observed" if complete else
+                     "Error identification needs review after isolated validation",
+            "description": "An empty submit was attempted only in a network-blocked clone. "
+                           "Native required bubbles alone need review; original custom handlers "
+                           "and external scripts may be unavailable in the clone.",
+            "error_state_triggered": bool(validation.get("invalid_count")),
+            "validation_observation": validation, "form_inventory": inventory,
+        },
+    )
 
 
 def check_forms_and_input_assistance(
@@ -1236,31 +1028,10 @@ def check_forms_and_input_assistance(
             evaluate_with_names(
                 page,
                 """() => {
-                const forms = [...document.querySelectorAll('form')];
-                const formControlSelectors = [
-                    'input:not([type="hidden"])',
-                    'select',
-                    'textarea',
-                    'label',
-                    '[role="textbox"]',
-                    '[role="combobox"]',
-                    '[role="listbox"]',
-                    '[role="searchbox"]',
-                    '[role="spinbutton"]',
-                    '[role="slider"]'
-                ];
-                const controls = [...document.querySelectorAll(formControlSelectors.join(', '))];
-                const inputs = [
-                    ...document.querySelectorAll(
-                        'input:not([type="hidden"]), select, textarea, ' +
-                        '[role="textbox"], [role="combobox"], [role="listbox"], ' +
-                        '[role="searchbox"], [role="spinbutton"], [role="slider"]'
-                    )
-                ].filter(el => !a11yHidden(el) && !(
-                    el.tagName === 'INPUT' &&
-                    ['button', 'submit', 'reset', 'image'].includes(el.type)
-                ));
-                const labels = [...document.querySelectorAll('label')];
+                const forms = deep('form');
+                const inputs = [...nativeInputs, ...ariaControls];
+                const controls = [...inputs, ...customControls];
+                const labels = deep('label');
                 const transactionalRegex = new RegExp(
                     '(credit|card|cvv|expir|checkout|payment|billing|pay|transfer|wire|' +
                     'password|pin|ssn|purchase|order|delete-account|contract|legal)',
@@ -1303,7 +1074,7 @@ def check_forms_and_input_assistance(
                     const nameInfo = a11yName(el);
                     const selector = a11ySelector(el);
                     inputNames.push({selector, nameInfo, accessibleName: nameInfo.name,
-                        html: el.outerHTML});
+                        html: el.outerHTML, labelCount: el.labels ? el.labels.length : 0});
                     if (!nameInfo.name) {
                         unlabeledCount++;
                         if (!firstUnlabeled) firstUnlabeled = selector;
@@ -1312,6 +1083,9 @@ def check_forms_and_input_assistance(
 
                 return {
                     formCount: forms.length,
+                    nativeInputCount: nativeInputs.length,
+                    ariaControlCount: ariaControls.length,
+                    customControlCount: customControls.length,
                     controlCount: controls.length,
                     inputCount: inputs.length,
                     labelCount: labels.length,
@@ -1322,7 +1096,7 @@ def check_forms_and_input_assistance(
                     transactionalSelector,
                     transactionalHtml
                 };
-            }"""
+            }""".replace("() => {", "() => {\n" + FORM_INVENTORY_HELPERS, 1)
             )
             or {}
         )
@@ -1341,6 +1115,16 @@ def check_forms_and_input_assistance(
         }
 
     results = []
+    form_metrics = {
+        "forms": form_info.get("formCount", 0),
+        "native_inputs": form_info.get("nativeInputCount", form_info.get("inputCount", 0)),
+        "aria_controls": form_info.get("ariaControlCount", 0),
+        "custom_controls": form_info.get("customControlCount", 0),
+    }
+    def persist_form_result(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        kwargs["detail"] = {"form_inventory": form_metrics, **kwargs.get("detail", {})}
+        return persist_result(*args, **kwargs)
+
     if form_info.get("inspectionError"):
         for criterion, rule in [
             ("3.3.1", FORM_ERROR_IDENTIFICATION),
@@ -1348,7 +1132,7 @@ def check_forms_and_input_assistance(
             ("3.3.3", FORM_ERROR_HELPFULNESS),
             ("3.3.4", ERROR_PREVENTION_TRANSACTIONAL),
         ]:
-            results.append(persist_result(
+            results.append(persist_form_result(
                 conn, page_id, rule_id=rule, criterion=criterion, result="NEEDS_REVIEW",
                 detail={
                     "title": "Form inspection unavailable", "reason": form_info["inspectionError"],
@@ -1371,7 +1155,7 @@ def check_forms_and_input_assistance(
             ("3.3.4", ERROR_PREVENTION_TRANSACTIONAL),
         ]:
             results.append(
-                persist_result(
+                persist_form_result(
                     conn,
                     page_id,
                     rule_id=rule,
@@ -1398,6 +1182,16 @@ def check_forms_and_input_assistance(
         for item in input_names:
             info = item.get("nameInfo", {})
             name = item.get("accessibleName", "").strip()
+            if item.get("labelCount", 0) > 1:
+                results.append(persist_form_result(
+                    conn, page_id, rule_id=FORM_FIELD_MULTIPLE_LABELS,
+                    criterion="3.3.2", result="NEEDS_REVIEW", selector=item["selector"],
+                    dom_snippet=item["html"], detail={
+                        "title": "Multiple labels reference this form control",
+                        "description": "Verify that the combined label is intentional and clear.",
+                        "label_count": item["labelCount"], **name_evidence(item),
+                    },
+                ))
             if name and info.get("visibleLabel") and not info.get("problems"):
                 continue
             label_issues += 1
@@ -1405,8 +1199,9 @@ def check_forms_and_input_assistance(
             # does not establish the visible instructions required by 3.3.2.
             result = "FAIL" if not name else "NEEDS_REVIEW"
             results.append(
-                persist_result(
-                    conn, page_id, rule_id=FORM_FIELD_MULTIPLE_LABELS,
+                persist_form_result(
+                    conn, page_id,
+                    rule_id=FORM_FIELD_NO_NAME if not name else FORM_FIELD_INSTRUCTIONS,
                     criterion="3.3.2", result=result, selector=item["selector"],
                     dom_snippet=item["html"],
                     detail={
@@ -1436,8 +1231,8 @@ def check_forms_and_input_assistance(
             )
         if not label_issues:
             results.append(
-                persist_result(
-                    conn, page_id, rule_id=FORM_FIELD_MULTIPLE_LABELS,
+                persist_form_result(
+                    conn, page_id, rule_id=FORM_FIELD_INSTRUCTIONS,
                     criterion="3.3.2", result="PASS" if input_names else "NOT_APPLICABLE",
                     detail={
                         "title": "Visible associated form label text observed",
@@ -1455,10 +1250,10 @@ def check_forms_and_input_assistance(
             )
     elif unlabeled > 0:
         results.append(
-            persist_result(
+            persist_form_result(
                 conn,
                 page_id,
-                rule_id=FORM_FIELD_MULTIPLE_LABELS,
+                rule_id=FORM_FIELD_NO_NAME,
                 criterion="3.3.2",
                 result="FAIL",
                 selector=form_info.get("firstUnlabeled") or "input",
@@ -1479,10 +1274,10 @@ def check_forms_and_input_assistance(
             f"{form_info.get('labelCount', 0)} label(s) are properly associated."
         )
         results.append(
-            persist_result(
+            persist_form_result(
                 conn,
                 page_id,
-                rule_id=FORM_FIELD_MULTIPLE_LABELS,
+                rule_id=FORM_FIELD_INSTRUCTIONS,
                 criterion="3.3.2",
                 result="PASS",
                 detail={
@@ -1498,7 +1293,7 @@ def check_forms_and_input_assistance(
     # If transactional form detected:
     if form_info.get("transactionalFormFound") or form_info.get("hasTransactional"):
         results.append(
-            persist_result(
+            persist_form_result(
                 conn,
                 page_id,
                 rule_id=ERROR_PREVENTION_TRANSACTIONAL,
@@ -1526,24 +1321,10 @@ def check_forms_and_input_assistance(
                 },
             )
         )
-        results.append(
-            persist_result(
-                conn,
-                page_id,
-                rule_id=FORM_ERROR_IDENTIFICATION,
-                criterion="3.3.1",
-                result="NEEDS_REVIEW",
-                selector=form_info.get("transactionalSelector", "form"),
-                dom_snippet=form_info.get("transactionalHtml", ""),
-                detail={
-                    "title": "Transactional form requires manual error identification verification",
-                    "description": (
-                        "Form cannot be auto-submitted in a sandbox. "
-                        "Verify error identification manually (WCAG 3.3.1)."
-                    ),
-                },
-            )
-        )
+        validation = observe_form_errors(page)
+        results.append(_form_error_result(conn, page_id, validation, form_metrics))
+        for row in results:
+            row["detail"]["form_inventory"] = form_metrics
         return results
 
     # Non-transactional inputs/forms:
@@ -1559,35 +1340,16 @@ def check_forms_and_input_assistance(
                 "proof": (
                     f"Evaluated {form_info.get('formCount', 0)} forms and "
                     f"{form_info.get('inputCount', 0)} inputs; "
+                    f"{form_metrics['native_inputs']} native inputs / "
+                    f"{form_metrics['aria_controls']} ARIA controls / "
+                    f"{form_metrics['custom_controls']} custom controls; "
                     "no transactional fields detected (WCAG 3.3.4 not applicable)."
                 ),
             },
         )
     )
-    # 3.3.1 & 3.3.3: PASS only if an error state was actually triggered and observed.
-    # Automated pre-audit scans are non-destructive and do not submit invalid form data.
-    results.append(
-        persist_result(
-            conn,
-            page_id,
-            rule_id=FORM_ERROR_IDENTIFICATION,
-            criterion="3.3.1",
-            result="NOT_TESTED",
-            detail={
-                "title": "Control present, error states not triggered",
-                "description": (
-                    f"Evaluated {form_info.get('inputCount', 0)} input controls across "
-                    f"{form_info.get('formCount', 0)} forms. Error identification requires "
-                    "submitting invalid data and observing error text (WCAG 3.3.1)."
-                ),
-                "selectors_checked": FORM_CONTROL_SELECTORS,
-                "controlCount": form_info.get("controlCount", 0),
-                "inputCount": form_info.get("inputCount", 0),
-                "formCount": form_info.get("formCount", 0),
-                "error_state_triggered": False,
-            },
-        )
-    )
+    validation = observe_form_errors(page)
+    results.append(_form_error_result(conn, page_id, validation, form_metrics))
     results.append(
         persist_result(
             conn,
@@ -1610,6 +1372,8 @@ def check_forms_and_input_assistance(
             },
         )
     )
+    for row in results:
+        row["detail"]["form_inventory"] = form_metrics
     return results
 
 

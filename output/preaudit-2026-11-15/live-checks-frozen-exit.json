@@ -1,0 +1,89 @@
+[
+  {
+    "name": "neo-final",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "output/preaudit-2026-11-15/run_live_neo.py",
+      "output\\preaudit-2026-11-15\\live-neo-final-frozen"
+    ],
+    "started_at": "2026-11-15T14:36:07.773429+00:00",
+    "finished_at": "2026-11-15T14:38:11.296996+00:00",
+    "seconds": 123.524,
+    "exit_code": 0,
+    "engine_provenance": {
+      "identity_version": 1,
+      "engine_fingerprint": "d1772f2d76d29614ba47d310412cec97742141dff4abcd0fe28a1fe610a3d231",
+      "rule_fingerprint": "015fb11f4d5e987ede9e4068659ee71d8af728f787ee1085eca310e7fda8361a",
+      "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+      "playwright_version": "1.65.0",
+      "browser_fingerprint": null
+    },
+    "production_source_unchanged": true
+  },
+  {
+    "name": "ollama-cache-final",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "eval/run_ollama_smoke.py",
+      "--model",
+      "qwen2.5:7b",
+      "--output",
+      "output\\preaudit-2026-11-15\\live-ollama-cache-frozen"
+    ],
+    "started_at": "2026-11-15T14:38:12.549915+00:00",
+    "finished_at": "2026-11-15T14:39:01.924580+00:00",
+    "seconds": 49.375,
+    "exit_code": 0,
+    "engine_provenance": {
+      "identity_version": 1,
+      "engine_fingerprint": "d1772f2d76d29614ba47d310412cec97742141dff4abcd0fe28a1fe610a3d231",
+      "rule_fingerprint": "015fb11f4d5e987ede9e4068659ee71d8af728f787ee1085eca310e7fda8361a",
+      "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+      "playwright_version": "1.65.0",
+      "browser_fingerprint": null
+    },
+    "production_source_unchanged": true
+  },
+  {
+    "name": "ollama-pipeline-final",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "output/preaudit-2026-11-15/run_live_ollama_pipeline.py",
+      "output\\preaudit-2026-11-15\\live-ollama-pipeline-frozen"
+    ],
+    "started_at": "2026-11-15T14:39:03.938662+00:00",
+    "finished_at": "2026-11-15T14:40:47.247370+00:00",
+    "seconds": 103.309,
+    "exit_code": 0,
+    "engine_provenance": {
+      "identity_version": 1,
+      "engine_fingerprint": "d1772f2d76d29614ba47d310412cec97742141dff4abcd0fe28a1fe610a3d231",
+      "rule_fingerprint": "015fb11f4d5e987ede9e4068659ee71d8af728f787ee1085eca310e7fda8361a",
+      "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+      "playwright_version": "1.65.0",
+      "browser_fingerprint": null
+    },
+    "production_source_unchanged": true
+  },
+  {
+    "name": "vision-final",
+    "command": [
+      "G:\\Larry\\IAAP-audit\\.venv\\Scripts\\python.exe",
+      "output/preaudit-2026-11-15/run_live_vision.py",
+      "output\\preaudit-2026-11-15\\live-vision-frozen"
+    ],
+    "started_at": "2026-11-15T14:40:49.117134+00:00",
+    "finished_at": "2026-11-15T14:41:44.994331+00:00",
+    "seconds": 55.878,
+    "exit_code": 0,
+    "engine_provenance": {
+      "identity_version": 1,
+      "engine_fingerprint": "d1772f2d76d29614ba47d310412cec97742141dff4abcd0fe28a1fe610a3d231",
+      "rule_fingerprint": "015fb11f4d5e987ede9e4068659ee71d8af728f787ee1085eca310e7fda8361a",
+      "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+      "playwright_version": "1.65.0",
+      "browser_fingerprint": null
+    },
+    "production_source_unchanged": true
+  }
+]

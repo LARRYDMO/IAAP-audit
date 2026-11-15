@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="42" time="65.358" timestamp="2026-11-15T13:31:12.357852+00:00" hostname="Leroy"><testcase classname="tests.test_preaudit_transport_execution" name="test_http_failure_never_counts_as_a_full_pipeline" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_persistent_shell_never_counts_as_a_full_pipeline" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_structurally_identical_biographies_share_a_template" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_unobserved_skeleton_is_not_silently_discarded" time="0.002" /><testcase classname="tests.test_preaudit_transport_execution" name="test_grievance_journey_matches_document_content_not_just_slug" time="0.003" /><testcase classname="tests.test_preaudit_transport_execution" name="test_suspected_test_content_and_metadata_are_flagged[https://public.example/people/dummy-person]" time="0.002" /><testcase classname="tests.test_preaudit_transport_execution" name="test_suspected_test_content_and_metadata_are_flagged[https://public.example/xss-fixture]" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_suspected_test_content_and_metadata_are_flagged[http://169.254.169.254/latest/meta-data/]" time="0.001" /><testcase classname="tests.test_preaudit_documents" name="test_seed_www_apex_and_explicit_subdomain_policy" time="0.002" /><testcase classname="tests.test_preaudit_documents" name="test_explicit_host_does_not_allow_metadata_address" time="0.001" /><testcase classname="tests.test_preaudit_documents" name="test_document_host_rejection_is_specific_and_never_retried" time="0.072" /><testcase classname="tests.test_preaudit_documents" name="test_docsend_is_an_unretrievable_viewer_not_an_unsafe_pdf" time="0.001" /><testcase classname="tests.test_preaudit_documents" name="test_browser_retry_audits_pdf_and_records_transport" time="1.498"><failure message="AssertionError: assert {'pdf-bookmar... 'pdf-tagged'} &lt;= {'pdf-figure-..., 'pdf-title'}&#10;  &#10;  Extra items in the left set:&#10;  'pdf-bookmarks'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000028FF89FDD00&gt;
+
+    def test_browser_retry_audits_pdf_and_records_transport(monkeypatch):
+        from playwright.sync_api import sync_playwright
+    
+        pdf = _pdf()
+        monkeypatch.setattr('a11y_audit.checks.pdf_checker.validate_url', lambda *args: None)
+    
+        def denied(*args, **kwargs):
+            raise FetchError('HTTP 403', url='https://public.example/a.pdf')
+    
+        monkeypatch.setattr('a11y_audit.crawler.safe_fetch.fetch_bytes', denied)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page()
+            page.route('**/*', lambda route: route.fulfill(
+                status=200, content_type='application/pdf' if route.request.url.endswith('.pdf')
+                else 'text/html', body=pdf if route.request.url.endswith('.pdf') else '&lt;main&gt;Page&lt;/main&gt;'))
+            page.goto('https://public.example/page')
+            result = download_and_audit_pdf('https://public.example/a.pdf', {'public.example'},
+                                            host_page_url=page.url, page=page)
+            browser.close()
+        assert result['summary']['fetch_status'] == 'COMPLETED'
+        assert result['summary']['parse_status'] == 'COMPLETED'
+        assert result['summary']['accessibility_status'] == 'COMPLETED'
+        assert result['summary']['transport_attempts'][1]['transport'] == 'browser_context'
+&gt;       assert {'pdf-tagged', 'pdf-lang', 'pdf-bookmarks'} &lt;= {
+            finding['rule_id'] for finding in result['findings']
+        }
+E       AssertionError: assert {'pdf-bookmar... 'pdf-tagged'} &lt;= {'pdf-figure-..., 'pdf-title'}
+E         
+E         Extra items in the left set:
+E         'pdf-bookmarks'
+
+tests\test_preaudit_documents.py:85: AssertionError</failure></testcase><testcase classname="tests.test_preaudit_documents" name="test_same_host_and_explicit_cdn_reach_parser" time="0.005" /><testcase classname="tests.test_pdf_fetch_resilience_and_matrix" name="test_fetch_input_with_no_scheme_raises_value_error" time="0.001" /><testcase classname="tests.test_pdf_fetch_resilience_and_matrix" name="test_unreachable_pdf_returns_not_tested_never_fail_and_no_sc131_finding" time="0.038" /><testcase classname="tests.test_pdf_fetch_resilience_and_matrix" name="test_fixture_pdf_with_no_lang_gives_fail" time="0.012" /><testcase classname="tests.test_pdf_fetch_resilience_and_matrix" name="test_matrix_shows_documents_fetched_and_failed_and_derives_outcome_from_fetched_only" time="0.064" /><testcase classname="tests.test_evidence_network_safety" name="test_legacy_pdf_and_image_paths_authorize_redirect_before_private_request[pdf]" time="0.012" /><testcase classname="tests.test_evidence_network_safety" name="test_legacy_pdf_and_image_paths_authorize_redirect_before_private_request[image]" time="0.002" /><testcase classname="tests.test_evidence_network_safety" name="test_legacy_pdf_transport_keeps_signatures_internally_and_uses_numeric_artifact_name" time="0.002" /><testcase classname="tests.test_evidence_network_safety" name="test_legacy_pdf_rejects_unexpected_content[&lt;html&gt;login&lt;/html&gt;-text/html]" time="0.003" /><testcase classname="tests.test_evidence_network_safety" name="test_legacy_pdf_rejects_unexpected_content[not a PDF-application/pdf]" time="0.004" /><testcase classname="tests.test_evidence_network_safety" name="test_legacy_pdf_rejects_unexpected_content[%PDF-1.4\nbody-text/html]" time="0.003" /><testcase classname="tests.test_evidence_network_safety" name="test_legacy_pdf_enforces_streaming_size_limit" time="0.003" /><testcase classname="tests.test_evidence_network_safety" name="test_image_transport_checks_mime_and_limits_time" time="0.001" /><testcase classname="tests.test_evidence_network_safety" name="test_local_data_and_blob_pixel_capture_does_not_use_resource_transport[data]" time="0.077" /><testcase classname="tests.test_evidence_network_safety" name="test_local_data_and_blob_pixel_capture_does_not_use_resource_transport[blob]" time="0.057" /><testcase classname="tests.test_master_render_quality" name="test_readable_short_page_is_not_blank_or_partial[&lt;h1&gt;Done&lt;/h1&gt;&lt;p&gt;Saved.&lt;/p&gt;]" time="1.371" /><testcase classname="tests.test_master_render_quality" name="test_readable_short_page_is_not_blank_or_partial[&lt;button&gt;Show documents&lt;/button&gt;]" time="1.839" /><testcase classname="tests.test_master_render_quality" name="test_failed_dom_and_pixel_inspection_do_not_invent_a_blank_page" time="0.002" /><testcase classname="tests.test_safety" name="test_subdomains_of_authorized_domain_are_allowed" time="0.001" /><testcase classname="tests.test_safety" name="test_unauthorized_domain_is_rejected" time="0.001" /><testcase classname="tests.test_safety" name="test_metadata_address_is_rejected" time="0.001" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_untagged_pdf_produces_fail_findings" time="0.009" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_tagged_titled_accessible_pdf_passes" time="3.251" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_hindi_pdf_detected_and_flags_language_of_parts" time="1.819" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_embedded_viewer_controls_heuristic" time="0.001" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_template_clustering_deduplicates_url_list" time="0.002" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_template_clustering_can_group_by_dom_skeleton" time="0.001" /><testcase classname="tests.test_pdf_and_template_clustering" name="test_multi_viewer_scan_reports_one_template_finding_with_16_urls" time="24.477"><failure message="assert 0 &gt;= 16">multi_viewer_server = ('127.0.0.1', 60683)
+tmp_path = WindowsPath('G:/Larry/IAAP-audit/output/preaudit-2026-11-15/root-focused-artifacts/test_multi_viewer_scan_reports0')
+
+    def test_multi_viewer_scan_reports_one_template_finding_with_16_urls(
+        multi_viewer_server: tuple[str, int], tmp_path: Path
+    ) -&gt; None:
+        """Sixteen observed viewer references share one PDF and one redacted display path."""
+        host, port = multi_viewer_server
+        urls = [f"http://{host}:{port}/policy-viewer?id={i}" for i in range(1, 17)]
+        authorized = {host, f"{host}:{port}"}
+    
+        cfg = AppConfig()
+        cfg.database_path = str(tmp_path / "audit.db")
+        cfg.page_delay_seconds = 0.0
+        cfg.ai_analysis_enabled = False
+    
+        result = run_scan(
+            urls=urls,
+            config=cfg,
+            authorized=authorized,
+            output_dir=tmp_path,
+            no_ai=True,
+        )
+    
+        db_path = tmp_path / "audit.db"
+        conn = sqlite3.connect(str(db_path))
+        conn.row_factory = sqlite3.Row
+    
+        # 1. Verify Crawl Coverage
+        cov_row = conn.execute(
+            "SELECT * FROM crawl_coverage WHERE scan_id = ?", (result.scan_id,)
+        ).fetchone()
+        assert cov_row is not None
+&gt;       assert cov_row["discovered_count"] &gt;= 16
+E       assert 0 &gt;= 16
+
+tests\test_pdf_and_template_clustering.py:321: AssertionError</failure></testcase><testcase classname="tests.test_pdf_and_template_clustering" name="test_16_viewer_pages_produce_16_pdf_rows" time="28.751"><failure message="AssertionError: Expected 16 distinct PDF rows, got 0&#10;assert 0 == 16&#10; +  where 0 = len([])">multi_viewer_server = ('127.0.0.1', 60683)
+tmp_path = WindowsPath('G:/Larry/IAAP-audit/output/preaudit-2026-11-15/root-focused-artifacts/test_16_viewer_pages_produce_10')
+
+    def test_16_viewer_pages_produce_16_pdf_rows(
+        multi_viewer_server: tuple[str, int], tmp_path: Path
+    ) -&gt; None:
+        """16 viewer pages linking to 16 distinct PDFs produce 16 PDF rows in report."""
+        host, port = multi_viewer_server
+        urls = [f"http://{host}:{port}/policy-viewer?id={i}&amp;distinct=1" for i in range(1, 17)]
+        authorized = {host, f"{host}:{port}"}
+    
+        cfg = AppConfig()
+        cfg.database_path = str(tmp_path / "audit_16.db")
+        cfg.page_delay_seconds = 0.0
+        cfg.ai_analysis_enabled = False
+    
+        result = run_scan(
+            urls=urls,
+            config=cfg,
+            authorized=authorized,
+            output_dir=tmp_path,
+            no_ai=True,
+        )
+    
+        conn = sqlite3.connect(str(tmp_path / "audit_16.db"))
+        conn.row_factory = sqlite3.Row
+    
+        # 1. 16 distinct PDF documents audited
+        doc_rows = conn.execute(
+            "SELECT * FROM document_audits WHERE scan_id = ? ORDER BY id", (result.scan_id,)
+        ).fetchall()
+&gt;       assert len(doc_rows) == 16, f"Expected 16 distinct PDF rows, got {len(doc_rows)}"
+E       AssertionError: Expected 16 distinct PDF rows, got 0
+E       assert 0 == 16
+E        +  where 0 = len([])
+
+tests\test_pdf_and_template_clustering.py:410: AssertionError</failure></testcase></testsuite></testsuites>

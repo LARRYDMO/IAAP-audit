@@ -1,0 +1,55 @@
+[
+  {
+    "page_url": "https://example.com/",
+    "selector": "body",
+    "root_cause_selector": "body",
+    "public_id": "A11Y-01",
+    "finding_id": "1",
+    "page_id": null,
+    "rule_id": "color-alone",
+    "criterion": "1.4.1",
+    "html": "",
+    "evidence": [],
+    "recommendation": "Add icons, text underlines, or text labels to 'the recorded target' so information is not conveyed exclusively through color",
+    "finding_status": "OPEN",
+    "remediation_status": "NOT_STARTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "",
+    "legacy_affected_urls": [
+      "https://example.com/"
+    ],
+    "observations": [
+      {
+        "page_url": "https://example.com/",
+        "selector": "body",
+        "root_cause_selector": "body",
+        "public_id": "A11Y-01",
+        "finding_id": "1",
+        "page_id": null,
+        "rule_id": "color-alone",
+        "criterion": "1.4.1",
+        "html": "",
+        "evidence": [],
+        "recommendation": "Add icons, text underlines, or text labels to 'the recorded target' so information is not conveyed exclusively through color",
+        "finding_status": "OPEN",
+        "remediation_status": "NOT_STARTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "",
+        "legacy_affected_urls": [
+          "https://example.com/"
+        ]
+      }
+    ],
+    "selectors": [
+      "body"
+    ],
+    "root_cause_id": "A11Y-a4505fe3b2",
+    "occurrence_id": "OCC-0e31516fb30e771c",
+    "wcag_criterion": "1.4.1",
+    "severity": "LOW",
+    "priority": "P4",
+    "title": "Active finding",
+    "occurrence_public_id": "A11Y-01",
+    "evidence_id": null
+  }
+]

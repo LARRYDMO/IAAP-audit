@@ -1,0 +1,8 @@
+record_type,id,scope,rule_id,criterion,detection_status,count,title,description,selector,affected_urls,recommendation,browser_preview,application_status,finding_status,remediation_status,verification_status,lifecycle_updated_at
+finding,A11Y-4f0b8ba31d,page,color-alone,1.4.1,FAIL,18,Link indistinguishable from surrounding text,"Inline link 'info.transwealth@neowealthpartners.com' inside a text block lacks an underline or border, relying solely on color to convey interactive state.","[data-a11y-name-index=""6""]","[""https://www.neo.group/nwp_regulatory_notice""]","Add an underline or border to the inline link scoped to '#main-content > div > p > u:nth-of-type(1) > a' (e.g., text-decoration: underline;) so that visual distinction is perceivable independently of color.","{""details"": ""Browser preview only; website source was not changed. Before: FAIL, After: PASS. Non-color visual cue applied to '[data-a11y-name-index=\""6\""]'. Re-scan verified."", ""scope"": ""temporary_browser_preview"", ""selector"": ""[data-a11y-name-index=\""6\""]"", ""status"": ""PASS"", ""verification_status"": ""VERIFIED"", ""verified_by_rescan"": true}",not_applied_to_source,OPEN,SUGGESTED,NOT_VERIFIED,2026-11-15T14:54:49.038448+00:00
+check_summary,,page,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NEEDS_REVIEW,56,,,,,,,not_applied_to_source,,,,
+check_summary,,page,,,NOT_TESTED,1,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,ERROR,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NEEDS_REVIEW,0,,,,,,,not_applied_to_source,,,,
+check_summary,,scan,,,NOT_TESTED,4,,,,,,,not_applied_to_source,,,,

@@ -27,8 +27,15 @@ if TYPE_CHECKING:
 LOGGER = logging.getLogger(__name__)
 
 
+def strip_tool_attributes(html: str) -> str:
+    """Remove capture-only attributes from displayed source excerpts."""
+    return re.sub(r'''\s+data-a11y-[\w-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?''',
+                  "", html, flags=re.IGNORECASE)
+
+
 def _packet_html_excerpt(html: str) -> str:
     """Keep tag/attribute boundaries and identify shortened HTML as evidence only."""
+    html = strip_tool_attributes(html)
     if len(html) <= 600:
         return html
     line_offsets = [0, *(match.end() for match in re.finditer("\n", html))]
@@ -393,9 +400,8 @@ def compute_image_cache_key(
     task_type: str | None = None,
 ) -> str:
     """Generate sha256(prompt version + pHash + task type + stable context)."""
-    del model  # The entry stores the model; changing it invalidates a hit at lookup.
     task = task_type or rule_id
-    raw = f"{prompt_version}:{phash}:{task}:{context_hash}"
+    raw = f"{model}:{prompt_version}:{phash}:{task}:{context_hash}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
@@ -415,7 +421,8 @@ def capture_padded_screenshot_b64(
     3. Falling back to locator.screenshot() directly.
     4. Falling back to focusing the locator (for hidden skip links/accessible controls).
     Target bounds and sampled hit tests must qualify before and after capture.
-    Parent crops cannot substitute for an unavailable target.
+    Ancestor context is explicitly labelled and never substitutes for a hidden,
+    obstructed, replaced, or otherwise unavailable target.
     Page-level findings without a specific target do not receive a screenshot.
     A page crop would misleadingly suggest that the entire page is the affected area.
     """
@@ -434,6 +441,80 @@ def capture_padded_screenshot_b64(
     )
 
     apply_evidence_redaction(page)
+
+    def contextual_fallback(data: bytes, method: str = "padded_viewport_clip") -> tuple[bytes, str]:
+        """Retry a suspicious interactive crop once, then label ancestor context."""
+        import io
+
+        from PIL import Image, ImageDraw
+
+        from ..checks.visual import VISUAL_HELPERS_JS
+
+        with Image.open(io.BytesIO(data)) as image:
+            rgb = image.convert("RGB")
+            colours = rgb.getcolors(rgb.width * rgb.height) or []
+            uniform = max((count for count, _ in colours), default=0) >= (
+                .95 * rgb.width * rgb.height)
+        box = locator.bounding_box(timeout=500) or {}
+        small = float(box.get("width", 0)) * float(box.get("height", 0)) < 400
+        interactive_or_image = locator.evaluate(
+            "el => el.matches('a,button,img,svg,[role=img],[role=link],[role=button]')")
+        # A non-interactive solid swatch is legitimate evidence, not a failed PNG.
+        if not small and not (uniform and interactive_or_image):
+            return data, method
+        metadata["fallback_reason"] = "small_or_uniform_target_crop"
+        metadata["target_selector"] = sel
+        with guard_target_capture(locator):
+            locator.scroll_into_view_if_needed(timeout=500)
+            locator.hover(timeout=700)
+        require_target_capture(locator)
+        retry = shot(lambda: locator.screenshot(timeout=700, caret="initial"),
+                     "target_after_hover_retry")
+        retry_box = locator.bounding_box(timeout=500) or {}
+        small = float(retry_box.get("width", 0)) * float(retry_box.get("height", 0)) < 400
+        with Image.open(io.BytesIO(retry)) as image:
+            rgb = image.convert("RGB")
+            colours = rgb.getcolors(rgb.width * rgb.height) or []
+            retry_uniform = max((count for count, _ in colours), default=0) >= (
+                .95 * rgb.width * rgb.height)
+        if not small and not retry_uniform:
+            metadata.update(hover_retry="target_pixels_available", capture_state="hover")
+            return retry, "target_after_hover_retry"
+        context = locator.evaluate("el => {" + VISUAL_HELPERS_JS + """
+          for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+            const r = parent.getBoundingClientRect();
+            if (r.width >= 100 && r.height >= 100 && !isVisuallyHidden(parent)) {
+              return {selector: stableTargetSelector(parent).selector,
+                x:Math.max(0,r.x), y:Math.max(0,r.y),
+                width:Math.min(innerWidth,r.right)-Math.max(0,r.x),
+                height:Math.min(innerHeight,r.bottom)-Math.max(0,r.y)};
+            }
+          }
+          return null;
+        }""")
+        if not context or context["width"] <= 0 or context["height"] <= 0:
+            metadata.update(status="unavailable",
+                            reason="no visual evidence (element not rendered)")
+            raise TargetCaptureUnavailable({"usable": False, "status": "unavailable",
+                                            "reason": metadata["reason"]})
+        clip = {key: context[key] for key in ("x", "y", "width", "height")}
+        context_data = shot(lambda: page.screenshot(clip=clip, caret="initial"),
+                            "ancestor_context_highlight")
+        target_box = locator.bounding_box(timeout=500)
+        if not target_box:
+            raise ValueError("Target bounds disappeared during context capture")
+        with Image.open(io.BytesIO(context_data)) as image:
+            output = image.convert("RGB")
+            draw = ImageDraw.Draw(output)
+            left, top = target_box["x"] - clip["x"], target_box["y"] - clip["y"]
+            draw.rectangle((left, top, left + target_box["width"], top + target_box["height"]),
+                           outline="#e11d48", width=3)
+            buffer = io.BytesIO()
+            output.save(buffer, format="PNG")
+        metadata.update(context_selector=context["selector"], evidence_scope="ancestor_context",
+                        capture_state="hover",
+                        target_bounds=target_box, hover_retry="uniform_or_small")
+        return buffer.getvalue(), "ancestor_context_highlight"
 
     def shot(operation: Any, method: str) -> bytes:
         try:
@@ -492,11 +573,12 @@ def capture_padded_screenshot_b64(
                         # Preserve the DOM being qualified by the identity guard.
                         png_bytes = shot(lambda: page.screenshot(clip=clip_rect, caret='initial'),
                                          'padded_viewport_clip')
+                        png_bytes, capture_method = contextual_fallback(png_bytes)
                         metadata.update(require_target_capture(locator))
                         if png_bytes and len(png_bytes) > 0:
                             b64_crop, _, _ = resize_image_crop(png_bytes, max_longest_side=1024)
                             metadata.update(
-                                status="captured", capture_method="padded_viewport_clip",
+                                status="captured", capture_method=capture_method,
                             )
                             return b64_crop
             except TargetCaptureUnavailable:
@@ -507,10 +589,11 @@ def capture_padded_screenshot_b64(
             try:
                 png_bytes = shot(lambda: locator.screenshot(timeout=500, caret='initial'),
                                  'locator_screenshot')
+                png_bytes, capture_method = contextual_fallback(png_bytes, "locator.screenshot")
                 metadata.update(require_target_capture(locator))
                 if png_bytes and len(png_bytes) > 0:
                     b64_crop, _, _ = resize_image_crop(png_bytes, max_longest_side=1024)
-                    metadata.update(status="captured", capture_method="locator.screenshot")
+                    metadata.update(status="captured", capture_method=capture_method)
                     return b64_crop
             except TargetCaptureUnavailable:
                 raise
@@ -716,6 +799,21 @@ def enrich_page_findings_evidence(
                     detail = {}
             detail["evidence_packet"] = packet.model_dump()
             detail["screenshot_capture"] = packet.screenshot_capture
+            if packet.screenshot_capture.get("usable") is True:
+                from ..remediation.selectors import qualify_visual_selector
+
+                detail.update(qualify_visual_selector(page, selector))
+            if f_rule in {"color-contrast", "contextual-contrast", "non-text-contrast"}:
+                from ..checks.contrast import qualify_contrast_target
+
+                measured = qualify_contrast_target(page, selector)
+                for key in ("fix_eligible", "visible", "selector_match_count", "background_kind",
+                            "hit_test", "remediation_selector"):
+                    if key in measured:
+                        detail[key] = measured[key]
+                detail["remediation_measurement"] = measured
+                detail["fix_eligible"] = (measured["fix_eligible"]
+                                          and packet.screenshot_capture.get("usable") is True)
             if packet.screenshot_crop_b64:
                 import base64
 

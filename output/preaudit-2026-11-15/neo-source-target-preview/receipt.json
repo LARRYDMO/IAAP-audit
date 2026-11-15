@@ -1,0 +1,17 @@
+{
+  "source_database": "G:\\Larry\\IAAP-audit\\output\\preaudit-2026-11-15\\live-neo-final-frozen\\scan.db",
+  "source_database_sha256": "d9d68f54a57f8ba8afe7e36004c2d8d838419bbac5fc73d0cb46e35be3c7caeb",
+  "database_unchanged": true,
+  "artifact_html": "G:\\Larry\\IAAP-audit\\output\\preaudit-2026-11-15\\neo-source-target-preview\\report.html",
+  "color_alone": [
+    {
+      "root_cause_id": "A11Y-4a258c2eac",
+      "selector": "[data-a11y-name-index=\"6\"]",
+      "description": "Inline link 'info.transwealth@neowealthpartners.com' inside a text block lacks an underline or border, relying solely on color to convey interactive state.",
+      "severity_rationale": "Priority P3 (MEDIUM) \u2014 Inline link 'info.transwealth@neowealthpartners.com' inside a text block lacks an underline or border, relying solely on color to convey interactive state.",
+      "reproduction_steps": "1. Inspect '#main-content > div > p > u:nth-of-type(1) > a'.\n2. Add underline.",
+      "occurrence_count": 18
+    }
+  ],
+  "scope": "Saved-observation preview only; final frozen live exports require root refresh."
+}

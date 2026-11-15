@@ -1,0 +1,25 @@
+{
+  "pdf_path": "G:\\Larry\\IAAP-audit\\output\\preaudit-2026-11-15\\live-ollama-pipeline-delivery\\report.pdf",
+  "pdf_sha256": "8b32ae9afa5e9120bbc244fcb0b5082a852bdf2c4129e3975242065f9cdb074b",
+  "pages": 7,
+  "rendered_pages": 7,
+  "engine_provenance": {
+    "identity_version": 1,
+    "engine_fingerprint": "e2515058cef63d5be4494ecf55e26d1e6ca3bbca815f19499e79139ebc4f1086",
+    "rule_fingerprint": "67ede733f1034370281c711b53ba2a5dff94a930dabc3d8ac69f7cf339e95335",
+    "browser_installation_fingerprint": "dafaf388c1194eb610fc5706ba986eb38e5ebedb1fae44f39569e20940a3bae2",
+    "playwright_version": "1.65.0",
+    "browser_fingerprint": null
+  },
+  "visual_review": "PASS",
+  "reviewed_all_pages": true,
+  "detailed_pages": [
+    4,
+    7
+  ],
+  "observations": [
+    "All seven rendered pages reviewed; finding, source-preserving suggested markup and actual AI health appendix inspected at full size.",
+    "Navigation uses the actual occurrence page URL with separate Inspect #ambiguous; suggested HTML has no injected attributes.",
+    "One real provider call and advisory are visible. Original FAIL remains OPEN/SUGGESTED/NOT_VERIFIED; no human decisions or source repair invented; no overlap or omitted content."
+  ]
+}

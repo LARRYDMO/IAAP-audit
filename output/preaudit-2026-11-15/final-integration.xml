@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="35" time="85.027" timestamp="2026-11-15T13:51:59.967604+00:00" hostname="Leroy"><testcase classname="tests.test_preaudit_transport_execution" name="test_http_failure_never_counts_as_a_full_pipeline" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_persistent_shell_never_counts_as_a_full_pipeline" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_structurally_identical_biographies_share_a_template" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_unobserved_skeleton_is_not_silently_discarded" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_grievance_journey_matches_document_content_not_just_slug" time="0.002" /><testcase classname="tests.test_preaudit_transport_execution" name="test_suspected_test_content_and_metadata_are_flagged[https://public.example/people/dummy-person]" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_suspected_test_content_and_metadata_are_flagged[https://public.example/xss-fixture]" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_suspected_test_content_and_metadata_are_flagged[http://169.254.169.254/latest/meta-data/]" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_actual_browser_records_final_http_and_rendered_body[500-&lt;main&gt;500 - An unexpected error occurred&lt;/main&gt;-FAILED]" time="1.707" /><testcase classname="tests.test_preaudit_transport_execution" name="test_actual_browser_records_final_http_and_rendered_body[200-&lt;main&gt;500 - An unexpected error occurred&lt;/main&gt;-PARTIAL]" time="2.458" /><testcase classname="tests.test_preaudit_transport_execution" name="test_actual_browser_records_final_http_and_rendered_body[200-&lt;div id=&quot;app&quot;&gt;&lt;main aria-busy=&quot;true&quot;&gt;Loading...&lt;/main&gt;&lt;/div&gt;-PARTIAL]" time="2.576" /><testcase classname="tests.test_preaudit_transport_execution" name="test_actual_browser_records_final_http_and_rendered_body[200-&lt;main&gt;Short page&lt;/main&gt;-PARTIAL]" time="3.038" /><testcase classname="tests.test_preaudit_transport_execution" name="test_actual_browser_records_final_http_and_rendered_body[200-markup4-OK]" time="1.830" /><testcase classname="tests.test_preaudit_transport_execution" name="test_discovery_http_failure_survives_into_report_and_navigation_warning" time="9.512" /><testcase classname="tests.test_preaudit_transport_execution" name="test_twenty_five_full_and_one_failed_pipeline_reconcile" time="0.001" /><testcase classname="tests.test_preaudit_transport_execution" name="test_discovered_content_keeps_template_skipped_grievance_page_in_scope" time="1.853" /><testcase classname="tests.test_preaudit_transport_execution" name="test_eight_actual_biographies_share_one_observed_template" time="0.966" /><testcase classname="tests.test_preaudit_transport_execution" name="test_different_measured_contrast_pairs_cannot_share_a_fix_group" time="0.003" /><testcase classname="tests.test_preaudit_transport_execution" name="test_failed_render_does_not_invent_an_http_200_site_defect" time="2.626" /><testcase classname="tests.test_preaudit_documents" name="test_seed_www_apex_and_explicit_subdomain_policy" time="0.002" /><testcase classname="tests.test_preaudit_documents" name="test_explicit_host_does_not_allow_metadata_address" time="0.002" /><testcase classname="tests.test_preaudit_documents" name="test_document_host_rejection_is_specific_and_never_retried" time="0.044" /><testcase classname="tests.test_preaudit_documents" name="test_docsend_is_an_unretrievable_viewer_not_an_unsafe_pdf" time="0.002" /><testcase classname="tests.test_preaudit_documents" name="test_browser_retry_audits_pdf_and_records_transport" time="1.335" /><testcase classname="tests.test_preaudit_documents" name="test_same_host_and_explicit_cdn_reach_parser" time="0.077" /><testcase classname="tests.test_preaudit_documents" name="test_redirect_network_failure_retains_actual_failed_hop_url" time="0.003" /><testcase classname="tests.test_preaudit_documents" name="test_browser_retry_after_redirect_uses_failed_allowed_cdn_hop" time="0.033" /><testcase classname="tests.test_preaudit_documents" name="test_document_failure_summary_exposes_specific_failed_redirect_url" time="0.002"><failure message="AssertionError: assert 'https://untr.../rejected.pdf' == 'https://publ...le/source.pdf'&#10;  &#10;  - https://public.example/source.pdf&#10;  + https://untrusted.example/rejected.pdf">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000178E55B24E0&gt;
+
+    def test_document_failure_summary_exposes_specific_failed_redirect_url(monkeypatch):
+        def failed(*args, **kwargs):
+            raise FetchError('unsafe/unauthorized address: Document host mismatch',
+                             url='https://untrusted.example/rejected.pdf')
+    
+        monkeypatch.setattr('a11y_audit.crawler.safe_fetch.fetch_bytes', failed)
+        result = download_and_audit_pdf(
+            'https://public.example/source.pdf', {'public.example'},
+            host_page_url='https://public.example/page', page=object(),
+        )
+&gt;       assert result['summary']['resolved_url'] == 'https://public.example/source.pdf'
+E       AssertionError: assert 'https://untr.../rejected.pdf' == 'https://publ...le/source.pdf'
+E         
+E         - https://public.example/source.pdf
+E         + https://untrusted.example/rejected.pdf
+
+tests\test_preaudit_documents.py:159: AssertionError</failure></testcase><testcase classname="tests.test_master_scan_pipeline" name="test_advisory_false_positive_cannot_hide_a_detector_failure[deterministic]" time="12.336" /><testcase classname="tests.test_master_scan_pipeline" name="test_advisory_false_positive_cannot_hide_a_detector_failure[full]" time="10.837"><failure message="AssertionError: assert 0 == 1&#10; +  where 1 = int('full' == 'full'&#10;    &#10;      full)">tmp_path = WindowsPath('G:/Larry/IAAP-audit/output/preaudit-2026-11-15/final-integration-artifacts/test_advisory_false_positive_c1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000178E562E480&gt;
+mode = 'full'
+
+    @pytest.mark.parametrize("mode", ["deterministic", "full"])
+    def test_advisory_false_positive_cannot_hide_a_detector_failure(tmp_path, monkeypatch, mode):
+        from a11y_audit.ai.schemas import TriageResult
+        from a11y_audit.checks._common import persist_result
+        from a11y_audit.crawler.execution import mark_execution_stage
+    
+        url = "https://pipeline-fixture.test/page"
+        markup = (
+            '&lt;!doctype html&gt;&lt;html lang="en"&gt;&lt;head&gt;&lt;title&gt;Advisory fixture&lt;/title&gt;&lt;/head&gt;'
+            "&lt;body&gt;&lt;main&gt;&lt;h1&gt;Advisory fixture&lt;/h1&gt;&lt;p&gt;Read "
+            '&lt;a id="target" href="/help" style="text-decoration:none;color:#777"&gt;help&lt;/a&gt;'
+            "&lt;/p&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;"
+        )
+    
+        def load(context, requested, *args, **kwargs):
+            context.route(
+                "**/*", lambda route: route.fulfill(status=200, content_type="text/html", body=markup)
+            )
+            page = context.new_page()
+            page.goto(requested)
+            return page
+    
+        def checks(page, conn, page_id, *args, execution=None, **kwargs):
+            persist_result(
+                conn,
+                page_id,
+                rule_id="color-alone",
+                result="FAIL",
+                selector="#target",
+                criterion="1.4.1",
+                detail={
+                    "title": "Observed link lacks an additional visual cue",
+                    "html": '&lt;a id="target" href="/help"&gt;help&lt;/a&gt;',
+                    "description": "Synthetic detector observation for pipeline isolation.",
+                },
+            )
+            conn.execute("UPDATE pages SET render_quality='OK' WHERE id=?", (page_id,))
+            if execution is not None:
+                execution["render_quality"] = "OK"
+                mark_execution_stage(execution, "deterministic_pipeline")
+    
+        triaged = []
+    
+        def triage(caller, packets, **kwargs):
+            triaged.extend(packets)
+            return {
+                p.finding_id: TriageResult(
+                    verdict="likely_false_positive",
+                    confidence=0.99,
+                    reason="Synthetic model advisory used only to test outcome isolation.",
+                    source="ai-triage",
+                    model_name="fixture-model",
+                )
+                for p in packets
+            }
+    
+        def forbidden(*args, **kwargs):
+            raise AssertionError("Test must not contact an AI provider")
+    
+        monkeypatch.setattr("a11y_audit.scan.discover", lambda *args, **kwargs: [url])
+        monkeypatch.setattr("a11y_audit.scan.load_page", load)
+        monkeypatch.setattr("a11y_audit.scan._run_deterministic", checks)
+        monkeypatch.setattr("a11y_audit.ai.triage.batch_triage_packets", triage)
+        monkeypatch.setattr("a11y_audit.ai.ollama_client.OllamaClient.request_content", forbidden)
+        monkeypatch.setattr("a11y_audit.ai.ollama_client.OllamaClient.ensure_model", forbidden)
+        report = tmp_path / "report.pdf"
+        config = AppConfig(database_path=str(tmp_path / "audit.db"), ai_max_inference_calls=0,
+                           minimum_rendered_text_characters=0)
+        result = run_scan(
+            [url],
+            config,
+            authorized={"pipeline-fixture.test"},
+            output_dir=tmp_path / "output",
+            report_path=report,
+            mode=mode,
+        )
+        assert bool(triaged) == (mode == "full")
+        with get_connection(config.database_path) as conn:
+            row = conn.execute(
+                "SELECT f.finding_status,cr.result FROM findings f "
+                "JOIN check_results cr ON cr.id=f.check_result_id "
+                "WHERE f.rule_id='color-alone'"
+            ).fetchone()
+            assert row["finding_status"] == "OPEN" and row["result"] == "FAIL"
+        payload = json.loads(report.with_suffix(".json").read_text(encoding="utf-8"))
+        finding = next(f for f in payload["findings"] if f["rule_id"] == "color-alone")
+        assert finding["finding_status"] == "OPEN"
+        assert not payload["likely_false_positives"]
+        assert (
+            next(r for r in payload["coverage_matrix"] if r["criterion"] == "1.4.1")["audit_outcome"]
+            == "FAIL"
+        )
+&gt;       assert payload["ai_advisories"]["generated"] == int(mode == "full")
+E       AssertionError: assert 0 == 1
+E        +  where 1 = int('full' == 'full'
+E           
+E             full)
+
+tests\test_master_scan_pipeline.py:106: AssertionError</failure></testcase><testcase classname="tests.test_resume_cross_page_shapes" name="test_all_completed_resume_reuses_saved_shapes_without_losing_findings" time="5.003" /><testcase classname="tests.test_resume_cross_page_shapes" name="test_mixed_resume_compares_new_page_with_saved_completed_page" time="6.043" /><testcase classname="tests.test_resume_cross_page_shapes" name="test_legacy_completed_pages_restore_shapes_through_existing_safe_loader" time="7.663" /><testcase classname="tests.test_resume_cross_page_shapes" name="test_failed_legacy_shape_restore_retains_prior_results_and_discloses_skip" time="7.028" /><testcase classname="tests.test_resume_cross_page_shapes" name="test_new_page_shape_failure_retains_checks_and_previous_comparison_findings" time="6.096" /></testsuite></testsuites>

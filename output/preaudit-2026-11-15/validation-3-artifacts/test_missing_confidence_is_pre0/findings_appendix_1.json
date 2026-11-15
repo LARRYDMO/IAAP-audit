@@ -1,0 +1,55 @@
+[
+  {
+    "page_url": "https://example.com/",
+    "selector": "body",
+    "root_cause_selector": "body",
+    "public_id": "A11Y-LOGO-01",
+    "finding_id": "1",
+    "page_id": null,
+    "rule_id": "alt-text-quality",
+    "criterion": "1.1.1",
+    "html": "",
+    "evidence": [],
+    "recommendation": "Provide a descriptive accessible name for '' (WCAG 1.1.1 / 2.4.4). Because destination or action cannot be reliably determined from markup alone, conduct manual review rather than using a generic placeholder label.",
+    "finding_status": "OPEN",
+    "remediation_status": "NOT_STARTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "",
+    "legacy_affected_urls": [
+      "https://example.com/"
+    ],
+    "observations": [
+      {
+        "page_url": "https://example.com/",
+        "selector": "body",
+        "root_cause_selector": "body",
+        "public_id": "A11Y-LOGO-01",
+        "finding_id": "1",
+        "page_id": null,
+        "rule_id": "alt-text-quality",
+        "criterion": "1.1.1",
+        "html": "",
+        "evidence": [],
+        "recommendation": "Provide a descriptive accessible name for '' (WCAG 1.1.1 / 2.4.4). Because destination or action cannot be reliably determined from markup alone, conduct manual review rather than using a generic placeholder label.",
+        "finding_status": "OPEN",
+        "remediation_status": "NOT_STARTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "",
+        "legacy_affected_urls": [
+          "https://example.com/"
+        ]
+      }
+    ],
+    "selectors": [
+      "body"
+    ],
+    "root_cause_id": "A11Y-5261d1cec0",
+    "occurrence_id": "OCC-db7307496a2cc3d9",
+    "wcag_criterion": "1.1.1",
+    "severity": "LOW",
+    "priority": "P4",
+    "title": "Logo Alt",
+    "occurrence_public_id": "A11Y-LOGO-01",
+    "evidence_id": null
+  }
+]

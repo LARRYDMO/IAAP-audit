@@ -1,0 +1,21 @@
+scope: derived draft profile with 5 journey(s)
+crawl: discovering authorized same-domain pages
+Sitemap fetch failed for http://localhost:54680/sitemap.xml; continuing with page-link discovery: FetchError
+crawl: discovered 1 page(s) in 5.12s
+page 1/1: evidence and checks
+documents: auditing linked and embedded PDF documents across all discovered pages
+browser: released before AI pass
+ai: contextual triage and validation
+ai: triaging 1 heuristic finding(s)
+[AI TRIAGE] Heuristic findings: 1 | Suggested false positives awaiting review: 0 | Suggested confirmations: 0 | Escalated: 1 | Open issues: 1 -> 1
+ai: classifying manual review images with vision model
+[AI REVIEW] Images classified: 0 auto-decorative (<=2px/hidden), 0 vision-classified, 0 needs human review
+ai: 1 lookup(s) (0 hit(s), 1 miss(es)), 1 attempt(s) in 48.46s (summed latency: 45.3s)
+scope: mapping findings and components to user journeys
+recommend: generating finding recommendations
+recommend 1/1: A11Y-7c8d06578f
+issues: written output\preaudit-2026-11-15\live-ollama-pipeline-frozen\raw\logs\scan_1\issues_and_fixes.json and output\preaudit-2026-11-15\live-ollama-pipeline-frozen\raw\logs\scan_1\issues_and_fixes.csv
+report: rendering PDF
+report: written output\preaudit-2026-11-15\live-ollama-pipeline-frozen\report.pdf in 6.27s
+timings: total=99.02s (crawl=5.12s, axe=0.34s, heuristics=5.63s, ai=48.46s/1 call(s), report=6.27s)
+{"runtime_seconds": 99.347, "telemetry": {"cache_lookups": 1, "cache_hits": 0, "cache_misses": 1, "requests_sent_to_provider": 1, "successful_responses": 1, "failed_attempts": 0, "blocked_without_request": 0, "total_retries": 0, "timeout_count": 0, "summed_latency_seconds": 45.28744799999913, "cache_invalidations": 0, "token_usage": {"prompt_eval_count": 832, "eval_count": 165, "requests_with_usage": 1}, "models_sent_to_provider": ["qwen2.5:7b"], "blocked_reason_distribution": {}, "inference_attempts": 1}, "assertions": {"actual_successful_provider_response": true, "one_request_budget_respected": true, "original_failure_remains_open": true, "zero_invented_human_reviews": true, "all_exports_exist": true, "page_pipeline_completed": true, "captures_reconcile": true}}

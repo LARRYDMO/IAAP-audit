@@ -1,0 +1,85 @@
+{
+  "crawl_seconds": 3.13,
+  "browser_init_seconds": 0.63,
+  "axe_core_seconds": 0.0,
+  "custom_heuristics_seconds": 0.0,
+  "evidence_capture_seconds": 0.0,
+  "ai_init_seconds": 0.0,
+  "ai_inference_seconds": 0.0,
+  "aggregation_dedup_seconds": 0.18,
+  "recommendation_seconds": 0.0,
+  "report_generation_seconds": 0.0,
+  "report_html_seconds": 0.0,
+  "report_pdf_seconds": 0.0,
+  "report_json_seconds": 0.0,
+  "database_commit_seconds": 3.06,
+  "page_navigation_seconds": 0.65,
+  "screenshot_seconds": 0.0,
+  "total_seconds": 9.75,
+  "ai_call_count": 0,
+  "ai_cache_lookups": 0,
+  "ai_cache_hits": 0,
+  "ai_cache_misses": 0,
+  "ai_requests_sent": 0,
+  "ai_successful_responses": 0,
+  "ai_total_prompts": 0,
+  "ai_timeouts": 0,
+  "ai_retries": 0,
+  "ai_failures": 0,
+  "ai_model_latency_seconds": 0.0,
+  "ai_suggestions_generated": 0,
+  "ai_suggestions_displayed": 0,
+  "page_durations": [
+    {
+      "page_url": "https://public.example/ok",
+      "page_id": 2,
+      "navigation_seconds": 0.649,
+      "total_seconds": 2.011
+    }
+  ],
+  "operation_durations": [
+    {
+      "stage": "crawler",
+      "operation": "browser_context_startup",
+      "page_url": "",
+      "seconds": 0.7792
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://public.example/ok",
+      "seconds": 0.5487
+    },
+    {
+      "stage": "crawler",
+      "operation": "sitemap_fetch_parse",
+      "page_url": "https://public.example/ok",
+      "seconds": 0.0424
+    },
+    {
+      "stage": "crawler",
+      "operation": "extract_links",
+      "page_url": "https://public.example/ok",
+      "seconds": 0.0492
+    },
+    {
+      "stage": "crawler",
+      "operation": "rate_limit_delay",
+      "page_url": "https://public.example/ok",
+      "seconds": 0.0
+    },
+    {
+      "stage": "crawler_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://public.example/error",
+      "seconds": 0.5254
+    },
+    {
+      "stage": "scan_navigation",
+      "operation": "goto_load_settled",
+      "page_url": "https://public.example/ok",
+      "seconds": 0.5406
+    }
+  ],
+  "ai_request_telemetry": []
+}

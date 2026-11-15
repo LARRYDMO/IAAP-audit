@@ -1,0 +1,10 @@
+# Neo regulatory-page documents are published on this separate partner host.
+# This authorizes bounded document retrieval only; HTML crawl scope is unchanged.
+allowed_document_hosts:
+  - neowealthpartners.com
+  - www.neowealthpartners.com
+ai_analysis_enabled: false
+minimum_rendered_text_characters: 200
+# Exact locally installed tags verified for this investigation; AI remains opt-in.
+model: qwen2.5:7b
+vision_model: gemma4:e2b-it-qat

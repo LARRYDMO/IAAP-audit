@@ -1,0 +1,23 @@
+{
+  "items": [
+    {
+      "url_key": "1d6e4ef6a3697b76dfe2e78d06f56a175a949aaf36d890d904d0d4a5c1c22d2c",
+      "url": "https://pipeline-fixture.test/page",
+      "state": "INSPECTED",
+      "category": "INSPECTED",
+      "reason": "Configured page checks executed; see criterion coverage.",
+      "final_url": "",
+      "http_status": null,
+      "loaded": true,
+      "referrers": [],
+      "audit_completeness": "PARTIAL",
+      "audit_mode": "deterministic"
+    }
+  ],
+  "counts": {
+    "INSPECTED": 1
+  },
+  "total": 1,
+  "inspected": 1,
+  "not_inspected": 0
+}

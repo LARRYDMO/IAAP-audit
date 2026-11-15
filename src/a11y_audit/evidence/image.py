@@ -180,6 +180,35 @@ def capture_element_pixels(
     max_longest_side: int = 1024,
     authorized: set[str] | None = None,
 ) -> ImageCaptureResult:
+    """Associate an image asset only with one unchanged original DOM target."""
+    from .capture import TargetCaptureUnavailable, guard_target_capture, require_unique_target
+
+    try:
+        locator = page.locator(selector)
+        require_unique_target(locator)
+        with guard_target_capture(locator):
+            return _capture_element_pixels(
+                page, selector, src=src, tag_name=tag_name, is_svg=is_svg, is_bg=is_bg,
+                padding=padding, max_longest_side=max_longest_side, authorized=authorized)
+    except TargetCaptureUnavailable as exc:
+        return ImageCaptureResult(None, "", False, "target_unavailable", str(exc))
+    except Exception as exc:
+        return ImageCaptureResult(None, "", False, "target_unavailable",
+                                  f"Target could not be qualified: {type(exc).__name__}: {exc}")
+
+
+def _capture_element_pixels(
+    page: Page,
+    selector: str,
+    *,
+    src: str = "",
+    tag_name: str = "img",
+    is_svg: bool = False,
+    is_bg: bool = False,
+    padding: int = 8,
+    max_longest_side: int = 1024,
+    authorized: set[str] | None = None,
+) -> ImageCaptureResult:
     """Capture real pixels for an <img>, <svg>, <canvas>, or CSS background element.
 
     Strategies supported:
@@ -214,7 +243,7 @@ def capture_element_pixels(
     meta: dict[str, Any] = {}
     locator = None
     try:
-        locator = page.locator(sel).first
+        locator = page.locator(sel)
         meta = locator.evaluate(
             """(el) => {
                 const tag = el.tagName.toLowerCase();
@@ -285,9 +314,6 @@ def capture_element_pixels(
             with contextlib.suppress(Exception):
                 locator.evaluate(
                     """async (img) => {
-                        if (img.loading === 'lazy') {
-                            img.loading = 'eager';
-                        }
                         if (!img.complete || img.naturalWidth === 0) {
                             try {
                                 await img.decode();

@@ -730,8 +730,10 @@ def test_unit_build_finding_presentation() -> None:
     assert presentation["priority"] in {"P1", "P2", "P3", "P4"}
     assert presentation["severity"] in {"CRITICAL", "HIGH", "MEDIUM", "LOW"}
     assert "Rubric factors:" in presentation["severity_rationale"]
-    assert presentation["recommendation"]
-    assert presentation["after_code"]
+    assert "measurement" in presentation["recommendation"].lower()
+    # Static colors do not establish a visible, unobstructed, unique rendered target.
+    assert presentation["after_code"] == ""
+    assert not presentation.get("suggested_fix")
 
 
 def test_scan_contrast_gold_link_summary_matches_details(local_server: int, tmp_path: Path) -> None:
@@ -1111,6 +1113,7 @@ def test_no_ai_mode_suppression(local_server: int, tmp_path: Path) -> None:
     assert "AI Evaluation &amp; Triage" not in rendered_html
     assert "ai-summary-bar" not in rendered_html
     assert "Measured AI work" not in rendered_html
+    assert "Appendix: AI tool health" not in rendered_html
 
 
 def test_diff_scans_command(tmp_path: Path) -> None:

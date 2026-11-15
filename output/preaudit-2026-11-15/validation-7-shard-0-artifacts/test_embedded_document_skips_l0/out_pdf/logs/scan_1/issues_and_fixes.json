@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "scan_id": 1,
+  "application_status": "not_applied_to_source",
+  "verification_scope": "temporary_browser_preview",
+  "finding_count": 5,
+  "unresolved_check_counts": {
+    "page": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 1,
+      "NOT_TESTED": 15
+    },
+    "scan": {
+      "ERROR": 0,
+      "NEEDS_REVIEW": 0,
+      "NOT_TESTED": 4
+    }
+  },
+  "findings": [
+    {
+      "id": "A11Y-c296ba3232",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T15:04:30.848581+00:00",
+      "scope": "page",
+      "rule_id": "focus-visible",
+      "criterion": "2.4.7",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Missing visible focus indicator",
+      "description": "Missing focus indicator on embedded PDF document viewer (priority capped at P3 for a secondary embedded document).",
+      "selector": "[data-a11y-findex=\"1\"]",
+      "affected_urls": [
+        "http://127.0.0.1:57263/blank_pdf_viewer.html"
+      ],
+      "recommendation": "Measure adjacent backgrounds and add a visible keyboard focus indicator. Choose and retest its color in each rendered state; the current evidence does not establish a safe outline color.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "NEEDS_REVIEW",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Manual fix required: Measure adjacent backgrounds and add a visible keyboard focus indicator. Choose and retest its color in each rendered state; the current evidence does not establish a safe outline color. Not verifiable via automated injection.",
+        "selector": "[data-a11y-findex=\"1\"]"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-97ec59f10f",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T15:04:27.746478+00:00",
+      "scope": "page",
+      "rule_id": "pdf-tagged",
+      "criterion": "1.3.1",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Untagged PDF document: sample.pdf",
+      "description": "Element 'pdf:catalog/MarkInfo' fails pdf-tagged: Untagged PDF document: sample.pdf.",
+      "selector": "pdf:catalog/MarkInfo",
+      "affected_urls": [
+        "http://127.0.0.1:57263/blank_pdf_viewer.html"
+      ],
+      "recommendation": "Manual fix required: Export or regenerate the PDF document for 'pdf:catalog/MarkInfo' with structural tags enabled so headings, lists, and reading order are accessible.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Snapshot preview failed (Error).",
+        "selector": "pdf:catalog/MarkInfo"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-66bf61f78d",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T15:04:27.747477+00:00",
+      "scope": "page",
+      "rule_id": "pdf-title",
+      "criterion": "2.4.2",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Missing or unconfigured document title: sample.pdf",
+      "description": "Element 'pdf:metadata/Title' fails pdf-title: Missing or unconfigured document title: sample.pdf.",
+      "selector": "pdf:metadata/Title",
+      "affected_urls": [
+        "http://127.0.0.1:57263/blank_pdf_viewer.html"
+      ],
+      "recommendation": "Manual fix required: Set the /Title document metadata property and enable DisplayDocTitle in viewer preferences for 'pdf:metadata/Title'.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Snapshot preview failed (Error).",
+        "selector": "pdf:metadata/Title"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-5c3b12d86a",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T15:04:27.748485+00:00",
+      "scope": "page",
+      "rule_id": "pdf-lang",
+      "criterion": "3.1.1",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Missing natural language identifier: sample.pdf",
+      "description": "Element 'pdf:catalog/Lang' fails pdf-lang: Missing natural language identifier: sample.pdf.",
+      "selector": "pdf:catalog/Lang",
+      "affected_urls": [
+        "http://127.0.0.1:57263/blank_pdf_viewer.html"
+      ],
+      "recommendation": "Manual fix required: Update 'pdf:catalog/Lang' to satisfy requirements for Missing natural language identifier: sample.pdf.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Snapshot preview failed (Error).",
+        "selector": "pdf:catalog/Lang"
+      },
+      "application_status": "not_applied_to_source"
+    },
+    {
+      "id": "A11Y-cc1b0786fb",
+      "finding_status": "OPEN",
+      "remediation_status": "SUGGESTED",
+      "verification_status": "NOT_VERIFIED",
+      "lifecycle_updated_at": "2026-11-15T15:04:27.750478+00:00",
+      "scope": "page",
+      "rule_id": "pdf-image-only",
+      "criterion": "1.1.1",
+      "detection_status": "FAIL",
+      "count": 1,
+      "title": "Scanned or image-only document lacks text layer: sample.pdf",
+      "description": "Element 'pdf:pages/content' fails pdf-image-only: Scanned or image-only document lacks text layer: sample.pdf.",
+      "selector": "pdf:pages/content",
+      "affected_urls": [
+        "http://127.0.0.1:57263/blank_pdf_viewer.html"
+      ],
+      "recommendation": "Manual fix required: Update 'pdf:pages/content' to satisfy requirements for Scanned or image-only document lacks text layer: sample.pdf.",
+      "browser_preview": {
+        "scope": "temporary_browser_preview",
+        "status": "INCONCLUSIVE",
+        "verification_status": "NOT_VERIFIABLE",
+        "verified_by_rescan": false,
+        "details": "Browser preview only; website source was not changed. Snapshot preview failed (Error).",
+        "selector": "pdf:pages/content"
+      },
+      "application_status": "not_applied_to_source"
+    }
+  ]
+}

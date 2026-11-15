@@ -1,0 +1,775 @@
+[
+  {
+    "id": "OCC-1e6a9935e2482d493f13",
+    "finding_id": 6,
+    "check_result_id": 123,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+    "selector": "pdf:pages/content",
+    "html": "PDF Document: sample.pdf",
+    "detail": {
+      "rule_id": "pdf-image-only",
+      "criterion": "1.1.1",
+      "result": "FAIL",
+      "technique": "PDF7",
+      "severity": "CRITICAL",
+      "title": "Scanned or image-only document lacks text layer: sample.pdf",
+      "description": "Document 'sample.pdf' (1 page(s)) contains no extractable text content. This indicates a scanned document without an Optical Character Recognition (OCR) text layer, making it completely inaccessible to screen reader users.",
+      "recommendation": "Apply Optical Character Recognition (OCR) to generate a selectable, tagged text layer beneath the scan, or provide an accessible HTML/text alternative (technique PDF7).",
+      "selector": "pdf:pages/content",
+      "document_resource_key": "7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485",
+      "document_url": "http://127.0.0.1:63975/sample.pdf",
+      "document_count": 1
+    },
+    "evidence_ids": [
+      32
+    ],
+    "created_at": "2026-11-15 14:37:20",
+    "page_url_key": "7d8ec36310c35bed8b82fd452fb2ce7d880c36806aa732803a329a18cf7491cc",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:37:20.806504+00:00",
+    "public_id": "A11Y-cc1b0786fb",
+    "rule_id": "pdf-image-only",
+    "criterion": "1.1.1",
+    "recommendation": "Manual fix required: Update 'pdf:pages/content' to satisfy requirements for Scanned or image-only document lacks text layer: sample.pdf.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 32,
+        "finding_id": 6,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"criterion\": \"1.1.1\", \"description\": \"Document 'sample.pdf' (1 page(s)) contains no extractable text content. This indicates a scanned document without an Optical Character Recognition (OCR) text layer, making it completely inaccessible to screen reader users.\", \"document_count\": 1, \"document_resource_key\": \"7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485\", \"document_url\": \"http://127.0.0.1:63975/sample.pdf\", \"recommendation\": \"Apply Optical Character Recognition (OCR) to generate a selectable, tagged text layer beneath the scan, or provide an accessible HTML/text alternative (technique PDF7).\", \"result\": \"FAIL\", \"rule_id\": \"pdf-image-only\", \"selector\": \"pdf:pages/content\", \"severity\": \"CRITICAL\", \"technique\": \"PDF7\", \"title\": \"Scanned or image-only document lacks text layer: sample.pdf\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 14:37:20"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-1e6a9935e2482d493f13",
+        "finding_id": 6,
+        "check_result_id": 123,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+        "selector": "pdf:pages/content",
+        "html": "PDF Document: sample.pdf",
+        "detail": {
+          "rule_id": "pdf-image-only",
+          "criterion": "1.1.1",
+          "result": "FAIL",
+          "technique": "PDF7",
+          "severity": "CRITICAL",
+          "title": "Scanned or image-only document lacks text layer: sample.pdf",
+          "description": "Document 'sample.pdf' (1 page(s)) contains no extractable text content. This indicates a scanned document without an Optical Character Recognition (OCR) text layer, making it completely inaccessible to screen reader users.",
+          "recommendation": "Apply Optical Character Recognition (OCR) to generate a selectable, tagged text layer beneath the scan, or provide an accessible HTML/text alternative (technique PDF7).",
+          "selector": "pdf:pages/content",
+          "document_resource_key": "7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485",
+          "document_url": "http://127.0.0.1:63975/sample.pdf",
+          "document_count": 1
+        },
+        "evidence_ids": [
+          32
+        ],
+        "created_at": "2026-11-15 14:37:20",
+        "page_url_key": "7d8ec36310c35bed8b82fd452fb2ce7d880c36806aa732803a329a18cf7491cc",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:37:20.806504+00:00",
+        "public_id": "A11Y-cc1b0786fb",
+        "rule_id": "pdf-image-only",
+        "criterion": "1.1.1",
+        "recommendation": "Manual fix required: Update 'pdf:pages/content' to satisfy requirements for Scanned or image-only document lacks text layer: sample.pdf.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 32,
+            "finding_id": 6,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"criterion\": \"1.1.1\", \"description\": \"Document 'sample.pdf' (1 page(s)) contains no extractable text content. This indicates a scanned document without an Optical Character Recognition (OCR) text layer, making it completely inaccessible to screen reader users.\", \"document_count\": 1, \"document_resource_key\": \"7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485\", \"document_url\": \"http://127.0.0.1:63975/sample.pdf\", \"recommendation\": \"Apply Optical Character Recognition (OCR) to generate a selectable, tagged text layer beneath the scan, or provide an accessible HTML/text alternative (technique PDF7).\", \"result\": \"FAIL\", \"rule_id\": \"pdf-image-only\", \"selector\": \"pdf:pages/content\", \"severity\": \"CRITICAL\", \"technique\": \"PDF7\", \"title\": \"Scanned or image-only document lacks text layer: sample.pdf\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 14:37:20"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "pdf:pages/content"
+    ],
+    "root_cause_id": "A11Y-d3d1a40b83",
+    "occurrence_id": "OCC-1e6a9935e2482d493f13",
+    "wcag_criterion": "1.1.1",
+    "severity": "HIGH",
+    "priority": "P2",
+    "title": "Scanned or image-only document lacks text layer: sample.pdf",
+    "occurrence_public_id": "A11Y-cc1b0786fb",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-1c9924fd3b4a2bf36bca",
+    "finding_id": 3,
+    "check_result_id": 120,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+    "selector": "pdf:catalog/MarkInfo",
+    "html": "PDF Document: sample.pdf",
+    "detail": {
+      "rule_id": "pdf-tagged",
+      "criterion": "1.3.1",
+      "result": "FAIL",
+      "technique": "PDF9",
+      "severity": "HIGH",
+      "title": "Untagged PDF document: sample.pdf",
+      "description": "Document 'sample.pdf' lacks structural tagging (/MarkInfo /Marked true or a StructTreeRoot with children). Without tags, screen readers cannot navigate headings, lists, tables, or read content in logical reading order.",
+      "recommendation": "Export the document as a Tagged PDF (PDF/UA or WCAG technique PDF9) to embed headings, logical reading order, and document semantics.",
+      "selector": "pdf:catalog/MarkInfo",
+      "document_resource_key": "7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485",
+      "document_url": "http://127.0.0.1:63975/sample.pdf",
+      "document_count": 1
+    },
+    "evidence_ids": [
+      29
+    ],
+    "created_at": "2026-11-15 14:37:20",
+    "page_url_key": "7d8ec36310c35bed8b82fd452fb2ce7d880c36806aa732803a329a18cf7491cc",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:37:20.802497+00:00",
+    "public_id": "A11Y-97ec59f10f",
+    "rule_id": "pdf-tagged",
+    "criterion": "1.3.1",
+    "recommendation": "Manual fix required: Export or regenerate the PDF document for 'pdf:catalog/MarkInfo' with structural tags enabled so headings, lists, and reading order are accessible.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 29,
+        "finding_id": 3,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"criterion\": \"1.3.1\", \"description\": \"Document 'sample.pdf' lacks structural tagging (/MarkInfo /Marked true or a StructTreeRoot with children). Without tags, screen readers cannot navigate headings, lists, tables, or read content in logical reading order.\", \"document_count\": 1, \"document_resource_key\": \"7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485\", \"document_url\": \"http://127.0.0.1:63975/sample.pdf\", \"recommendation\": \"Export the document as a Tagged PDF (PDF/UA or WCAG technique PDF9) to embed headings, logical reading order, and document semantics.\", \"result\": \"FAIL\", \"rule_id\": \"pdf-tagged\", \"selector\": \"pdf:catalog/MarkInfo\", \"severity\": \"HIGH\", \"technique\": \"PDF9\", \"title\": \"Untagged PDF document: sample.pdf\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 14:37:20"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-1c9924fd3b4a2bf36bca",
+        "finding_id": 3,
+        "check_result_id": 120,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+        "selector": "pdf:catalog/MarkInfo",
+        "html": "PDF Document: sample.pdf",
+        "detail": {
+          "rule_id": "pdf-tagged",
+          "criterion": "1.3.1",
+          "result": "FAIL",
+          "technique": "PDF9",
+          "severity": "HIGH",
+          "title": "Untagged PDF document: sample.pdf",
+          "description": "Document 'sample.pdf' lacks structural tagging (/MarkInfo /Marked true or a StructTreeRoot with children). Without tags, screen readers cannot navigate headings, lists, tables, or read content in logical reading order.",
+          "recommendation": "Export the document as a Tagged PDF (PDF/UA or WCAG technique PDF9) to embed headings, logical reading order, and document semantics.",
+          "selector": "pdf:catalog/MarkInfo",
+          "document_resource_key": "7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485",
+          "document_url": "http://127.0.0.1:63975/sample.pdf",
+          "document_count": 1
+        },
+        "evidence_ids": [
+          29
+        ],
+        "created_at": "2026-11-15 14:37:20",
+        "page_url_key": "7d8ec36310c35bed8b82fd452fb2ce7d880c36806aa732803a329a18cf7491cc",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:37:20.802497+00:00",
+        "public_id": "A11Y-97ec59f10f",
+        "rule_id": "pdf-tagged",
+        "criterion": "1.3.1",
+        "recommendation": "Manual fix required: Export or regenerate the PDF document for 'pdf:catalog/MarkInfo' with structural tags enabled so headings, lists, and reading order are accessible.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 29,
+            "finding_id": 3,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"criterion\": \"1.3.1\", \"description\": \"Document 'sample.pdf' lacks structural tagging (/MarkInfo /Marked true or a StructTreeRoot with children). Without tags, screen readers cannot navigate headings, lists, tables, or read content in logical reading order.\", \"document_count\": 1, \"document_resource_key\": \"7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485\", \"document_url\": \"http://127.0.0.1:63975/sample.pdf\", \"recommendation\": \"Export the document as a Tagged PDF (PDF/UA or WCAG technique PDF9) to embed headings, logical reading order, and document semantics.\", \"result\": \"FAIL\", \"rule_id\": \"pdf-tagged\", \"selector\": \"pdf:catalog/MarkInfo\", \"severity\": \"HIGH\", \"technique\": \"PDF9\", \"title\": \"Untagged PDF document: sample.pdf\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 14:37:20"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "pdf:catalog/MarkInfo"
+    ],
+    "root_cause_id": "A11Y-786598306f",
+    "occurrence_id": "OCC-1c9924fd3b4a2bf36bca",
+    "wcag_criterion": "1.3.1",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Untagged PDF document: sample.pdf",
+    "occurrence_public_id": "A11Y-97ec59f10f",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-fe42d8932e75d36a1e84",
+    "finding_id": 1,
+    "check_result_id": 71,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+    "selector": "[data-a11y-findex=\"1\"]",
+    "html": "<iframe src=\"/sample.pdf\" title=\"Embedded PDF document\"></iframe>",
+    "detail": {
+      "title": "Missing visible focus indicator",
+      "description": "1 keyboard-reached element(s) lacked a visible focus indicator during this page's keyboard traversal.",
+      "elements": [
+        "[data-a11y-findex=\"1\"]"
+      ],
+      "focus_occurrences": [
+        {
+          "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+          "selector": "[data-a11y-findex=\"1\"]",
+          "locator": "[data-a11y-findex=\"1\"]",
+          "keyboard_reached": true,
+          "visible_focus_indicator": false
+        }
+      ],
+      "occurrence_count": 1,
+      "tested_elements": [
+        {
+          "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+          "selector": "button.back-btn",
+          "locator": "[data-a11y-findex=\"0\"]"
+        },
+        {
+          "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+          "selector": "[data-a11y-findex=\"1\"]",
+          "locator": "[data-a11y-findex=\"1\"]"
+        }
+      ],
+      "pages_tested": [
+        "http://127.0.0.1:63975/blank_pdf_viewer.html"
+      ],
+      "tested_page_count": 1,
+      "tested_element_count": 2,
+      "focus_state_screenshot_b64": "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AEDCrgL49u3bTzzxxLA/jZ589PwDAAAADbsK4NXV1UOHDg3701NPPfXNN98MAAAANOwqgK9fv37gwIGnn356f40Dj5529MxPPvnkysrKAAAAQMNjs7Ozwy6MYvLYsWNHjx49ePDgsE/cvn17NPY7qt87d+4MAAAANOw2gAEAAGBfsAo0AAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAEDCY7du3RoAAADgz84IMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAT+hPawAABuBJREFUQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADDAAAFAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJPw/AAAA//+PlFMQAAAABklEQVQDAKVT6aT8Kj3kAAAAAElFTkSuQmCC",
+      "unfocused_state_screenshot_b64": "iVBORw0KGgoAAAANSUhEUgAABQAAAALQCAIAAABAH0oBAAAQAElEQVR4nOzdTWwV9cLH8YHHaggQhFIWrQuihRgrRuVZQWK9G1kg0XD1RGM0asiVuDCpNxITF01diyxMNBgSF5og9WWDSlxdjQEX0rIgZWEaw+KWxGIlBJRog7lzTl9OW4pQ8KWnv89nMZ6ZOTNnxt2X/3+mN7S2thYAAACw0C0uAAAAIIAABgAAIIIABgAAIIIABgAAIIIABgAAIIIABgAAIIIABgAAIMINxXXYuHFjpVJZt27d+vXrV65cWTSIM2fOfFtz4MCBY8eOFQAAAARY1NraWsxdU1PTrl27du7cuXhxA48hX7x48c0339y9e/fo6GgBAADAgnaNAfzpp5/efffd5YePPvros88+6+vrO336dNEgWlpayrHrrVu3bt++vVwtB4EffPDBAgAAgAXt/5YvX17M0UsvvfTwww8PDw8/88wzb7/99uDg4M8//1w0jvJqy2s+dOjQN99809nZedttty1atOjrr78uAAAAWLjmPAK8YcOGcsh38eLFDz300NGjR5uamsozNDc3L1mypGgQFy5cGBkZOXXq1Ojo6ObNm3t7e3/77bctW7acOHGiAAAAYIGa80uwnn766bJ+33vvvbH67ejo+PXXX3/44YcGeoy2vOxly5aVVz4wMHD48OH333//sccee+qpp15++eUCAACABWrOr7Bat25duSwHgctlOfZb1u+ZM2ca6yVS5dWW1/zLL7+0tbWVq4cOHSom7gsAAICFas4BfPvtt5fL/v7+ctnc3Hz+/PmiMf3000+rVq0qPxw/frxctre3FwAAACxcc54CvXTp0nJ57ty5crlkyZLG/QNC5ZWPPbf8/fffl8vVq1cXAAAALFwN/Fd8AQAA4OoJYAAAACIIYAAAACIIYAAAACIIYAAAACIIYAAAACIIYAAAACLM+e8AX7fH9/7n3xuXT9t08uD/P9JTzFH3h0e3FddyIH+MPV8OVVqOdN/x6L4CAACgAfw9I8Bl8dYdPLl223/2Pl40jB0fnBia4cs9xYJTBu7QiQ92zNxcu/uFeL8AAMBCNw+mQPccP1lfKceHj06aksXleO+ED7tnnmHsoEu3/4nOHulum9R9pKUyayw2gGrmzp6zXf2DxYqOLTNuaseWjhVnj7zbVe7vbGsz/AsAADSOeRDA3RvWnvziuf3F+OzokfHR4d1955Zv/Fctgcvt25r7do9vbp4+Xjx50N83GXrfo3e09Q6u2PRiQybwZc1WwLX+Hfhc9gIAAI3n7wngtdvqw7xHt60tmltrRbv/uX/UO3b/F9+eG/vU/c+Ny8cTeew7/xj/XN33Ya1+//4ngbvePXJ2ai1WR1YnzBwbnjaHujr8Wt0wdRi2uj550NgY7eT5atvrZ5h+7qlnrp9w7AxT9o3vqm6vtBdFe2X2adwz72l6/84YO57lp6d/Y8bc6XLn5LX/3mWP3XhjDq8DAADzyjx4Brg21PvPKfOXx6c7T7wq6/HW5uLcyLeznWfttrKeL7Pvr7bvv6eLFWs6qh+rPVd9P9T4DOne05t66l1XBl3PptO9E/sGr+rk7ZV7+8e/v6I82VDPms8nV1+ckpE9HQPdU6ZlT+nT9sqLxevje862V2p7qpOYqxcwWLuazq5L7+nzgWkFfNnx39l/ujqE3H7vnvqxRX11z73txen/7rvyZY/duLnWAADAdZsHU6D3P/fFyWLthmoBj6Xv+HTnMoyvdOi5vt27+4rxidJ/t4Hhs2Mf9jy5acVgbz3Zujp7J0Nwxwdb2s8e6Z6Mza7OWbrzUoO941+rDsrOWJ0o1PJniyOvT/zqvkc/n1Kf1YeWJ3bN3PN7phdwtWEHP58lRS/309UCbrllx+Sxg/XVW1qKwf6u4sqX/e7V/P8BAAC4svnyd4Brw7jdG9aeq7bvlCnOpf2nRorlzetnO2rk1P5qPi+fFwncsWZF7b/1tptUD8HyS9f/CO3Z4YFLN1Z/tjY6PKE6ublubLR1zqYWcK1h+7vm8tPlPwqMH13e+GB/Z//g2Gr9VH/OZQMAAFxqHgTw43vvX3vu2y/GmneydKsP947/teCej/rOrb1/InGro8TTXvjc88jB+ZDAs3TvX26wt226zuu+nnoBX7Z/f+enJ4/ec2979diusQKecao/4bIBAAAuMQ9eglV9i9XYmG81ZSd23T+y++DJYvn6+x+vvfjq4MjGf4+/M6u5b/eMd17NgwTe8cGLm4qx6brVh4FnzDCuP/BaHxKdaXxucM3EYPJczPKzf4jqpORZovUqf7pWwGs6xvu3NhZertaGg7uudCwAAMAf6q8P4Nqrnqer92zPIxPbyiSurkzMhq7vmNhU3TJ54NSv/uWq77yqvtdq4qnf6oO57ZX6e4v3fFlpn3iWtZaTm3qmvBKr+rGWiZue3FP/fjF3tVdOVaa+dfnLq3h1cvXJ5antPfuJV3Q8+WRHcdnncX/np6u31l6ptE8Eb/l71dX6LO5ru2wAAIA5u6HgWoy9i3l85eyR7rapr4ba9+gdxQcneia/MdjbdsdkOnZ1thVfDlWGhioT+2pHvL7lRM/4xsHe7iMtPR3FXM04c/XUV36AtizyJ4cq1Ustv36Zqcdlow7VGn7fNfx0WcAvbtp0emLseGy1mPIc9DVdNgAAwJwtam1tndMBQ0ND5bKtrZptmzdv/u6774qGdeuttx4+fLiYflMAAAAsSPPlLdAAAADwpxLAAAAARBDAAAAARBDAAAAARBDAAAAARJhzAA8PD5fLlpaWcnnhwoWmpqaiMZVXXl5/+WHNmjXFxH0BAACwUM05gAcGBsrlnXfeWS5HRkaWLVtWNKalS5f++OOP5YcNGzaUy+PHjxcAAAAsXNcYwE888US5PHXq1I033njzzTc31jhwebXlNd90001jf/732WefLQQwAADAQreotbV1TgfccsstX331Vdm9lUrl8OHDZUy2tbWtWrVqyZIlRYO4cOFCOfZb1u/o6OgDDzzwzjvvlFs6OzvHehgAAIAFac4BXHr++edfeeWV4eHhF154oYzhomHdd999b7zxxurVq1999dW9e/cWAAAALFzXEsClTz755J577ik/fPzxxwcPHuzr6xsZGSkaRHnLd91119atW7dv316u9vf3b9u2rQAAAGBBu8YAbmpq2rVr186dOxcvbuA/pHTx4sW33nrrtddeGx0dLQAAAFjQrjGAx2zcuLFSqaxbt279+vUrV64sGsSZM2e+rTlw4MCxY8cKAAAAAlxXAAMAAECjaOAJzAAAAHD1BDAAAAARBDAAAAARBDAAAAARBDAAAAARBDAAAAARBDAAAAARFp0/f74AAACAhc4IMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAyCL1aAAACT9JREFUABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMEABAEACAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAECE/wEAAP//9NHX6AAAAAZJREFUAwDhU8UbirM3PQAAAABJRU5ErkJggg==",
+      "pixel_focus_comparison": {
+        "available": true,
+        "bounds": [
+          0,
+          46,
+          1280,
+          720
+        ],
+        "changed_pixels": 0,
+        "change_ratio": 0.0,
+        "minimum_channel_difference": 12,
+        "excluded_previous_focus_bounds": [
+          8,
+          0,
+          97,
+          58
+        ],
+        "previous_focus_overlap": false,
+        "limitations": "Temporal changes can affect pixels; CSS evidence is also required."
+      },
+      "focus_style_comparisons": [],
+      "focus_bounds": {
+        "x": 0,
+        "y": 58,
+        "width": 1280,
+        "height": 660
+      },
+      "frame_focus_scope": "frame_surface",
+      "sampling_limit": 10,
+      "screenshot_comparison_limit": 3,
+      "aaa_focus_appearance": "2.4.13 is AAA advisory; no AA failure inferred",
+      "computed_styles": {
+        "outlineStyle": "none",
+        "outlineWidth": "3px",
+        "outlineColor": "rgb(0, 0, 0)",
+        "boxShadow": "none",
+        "borderStyle": "none",
+        "borderWidth": "0px",
+        "borderColor": "rgb(0, 0, 0)",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "computed_outline": "3px none rgb(0, 0, 0)",
+      "reproduction_steps": "1. On http://127.0.0.1:63975/blank_pdf_viewer.html, press Tab until reaching '[data-a11y-findex=\"1\"]'.\n2. Observe the focused control and compare it with its unfocused state.",
+      "expected_condition": "Keyboard focus indicator must be visible (WCAG 2.4.7).",
+      "observed_condition": "Element '[data-a11y-findex=\"1\"]' lacks visible focus styling."
+    },
+    "evidence_ids": [
+      26,
+      27
+    ],
+    "created_at": "2026-11-15 14:37:20",
+    "page_url_key": "7d8ec36310c35bed8b82fd452fb2ce7d880c36806aa732803a329a18cf7491cc",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:37:25.561950+00:00",
+    "public_id": "A11Y-c296ba3232",
+    "rule_id": "focus-visible",
+    "criterion": "2.4.7",
+    "recommendation": "Measure adjacent backgrounds and add a visible keyboard focus indicator. Choose and retest its color in each rendered state; the current evidence does not establish a safe outline color.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 26,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"aaa_focus_appearance\": \"2.4.13 is AAA advisory; no AA failure inferred\", \"computed_outline\": \"3px none rgb(0, 0, 0)\", \"computed_styles\": {\"backgroundColor\": \"rgba(0, 0, 0, 0)\", \"borderColor\": \"rgb(0, 0, 0)\", \"borderStyle\": \"none\", \"borderWidth\": \"0px\", \"boxShadow\": \"none\", \"outlineColor\": \"rgb(0, 0, 0)\", \"outlineStyle\": \"none\", \"outlineWidth\": \"3px\"}, \"description\": \"1 keyboard-reached element(s) lacked a visible focus indicator during this page's keyboard traversal.\", \"elements\": [\"[data-a11y-findex=\\\"1\\\"]\"], \"expected_condition\": \"Keyboard focus indicator must be visible (WCAG 2.4.7).\", \"focus_bounds\": {\"height\": 660, \"width\": 1280, \"x\": 0, \"y\": 58}, \"focus_occurrences\": [{\"keyboard_reached\": true, \"locator\": \"[data-a11y-findex=\\\"1\\\"]\", \"page_url\": \"http://127.0.0.1:63975/blank_pdf_viewer.html\", \"selector\": \"[data-a11y-findex=\\\"1\\\"]\", \"visible_focus_indicator\": false}], \"focus_style_comparisons\": [], \"frame_focus_scope\": \"frame_surface\", \"observed_condition\": \"Element '[data-a11y-findex=\\\"1\\\"]' lacks visible focus styling.\", \"occurrence_count\": 1, \"pages_tested\": [\"http://127.0.0.1:63975/blank_pdf_viewer.html\"], \"pixel_focus_comparison\": {\"available\": true, \"bounds\": [0, 46, 1280, 720], \"change_ratio\": 0.0, \"changed_pixels\": 0, \"excluded_previous_focus_bounds\": [8, 0, 97, 58], \"limitations\": \"Temporal changes can affect pixels; CSS evidence is also required.\", \"minimum_channel_difference\": 12, \"previous_focus_overlap\": false}, \"reproduction_steps\": \"1. On http://127.0.0.1:63975/blank_pdf_viewer.html, press Tab until reaching '[data-a11y-findex=\\\"1\\\"]'.\\n2. Observe the focused control and compare it with its unfocused state.\", \"sampling_limit\": 10, \"screenshot_comparison_limit\": 3, \"tested_element_count\": 2, \"tested_elements\": [{\"locator\": \"[data-a11y-findex=\\\"0\\\"]\", \"page_url\": \"http://127.0.0.1:63975/blank_pdf_viewer.html\", \"selector\": \"button.back-btn\"}, {\"locator\": \"[data-a11y-findex=\\\"1\\\"]\", \"page_url\": \"http://127.0.0.1:63975/blank_pdf_viewer.html\", \"selector\": \"[data-a11y-findex=\\\"1\\\"]\"}], \"tested_page_count\": 1, \"title\": \"Missing visible focus indicator\", \"unfocused_state_screenshot_b64\": \"iVBORw0KGgoAAAANSUhEUgAABQAAAALQCAIAAABAH0oBAAAQAElEQVR4nOzdTWwV9cLH8YHHaggQhFIWrQuihRgrRuVZQWK9G1kg0XD1RGM0asiVuDCpNxITF01diyxMNBgSF5og9WWDSlxdjQEX0rIgZWEaw+KWxGIlBJRog7lzTl9OW4pQ8KWnv89nMZ6ZOTNnxt2X/3+mN7S2thYAAACw0C0uAAAAIIAABgAAIIIABgAAIIIABgAAIIIABgAAIIIABgAAIIIABgAAIMINxXXYuHFjpVJZt27d+vXrV65cWTSIM2fOfFtz4MCBY8eOFQAAAARY1NraWsxdU1PTrl27du7cuXhxA48hX7x48c0339y9e/fo6GgBAADAgnaNAfzpp5/efffd5YePPvros88+6+vrO336dNEgWlpayrHrrVu3bt++vVwtB4EffPDBAgAAgAXt/5YvX17M0UsvvfTwww8PDw8/88wzb7/99uDg4M8//1w0jvJqy2s+dOjQN99809nZedttty1atOjrr78uAAAAWLjmPAK8YcOGcsh38eLFDz300NGjR5uamsozNDc3L1mypGgQFy5cGBkZOXXq1Ojo6ObNm3t7e3/77bctW7acOHGiAAAAYIGa80uwnn766bJ+33vvvbH67ejo+PXXX3/44YcGeoy2vOxly5aVVz4wMHD48OH333//sccee+qpp15++eUCAACABWrOr7Bat25duSwHgctlOfZb1u+ZM2ca6yVS5dWW1/zLL7+0tbWVq4cOHSom7gsAAICFas4BfPvtt5fL/v7+ctnc3Hz+/PmiMf3000+rVq0qPxw/frxctre3FwAAACxcc54CvXTp0nJ57ty5crlkyZLG/QNC5ZWPPbf8/fffl8vVq1cXAAAALFwN/Fd8AQAA4OoJYAAAACIIYAAAACIIYAAAACIIYAAAACIIYAAAACIIYAAAACLM+e8AX7fH9/7n3xuXT9t08uD/P9JTzFH3h0e3FddyIH+MPV8OVVqOdN/x6L4CAACgAfw9I8Bl8dYdPLl223/2Pl40jB0fnBia4cs9xYJTBu7QiQ92zNxcu/uFeL8AAMBCNw+mQPccP1lfKceHj06aksXleO+ED7tnnmHsoEu3/4nOHulum9R9pKUyayw2gGrmzp6zXf2DxYqOLTNuaseWjhVnj7zbVe7vbGsz/AsAADSOeRDA3RvWnvziuf3F+OzokfHR4d1955Zv/Fctgcvt25r7do9vbp4+Xjx50N83GXrfo3e09Q6u2PRiQybwZc1WwLX+Hfhc9gIAAI3n7wngtdvqw7xHt60tmltrRbv/uX/UO3b/F9+eG/vU/c+Ny8cTeew7/xj/XN33Ya1+//4ngbvePXJ2ai1WR1YnzBwbnjaHujr8Wt0wdRi2uj550NgY7eT5atvrZ5h+7qlnrp9w7AxT9o3vqm6vtBdFe2X2adwz72l6/84YO57lp6d/Y8bc6XLn5LX/3mWP3XhjDq8DAADzyjx4Brg21PvPKfOXx6c7T7wq6/HW5uLcyLeznWfttrKeL7Pvr7bvv6eLFWs6qh+rPVd9P9T4DOne05t66l1XBl3PptO9E/sGr+rk7ZV7+8e/v6I82VDPms8nV1+ckpE9HQPdU6ZlT+nT9sqLxevje862V2p7qpOYqxcwWLuazq5L7+nzgWkFfNnx39l/ujqE3H7vnvqxRX11z73txen/7rvyZY/duLnWAADAdZsHU6D3P/fFyWLthmoBj6Xv+HTnMoyvdOi5vt27+4rxidJ/t4Hhs2Mf9jy5acVgbz3Zujp7J0Nwxwdb2s8e6Z6Mza7OWbrzUoO941+rDsrOWJ0o1PJniyOvT/zqvkc/n1Kf1YeWJ3bN3PN7phdwtWEHP58lRS/309UCbrllx+Sxg/XVW1qKwf6u4sqX/e7V/P8BAAC4svnyd4Brw7jdG9aeq7bvlCnOpf2nRorlzetnO2rk1P5qPi+fFwncsWZF7b/1tptUD8HyS9f/CO3Z4YFLN1Z/tjY6PKE6ublubLR1zqYWcK1h+7vm8tPlPwqMH13e+GB/Z//g2Gr9VH/OZQMAAFxqHgTw43vvX3vu2y/GmneydKsP947/teCej/rOrb1/InGro8TTXvjc88jB+ZDAs3TvX26wt226zuu+nnoBX7Z/f+enJ4/ec2979diusQKecao/4bIBAAAuMQ9eglV9i9XYmG81ZSd23T+y++DJYvn6+x+vvfjq4MjGf4+/M6u5b/eMd17NgwTe8cGLm4qx6brVh4FnzDCuP/BaHxKdaXxucM3EYPJczPKzf4jqpORZovUqf7pWwGs6xvu3NhZertaGg7uudCwAAMAf6q8P4Nqrnqer92zPIxPbyiSurkzMhq7vmNhU3TJ54NSv/uWq77yqvtdq4qnf6oO57ZX6e4v3fFlpn3iWtZaTm3qmvBKr+rGWiZue3FP/fjF3tVdOVaa+dfnLq3h1cvXJ5antPfuJV3Q8+WRHcdnncX/np6u31l6ptE8Eb/l71dX6LO5ru2wAAIA5u6HgWoy9i3l85eyR7rapr4ba9+gdxQcneia/MdjbdsdkOnZ1thVfDlWGhioT+2pHvL7lRM/4xsHe7iMtPR3FXM04c/XUV36AtizyJ4cq1Ustv36Zqcdlow7VGn7fNfx0WcAvbtp0emLseGy1mPIc9DVdNgAAwJwtam1tndMBQ0ND5bKtrZptmzdv/u6774qGdeuttx4+fLiYflMAAAAsSPPlLdAAAADwpxLAAAAARBDAAAAARBDAAAAARBDAAAAARJhzAA8PD5fLlpaWcnnhwoWmpqaiMZVXXl5/+WHNmjXFxH0BAACwUM05gAcGBsrlnXfeWS5HRkaWLVtWNKalS5f++OOP5YcNGzaUy+PHjxcAAAAsXNcYwE888US5PHXq1I033njzzTc31jhwebXlNd90001jf/732WefLQQwAADAQreotbV1TgfccsstX331Vdm9lUrl8OHDZUy2tbWtWrVqyZIlRYO4cOFCOfZb1u/o6OgDDzzwzjvvlFs6OzvHehgAAIAFac4BXHr++edfeeWV4eHhF154oYzhomHdd999b7zxxurVq1999dW9e/cWAAAALFzXEsClTz755J577ik/fPzxxwcPHuzr6xsZGSkaRHnLd91119atW7dv316u9vf3b9u2rQAAAGBBu8YAbmpq2rVr186dOxcvbuA/pHTx4sW33nrrtddeGx0dLQAAAFjQrjGAx2zcuLFSqaxbt279+vUrV64sGsSZM2e+rTlw4MCxY8cKAAAAAlxXAAMAAECjaOAJzAAAAHD1BDAAAAARBDAAAAARBDAAAAARBDAAAAARBDAAAAARBDAAAAARFp0/f74AAACAhc4IMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAyCL1aAAACT9JREFUABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMEABAEACAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAECE/wEAAP//9NHX6AAAAAZJREFUAwDhU8UbirM3PQAAAABJRU5ErkJggg==\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 14:37:20"
+      },
+      {
+        "id": 27,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "focused_state_screenshot",
+        "content": "data:image/png;base64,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AEDCrgL49u3bTzzxxLA/jZ589PwDAAAADbsK4NXV1UOHDg3701NPPfXNN98MAAAANOwqgK9fv37gwIGnn356f40Dj5529MxPPvnkysrKAAAAQMNjs7Ozwy6MYvLYsWNHjx49ePDgsE/cvn17NPY7qt87d+4MAAAANOw2gAEAAGBfsAo0AAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAEDCY7du3RoAAADgz84IMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAT+hPawAABuBJREFUQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADDAAAFAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJPw/AAAA//+PlFMQAAAABklEQVQDAKVT6aT8Kj3kAAAAAElFTkSuQmCC",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 14:37:20"
+      }
+    ],
+    "screenshots": [
+      {
+        "id": 27,
+        "finding_id": 1,
+        "page_id": 1,
+        "evidence_type": "focused_state_screenshot",
+        "content": "data:image/png;base64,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AEDCrgL49u3bTzzxxLA/jZ589PwDAAAADbsK4NXV1UOHDg3701NPPfXNN98MAAAANOwqgK9fv37gwIGnn356f40Dj5529MxPPvnkysrKAAAAQMNjs7Ozwy6MYvLYsWNHjx49ePDgsE/cvn17NPY7qt87d+4MAAAANOw2gAEAAGBfsAo0AAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAEDCY7du3RoAAADgz84IMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAT+hPawAABuBJREFUQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADDAAAFAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJPw/AAAA//+PlFMQAAAABklEQVQDAKVT6aT8Kj3kAAAAAElFTkSuQmCC",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 14:37:20"
+      }
+    ],
+    "observations": [
+      {
+        "id": "OCC-fe42d8932e75d36a1e84",
+        "finding_id": 1,
+        "check_result_id": 71,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+        "selector": "[data-a11y-findex=\"1\"]",
+        "html": "<iframe src=\"/sample.pdf\" title=\"Embedded PDF document\"></iframe>",
+        "detail": {
+          "title": "Missing visible focus indicator",
+          "description": "1 keyboard-reached element(s) lacked a visible focus indicator during this page's keyboard traversal.",
+          "elements": [
+            "[data-a11y-findex=\"1\"]"
+          ],
+          "focus_occurrences": [
+            {
+              "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+              "selector": "[data-a11y-findex=\"1\"]",
+              "locator": "[data-a11y-findex=\"1\"]",
+              "keyboard_reached": true,
+              "visible_focus_indicator": false
+            }
+          ],
+          "occurrence_count": 1,
+          "tested_elements": [
+            {
+              "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+              "selector": "button.back-btn",
+              "locator": "[data-a11y-findex=\"0\"]"
+            },
+            {
+              "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+              "selector": "[data-a11y-findex=\"1\"]",
+              "locator": "[data-a11y-findex=\"1\"]"
+            }
+          ],
+          "pages_tested": [
+            "http://127.0.0.1:63975/blank_pdf_viewer.html"
+          ],
+          "tested_page_count": 1,
+          "tested_element_count": 2,
+          "focus_state_screenshot_b64": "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AEDCrgL49u3bTzzxxLA/jZ589PwDAAAADbsK4NXV1UOHDg3701NPPfXNN98MAAAANOwqgK9fv37gwIGnn356f40Dj5529MxPPvnkysrKAAAAQMNjs7Ozwy6MYvLYsWNHjx49ePDgsE/cvn17NPY7qt87d+4MAAAANOw2gAEAAGBfsAo0AAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAEDCY7du3RoAAADgz84IMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAT+hPawAABuBJREFUQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADDAAAFAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJPw/AAAA//+PlFMQAAAABklEQVQDAKVT6aT8Kj3kAAAAAElFTkSuQmCC",
+          "unfocused_state_screenshot_b64": "iVBORw0KGgoAAAANSUhEUgAABQAAAALQCAIAAABAH0oBAAAQAElEQVR4nOzdTWwV9cLH8YHHaggQhFIWrQuihRgrRuVZQWK9G1kg0XD1RGM0asiVuDCpNxITF01diyxMNBgSF5og9WWDSlxdjQEX0rIgZWEaw+KWxGIlBJRog7lzTl9OW4pQ8KWnv89nMZ6ZOTNnxt2X/3+mN7S2thYAAACw0C0uAAAAIIAABgAAIIIABgAAIIIABgAAIIIABgAAIIIABgAAIIIABgAAIMINxXXYuHFjpVJZt27d+vXrV65cWTSIM2fOfFtz4MCBY8eOFQAAAARY1NraWsxdU1PTrl27du7cuXhxA48hX7x48c0339y9e/fo6GgBAADAgnaNAfzpp5/efffd5YePPvros88+6+vrO336dNEgWlpayrHrrVu3bt++vVwtB4EffPDBAgAAgAXt/5YvX17M0UsvvfTwww8PDw8/88wzb7/99uDg4M8//1w0jvJqy2s+dOjQN99809nZedttty1atOjrr78uAAAAWLjmPAK8YcOGcsh38eLFDz300NGjR5uamsozNDc3L1mypGgQFy5cGBkZOXXq1Ojo6ObNm3t7e3/77bctW7acOHGiAAAAYIGa80uwnn766bJ+33vvvbH67ejo+PXXX3/44YcGeoy2vOxly5aVVz4wMHD48OH333//sccee+qpp15++eUCAACABWrOr7Bat25duSwHgctlOfZb1u+ZM2ca6yVS5dWW1/zLL7+0tbWVq4cOHSom7gsAAICFas4BfPvtt5fL/v7+ctnc3Hz+/PmiMf3000+rVq0qPxw/frxctre3FwAAACxcc54CvXTp0nJ57ty5crlkyZLG/QNC5ZWPPbf8/fffl8vVq1cXAAAALFwN/Fd8AQAA4OoJYAAAACIIYAAAACIIYAAAACIIYAAAACIIYAAAACIIYAAAACLM+e8AX7fH9/7n3xuXT9t08uD/P9JTzFH3h0e3FddyIH+MPV8OVVqOdN/x6L4CAACgAfw9I8Bl8dYdPLl223/2Pl40jB0fnBia4cs9xYJTBu7QiQ92zNxcu/uFeL8AAMBCNw+mQPccP1lfKceHj06aksXleO+ED7tnnmHsoEu3/4nOHulum9R9pKUyayw2gGrmzp6zXf2DxYqOLTNuaseWjhVnj7zbVe7vbGsz/AsAADSOeRDA3RvWnvziuf3F+OzokfHR4d1955Zv/Fctgcvt25r7do9vbp4+Xjx50N83GXrfo3e09Q6u2PRiQybwZc1WwLX+Hfhc9gIAAI3n7wngtdvqw7xHt60tmltrRbv/uX/UO3b/F9+eG/vU/c+Ny8cTeew7/xj/XN33Ya1+//4ngbvePXJ2ai1WR1YnzBwbnjaHujr8Wt0wdRi2uj550NgY7eT5atvrZ5h+7qlnrp9w7AxT9o3vqm6vtBdFe2X2adwz72l6/84YO57lp6d/Y8bc6XLn5LX/3mWP3XhjDq8DAADzyjx4Brg21PvPKfOXx6c7T7wq6/HW5uLcyLeznWfttrKeL7Pvr7bvv6eLFWs6qh+rPVd9P9T4DOne05t66l1XBl3PptO9E/sGr+rk7ZV7+8e/v6I82VDPms8nV1+ckpE9HQPdU6ZlT+nT9sqLxevje862V2p7qpOYqxcwWLuazq5L7+nzgWkFfNnx39l/ujqE3H7vnvqxRX11z73txen/7rvyZY/duLnWAADAdZsHU6D3P/fFyWLthmoBj6Xv+HTnMoyvdOi5vt27+4rxidJ/t4Hhs2Mf9jy5acVgbz3Zujp7J0Nwxwdb2s8e6Z6Mza7OWbrzUoO941+rDsrOWJ0o1PJniyOvT/zqvkc/n1Kf1YeWJ3bN3PN7phdwtWEHP58lRS/309UCbrllx+Sxg/XVW1qKwf6u4sqX/e7V/P8BAAC4svnyd4Brw7jdG9aeq7bvlCnOpf2nRorlzetnO2rk1P5qPi+fFwncsWZF7b/1tptUD8HyS9f/CO3Z4YFLN1Z/tjY6PKE6ublubLR1zqYWcK1h+7vm8tPlPwqMH13e+GB/Z//g2Gr9VH/OZQMAAFxqHgTw43vvX3vu2y/GmneydKsP947/teCej/rOrb1/InGro8TTXvjc88jB+ZDAs3TvX26wt226zuu+nnoBX7Z/f+enJ4/ec2979diusQKecao/4bIBAAAuMQ9eglV9i9XYmG81ZSd23T+y++DJYvn6+x+vvfjq4MjGf4+/M6u5b/eMd17NgwTe8cGLm4qx6brVh4FnzDCuP/BaHxKdaXxucM3EYPJczPKzf4jqpORZovUqf7pWwGs6xvu3NhZertaGg7uudCwAAMAf6q8P4Nqrnqer92zPIxPbyiSurkzMhq7vmNhU3TJ54NSv/uWq77yqvtdq4qnf6oO57ZX6e4v3fFlpn3iWtZaTm3qmvBKr+rGWiZue3FP/fjF3tVdOVaa+dfnLq3h1cvXJ5antPfuJV3Q8+WRHcdnncX/np6u31l6ptE8Eb/l71dX6LO5ru2wAAIA5u6HgWoy9i3l85eyR7rapr4ba9+gdxQcneia/MdjbdsdkOnZ1thVfDlWGhioT+2pHvL7lRM/4xsHe7iMtPR3FXM04c/XUV36AtizyJ4cq1Ustv36Zqcdlow7VGn7fNfx0WcAvbtp0emLseGy1mPIc9DVdNgAAwJwtam1tndMBQ0ND5bKtrZptmzdv/u6774qGdeuttx4+fLiYflMAAAAsSPPlLdAAAADwpxLAAAAARBDAAAAARBDAAAAARBDAAAAARJhzAA8PD5fLlpaWcnnhwoWmpqaiMZVXXl5/+WHNmjXFxH0BAACwUM05gAcGBsrlnXfeWS5HRkaWLVtWNKalS5f++OOP5YcNGzaUy+PHjxcAAAAsXNcYwE888US5PHXq1I033njzzTc31jhwebXlNd90001jf/732WefLQQwAADAQreotbV1TgfccsstX331Vdm9lUrl8OHDZUy2tbWtWrVqyZIlRYO4cOFCOfZb1u/o6OgDDzzwzjvvlFs6OzvHehgAAIAFac4BXHr++edfeeWV4eHhF154oYzhomHdd999b7zxxurVq1999dW9e/cWAAAALFzXEsClTz755J577ik/fPzxxwcPHuzr6xsZGSkaRHnLd91119atW7dv316u9vf3b9u2rQAAAGBBu8YAbmpq2rVr186dOxcvbuA/pHTx4sW33nrrtddeGx0dLQAAAFjQrjGAx2zcuLFSqaxbt279+vUrV64sGsSZM2e+rTlw4MCxY8cKAAAAAlxXAAMAAECjaOAJzAAAAHD1BDAAAAARBDAAAAARBDAAAAARBDAAAAARBDAAAAARBDAAAAARFp0/f74AAACAhc4IMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAyCL1aAAACT9JREFUABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMEABAEACAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAECE/wEAAP//9NHX6AAAAAZJREFUAwDhU8UbirM3PQAAAABJRU5ErkJggg==",
+          "pixel_focus_comparison": {
+            "available": true,
+            "bounds": [
+              0,
+              46,
+              1280,
+              720
+            ],
+            "changed_pixels": 0,
+            "change_ratio": 0.0,
+            "minimum_channel_difference": 12,
+            "excluded_previous_focus_bounds": [
+              8,
+              0,
+              97,
+              58
+            ],
+            "previous_focus_overlap": false,
+            "limitations": "Temporal changes can affect pixels; CSS evidence is also required."
+          },
+          "focus_style_comparisons": [],
+          "focus_bounds": {
+            "x": 0,
+            "y": 58,
+            "width": 1280,
+            "height": 660
+          },
+          "frame_focus_scope": "frame_surface",
+          "sampling_limit": 10,
+          "screenshot_comparison_limit": 3,
+          "aaa_focus_appearance": "2.4.13 is AAA advisory; no AA failure inferred",
+          "computed_styles": {
+            "outlineStyle": "none",
+            "outlineWidth": "3px",
+            "outlineColor": "rgb(0, 0, 0)",
+            "boxShadow": "none",
+            "borderStyle": "none",
+            "borderWidth": "0px",
+            "borderColor": "rgb(0, 0, 0)",
+            "backgroundColor": "rgba(0, 0, 0, 0)"
+          },
+          "computed_outline": "3px none rgb(0, 0, 0)",
+          "reproduction_steps": "1. On http://127.0.0.1:63975/blank_pdf_viewer.html, press Tab until reaching '[data-a11y-findex=\"1\"]'.\n2. Observe the focused control and compare it with its unfocused state.",
+          "expected_condition": "Keyboard focus indicator must be visible (WCAG 2.4.7).",
+          "observed_condition": "Element '[data-a11y-findex=\"1\"]' lacks visible focus styling."
+        },
+        "evidence_ids": [
+          26,
+          27
+        ],
+        "created_at": "2026-11-15 14:37:20",
+        "page_url_key": "7d8ec36310c35bed8b82fd452fb2ce7d880c36806aa732803a329a18cf7491cc",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:37:25.561950+00:00",
+        "public_id": "A11Y-c296ba3232",
+        "rule_id": "focus-visible",
+        "criterion": "2.4.7",
+        "recommendation": "Measure adjacent backgrounds and add a visible keyboard focus indicator. Choose and retest its color in each rendered state; the current evidence does not establish a safe outline color.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 26,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"aaa_focus_appearance\": \"2.4.13 is AAA advisory; no AA failure inferred\", \"computed_outline\": \"3px none rgb(0, 0, 0)\", \"computed_styles\": {\"backgroundColor\": \"rgba(0, 0, 0, 0)\", \"borderColor\": \"rgb(0, 0, 0)\", \"borderStyle\": \"none\", \"borderWidth\": \"0px\", \"boxShadow\": \"none\", \"outlineColor\": \"rgb(0, 0, 0)\", \"outlineStyle\": \"none\", \"outlineWidth\": \"3px\"}, \"description\": \"1 keyboard-reached element(s) lacked a visible focus indicator during this page's keyboard traversal.\", \"elements\": [\"[data-a11y-findex=\\\"1\\\"]\"], \"expected_condition\": \"Keyboard focus indicator must be visible (WCAG 2.4.7).\", \"focus_bounds\": {\"height\": 660, \"width\": 1280, \"x\": 0, \"y\": 58}, \"focus_occurrences\": [{\"keyboard_reached\": true, \"locator\": \"[data-a11y-findex=\\\"1\\\"]\", \"page_url\": \"http://127.0.0.1:63975/blank_pdf_viewer.html\", \"selector\": \"[data-a11y-findex=\\\"1\\\"]\", \"visible_focus_indicator\": false}], \"focus_style_comparisons\": [], \"frame_focus_scope\": \"frame_surface\", \"observed_condition\": \"Element '[data-a11y-findex=\\\"1\\\"]' lacks visible focus styling.\", \"occurrence_count\": 1, \"pages_tested\": [\"http://127.0.0.1:63975/blank_pdf_viewer.html\"], \"pixel_focus_comparison\": {\"available\": true, \"bounds\": [0, 46, 1280, 720], \"change_ratio\": 0.0, \"changed_pixels\": 0, \"excluded_previous_focus_bounds\": [8, 0, 97, 58], \"limitations\": \"Temporal changes can affect pixels; CSS evidence is also required.\", \"minimum_channel_difference\": 12, \"previous_focus_overlap\": false}, \"reproduction_steps\": \"1. On http://127.0.0.1:63975/blank_pdf_viewer.html, press Tab until reaching '[data-a11y-findex=\\\"1\\\"]'.\\n2. Observe the focused control and compare it with its unfocused state.\", \"sampling_limit\": 10, \"screenshot_comparison_limit\": 3, \"tested_element_count\": 2, \"tested_elements\": [{\"locator\": \"[data-a11y-findex=\\\"0\\\"]\", \"page_url\": \"http://127.0.0.1:63975/blank_pdf_viewer.html\", \"selector\": \"button.back-btn\"}, {\"locator\": \"[data-a11y-findex=\\\"1\\\"]\", \"page_url\": \"http://127.0.0.1:63975/blank_pdf_viewer.html\", \"selector\": \"[data-a11y-findex=\\\"1\\\"]\"}], \"tested_page_count\": 1, \"title\": \"Missing visible focus indicator\", \"unfocused_state_screenshot_b64\": \"iVBORw0KGgoAAAANSUhEUgAABQAAAALQCAIAAABAH0oBAAAQAElEQVR4nOzdTWwV9cLH8YHHaggQhFIWrQuihRgrRuVZQWK9G1kg0XD1RGM0asiVuDCpNxITF01diyxMNBgSF5og9WWDSlxdjQEX0rIgZWEaw+KWxGIlBJRog7lzTl9OW4pQ8KWnv89nMZ6ZOTNnxt2X/3+mN7S2thYAAACw0C0uAAAAIIAABgAAIIIABgAAIIIABgAAIIIABgAAIIIABgAAIIIABgAAIMINxXXYuHFjpVJZt27d+vXrV65cWTSIM2fOfFtz4MCBY8eOFQAAAARY1NraWsxdU1PTrl27du7cuXhxA48hX7x48c0339y9e/fo6GgBAADAgnaNAfzpp5/efffd5YePPvros88+6+vrO336dNEgWlpayrHrrVu3bt++vVwtB4EffPDBAgAAgAXt/5YvX17M0UsvvfTwww8PDw8/88wzb7/99uDg4M8//1w0jvJqy2s+dOjQN99809nZedttty1atOjrr78uAAAAWLjmPAK8YcOGcsh38eLFDz300NGjR5uamsozNDc3L1mypGgQFy5cGBkZOXXq1Ojo6ObNm3t7e3/77bctW7acOHGiAAAAYIGa80uwnn766bJ+33vvvbH67ejo+PXXX3/44YcGeoy2vOxly5aVVz4wMHD48OH333//sccee+qpp15++eUCAACABWrOr7Bat25duSwHgctlOfZb1u+ZM2ca6yVS5dWW1/zLL7+0tbWVq4cOHSom7gsAAICFas4BfPvtt5fL/v7+ctnc3Hz+/PmiMf3000+rVq0qPxw/frxctre3FwAAACxcc54CvXTp0nJ57ty5crlkyZLG/QNC5ZWPPbf8/fffl8vVq1cXAAAALFwN/Fd8AQAA4OoJYAAAACIIYAAAACIIYAAAACIIYAAAACIIYAAAACIIYAAAACLM+e8AX7fH9/7n3xuXT9t08uD/P9JTzFH3h0e3FddyIH+MPV8OVVqOdN/x6L4CAACgAfw9I8Bl8dYdPLl223/2Pl40jB0fnBia4cs9xYJTBu7QiQ92zNxcu/uFeL8AAMBCNw+mQPccP1lfKceHj06aksXleO+ED7tnnmHsoEu3/4nOHulum9R9pKUyayw2gGrmzp6zXf2DxYqOLTNuaseWjhVnj7zbVe7vbGsz/AsAADSOeRDA3RvWnvziuf3F+OzokfHR4d1955Zv/Fctgcvt25r7do9vbp4+Xjx50N83GXrfo3e09Q6u2PRiQybwZc1WwLX+Hfhc9gIAAI3n7wngtdvqw7xHt60tmltrRbv/uX/UO3b/F9+eG/vU/c+Ny8cTeew7/xj/XN33Ya1+//4ngbvePXJ2ai1WR1YnzBwbnjaHujr8Wt0wdRi2uj550NgY7eT5atvrZ5h+7qlnrp9w7AxT9o3vqm6vtBdFe2X2adwz72l6/84YO57lp6d/Y8bc6XLn5LX/3mWP3XhjDq8DAADzyjx4Brg21PvPKfOXx6c7T7wq6/HW5uLcyLeznWfttrKeL7Pvr7bvv6eLFWs6qh+rPVd9P9T4DOne05t66l1XBl3PptO9E/sGr+rk7ZV7+8e/v6I82VDPms8nV1+ckpE9HQPdU6ZlT+nT9sqLxevje862V2p7qpOYqxcwWLuazq5L7+nzgWkFfNnx39l/ujqE3H7vnvqxRX11z73txen/7rvyZY/duLnWAADAdZsHU6D3P/fFyWLthmoBj6Xv+HTnMoyvdOi5vt27+4rxidJ/t4Hhs2Mf9jy5acVgbz3Zujp7J0Nwxwdb2s8e6Z6Mza7OWbrzUoO941+rDsrOWJ0o1PJniyOvT/zqvkc/n1Kf1YeWJ3bN3PN7phdwtWEHP58lRS/309UCbrllx+Sxg/XVW1qKwf6u4sqX/e7V/P8BAAC4svnyd4Brw7jdG9aeq7bvlCnOpf2nRorlzetnO2rk1P5qPi+fFwncsWZF7b/1tptUD8HyS9f/CO3Z4YFLN1Z/tjY6PKE6ublubLR1zqYWcK1h+7vm8tPlPwqMH13e+GB/Z//g2Gr9VH/OZQMAAFxqHgTw43vvX3vu2y/GmneydKsP947/teCej/rOrb1/InGro8TTXvjc88jB+ZDAs3TvX26wt226zuu+nnoBX7Z/f+enJ4/ec2979diusQKecao/4bIBAAAuMQ9eglV9i9XYmG81ZSd23T+y++DJYvn6+x+vvfjq4MjGf4+/M6u5b/eMd17NgwTe8cGLm4qx6brVh4FnzDCuP/BaHxKdaXxucM3EYPJczPKzf4jqpORZovUqf7pWwGs6xvu3NhZertaGg7uudCwAAMAf6q8P4Nqrnqer92zPIxPbyiSurkzMhq7vmNhU3TJ54NSv/uWq77yqvtdq4qnf6oO57ZX6e4v3fFlpn3iWtZaTm3qmvBKr+rGWiZue3FP/fjF3tVdOVaa+dfnLq3h1cvXJ5antPfuJV3Q8+WRHcdnncX/np6u31l6ptE8Eb/l71dX6LO5ru2wAAIA5u6HgWoy9i3l85eyR7rapr4ba9+gdxQcneia/MdjbdsdkOnZ1thVfDlWGhioT+2pHvL7lRM/4xsHe7iMtPR3FXM04c/XUV36AtizyJ4cq1Ustv36Zqcdlow7VGn7fNfx0WcAvbtp0emLseGy1mPIc9DVdNgAAwJwtam1tndMBQ0ND5bKtrZptmzdv/u6774qGdeuttx4+fLiYflMAAAAsSPPlLdAAAADwpxLAAAAARBDAAAAARBDAAAAARBDAAAAARJhzAA8PD5fLlpaWcnnhwoWmpqaiMZVXXl5/+WHNmjXFxH0BAACwUM05gAcGBsrlnXfeWS5HRkaWLVtWNKalS5f++OOP5YcNGzaUy+PHjxcAAAAsXNcYwE888US5PHXq1I033njzzTc31jhwebXlNd90001jf/732WefLQQwAADAQreotbV1TgfccsstX331Vdm9lUrl8OHDZUy2tbWtWrVqyZIlRYO4cOFCOfZb1u/o6OgDDzzwzjvvlFs6OzvHehgAAIAFac4BXHr++edfeeWV4eHhF154oYzhomHdd999b7zxxurVq1999dW9e/cWAAAALFzXEsClTz755J577ik/fPzxxwcPHuzr6xsZGSkaRHnLd91119atW7dv316u9vf3b9u2rQAAAGBBu8YAbmpq2rVr186dOxcvbuA/pHTx4sW33nrrtddeGx0dLQAAAFjQrjGAx2zcuLFSqaxbt279+vUrV64sGsSZM2e+rTlw4MCxY8cKAAAAAlxXAAMAAECjaOAJzAAAAHD1BDAAAAARBDAAAAARBDAAAAARBDAAAAARBDAAAAARBDAAAAARFp0/f74AAACAhc4IMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAyCL1aAAACT9JREFUABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMAAAABEEMEABAEACAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAEAEAQwAAECE/wEAAP//9NHX6AAAAAZJREFUAwDhU8UbirM3PQAAAABJRU5ErkJggg==\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 14:37:20"
+          },
+          {
+            "id": 27,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "focused_state_screenshot",
+            "content": "data:image/png;base64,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AEDCrgL49u3bTzzxxLA/jZ589PwDAAAADbsK4NXV1UOHDg3701NPPfXNN98MAAAANOwqgK9fv37gwIGnn356f40Dj5529MxPPvnkysrKAAAAQMNjs7Ozwy6MYvLYsWNHjx49ePDgsE/cvn17NPY7qt87d+4MAAAANOw2gAEAAGBfsAo0AAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAEDCY7du3RoAAADgz84IMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAT+hPawAABuBJREFUQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADDAAAFAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJPw/AAAA//+PlFMQAAAABklEQVQDAKVT6aT8Kj3kAAAAAElFTkSuQmCC",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 14:37:20"
+          }
+        ],
+        "screenshots": [
+          {
+            "id": 27,
+            "finding_id": 1,
+            "page_id": 1,
+            "evidence_type": "focused_state_screenshot",
+            "content": "data:image/png;base64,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AEDCrgL49u3bTzzxxLA/jZ589PwDAAAADbsK4NXV1UOHDg3701NPPfXNN98MAAAANOwqgK9fv37gwIGnn356f40Dj5529MxPPvnkysrKAAAAQMNjs7Ozwy6MYvLYsWNHjx49ePDgsE/cvn17NPY7qt87d+4MAAAANOw2gAEAAGBfsAo0AAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAEDCY7du3RoAAADgz84IMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAT+hPawAABuBJREFUQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADDAAAFAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJAhgAAAAEgQwAAAACQIYAACABAEMAABAggAGAAAgQQADAACQIIABAABIEMAAAAAkCGAAAAASBDAAAAAJAhgAAIAEAQwAAECCAAYAACBBAAMAAJAggAEAAEgQwAAAACQIYAAAABIEMAAAAAkCGAAAgAQBDAAAQIIABgAAIEEAAwAAkCCAAQAASBDAAAAAJPw/AAAA//+PlFMQAAAABklEQVQDAKVT6aT8Kj3kAAAAAElFTkSuQmCC",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 14:37:20"
+          }
+        ]
+      }
+    ],
+    "selectors": [
+      "[data-a11y-findex=\"1\"]"
+    ],
+    "root_cause_id": "A11Y-75a46ab2e8",
+    "occurrence_id": "OCC-fe42d8932e75d36a1e84",
+    "wcag_criterion": "2.4.7",
+    "severity": "MEDIUM",
+    "priority": "P3",
+    "title": "Missing visible focus indicator",
+    "occurrence_public_id": "A11Y-c296ba3232",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-e64381f9027ed4be9495",
+    "finding_id": 4,
+    "check_result_id": 121,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+    "selector": "pdf:metadata/Title",
+    "html": "PDF Document: sample.pdf",
+    "detail": {
+      "rule_id": "pdf-title",
+      "criterion": "2.4.2",
+      "result": "FAIL",
+      "technique": "PDF18",
+      "severity": "MEDIUM",
+      "title": "Missing or unconfigured document title: sample.pdf",
+      "description": "In 'sample.pdf', document /Title metadata is missing or generic and /ViewerPreferences DisplayDocTitle is not set to true. WCAG 2.4.2 requires a descriptive document title displayed in the window or tab header.",
+      "recommendation": "Specify a descriptive title in document metadata and set /ViewerPreferences << /DisplayDocTitle true >> (technique PDF18).",
+      "selector": "pdf:metadata/Title",
+      "document_resource_key": "7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485",
+      "document_url": "http://127.0.0.1:63975/sample.pdf",
+      "document_count": 1
+    },
+    "evidence_ids": [
+      30
+    ],
+    "created_at": "2026-11-15 14:37:20",
+    "page_url_key": "7d8ec36310c35bed8b82fd452fb2ce7d880c36806aa732803a329a18cf7491cc",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:37:20.804458+00:00",
+    "public_id": "A11Y-66bf61f78d",
+    "rule_id": "pdf-title",
+    "criterion": "2.4.2",
+    "recommendation": "Manual fix required: Set the /Title document metadata property and enable DisplayDocTitle in viewer preferences for 'pdf:metadata/Title'.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 30,
+        "finding_id": 4,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"criterion\": \"2.4.2\", \"description\": \"In 'sample.pdf', document /Title metadata is missing or generic and /ViewerPreferences DisplayDocTitle is not set to true. WCAG 2.4.2 requires a descriptive document title displayed in the window or tab header.\", \"document_count\": 1, \"document_resource_key\": \"7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485\", \"document_url\": \"http://127.0.0.1:63975/sample.pdf\", \"recommendation\": \"Specify a descriptive title in document metadata and set /ViewerPreferences << /DisplayDocTitle true >> (technique PDF18).\", \"result\": \"FAIL\", \"rule_id\": \"pdf-title\", \"selector\": \"pdf:metadata/Title\", \"severity\": \"MEDIUM\", \"technique\": \"PDF18\", \"title\": \"Missing or unconfigured document title: sample.pdf\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 14:37:20"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-e64381f9027ed4be9495",
+        "finding_id": 4,
+        "check_result_id": 121,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+        "selector": "pdf:metadata/Title",
+        "html": "PDF Document: sample.pdf",
+        "detail": {
+          "rule_id": "pdf-title",
+          "criterion": "2.4.2",
+          "result": "FAIL",
+          "technique": "PDF18",
+          "severity": "MEDIUM",
+          "title": "Missing or unconfigured document title: sample.pdf",
+          "description": "In 'sample.pdf', document /Title metadata is missing or generic and /ViewerPreferences DisplayDocTitle is not set to true. WCAG 2.4.2 requires a descriptive document title displayed in the window or tab header.",
+          "recommendation": "Specify a descriptive title in document metadata and set /ViewerPreferences << /DisplayDocTitle true >> (technique PDF18).",
+          "selector": "pdf:metadata/Title",
+          "document_resource_key": "7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485",
+          "document_url": "http://127.0.0.1:63975/sample.pdf",
+          "document_count": 1
+        },
+        "evidence_ids": [
+          30
+        ],
+        "created_at": "2026-11-15 14:37:20",
+        "page_url_key": "7d8ec36310c35bed8b82fd452fb2ce7d880c36806aa732803a329a18cf7491cc",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:37:20.804458+00:00",
+        "public_id": "A11Y-66bf61f78d",
+        "rule_id": "pdf-title",
+        "criterion": "2.4.2",
+        "recommendation": "Manual fix required: Set the /Title document metadata property and enable DisplayDocTitle in viewer preferences for 'pdf:metadata/Title'.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 30,
+            "finding_id": 4,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"criterion\": \"2.4.2\", \"description\": \"In 'sample.pdf', document /Title metadata is missing or generic and /ViewerPreferences DisplayDocTitle is not set to true. WCAG 2.4.2 requires a descriptive document title displayed in the window or tab header.\", \"document_count\": 1, \"document_resource_key\": \"7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485\", \"document_url\": \"http://127.0.0.1:63975/sample.pdf\", \"recommendation\": \"Specify a descriptive title in document metadata and set /ViewerPreferences << /DisplayDocTitle true >> (technique PDF18).\", \"result\": \"FAIL\", \"rule_id\": \"pdf-title\", \"selector\": \"pdf:metadata/Title\", \"severity\": \"MEDIUM\", \"technique\": \"PDF18\", \"title\": \"Missing or unconfigured document title: sample.pdf\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 14:37:20"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "pdf:metadata/Title"
+    ],
+    "root_cause_id": "A11Y-bcb3addd4d",
+    "occurrence_id": "OCC-e64381f9027ed4be9495",
+    "wcag_criterion": "2.4.2",
+    "severity": "LOW",
+    "priority": "P4",
+    "title": "Missing or unconfigured document title: sample.pdf",
+    "occurrence_public_id": "A11Y-66bf61f78d",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-8a63ed342f2dc7802018",
+    "finding_id": 5,
+    "check_result_id": 122,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+    "selector": "pdf:catalog/Lang",
+    "html": "PDF Document: sample.pdf",
+    "detail": {
+      "rule_id": "pdf-lang",
+      "criterion": "3.1.1",
+      "result": "FAIL",
+      "technique": "PDF16",
+      "severity": "HIGH",
+      "title": "Missing natural language identifier: sample.pdf",
+      "description": "Document 'sample.pdf' does not specify a natural language in the document catalog (/Lang). Assistive technologies cannot determine speech synthesizer pronunciation rules.",
+      "recommendation": "Specify the BCP-47 language code in the document catalog (e.g., /Lang (en)) per technique PDF16.",
+      "selector": "pdf:catalog/Lang",
+      "document_resource_key": "7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485",
+      "document_url": "http://127.0.0.1:63975/sample.pdf",
+      "document_count": 1
+    },
+    "evidence_ids": [
+      31
+    ],
+    "created_at": "2026-11-15 14:37:20",
+    "page_url_key": "7d8ec36310c35bed8b82fd452fb2ce7d880c36806aa732803a329a18cf7491cc",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:37:20.805454+00:00",
+    "public_id": "A11Y-5c3b12d86a",
+    "rule_id": "pdf-lang",
+    "criterion": "3.1.1",
+    "recommendation": "Manual fix required: Update 'pdf:catalog/Lang' to satisfy requirements for Missing natural language identifier: sample.pdf.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [
+      {
+        "id": 31,
+        "finding_id": 5,
+        "page_id": 1,
+        "evidence_type": "check_detail",
+        "content": "{\"criterion\": \"3.1.1\", \"description\": \"Document 'sample.pdf' does not specify a natural language in the document catalog (/Lang). Assistive technologies cannot determine speech synthesizer pronunciation rules.\", \"document_count\": 1, \"document_resource_key\": \"7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485\", \"document_url\": \"http://127.0.0.1:63975/sample.pdf\", \"recommendation\": \"Specify the BCP-47 language code in the document catalog (e.g., /Lang (en)) per technique PDF16.\", \"result\": \"FAIL\", \"rule_id\": \"pdf-lang\", \"selector\": \"pdf:catalog/Lang\", \"severity\": \"HIGH\", \"technique\": \"PDF16\", \"title\": \"Missing natural language identifier: sample.pdf\"}",
+        "file_path": null,
+        "sha256": null,
+        "created_at": "2026-11-15 14:37:20"
+      }
+    ],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-8a63ed342f2dc7802018",
+        "finding_id": 5,
+        "check_result_id": 122,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "http://127.0.0.1:63975/blank_pdf_viewer.html",
+        "selector": "pdf:catalog/Lang",
+        "html": "PDF Document: sample.pdf",
+        "detail": {
+          "rule_id": "pdf-lang",
+          "criterion": "3.1.1",
+          "result": "FAIL",
+          "technique": "PDF16",
+          "severity": "HIGH",
+          "title": "Missing natural language identifier: sample.pdf",
+          "description": "Document 'sample.pdf' does not specify a natural language in the document catalog (/Lang). Assistive technologies cannot determine speech synthesizer pronunciation rules.",
+          "recommendation": "Specify the BCP-47 language code in the document catalog (e.g., /Lang (en)) per technique PDF16.",
+          "selector": "pdf:catalog/Lang",
+          "document_resource_key": "7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485",
+          "document_url": "http://127.0.0.1:63975/sample.pdf",
+          "document_count": 1
+        },
+        "evidence_ids": [
+          31
+        ],
+        "created_at": "2026-11-15 14:37:20",
+        "page_url_key": "7d8ec36310c35bed8b82fd452fb2ce7d880c36806aa732803a329a18cf7491cc",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:37:20.805454+00:00",
+        "public_id": "A11Y-5c3b12d86a",
+        "rule_id": "pdf-lang",
+        "criterion": "3.1.1",
+        "recommendation": "Manual fix required: Update 'pdf:catalog/Lang' to satisfy requirements for Missing natural language identifier: sample.pdf.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [
+          {
+            "id": 31,
+            "finding_id": 5,
+            "page_id": 1,
+            "evidence_type": "check_detail",
+            "content": "{\"criterion\": \"3.1.1\", \"description\": \"Document 'sample.pdf' does not specify a natural language in the document catalog (/Lang). Assistive technologies cannot determine speech synthesizer pronunciation rules.\", \"document_count\": 1, \"document_resource_key\": \"7f064634a0636f73f6d6d8971783f1f7ab3d9b4665b0d24c7182b424f01e7485\", \"document_url\": \"http://127.0.0.1:63975/sample.pdf\", \"recommendation\": \"Specify the BCP-47 language code in the document catalog (e.g., /Lang (en)) per technique PDF16.\", \"result\": \"FAIL\", \"rule_id\": \"pdf-lang\", \"selector\": \"pdf:catalog/Lang\", \"severity\": \"HIGH\", \"technique\": \"PDF16\", \"title\": \"Missing natural language identifier: sample.pdf\"}",
+            "file_path": null,
+            "sha256": null,
+            "created_at": "2026-11-15 14:37:20"
+          }
+        ],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "pdf:catalog/Lang"
+    ],
+    "root_cause_id": "A11Y-7b46f2a99c",
+    "occurrence_id": "OCC-8a63ed342f2dc7802018",
+    "wcag_criterion": "3.1.1",
+    "severity": "LOW",
+    "priority": "P4",
+    "title": "Missing natural language identifier: sample.pdf",
+    "occurrence_public_id": "A11Y-5c3b12d86a",
+    "evidence_id": null
+  }
+]

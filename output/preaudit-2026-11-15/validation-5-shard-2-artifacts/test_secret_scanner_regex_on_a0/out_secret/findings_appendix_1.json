@@ -1,0 +1,584 @@
+[
+  {
+    "id": "OCC-b75f65d9fb79cab5e740",
+    "finding_id": 1,
+    "check_result_id": 1,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "http://127.0.0.1:50503/contrast_gold_link.html",
+    "selector": "a",
+    "html": "<a href=\"/portal/gold\" class=\"gold-link\">View Gold Membership Benefits</a>",
+    "detail": {
+      "title": "Elements must meet minimum color contrast ratio thresholds",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "recommendation": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+      "impact": "serious",
+      "severity": "HIGH",
+      "html": "<a href=\"/portal/gold\" class=\"gold-link\" data-a11y-name-index=\"0\">View Gold Membership Benefits</a>",
+      "expected_condition": "Contrast ratio >= 4.5:1 (normal text)",
+      "observed_condition": "Measured contrast ratio 3.25:1 (fg: #ac8a3a, bg: #ffffff, size: 12.0pt (16px), weight: normal)",
+      "fg_color": "#ac8a3a",
+      "bg_color": "#ffffff",
+      "contrast_ratio": 3.25,
+      "required_ratio": 4.5,
+      "font_size": "12.0pt (16px)",
+      "font_weight": "normal",
+      "text_classification": "normal text",
+      "state": "default",
+      "id": "color-contrast",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT"
+      ],
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "fgColor": "#ac8a3a",
+                "bgColor": "#ffffff",
+                "contrastRatio": 3.25,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": null,
+                "expectedContrastRatio": "4.5:1",
+                "shadowColor": null
+              },
+              "relatedNodes": [
+                {
+                  "html": "<body>",
+                  "target": [
+                    "body"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element has insufficient color contrast of 3.25 (foreground color: #ac8a3a, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<a href=\"/portal/gold\" class=\"gold-link\" data-a11y-name-index=\"0\">View Gold Membership Benefits</a>",
+          "target": [
+            "a"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.25 (foreground color: #ac8a3a, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "selector_match_count": 1,
+          "selector_supported": true
+        }
+      ],
+      "validation_scope": "live_page",
+      "target_node": {
+        "any": [
+          {
+            "id": "color-contrast",
+            "data": {
+              "fgColor": "#ac8a3a",
+              "bgColor": "#ffffff",
+              "contrastRatio": 3.25,
+              "fontSize": "12.0pt (16px)",
+              "fontWeight": "normal",
+              "messageKey": null,
+              "expectedContrastRatio": "4.5:1",
+              "shadowColor": null
+            },
+            "relatedNodes": [
+              {
+                "html": "<body>",
+                "target": [
+                  "body"
+                ]
+              }
+            ],
+            "impact": "serious",
+            "message": "Element has insufficient color contrast of 3.25 (foreground color: #ac8a3a, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ],
+        "all": [],
+        "none": [],
+        "impact": "serious",
+        "html": "<a href=\"/portal/gold\" class=\"gold-link\" data-a11y-name-index=\"0\">View Gold Membership Benefits</a>",
+        "target": [
+          "a"
+        ],
+        "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.25 (foreground color: #ac8a3a, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+        "selector_match_count": 1,
+        "selector_supported": true
+      },
+      "target_path": [
+        "a"
+      ],
+      "selector_supported": true,
+      "selector_match_count": 1
+    },
+    "evidence_ids": [],
+    "created_at": "2026-11-15 14:44:25",
+    "page_url_key": "6a9ca1d2993697d378f2f85414a645e9fde2fa1597309a0fc0d3e38fcb18f555",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:44:25.443259+00:00",
+    "public_id": "A11Y-42ff505034",
+    "rule_id": "color-contrast",
+    "criterion": "1.4.3",
+    "recommendation": "Update the text color of 'a.gold-link' (matches 1 element on page) from #ac8a3a to #866C2D (achieved contrast ratio: 5.00:1 vs background #ffffff, meets or exceeds 4.5:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #ac8a3a.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-b75f65d9fb79cab5e740",
+        "finding_id": 1,
+        "check_result_id": 1,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "http://127.0.0.1:50503/contrast_gold_link.html",
+        "selector": "a",
+        "html": "<a href=\"/portal/gold\" class=\"gold-link\" data-a11y-name-index=\"0\">View Gold Membership Benefits</a>",
+        "detail": {
+          "title": "Elements must meet minimum color contrast ratio thresholds",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "recommendation": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+          "impact": "serious",
+          "severity": "HIGH",
+          "html": "<a href=\"/portal/gold\" class=\"gold-link\" data-a11y-name-index=\"0\">View Gold Membership Benefits</a>",
+          "expected_condition": "Contrast ratio >= 4.5:1 (normal text)",
+          "observed_condition": "Measured contrast ratio 3.25:1 (fg: #ac8a3a, bg: #ffffff, size: 12.0pt (16px), weight: normal)",
+          "fg_color": "#ac8a3a",
+          "bg_color": "#ffffff",
+          "contrast_ratio": 3.25,
+          "required_ratio": 4.5,
+          "font_size": "12.0pt (16px)",
+          "font_weight": "normal",
+          "text_classification": "normal text",
+          "state": "default",
+          "id": "color-contrast",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "fgColor": "#ac8a3a",
+                    "bgColor": "#ffffff",
+                    "contrastRatio": 3.25,
+                    "fontSize": "12.0pt (16px)",
+                    "fontWeight": "normal",
+                    "messageKey": null,
+                    "expectedContrastRatio": "4.5:1",
+                    "shadowColor": null
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<body>",
+                      "target": [
+                        "body"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element has insufficient color contrast of 3.25 (foreground color: #ac8a3a, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<a href=\"/portal/gold\" class=\"gold-link\" data-a11y-name-index=\"0\">View Gold Membership Benefits</a>",
+              "target": [
+                "a"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.25 (foreground color: #ac8a3a, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+              "selector_match_count": 1,
+              "selector_supported": true
+            }
+          ],
+          "validation_scope": "live_page",
+          "target_node": {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#ac8a3a",
+                  "bgColor": "#ffffff",
+                  "contrastRatio": 3.25,
+                  "fontSize": "12.0pt (16px)",
+                  "fontWeight": "normal",
+                  "messageKey": null,
+                  "expectedContrastRatio": "4.5:1",
+                  "shadowColor": null
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<body>",
+                    "target": [
+                      "body"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element has insufficient color contrast of 3.25 (foreground color: #ac8a3a, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<a href=\"/portal/gold\" class=\"gold-link\" data-a11y-name-index=\"0\">View Gold Membership Benefits</a>",
+            "target": [
+              "a"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.25 (foreground color: #ac8a3a, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "selector_match_count": 1,
+            "selector_supported": true
+          },
+          "target_path": [
+            "a"
+          ],
+          "selector_supported": true,
+          "selector_match_count": 1
+        },
+        "evidence_ids": [],
+        "created_at": "2026-11-15 14:44:25",
+        "page_url_key": "6a9ca1d2993697d378f2f85414a645e9fde2fa1597309a0fc0d3e38fcb18f555",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:44:25.443259+00:00",
+        "public_id": "A11Y-42ff505034",
+        "rule_id": "color-contrast",
+        "criterion": "1.4.3",
+        "recommendation": "Update the text color of 'a.gold-link' (matches 1 element on page) from #ac8a3a to #866C2D (achieved contrast ratio: 5.00:1 vs background #ffffff, meets or exceeds 4.5:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #ac8a3a.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "a"
+    ],
+    "root_cause_id": "A11Y-db481543ea",
+    "occurrence_id": "OCC-b75f65d9fb79cab5e740",
+    "wcag_criterion": "1.4.3",
+    "severity": "LOW",
+    "priority": "P4",
+    "title": "Elements must meet minimum color contrast ratio thresholds",
+    "occurrence_public_id": "A11Y-42ff505034",
+    "evidence_id": null
+  },
+  {
+    "id": "OCC-5b701d4138d0c518dfdd",
+    "finding_id": 2,
+    "check_result_id": 2,
+    "scan_check_result_id": null,
+    "page_id": 1,
+    "page_url": "http://127.0.0.1:50503/contrast_gold_link.html",
+    "selector": "label",
+    "html": "<label for=\"account-id\" class=\"grey-label\">Customer Account Identifier</label>",
+    "detail": {
+      "title": "Elements must meet minimum color contrast ratio thresholds",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "recommendation": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+      "impact": "serious",
+      "severity": "HIGH",
+      "html": "<label for=\"account-id\" class=\"grey-label\">Customer Account Identifier</label>",
+      "expected_condition": "Contrast ratio >= 4.5:1 (normal text)",
+      "observed_condition": "Measured contrast ratio 3.31:1 (fg: #8d8d8d, bg: #ffffff, size: 12.0pt (16px), weight: normal)",
+      "fg_color": "#8d8d8d",
+      "bg_color": "#ffffff",
+      "contrast_ratio": 3.31,
+      "required_ratio": 4.5,
+      "font_size": "12.0pt (16px)",
+      "font_weight": "normal",
+      "text_classification": "normal text",
+      "state": "default",
+      "id": "color-contrast",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT"
+      ],
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+      "nodes": [
+        {
+          "any": [
+            {
+              "id": "color-contrast",
+              "data": {
+                "fgColor": "#8d8d8d",
+                "bgColor": "#ffffff",
+                "contrastRatio": 3.31,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": null,
+                "expectedContrastRatio": "4.5:1",
+                "shadowColor": null
+              },
+              "relatedNodes": [
+                {
+                  "html": "<body>",
+                  "target": [
+                    "body"
+                  ]
+                }
+              ],
+              "impact": "serious",
+              "message": "Element has insufficient color contrast of 3.31 (foreground color: #8d8d8d, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "all": [],
+          "none": [],
+          "impact": "serious",
+          "html": "<label for=\"account-id\" class=\"grey-label\">Customer Account Identifier</label>",
+          "target": [
+            "label"
+          ],
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #8d8d8d, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+          "selector_match_count": 1,
+          "selector_supported": true
+        }
+      ],
+      "validation_scope": "live_page",
+      "target_node": {
+        "any": [
+          {
+            "id": "color-contrast",
+            "data": {
+              "fgColor": "#8d8d8d",
+              "bgColor": "#ffffff",
+              "contrastRatio": 3.31,
+              "fontSize": "12.0pt (16px)",
+              "fontWeight": "normal",
+              "messageKey": null,
+              "expectedContrastRatio": "4.5:1",
+              "shadowColor": null
+            },
+            "relatedNodes": [
+              {
+                "html": "<body>",
+                "target": [
+                  "body"
+                ]
+              }
+            ],
+            "impact": "serious",
+            "message": "Element has insufficient color contrast of 3.31 (foreground color: #8d8d8d, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ],
+        "all": [],
+        "none": [],
+        "impact": "serious",
+        "html": "<label for=\"account-id\" class=\"grey-label\">Customer Account Identifier</label>",
+        "target": [
+          "label"
+        ],
+        "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #8d8d8d, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+        "selector_match_count": 1,
+        "selector_supported": true
+      },
+      "target_path": [
+        "label"
+      ],
+      "selector_supported": true,
+      "selector_match_count": 1
+    },
+    "evidence_ids": [],
+    "created_at": "2026-11-15 14:44:25",
+    "page_url_key": "6a9ca1d2993697d378f2f85414a645e9fde2fa1597309a0fc0d3e38fcb18f555",
+    "frame_context": "top",
+    "finding_status": "OPEN",
+    "remediation_status": "SUGGESTED",
+    "verification_status": "NOT_VERIFIED",
+    "lifecycle_updated_at": "2026-11-15T14:44:25.444218+00:00",
+    "public_id": "A11Y-dbfc6f9b0d",
+    "rule_id": "color-contrast",
+    "criterion": "1.4.3",
+    "recommendation": "Update the text color of 'label.grey-label' (matches 1 element on page) from #8d8d8d to #6F6F6F (achieved contrast ratio: 5.02:1 vs background #ffffff, meets or exceeds 4.5:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #8d8d8d.",
+    "root_cause_mechanism": null,
+    "root_cause_selector": null,
+    "evidence": [],
+    "screenshots": [],
+    "observations": [
+      {
+        "id": "OCC-5b701d4138d0c518dfdd",
+        "finding_id": 2,
+        "check_result_id": 2,
+        "scan_check_result_id": null,
+        "page_id": 1,
+        "page_url": "http://127.0.0.1:50503/contrast_gold_link.html",
+        "selector": "label",
+        "html": "<label for=\"account-id\" class=\"grey-label\">Customer Account Identifier</label>",
+        "detail": {
+          "title": "Elements must meet minimum color contrast ratio thresholds",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "recommendation": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+          "impact": "serious",
+          "severity": "HIGH",
+          "html": "<label for=\"account-id\" class=\"grey-label\">Customer Account Identifier</label>",
+          "expected_condition": "Contrast ratio >= 4.5:1 (normal text)",
+          "observed_condition": "Measured contrast ratio 3.31:1 (fg: #8d8d8d, bg: #ffffff, size: 12.0pt (16px), weight: normal)",
+          "fg_color": "#8d8d8d",
+          "bg_color": "#ffffff",
+          "contrast_ratio": 3.31,
+          "required_ratio": 4.5,
+          "font_size": "12.0pt (16px)",
+          "font_weight": "normal",
+          "text_classification": "normal text",
+          "state": "default",
+          "id": "color-contrast",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast",
+          "nodes": [
+            {
+              "any": [
+                {
+                  "id": "color-contrast",
+                  "data": {
+                    "fgColor": "#8d8d8d",
+                    "bgColor": "#ffffff",
+                    "contrastRatio": 3.31,
+                    "fontSize": "12.0pt (16px)",
+                    "fontWeight": "normal",
+                    "messageKey": null,
+                    "expectedContrastRatio": "4.5:1",
+                    "shadowColor": null
+                  },
+                  "relatedNodes": [
+                    {
+                      "html": "<body>",
+                      "target": [
+                        "body"
+                      ]
+                    }
+                  ],
+                  "impact": "serious",
+                  "message": "Element has insufficient color contrast of 3.31 (foreground color: #8d8d8d, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+                }
+              ],
+              "all": [],
+              "none": [],
+              "impact": "serious",
+              "html": "<label for=\"account-id\" class=\"grey-label\">Customer Account Identifier</label>",
+              "target": [
+                "label"
+              ],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #8d8d8d, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+              "selector_match_count": 1,
+              "selector_supported": true
+            }
+          ],
+          "validation_scope": "live_page",
+          "target_node": {
+            "any": [
+              {
+                "id": "color-contrast",
+                "data": {
+                  "fgColor": "#8d8d8d",
+                  "bgColor": "#ffffff",
+                  "contrastRatio": 3.31,
+                  "fontSize": "12.0pt (16px)",
+                  "fontWeight": "normal",
+                  "messageKey": null,
+                  "expectedContrastRatio": "4.5:1",
+                  "shadowColor": null
+                },
+                "relatedNodes": [
+                  {
+                    "html": "<body>",
+                    "target": [
+                      "body"
+                    ]
+                  }
+                ],
+                "impact": "serious",
+                "message": "Element has insufficient color contrast of 3.31 (foreground color: #8d8d8d, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+              }
+            ],
+            "all": [],
+            "none": [],
+            "impact": "serious",
+            "html": "<label for=\"account-id\" class=\"grey-label\">Customer Account Identifier</label>",
+            "target": [
+              "label"
+            ],
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #8d8d8d, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "selector_match_count": 1,
+            "selector_supported": true
+          },
+          "target_path": [
+            "label"
+          ],
+          "selector_supported": true,
+          "selector_match_count": 1
+        },
+        "evidence_ids": [],
+        "created_at": "2026-11-15 14:44:25",
+        "page_url_key": "6a9ca1d2993697d378f2f85414a645e9fde2fa1597309a0fc0d3e38fcb18f555",
+        "frame_context": "top",
+        "finding_status": "OPEN",
+        "remediation_status": "SUGGESTED",
+        "verification_status": "NOT_VERIFIED",
+        "lifecycle_updated_at": "2026-11-15T14:44:25.444218+00:00",
+        "public_id": "A11Y-dbfc6f9b0d",
+        "rule_id": "color-contrast",
+        "criterion": "1.4.3",
+        "recommendation": "Update the text color of 'label.grey-label' (matches 1 element on page) from #8d8d8d to #6F6F6F (achieved contrast ratio: 5.02:1 vs background #ffffff, meets or exceeds 4.5:1 requirement for WCAG 1.4.3 Contrast (Minimum)). Original color: #8d8d8d.",
+        "root_cause_mechanism": null,
+        "root_cause_selector": null,
+        "evidence": [],
+        "screenshots": []
+      }
+    ],
+    "selectors": [
+      "label"
+    ],
+    "root_cause_id": "A11Y-1ea38a9862",
+    "occurrence_id": "OCC-5b701d4138d0c518dfdd",
+    "wcag_criterion": "1.4.3",
+    "severity": "LOW",
+    "priority": "P4",
+    "title": "Elements must meet minimum color contrast ratio thresholds",
+    "occurrence_public_id": "A11Y-dbfc6f9b0d",
+    "evidence_id": null
+  }
+]
