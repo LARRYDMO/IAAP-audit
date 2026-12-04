@@ -13,6 +13,7 @@ from uuid import uuid4
 from PIL import Image
 
 from ..checks._common import truncate_html_at_tag_boundary
+from ..checks.visual import VISUAL_HELPERS_JS
 from ..db import repo
 from .screenshot_ledger import record_capture
 
@@ -59,13 +60,15 @@ def assess_target_capture(locator: Any) -> dict[str, Any]:
         return exc.assessment
     try:
         assessment = locator.evaluate(
-            """(el) => {
+            "(el) => {" + VISUAL_HELPERS_JS + """
                 const r = el.getBoundingClientRect();
                 const result = {
                     usable: false, method: 'sampled_hit_test',
                     bounds: {x:r.x, y:r.y, width:r.width, height:r.height},
                     limitation: 'Sampled hit-testing does not prove every pixel is unobstructed.'
                 };
+                if (isVisuallyHidden(el)) return {...result,
+                  reason:'Target or ancestor is visually hidden'};
                 let node = el;
                 while (node && node.nodeType === 1) {
                     const s = getComputedStyle(node);
@@ -145,16 +148,16 @@ def guard_target_capture(locator: Any, *, compare_markup: bool = True):
 
 
 def _is_valid_nonblank_png(path: Path) -> bool:
-    """Verify that file exists on disk, is a non-empty, valid PNG, and not blank."""
+    """Verify PNG integrity; uniform colour alone does not make target pixels invalid."""
     if not path.is_file():
         return False
     try:
         data = path.read_bytes()
         if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
             return False
-        from ..crawler.render_quality import is_blank_screenshot_bytes
-
-        return not is_blank_screenshot_bytes(data)
+        with Image.open(io.BytesIO(data)) as image:
+            image.verify()
+        return True
     except Exception:
         return False
 
@@ -306,7 +309,10 @@ def capture_page(
         screenshot_highlight_path = root / (
             f"page-{page_id}-element-{index}-{capture_key}-viewport.png")
 
-        clean_snippet = truncate_html_at_tag_boundary(snippet, max_length=400)
+        from .packet import strip_tool_attributes
+
+        clean_snippet = truncate_html_at_tag_boundary(
+            strip_tool_attributes(snippet), max_length=400)
         _write_artifact(snippet_path, clean_snippet.encode("utf-8"))
         _record_file(
             conn,
@@ -359,48 +365,36 @@ def capture_page(
                             f"viewport {dim_info.get('vpWidth', 1280)}px; clipped to viewport)"
                         )
 
-                    # 3. Element screenshot with 8px padding via locator.screenshot()
-                    def _capture_element(target_locator: Any = locator) -> bytes:
-                        target_locator.evaluate(
-                            """(el) => {
-                                el.dataset.a11yOrigPad = el.style.padding;
-                                el.dataset.a11yOrigOverflow = el.style.overflow;
-                                el.style.setProperty('padding', '8px', 'important');
-                                el.style.setProperty('overflow', 'visible', 'important');
-                            }"""
-                        )
-                        try:
-                            require_target_capture(target_locator)
-                            elem_bytes = target_locator.screenshot(timeout=5000)
-                            require_target_capture(target_locator)
-                            # Assert bounding box is captured inside the image
-                            try:
-                                with Image.open(io.BytesIO(elem_bytes)) as im:
-                                    assert im.width > 0 and im.height > 0
-                            except Exception:
-                                pass
-                            return elem_bytes
-                        finally:
-                            target_locator.evaluate(
-                                """(el) => {
-                                    el.style.padding = el.dataset.a11yOrigPad || '';
-                                    el.style.overflow = el.dataset.a11yOrigOverflow || '';
-                                    delete el.dataset.a11yOrigPad;
-                                    delete el.dataset.a11yOrigOverflow;
-                                }"""
-                            )
+                    # Use the same identity-qualified crop/retry/context policy as packets.
+                    from .packet import capture_padded_screenshot_b64
 
-                    elem_data = attempt('element', _capture_element, screenshot_element_path,
-                                        selector, finding_id)
-                    _write_artifact(screenshot_element_path, elem_data)
+                    capture_metadata: dict[str, Any] = {}
 
-                    # 4. Verify file exists, is valid PNG, and is not blank; retry once if failed
-                    if not _is_valid_nonblank_png(screenshot_element_path):
-                        with contextlib.suppress(Exception):
-                            locator.scroll_into_view_if_needed(timeout=2000)
-                        elem_data = attempt('element_retry', _capture_element,
-                                            screenshot_element_path, selector, finding_id)
-                        _write_artifact(screenshot_element_path, elem_data)
+                    def observe_element(method: str, status: str, attempted: bool,
+                                        reason: str, data: bytes | None,
+                                        screenshot_element_path: Path = screenshot_element_path,
+                                        selector: str = selector,
+                                        finding_id: int | None = finding_id) -> None:
+                        artifact_path = None
+                        if data:
+                            artifact = screenshot_element_path.with_name(
+                                f"{screenshot_element_path.stem}-{uuid4().hex}.png")
+                            _write_artifact(artifact, data)
+                            artifact_path = str(artifact)
+                        record_capture(conn, page_id, page=page, purpose=f"element:{method}",
+                                       status=status, attempted=attempted, reason=reason,
+                                       selector=selector, finding_id=finding_id, data=data,
+                                       path=artifact_path)
+
+                    crop = capture_padded_screenshot_b64(
+                        page, selector, padding=8, capture_metadata=capture_metadata,
+                        capture_observer=observe_element)
+                    if not crop:
+                        raise TargetCaptureUnavailable(capture_metadata)
+                    repo.add_evidence(conn, evidence_type="element_capture_metadata",
+                                      finding_id=finding_id, page_id=page_id,
+                                      content=json.dumps(capture_metadata))
+                    _write_artifact(screenshot_element_path, base64.b64decode(crop))
 
                     if _is_valid_nonblank_png(screenshot_element_path):
                         b64 = base64.b64encode(screenshot_element_path.read_bytes()).decode("ascii")

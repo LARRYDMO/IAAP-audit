@@ -1,10 +1,24 @@
 # Project Handoff — Accessibility Pre-Audit Tool
 
+## Current remediation - 2026-11-15
+
+The user's `PREAUDIT_TOOL_CHANGES.md` is the active implementation specification.
+See [the new remediation report](docs/PREAUDIT_REMEDIATION_2026-11-15.md) for
+the acceptance register, current-source test receipts, external document failures
+and remaining limits. Earlier delivery counts below are historical.
+
+Use `--config config/neo_preaudit.yaml` for the explicitly configured Neo document
+host and locally installed model tags. The four linked regulatory PDFs currently
+return HTTP 404; preserve those coverage gaps. Controlled fixture labels under
+`fixtures/expected_findings.json` are separate from the protected evaluation data.
+
+Current remediation validation (2026-11-15): **1116 passed, 8 skipped, zero failures/errors**. Real local Qwen/Gemma and all four export formats passed; four unavailable live PDFs remain NOT_TESTED. See the current remediation dossier and receipt paths.
+
 ## Detection engineering — 2026-11-12
 
-The user's master engineering prompt authorizes the current investigation and fixes.
+The user's earlier master engineering prompt authorized that investigation and its fixes.
 Use [the detection dossier](docs/DETECTION_ENGINEERING_2026-11-12.md) and the separate
-issue/fix log for the active acceptance state. The older validation and release
+issue/fix log for that dated acceptance state. The older validation and release
 assessments below describe the earlier source snapshot.
 
 Delivery validation: **966 passed, 8 optional-artifact skips, zero failures**. Controlled fixtures retain 27/27 unnamed-button targets and both contrast targets; 9/9 detection and 11/11 pipeline checks pass. Live local Qwen and persistent cache checks pass. See the dossier for blocked production accuracy/historical comparisons and remaining limits.

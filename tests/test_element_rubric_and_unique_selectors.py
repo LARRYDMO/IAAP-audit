@@ -13,6 +13,7 @@ from a11y_audit.decision.severity_rubric import (
 def test_element_rubric_navigation_control_without_name_blocks_task():
     """An image or control opening navigation with no accessible name has blocks_task=True (P1)."""
     finding = {
+        "critical_flow": True,  # Explicit critical journey membership for this fixture.
         "rule_id": "alt-text-quality",
         "selector": "#menu",
         "dom_snippet": '<img id="menu" src="/assets/navbar.svg" alt="">',
@@ -48,6 +49,7 @@ def test_element_rubric_form_submit_without_name_blocks_task():
     """A form submit button with no accessible name blocks form completion (blocks_task=True)."""
     snippet = '<button type="submit" class="submit-btn"><i class="fa fa-arrow"></i></button>'
     finding = {
+        "critical_flow": True,
         "rule_id": "button-name",
         "selector": "button.submit-btn",
         "dom_snippet": snippet,

@@ -17,12 +17,14 @@ from typing import Any
 
 from ..evidence.image import compute_phash, is_sufficient_image_crop
 from ..evidence.packet import compute_image_cache_key, compute_image_context_hash
+from .cache_context import canonical_evidence
 from .call_wrapper import AICallWrapper
 from .schemas import (
     DecorativeVsContentDecision,
     ImageAnalysisVerdict,
     ImagePurposeDecision,
 )
+from .telemetry import blocked, failure
 
 LOGGER = logging.getLogger(__name__)
 
@@ -52,10 +54,10 @@ Layout Context:
 {context}
 
 Analyze the supplied image pixels together with its markup and surrounding context. Classify:
-- "decorative": adds no information or function in this context.
-- "informative": conveys information or includes text that needs an equivalent.
-- "functional": the image is the sole/meaningful label for an interactive control.
-- "text": visible text is embedded in the image pixels.
+- "decorative": purely ornamental graphic adding no information or function.
+- "informative": conveys information, is a brand logo (exempt from 1.4.5), or includes text.
+- "functional": image/icon inside a link or button (e.g. LinkedIn icon) acting as its label.
+- "text": visible non-logo text is embedded in the image pixels.
 - "needs_human": purpose is unclear from the supplied evidence.
 Do not infer purpose from dimensions, filenames, CSS classes, or generic visual description alone.
 
@@ -209,10 +211,16 @@ def classify_image_purpose(
     evidence_metadata: dict[str, Any] | None = None,
 ) -> ImagePurposeDecision:
     """Classify an image crop and element HTML as decorative, informative, or needs_human."""
+    if not getattr(caller, "rule_enabled", lambda rule: True)(rule_id):
+        return ImagePurposeDecision(
+            classification="needs_human", confidence=None, support_level="NONE",
+            reason="AI is not enabled for this rule; retain deterministic review.",
+            **blocked(caller, "rule_not_enabled", "classify_image_purpose"),
+        )
     if not is_sufficient_image_crop(crop_b64):
         return ImagePurposeDecision(
             classification="needs_human",
-            confidence=0.0,
+            confidence=None,
             support_level="NONE",
             reason=(
                 "Visual assessment was unavailable: no pixels captured. "
@@ -220,6 +228,7 @@ def classify_image_purpose(
                 "pixels at or above 16x16 pixels)."
             ),
             suggested_alt=None,
+            **blocked(caller, "missing_pixels", "classify_image_purpose"),
         )
 
     metadata = evidence_metadata or {}
@@ -249,13 +258,14 @@ def classify_image_purpose(
     if not target_vision_model:
         return ImagePurposeDecision(
             classification="needs_human",
-            confidence=0.0,
+            confidence=None,
             support_level="NONE",
             reason=(
                 "Visual assessment unavailable: requires manual verification of image content "
                 "and surrounding context."
             ),
             suggested_alt=None,
+            **blocked(caller, "vision_model_not_configured", "classify_image_purpose"),
         )
 
     context_values = (
@@ -271,13 +281,14 @@ def classify_image_purpose(
     if not any(str(v or "").strip() for v in context_values):
         return ImagePurposeDecision(
             classification="needs_human",
-            confidence=0.0,
+            confidence=None,
             support_level="NONE",
             reason=(
                 "Visual assessment unavailable: surrounding text, link, heading, or component "
                 "context was not captured. Manually verify image purpose in context."
             ),
             suggested_alt=None,
+            **blocked(caller, "missing_context", "classify_image_purpose"),
         )
 
     # Compute pHash and context hash for cross-scan and cross-page SQLite cache
@@ -294,20 +305,22 @@ def classify_image_purpose(
     surrounding_text = str(metadata.get("surrounding_text") or context or "")
     if not surrounding_text.strip():
         parts = []
-        if alt_text:
-            parts.append(f"alt='{alt_text}'")
         if nearest_heading:
             parts.append(f"Heading: {nearest_heading}")
         if link_parent:
             parts.append(f"Link: {link_parent}")
         surrounding_text = " | ".join(parts)[:200]
 
+    inside_ctrl_flag = bool(
+        metadata.get("isInsideControl")
+        or any(tag in ("a", "button") for tag in (metadata.get("ancestorChain") or []))
+    )
     ctx_hash = compute_image_context_hash(
         alt_text=alt_text,
         aria_label=aria_label,
-        nearest_heading=nearest_heading,
-        link_parent=link_parent,
-        surrounding_text=surrounding_text,
+        nearest_heading="",
+        link_parent=f"{role_context}|ctrl={inside_ctrl_flag}",
+        surrounding_text="",
     )
     cache_key = compute_image_cache_key(
         model=target_vision_model,
@@ -318,10 +331,18 @@ def classify_image_purpose(
     )
 
     clean_html = re.sub(r"\s+data-a11y-[a-z0-9_-]+=['\"][^'\"]*['\"]", "", html)
+    # N9(a): do not leak current alt text into the vision prompt.
+    prompt_html = re.sub(
+        r"\s+alt=(?:\"[^\"]*\"|'[^']*'|[^\s>]+)", "", clean_html, flags=re.IGNORECASE
+    )
+    prompt_evidence = canonical_evidence(evidence_metadata or {})
+    if isinstance(prompt_evidence, dict):
+        prompt_evidence.pop("alt", None)
+        prompt_evidence.pop("alt_text", None)
     user_text = IMAGE_PURPOSE_PROMPT_TEMPLATE.format(
         rule_id=rule_id,
-        evidence_metadata=json.dumps(evidence_metadata or {}, sort_keys=True),
-        html=clean_html[:500],
+        evidence_metadata=json.dumps(prompt_evidence, sort_keys=True),
+        html=prompt_html[:500],
         context=surrounding_text if surrounding_text else "Context was not captured",
     )
 
@@ -353,11 +374,12 @@ def classify_image_purpose(
         )
         return ImagePurposeDecision(
             classification="needs_human",
-            confidence=0.0,
+            confidence=None,
             support_level="NONE",
             reason=f"Model output invalid JSON after retry: {exc}; fallback to review",
             suggested_alt=None,
             uses_visible_evidence=False,
+            **failure(caller, exc),
         )
     v_raw = getattr(verdict_data, "verdict", None) or getattr(
         verdict_data, "classification", "unknown"
@@ -372,6 +394,14 @@ def classify_image_purpose(
         classification = "contains_text"
     else:
         classification = "needs_human"
+
+    # N9(b): deterministic override — image inside link/button is always functional.
+    inside_control = bool(
+        metadata.get("isInsideControl")
+        or any(tag in ("a", "button") for tag in (metadata.get("ancestorChain") or []))
+    )
+    if inside_control and classification in ("decorative", "informative"):
+        classification = "functional"
 
     # Record evidence support without inventing a statistical confidence value.
     deterministic_decorative, _ = is_auto_decorative_image(html=html, packet=None)
@@ -420,6 +450,7 @@ def classify_image_purpose(
         reason=verdict_data.reason or "Visual assessment completed",
         suggested_alt=verdict_data.suggested_alt,
         uses_visible_evidence=verdict_data.uses_visible_evidence,
+        ai_status="CACHED" if call_res.cached else "COMPLETED",
     )
 
 
@@ -559,6 +590,25 @@ def classify_review_queue_images(
             is_hidden=detail.get("isHidden", False),
         )
 
+        # Skip images-of-text on decorative SVGs, tiny icons (< 24px), aria-hidden, or alt=""
+        if rule_id == "images-of-text":
+            w_val = float(detail.get("width") or 0)
+            h_val = float(detail.get("height") or 0)
+            is_tiny = (0 < w_val < 24) or (0 < h_val < 24)
+            is_svg_dec = "<svg" in html.lower() and (
+                'aria-hidden="true"' in html.lower()
+                or "aria-hidden='true'" in html.lower()
+                or 'role="presentation"' in html.lower()
+                or 'role="none"' in html.lower()
+            )
+            has_empty_alt = bool(re.search(r'\balt\s*=\s*(?:""|\'\')', html, re.I))
+            if is_tiny or is_svg_dec or has_empty_alt:
+                conn.execute(
+                    "UPDATE check_results SET result = 'NOT_APPLICABLE', detail = ? WHERE id = ?",
+                    (json.dumps(detail), cr_id),
+                )
+                continue
+
         if is_auto:
             auto_decorative_count += 1
             detail["is_auto_decorative"] = True
@@ -584,6 +634,7 @@ def classify_review_queue_images(
             and is_sufficient_image_crop(crop_b64)
             and configured_vision_model(caller)
             and context_available
+            and getattr(caller, "rule_enabled", lambda rule: True)(rule_id)
         ):
             phash = compute_phash(crop_b64)
             # Reuse only equivalent pixels with the same task and semantic context.
@@ -606,15 +657,18 @@ def classify_review_queue_images(
             )
             pixel_identity = hashlib.sha256(str(crop_b64).encode()).hexdigest()
             role = str(detail.get("role") or "")
-            sig = f"{phash}:{pixel_identity}:{semantic_variant}:{role}:{task_type}:{context_hash}"
+            semantic_evidence = json.dumps(canonical_evidence({
+                "html": html, "detail": {key: value for key, value in detail.items()
+                                          if not key.startswith("ai_")},
+            }), sort_keys=True)
+            semantic_hash = hashlib.sha256(semantic_evidence.encode()).hexdigest()
+            sig = (f"{phash}:{pixel_identity}:{semantic_variant}:{role}:{task_type}:"
+                   f"{context_hash}:{semantic_hash}")
             vision_groups.setdefault(sig, []).append((cr_id, rule_id, detail, html, crop_b64))
         else:
             # Explicit report when vision model or crop is unavailable
             needs_human_count += 1
-            if "pixels_captured" in detail:
-                has_pixels = bool(detail.get("pixels_captured"))
-            else:
-                has_pixels = bool(is_sufficient_image_crop(crop_b64))
+            has_pixels = bool(is_sufficient_image_crop(crop_b64))
             detail["pixels_captured"] = has_pixels
             if not has_pixels:
                 unavailable_reason = (
@@ -633,12 +687,16 @@ def classify_review_queue_images(
                 f"Visual assessment was unavailable: {unavailable_reason}"
             )
             detail["ai_reason"] = unavailable_reason
+            detail["is_ai_draft"] = False
+            detail["label"] = "Evidence preflight"
+            detail["ai_status"] = "BLOCKED" if caller is not None else "NOT_ATTEMPTED"
+            detail["ai_error"] = None
             if caller is not None:
-                detail["is_ai_draft"] = True
-                detail["label"] = "AI-suggested"
-            else:
-                detail.pop("is_ai_draft", None)
-                detail.pop("label", None)
+                reason = ("missing_pixels" if not has_pixels else
+                          "rule_not_enabled" if not caller.rule_enabled(rule_id) else
+                          "vision_model_not_configured" if not configured_vision_model(caller) else
+                          "missing_context")
+                blocked(caller, reason, "classify_review_queue_images")
             if not has_pixels:
                 detail["reason_undecided"] = (
                     f"Visual assessment unavailable: {unavailable_reason}. "
@@ -655,7 +713,7 @@ def classify_review_queue_images(
             conn.execute(
                 """
                 UPDATE check_results
-                SET result = 'NEEDS_REVIEW', confidence = 0.0, detail = ?
+                SET result = 'NEEDS_REVIEW', confidence = NULL, detail = ?
                 WHERE id = ?
                 """,
                 (json.dumps(detail), cr_id),
@@ -747,13 +805,13 @@ def classify_review_queue_images(
                     if supported
                     else "Visual assessment inconclusive: needs human review."
                 )
-                det["confidence"] = conf_val if supported else 0.0
+                det["confidence"] = conf_val
+                det["ai_status"] = decision.ai_status or "COMPLETED"
+                det["ai_error"] = decision.ai_error
                 det["model_reported_confidence"] = decision.model_reported_confidence
                 det["model_name"] = configured_vision_model(caller)
                 det["prompt_version"] = IMAGE_TRIAGE_PROMPT_VERSION
                 det["suggested_alt"] = decision.suggested_alt
-                if not supported:
-                    det["ai_error"] = decision.reason
                 det["requires_human_accept"] = True
                 det["human_check"] = (
                     "Manually inspect the image and surrounding context to determine whether it "
@@ -768,16 +826,17 @@ def classify_review_queue_images(
                     SET result = 'NEEDS_REVIEW', confidence = ?, detail = ?
                     WHERE id = ?
                     """,
-                    (conf_val if supported else 0.0, json.dumps(det), cr_id),
+                    (conf_val, json.dumps(det), cr_id),
                 )
         except Exception as exc:
             LOGGER.warning("Vision classification failed for component %s: %s", sample_cr_id, exc)
             for cr_id, _r_id, det, _h, _crop in items:
                 needs_human_count += 1
-                det["is_ai_draft"] = True
-                det["label"] = "AI-suggested"
+                det["is_ai_draft"] = False
+                det["label"] = "AI unavailable"
                 det["ai_classification"] = "needs_human"
                 det["ai_reason"] = f"Vision classification error: {exc}"
+                det.update(failure(caller, exc))
                 det["human_check"] = (
                     "Inspect image in browser to determine if decorative or informative."
                 )
@@ -798,8 +857,10 @@ def classify_review_queue_images(
         "auto_decorative": auto_decorative_count,
         "vision_classified": vision_classified_count,
         "needs_human": needs_human_count,
-        "suggestions_generated": vision_classified_count,
-        "suggestions_displayed": vision_classified_count,
+        "vision_advisories_generated": vision_classified_count,
+        "vision_advisories_displayed": vision_classified_count,
+        "suggestions_generated": 0,
+        "suggestions_displayed": 0,
     }
 
 

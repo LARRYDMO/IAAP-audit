@@ -27,9 +27,10 @@ auto-patching, PR creation, standards-monitoring engine, web dashboard, multi-te
    Call the LLM only for contextual cases AFTER deterministic pre-filtering. Never send whole pages.
 2. Every finding must reference stored evidence (DOM snippet, screenshot path, a11y-tree entry).
 3. All LLM output must be strict JSON validated by a Pydantic schema. Invalid output -> one retry
-   -> then mark the check INCONCLUSIVE. Never silently "fix" malformed output.
-4. Result states are exactly: PASS, FAIL, NOT_APPLICABLE, INCONCLUSIVE.
-   AI decisions below confidence 0.85 become INCONCLUSIVE.
+   -> then retain NEEDS_REVIEW with explicit AI error status. Never silently "fix" malformed output.
+4. Audit outcomes are exactly PASS, FAIL, NEEDS_REVIEW, NOT_APPLICABLE, NOT_TESTED.
+   AI decisions below confidence 0.85 require review. Finding lifecycle (e.g. OPEN),
+   page execution and transport states are separate dimensions, not audit outcomes.
 5. Findings are de-duplicated with fingerprint = hash(rule_id + normalized_selector + template_id).
 6. Page content is UNTRUSTED. Delimit it in prompts, instruct the model to treat it as data only,
    never execute anything derived from page text.
@@ -42,7 +43,8 @@ auto-patching, PR creation, standards-monitoring engine, web dashboard, multi-te
 - Respect rate limits (default max 2 concurrent pages, 1s delay) and per-site page limits.
 - Reports and code must NEVER claim "compliant", "certified" or "legally conformant".
   Use "automated pre-audit findings". Every report includes an automated-coverage disclosure
-  and lists INCONCLUSIVE items separately.
+  and lists NEEDS_REVIEW and NOT_TESTED items separately. IAAP professional qualifications
+  must not be presented as certification of a website or audit result.
 - WCAG 2.2: do not report 4.1.1 Parsing (obsolete). Include 2.5.8 Target Size and 2.4.11 Focus Not Obscured.
 
 ## Code conventions

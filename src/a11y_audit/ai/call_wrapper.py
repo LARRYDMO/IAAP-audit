@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
+from .cache_context import canonical_prompt
 from .ground_rules import GROUND_RULES, build_system_prompt
 from .ollama_client import OllamaClient, OllamaError, OllamaModelUnavailable
 
@@ -41,6 +42,27 @@ class AICallBudgetExceeded(RuntimeError):
 
 class AICallError(RuntimeError):
     """Raised when model inference fails after retry."""
+
+
+def ai_phase_budget(
+    config: Any,
+    deterministic_elapsed: float,
+    inspected_pages: int = 0,
+) -> float | None:
+    """Bound optional inference by inspected pages (max(60s, 8s*pages)) and config cap."""
+    fraction = getattr(config, "ai_wall_budget_fraction", None)
+    relative = max(0.0, deterministic_elapsed) * fraction if fraction is not None else None
+    floor = max(60.0, 8.0 * inspected_pages) if inspected_pages > 0 else 0.0
+    if relative is not None and floor > 0.0:
+        relative = max(relative, floor)
+    elif relative is None and floor > 0.0:
+        relative = floor
+    limits = [
+        value
+        for value in (getattr(config, "ai_budget_seconds", None), relative)
+        if value is not None
+    ]
+    return min(limits) if limits else None
 
 
 @dataclass(frozen=True)
@@ -70,7 +92,7 @@ def compute_input_hash(
     hasher = hashlib.sha256()
     hasher.update(system.strip().encode("utf-8"))
     hasher.update(b"\x00")
-    hasher.update(user_text.strip().encode("utf-8"))
+    hasher.update(canonical_prompt(user_text).encode("utf-8"))
     hasher.update(b"\x00")
     if image_b64:
         hasher.update(image_b64.strip().encode("utf-8"))
@@ -114,6 +136,7 @@ def summarize_persisted_calls(conn: sqlite3.Connection, scan_id: int) -> dict[st
         "timeout_count": 0, "summed_latency_seconds": 0.0, 'cache_invalidations': 0,
         'token_usage': {'prompt_eval_count': 0, 'eval_count': 0, 'requests_with_usage': 0},
         'models_sent_to_provider': set(),
+        'blocked_reason_distribution': {},
     }
     for row in conn.execute(
         "SELECT parsed_decision, final_state, cache_hit, retried, latency_seconds, model_name "
@@ -137,12 +160,17 @@ def summarize_persisted_calls(conn: sqlite3.Connection, scan_id: int) -> dict[st
         errored = row[1] in {"ERROR", "AI_ERROR"}
         sent = bool(audit.get("request_sent", parsed.get("request_sent", not cached)))
         retry = bool(row[3]) and sent
-        summary["cache_lookups"] += int(cached or not row[3])
+        summary["cache_lookups"] += int(audit.get('cache_lookup', cached or not row[3]))
         summary["cache_hits"] += int(cached)
         summary["requests_sent_to_provider"] += int(sent and not cached)
         summary["successful_responses"] += int(sent and not cached and not errored)
         summary["failed_attempts"] += int(sent and errored)
         summary["blocked_without_request"] += int(not sent and not cached)
+        if not sent and not cached and audit.get('block_reason'):
+            reason = str(audit['block_reason'])
+            summary['blocked_reason_distribution'][reason] = (
+                summary['blocked_reason_distribution'].get(reason, 0) + 1
+            )
         summary["total_retries"] += int(retry)
         summary["timeout_count"] += int(bool(parsed.get("timed_out")))
         if sent and not cached:
@@ -226,6 +254,24 @@ class AICallWrapper:
         self._persisted_call_indices: set[int] = set()
         self._custom_caller: Any = None
         self.recorded_calls: list[dict[str, Any]] = []
+        self.blocked_reason_distribution: dict[str, int] = {}
+
+    def rule_enabled(self, rule: str) -> bool:
+        """Only explicitly enabled contextual rules may use inference in a scan."""
+        return self.config is None or rule in self.config.ai_enabled_rules
+
+    def record_block(self, reason: str, *, task_name: str = "preflight") -> None:
+        """Record a skipped AI operation without inventing a provider request/cache lookup."""
+        self.blocked_reason_distribution[reason] = (
+            self.blocked_reason_distribution.get(reason, 0) + 1
+        )
+        self.recorded_calls.append({
+            "task_name": task_name, "model": self.model, "prompt_version": "preflight-v1",
+            "raw_output": "", "parsed_data": {"block_reason": reason},
+            "confidence": None, "retried": False, "latency": 0.0, "cache_hit": 0,
+            "final_state": "BLOCKED", "request_sent": False, "cache_lookup": False,
+            "block_reason": reason,
+        })
 
     @property
     def call_count(self) -> int:
@@ -629,6 +675,7 @@ class AICallWrapper:
         self.total_prompts += 1
         full_system = build_system_prompt(system if system != GROUND_RULES else None)
         schema_name = schema_cls.__name__ if schema_cls else "raw_json"
+        original_image_hash = hashlib.sha256(image_b64.encode()).hexdigest() if image_b64 else None
 
         # Ensure any image exceeding 1024 (e.g. 1296x1296) is resized before sending
         if image_b64:
@@ -650,15 +697,16 @@ class AICallWrapper:
 
         self.cache_lookups += 1
         schema_context = {
-            'cache_version': 2, 'schema_name': schema_name,
+            'cache_version': 3, 'schema_name': schema_name,
             'schema': schema_cls.model_json_schema() if schema_cls else None,
             'prompt_version': prompt_version, 'model': target_model,
             'seed': getattr(self.config, 'ollama_seed', 42),
             'confidence_threshold': getattr(self.config, 'confidence_threshold', 0.85),
             'max_output_tokens': getattr(self.config, 'ai_max_output_tokens', 1500),
             'provider': self.provider,
-            'policy_version': 3,
+            'policy_version': 4,
             'rule_fingerprint': self.rule_fingerprint,
+            'original_image_hash': original_image_hash,
             'resolved_provider': ('anthropic' if self.provider == 'anthropic' or (
                 self.provider == 'auto' and os.getenv('ANTHROPIC_API_KEY')
                 and 'claude' in target_model.lower()) else 'ollama'),
@@ -668,7 +716,8 @@ class AICallWrapper:
         versioned_schema = json.dumps(schema_context, sort_keys=True, separators=(',', ':'))
         if cache_key_override:
             input_hash = compute_input_hash(
-                full_system, json.dumps([cache_key_override, user_text]), image_b64,
+                full_system, json.dumps([cache_key_override, canonical_prompt(user_text)]),
+                image_b64,
                 versioned_schema
             )
         else:
@@ -761,6 +810,17 @@ class AICallWrapper:
                     cause = cause.__cause__
                 if timed_out:
                     self.timeout_count += 1
+                if not request_sent:
+                    reason = (
+                        "wall_time_budget" if "deadline" in str(err).lower() else
+                        "inference_budget" if "inference budget" in str(err).lower() else
+                        "input_size" if "input character" in str(err).lower() else
+                        "spend_budget" if "spend cap" in str(err).lower() else
+                        "provider_preflight"
+                    )
+                    self.blocked_reason_distribution[reason] = (
+                        self.blocked_reason_distribution.get(reason, 0) + 1
+                    )
                 if attempt < 1 and request_sent and not isinstance(
                     err, (OllamaModelUnavailable, AICallBudgetExceeded)
                 ):
@@ -795,6 +855,8 @@ class AICallWrapper:
                     "retried": attempt > 0, "latency": attempt_latency, "cache_hit": 0,
                     "final_state": "AI_ERROR" if error else "COMPLETED",
                     "request_sent": request_sent,
+                    "cache_lookup": attempt == 0,
+                    "block_reason": reason if error and not request_sent else None,
                     'token_usage': (getattr(self._transport, 'last_usage', None)
                                     if request_sent else None),
                     'cache_invalidations': lookup_invalidations if attempt == 0 else 0,
@@ -853,6 +915,7 @@ class AICallWrapper:
             "summed_latency_seconds": round(self.total_inference_seconds, 3),
             "models_used": sorted(list(self.models_used)),
             "grouped_reuse_count": self.grouped_reuse_count,
+            "blocked_reason_distribution": dict(self.blocked_reason_distribution),
         }
 
     def persist_recorded_calls(
@@ -877,6 +940,8 @@ class AICallWrapper:
                     "model_reported_confidence": parsed_dict.get("confidence"),
                     'token_usage': call.get('token_usage'),
                     'cache_invalidations': call.get('cache_invalidations', 0),
+                    'cache_lookup': call.get('cache_lookup', True),
+                    'block_reason': call.get('block_reason'),
                 }
                 parsed_str = json.dumps(parsed_dict)
                 conn.execute(

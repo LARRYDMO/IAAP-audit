@@ -105,6 +105,8 @@ class TriageResult(BaseModel):
     model_name: str | None = None
     model_reported_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     assessment: dict[str, Any] | None = None
+    ai_status: str | None = None
+    ai_error: dict[str, Any] | None = None
 
 
 class TriageAssessment(BaseModel):
@@ -241,6 +243,8 @@ class ImagePurposeDecision(BaseModel):
     suggested_alt: str | None = None
     support_level: Literal["MEDIUM", "LOW", "NONE"] = "LOW"
     uses_visible_evidence: bool = True
+    ai_status: str | None = None
+    ai_error: dict[str, Any] | None = None
 
 
 class ValidatedFixSuggestion(BaseModel):

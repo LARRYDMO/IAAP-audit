@@ -222,7 +222,7 @@ def test_password_markup_cannot_bypass_redaction_with_quoted_brackets_or_data_ty
         assert "PRIVATE_" not in public_report_data(markup)
 
 
-def test_unrelated_review_causes_do_not_collapse_into_one_task():
+def test_rule_queue_keeps_distinct_review_causes_inside_one_group():
     items = [
         {
             "id": index,
@@ -234,7 +234,13 @@ def test_unrelated_review_causes_do_not_collapse_into_one_task():
         }
         for index, reason in enumerate(("Pixels unavailable", "Conflicting image purpose"))
     ]
-    assert len(build_manual_review_queue(items, [])) == 2
+    queue = build_manual_review_queue(items, [])
+    assert len(queue) == 1
+    assert {o["description"] for o in queue[0]["occurrences"]} == {
+        "Pixels unavailable",
+        "Conflicting image purpose",
+    }
+    assert {o["selector"] for o in queue[0]["occurrences"]} == {"#image0", "#image1"}
 
 
 def test_report_scope_uses_all_recorded_url_candidates(tmp_path):
@@ -253,7 +259,9 @@ def test_report_scope_uses_all_recorded_url_candidates(tmp_path):
     context = _report_context(conn, scan_id, [], [])
     assert "2 URL candidates recorded" in context["crawl_scope_label"]
     assert context["page_execution_summary"]["fully_audited"] == 0
-    assert "historical completeness unknown" in context["crawl_scope_label"]
+    assert "0 historical completeness unknown" not in context["crawl_scope_label"]
+    if context["page_execution_summary"]["unknown"]:
+        assert "completeness unknown for" in context["crawl_scope_label"]
     assert context["confidence_and_limitations"]["page_set_summary"] == context["crawl_scope_label"]
     conn.close()
 

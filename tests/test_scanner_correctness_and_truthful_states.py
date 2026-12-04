@@ -40,11 +40,28 @@ from tests.helpers import png_crop_b64
 
 def test_truthful_state_model_remediation_and_verification():
     """Verify that suggested fixes are marked Suggested, never claimed as applied."""
-    fix = generate_rule_fix(
-        rule_id="color-contrast",
-        selector=".nav-link",
-        dom_snippet='<a href="/about" class="nav-link">About</a>',
-    )
+    from playwright.sync_api import sync_playwright
+
+    from a11y_audit.checks.contrast import qualify_contrast_target
+
+    # A CSS suggestion requires measured identity, visibility and a clear solid
+    # background. Capture those facts from the fixture instead of inventing them.
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            page.set_content('<main><a href="/about" class="nav-link" '
+                             'style="display:block;width:200px;color:#aaa;background:white">'
+                             'About</a></main>')
+            detail = qualify_contrast_target(page, ".nav-link")
+            assert detail["selector_match_count"] == 1 and detail["fix_eligible"] is True
+            fix = generate_rule_fix(
+                rule_id="color-contrast", selector=".nav-link",
+                dom_snippet=page.locator(".nav-link").evaluate("el => el.outerHTML"),
+                detail=detail,
+            )
+        finally:
+            browser.close()
     # The fix is a suggestion for developers, not an applied patch
     assert "update" in fix.recommended_change.lower() or "color" in fix.recommended_change.lower()
 

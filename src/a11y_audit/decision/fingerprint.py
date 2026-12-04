@@ -154,6 +154,7 @@ SHARED_ROOT_CAUSE_FAMILIES: list[set[str]] = [
     {"color-contrast", "contextual-contrast"},
     {"target-size", "target-size-minimum"},
     {"valid-lang", "html-lang-valid"},
+    {"select-name", "form-field-no-name", "label", "form-field-instructions"},
 ]
 
 AUTHORITATIVE_RULES = {
@@ -162,6 +163,7 @@ AUTHORITATIVE_RULES = {
     "link-name",
     "image-alt",
     "label",
+    "select-name",
     "color-contrast",
     "target-size",
 }
@@ -180,7 +182,8 @@ def share_root_cause(
 
 
 def _details(finding: dict[str, Any]) -> dict[str, Any]:
-    detail = finding.get("detail") or {}
+    detail = (finding.get("detail") or finding.get("finding_detail")
+              or finding.get("raw_detail") or {})
     if isinstance(detail, str):
         try:
             detail = json.loads(detail)
@@ -344,6 +347,24 @@ def merge_same_element_duplicates(findings: list[dict[str, Any]]) -> list[dict[s
                     r"[\w-]+",
                     root_sel,
                 )
+                if not same_element:
+                    # Also match same element when one selector is an injected data-a11y-* index
+                    # and both snippets share the same tag + id/name attribute.
+                    s1 = str(item.get("dom_snippet") or item.get("before_code") or "")
+                    s2 = str(prev.get("dom_snippet") or prev.get("before_code") or "")
+                    t1 = re.search(r"<([a-zA-Z0-9_-]+)", s1)
+                    t2 = re.search(r"<([a-zA-Z0-9_-]+)", s2)
+                    n1 = re.search(r'\b(?:id|name)=["\']([^"\']+)["\']', s1)
+                    n2 = re.search(r'\b(?:id|name)=["\']([^"\']+)["\']', s2)
+                    if (
+                        t1
+                        and t2
+                        and t1.group(1).lower() == t2.group(1).lower()
+                        and n1
+                        and n2
+                        and n1.group(1) == n2.group(1)
+                    ):
+                        same_element = True
 
                 if not same_element:
                     continue
@@ -445,21 +466,45 @@ def merge_same_element_duplicates(findings: list[dict[str, Any]]) -> list[dict[s
     return merged
 
 
+def _extract_tag_name(finding: dict[str, Any], sel: str, snippet: str) -> str:
+    """Extract the target element tag name so distinct element types never merge."""
+    tag_m = re.search(r"<([a-zA-Z0-9_-]+)", snippet)
+    if tag_m:
+        return tag_m.group(1).lower()
+    detail_tag = _details(finding).get("tag") or _details(finding).get("tag_name")
+    if detail_tag:
+        return str(detail_tag).strip().lower()
+    last_seg = re.split(r"\s*>\s*", sel.strip())[-1] if sel else ""
+    seg_tag = re.match(r"^([a-zA-Z][a-zA-Z0-9_-]*)", last_seg)
+    return seg_tag.group(1).lower() if seg_tag else "elem"
+
+
 def extract_element_root_cause_key(finding: dict[str, Any]) -> str:
     """Extract a canonical cross-page root cause key for grouping identical defects."""
     mechanism = _mechanism(finding)
+    rule_id = str(finding.get("rule_id") or "").strip().lower()
     sel = _root_selector(finding)
     norm_sel = normalize_selector(sel)
     state_key = "::".join(_lifecycle_key(finding))
     explicit_selector = finding.get("root_cause_selector") or _details(finding).get(
         "root_cause_selector"
     )
-    prefix = f"{mechanism}::{state_key}"
-    if explicit_selector:
-        return f"{prefix}::component::{norm_sel}"
     snippet = str(
         finding.get("dom_snippet") or finding.get("html") or finding.get("before_code") or ""
     )
+    tag = _extract_tag_name(finding, sel, snippet)
+    prefix = f"{mechanism}::{rule_id}::{tag}::{state_key}"
+    if mechanism == 'color-contrast':
+        from ..remediation.colors import parse_color
+
+        detail = _details(finding)
+        # A shared CSS ID does not prove identical colors, state or required threshold.
+        # Unknown historical measurements stay unknown and cannot generate numeric fixes.
+        variant = [parse_color(detail.get('fg_color')), parse_color(detail.get('bg_color')),
+                   detail.get('background_kind'), detail.get('required_ratio'), detail.get('state')]
+        prefix += '::measurement::' + json.dumps(variant, separators=(',', ':'))
+    if explicit_selector:
+        return f"{prefix}::component::{norm_sel}"
 
     # Keep full resource identity; identical basenames can be unrelated assets.
     src_m = re.search(r'src=["\']([^"\']+)["\']', snippet, re.IGNORECASE)
@@ -483,8 +528,6 @@ def extract_element_root_cause_key(finding: dict[str, Any]) -> str:
         return f"{prefix}::id::{id_m.group(1)}"
 
     # 4. Fallback to tag + clean normalized selector
-    tag_m = re.search(r"<([a-zA-Z0-9_-]+)", snippet)
-    tag = tag_m.group(1).lower() if tag_m else "elem"
     return f"{prefix}::{tag}::{norm_sel}"
 
 

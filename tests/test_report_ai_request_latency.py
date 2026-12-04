@@ -28,19 +28,29 @@ def test_report_excludes_blocked_and_cached_latency_but_counts_sent_timeout(tmp_
     for _ in range(14):
         _add_run(conn, latency=7, parsed={"_audit": {"request_sent": True}})
     _add_run(
-        conn, latency=130.692, state="AI_ERROR",
+        conn,
+        latency=130.692,
+        state="AI_ERROR",
         parsed={"_audit": {"request_sent": True}, "timed_out": True},
     )
     for _ in range(106):
         _add_run(
-            conn, latency=0.125, retried=1, state="AI_ERROR",
+            conn,
+            latency=0.125,
+            retried=1,
+            state="AI_ERROR",
             parsed={"_audit": {"request_sent": False}, "request_sent": True},
         )
     _add_run(conn, latency=55, cached=1, parsed={"_audit": {"request_sent": True}})
 
     context = _report_context(
-        conn, 1, findings=[], inconclusive=[], timings={
-            "ai_inference_seconds": 252.4, "ai_suggestions_generated": 20,
+        conn,
+        1,
+        findings=[],
+        inconclusive=[],
+        timings={
+            "ai_inference_seconds": 252.4,
+            "ai_suggestions_generated": 20,
             "ai_suggestions_displayed": 20,
         },
     )
@@ -56,15 +66,21 @@ def test_report_excludes_blocked_and_cached_latency_but_counts_sent_timeout(tmp_
     assert metrics["blocked_without_request"] == 106
     assert metrics["timeout_count"] == 1
     assert metrics["failed_attempts"] == 1
-    assert metrics["suggestions_generated"] == metrics["suggestions_displayed"] == 20
+    assert metrics["suggestions_generated"] == metrics["suggestions_displayed"] == 0
+    assert metrics["legacy_generation_counters"] == {
+        "ai_suggestions_generated": 20,
+        "ai_suggestions_displayed": 20,
+    }
     rendered = _render_report_context(context)
+    assert "Appendix: AI tool health" in rendered
     assert "<strong>15</strong> sent attempts" in rendered
     assert "106 blocked before a request was sent" in rendered
-    assert "20 generated / 20 displayed" in rendered
+    assert "0 fix snippets displayed" in rendered
 
 
 @pytest.mark.parametrize(
-    "timing_key", ["ai_inference_seconds", "ai_stage_seconds", "ai_pass_seconds"],
+    "timing_key",
+    ["ai_inference_seconds", "ai_stage_seconds", "ai_pass_seconds"],
 )
 def test_request_latency_legacy_fallback_and_walltime_aliases(tmp_path, timing_key):
     conn = _scan(tmp_path)
@@ -72,7 +88,11 @@ def test_request_latency_legacy_fallback_and_walltime_aliases(tmp_path, timing_k
     _add_run(conn, latency=4, retried=1, parsed={"_audit": "historical"})
     _add_run(conn, latency=50, parsed={"request_sent": False})
     context = _report_context(
-        conn, 1, findings=[], inconclusive=[], timings={timing_key: 9},
+        conn,
+        1,
+        findings=[],
+        inconclusive=[],
+        timings={timing_key: 9},
     )
     profile = context["scan_metrics"]["ai_request_profile"]
     assert profile["model_latency_seconds"] == 6

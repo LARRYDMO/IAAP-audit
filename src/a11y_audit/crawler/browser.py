@@ -7,6 +7,7 @@ from typing import Any
 
 from ..config import AppConfig
 from ..safety import validate_url
+from .page_state import classify_page_state, rendered_snapshot
 
 
 @contextmanager
@@ -28,6 +29,9 @@ def chromium_context(config: AppConfig) -> Iterator[Any]:
             # prevent the deterministic check from running at all.
             bypass_csp=True,
         )
+        from ..checks.media import MEDIA_PLAYBACK_INIT_SCRIPT
+
+        context.add_init_script(MEDIA_PLAYBACK_INIT_SCRIPT)
         try:
             yield context
         finally:
@@ -50,8 +54,10 @@ def load_page(
     try:
         started = perf_counter()
         resp = None
+        initial_snapshot = {}
         try:
             resp = page.goto(url, wait_until="load", timeout=config.page_timeout_ms)
+            initial_snapshot = rendered_snapshot(page)
             with suppress(Exception):
                 page.wait_for_load_state("networkidle", timeout=2500)
             _record_timing(
@@ -76,7 +82,26 @@ def load_page(
                 perf_counter() - fallback_started,
             )
         validate_url(page.url, authorized)
-        page.last_response_status = resp.status if resp else 200  # type: ignore[attr-defined]
+        status = resp.status if resp else None
+        status = status if type(status) is int else None
+        page.last_response_status = status  # type: ignore[attr-defined]
+        chain = []
+        request = getattr(resp, 'request', None) if resp else None
+        while request is not None and len(chain) < 12:
+            if not isinstance(getattr(request, 'url', None), str):
+                break
+            response = request.response()
+            chain.append({"url": request.url, "status": response.status if response else None})
+            request = request.redirected_from
+        metadata = rendered_snapshot(page)
+        metadata['initial_title'] = initial_snapshot.get('title')
+        metadata['initial_main_text_length'] = initial_snapshot.get('main_text_length')
+        metadata['shell_changed'] = any(initial_snapshot.get(key) != metadata.get(key)
+                                        for key in ('title', 'main_text_length', 'text_start'))
+        metadata.update(http_status=status, redirect_chain=list(reversed(chain)))
+        page.audit_navigation = classify_page_state(  # type: ignore[attr-defined]
+            metadata, config.minimum_rendered_text_characters
+        )
         return page
     except Exception:
         page.close()

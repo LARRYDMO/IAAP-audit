@@ -1,0 +1,96 @@
+services:
+  app-backend:
+    build: .
+    container_name: a11y-audit-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - A11Y_DB_PATH=/data/audit.db
+      - OLLAMA_URL=http://ollama:11434
+    volumes:
+      - a11y_db_data:/data
+      - ./output:/app/output
+      - ./config:/app/config:ro
+    shm_size: "2gb"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  app-frontend:
+    image: nginx:alpine
+    container_name: a11y-audit-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - app-backend
+    command: >
+      sh -c "printf 'server { listen 80; location / { proxy_pass http://app-backend:8000; proxy_set_header Host \$host; } }\n'
+      > /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'"
+    restart: unless-stopped
+
+  scanner-worker:
+    build: .
+    container_name: a11y-audit-worker
+    env_file:
+      - .env
+    environment:
+      - A11Y_DB_PATH=/data/audit.db
+      - OLLAMA_URL=http://ollama:11434
+    volumes:
+      - a11y_db_data:/data
+      - ./output:/app/output
+      - ./config:/app/config:ro
+    shm_size: "2gb"
+    mem_limit: 4g
+    command: ["sleep", "infinity"]
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: a11y-audit-ollama-gpu
+    profiles: ["gpu"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+      - ./models:/models:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  ollama-cpu:
+    image: ollama/ollama:latest
+    container_name: a11y-audit-ollama-cpu
+    profiles: ["cpu"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+      - ./models:/models:ro
+    restart: unless-stopped
+
+  init-models:
+    image: curlimages/curl:latest
+    container_name: a11y-audit-init-models
+    profiles: ["gpu", "cpu"]
+    env_file:
+      - .env
+    volumes:
+      - ./scripts/init-models.sh:/init-models.sh:ro
+      - ./models:/models:ro
+    entrypoint: ["sh", "/init-models.sh"]
+    restart: "no"
+
+volumes:
+  a11y_db_data:
+  ollama_models:

@@ -1,6 +1,16 @@
 # Accessibility Pre-Audit Tool: Project Guide
 
-Current detection/evidence changes and acceptance evidence are in
+## Current remediation - 2026-11-15
+
+Follow `PREAUDIT_TOOL_CHANGES.md` and the acceptance evidence in
+[`docs/PREAUDIT_REMEDIATION_2026-11-15.md`](docs/PREAUDIT_REMEDIATION_2026-11-15.md).
+Earlier delivery counts below describe their dated source snapshots. Preserve
+historical audit/evaluation data and distinguish audit outcomes, execution state,
+AI advisories, browser previews and verified source changes.
+
+Current remediation validation (2026-11-15): **1116 passed, 8 skipped, zero failures/errors**. Real local Qwen/Gemma and all four export formats passed; four unavailable live PDFs remain NOT_TESTED. See the current remediation dossier and receipt paths.
+
+Earlier detection/evidence changes and acceptance evidence are in
 [`docs/DETECTION_ENGINEERING_2026-11-12.md`](docs/DETECTION_ENGINEERING_2026-11-12.md).
 Read its schema/migration contract before comparing new and historical reports.
 

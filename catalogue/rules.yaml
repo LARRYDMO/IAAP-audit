@@ -1,0 +1,301 @@
+version: 1
+rules:
+  - id: color-contrast
+    source: axe
+    maps_to: ["1.4.3"]
+    checks: "Text contrast ratio against its solid computed background (4.5:1 normal, 3:1 large)."
+    pass_means: "No text with a solid computed background failed the contrast threshold."
+    fail_means: "Text contrast ratio is below 4.5:1 (or 3:1 for large text)."
+    review_means: null
+    fix_template: contrast_solid
+    done_when: "Computed foreground/background contrast reaches at least 4.5:1 (3:1 large)."
+
+  - id: contextual-contrast
+    source: custom
+    maps_to: ["1.4.3"]
+    checks: "Sampled pixel contrast for text rendered over images, videos, or CSS gradients."
+    pass_means: "Sampled background pixels met the required contrast ratio."
+    fail_means: null
+    review_means: "Worst-case sampled background contrast is below threshold and requires human measurement."
+    fix_template: contrast_over_image
+    done_when: "Rendered contrast over the lightest/darkest background region meets 4.5:1 (3:1 large)."
+
+  - id: link-in-text-block
+    source: axe
+    maps_to: ["1.4.1"]
+    checks: "Inline links inside text blocks have a non-colour cue (underline) or >=3:1 contrast against surrounding text."
+    pass_means: "All inline links are underlined or have >=3:1 contrast with surrounding text."
+    fail_means: "Inline link lacks an underline and has <3:1 contrast with surrounding text."
+    review_means: null
+    fix_template: inline_link_cue
+    done_when: "Inline links are underlined or clearly distinguished without relying on colour alone."
+
+  - id: color-alone
+    source: custom
+    maps_to: ["1.4.1"]
+    checks: "Links and status cues that rely solely on colour without underline, icon, or text."
+    pass_means: "No colour-only inline links or status cues were detected."
+    fail_means: "Link or status indicator relies on colour alone without a non-colour cue."
+    review_means: "Candidate colour-only cue requires visual confirmation."
+    fix_template: inline_link_cue
+    done_when: "Links are underlined or paired with a non-colour visual cue."
+
+  - id: alt-text-quality
+    source: custom
+    maps_to: ["1.1.1"]
+    checks: "Detects generic, overly short, filename-like, or suspicious alt attributes on images."
+    pass_means: "No suspicious alt attributes were flagged by heuristics."
+    fail_means: null
+    review_means: "Alt text may be generic or non-descriptive and requires human review in context."
+    fix_template: null
+    done_when: "Human auditor confirms alt text accurately conveys the image's purpose."
+
+  - id: image-alt
+    source: axe
+    maps_to: ["1.1.1"]
+    checks: "Every <img> element has an alt attribute or is marked decorative/presentational."
+    pass_means: "All <img> elements have an alt attribute."
+    fail_means: "An <img> element is missing an alt attribute."
+    review_means: null
+    fix_template: null
+    done_when: "Every <img> has a meaningful alt or alt=\"\" if decorative."
+
+  - id: images-of-text
+    source: custom
+    maps_to: ["1.4.5"]
+    checks: "Vision/OCR check for readable text embedded inside non-logo image pixels."
+    pass_means: "No non-logo images of text were flagged."
+    fail_means: null
+    review_means: "Image appears to contain embedded text; confirm whether it is a logo or essential."
+    fix_template: null
+    done_when: "Non-logo image text is replaced with styled HTML text."
+
+  - id: media-prerecorded
+    source: custom
+    maps_to: ["1.2.1", "1.2.2", "1.2.3", "1.2.5"]
+    checks: "Inventories <video>/<audio> elements, audio tracks, muted state, and caption/description tracks."
+    pass_means: "No prerecorded media issues were detected."
+    fail_means: "Video with a confirmed audio track lacks a captions track."
+    review_means: "Silent/video-only or captioned media requires human verification of alternatives or caption quality."
+    fix_template: video_text_alternative
+    done_when: "Silent informative video has a text alternative (or aria-hidden=\"true\" if decorative); audio video has accurate captions."
+
+  - id: video-caption
+    source: axe
+    maps_to: ["1.2.2"]
+    checks: "<video> elements with audio have a <track kind=\"captions\">."
+    pass_means: "All videos with audio have a captions track."
+    fail_means: "Video with audio has no captions track."
+    review_means: null
+    fix_template: captions_track
+    done_when: "Every video with audio has synchronised captions."
+
+  - id: pause-stop-hide
+    source: custom
+    maps_to: ["2.2.2"]
+    checks: "Autoplaying <video>/<audio> that loops or runs >5 s has a visible, focusable pause/stop/play control."
+    pass_means: "No autoplaying moving media without a control was found."
+    fail_means: "Moving media starts automatically and cannot be paused."
+    review_means: "Autoplaying media with unknown duration requires manual verification."
+    fix_template: pause_control
+    done_when: "Each media element can be paused with the keyboard; nothing starts with prefers-reduced-motion."
+
+  - id: animation-infinite
+    source: custom
+    maps_to: ["2.2.2"]
+    checks: "CSS animations with infinite iteration covering >10% of the viewport."
+    pass_means: "No large infinite CSS animations were found."
+    fail_means: null
+    review_means: "Large infinite CSS animation detected; verify a pause/reduced-motion mechanism exists."
+    fix_template: pause_control
+    done_when: "Large animations can be paused and stop under prefers-reduced-motion."
+
+  - id: likely-missing-list
+    source: custom
+    maps_to: ["1.3.1"]
+    checks: "Three or more sibling navigation/footer links rendered without <ul>/<ol> list markup."
+    pass_means: "No ungrouped sibling link rows were flagged."
+    fail_means: null
+    review_means: "Sibling links may represent a list that lacks semantic <ul>/<ol> markup."
+    fix_template: list_markup
+    done_when: "Related sibling links are wrapped in <ul><li>...</li></ul>."
+
+  - id: multiple-h1
+    source: custom
+    maps_to: ["1.3.1"]
+    checks: "Counts visible <h1> headings on a page (>1 flags review, >3 fails)."
+    pass_means: "Page has at most one <h1> heading."
+    fail_means: "Page has more than three <h1> headings."
+    review_means: "Page has multiple <h1> headings; confirm whether a single primary <h1> is appropriate."
+    fix_template: single_h1
+    done_when: "Each page has one primary <h1> and demotes secondary headings to <h2>+."
+
+  - id: multiple-primary-headings
+    source: custom
+    maps_to: ["1.3.1"]
+    checks: "Counts visible <h1> headings on a page (>1 flags review, >3 fails)."
+    pass_means: "Page has at most one <h1> heading."
+    fail_means: "Page has more than three <h1> headings."
+    review_means: "Page has multiple <h1> headings."
+    fix_template: single_h1
+    done_when: "Each page has one primary <h1> and demotes secondary headings to <h2>+."
+
+  - id: link-name
+    source: axe
+    maps_to: ["2.4.4", "4.1.2"]
+    checks: "Every link has a non-empty discernible accessible name."
+    pass_means: "All links have a discernible accessible name."
+    fail_means: "A link has an empty accessible name."
+    review_means: null
+    fix_template: link_name
+    done_when: "Every link exposes a clear, non-empty accessible name."
+
+  - id: duplicate-link-purpose
+    source: custom
+    maps_to: ["2.4.4"]
+    checks: "Detects links with identical accessible names pointing to different destinations in the same landmark."
+    pass_means: "No identical link names pointing to different URLs in the same landmark were found."
+    fail_means: "Links share the exact same accessible name but point to different destinations."
+    review_means: null
+    fix_template: link_distinct_names
+    done_when: "No duplicate-name/different-href link pairs exist in the same landmark."
+
+  - id: focus-order
+    source: custom
+    maps_to: ["2.4.3"]
+    checks: "Checks tab sequence for positive tabindex and large visual-order jumps."
+    pass_means: "No positive tabindex or focus-order jumps were detected."
+    fail_means: null
+    review_means: "Potential focus-order jump detected; verify tabbing order manually."
+    fix_template: null
+    done_when: "Keyboard focus moves in a logical reading and operational order."
+
+  - id: focus-visible
+    source: custom
+    maps_to: ["2.4.7"]
+    checks: "Compares computed styles before and after keyboard focus."
+    pass_means: "All tested controls showed a visible focus style change."
+    fail_means: "Control showed no visible style change on focus."
+    review_means: "Focus indicator visibility could not be confirmed automatically."
+    fix_template: focus_style
+    done_when: "Every focusable control displays a high-contrast :focus-visible indicator."
+
+  - id: focus-not-obscured
+    source: custom
+    maps_to: ["2.4.11"]
+    checks: "Hit-tests focused elements against fixed/sticky headers, banners, and overlays."
+    pass_means: "No focused control was obscured by sticky or fixed layers."
+    fail_means: "A focused control was completely covered by a sticky/fixed element."
+    review_means: "Focused control was partially overlapped by a sticky/fixed layer."
+    fix_template: scroll_padding
+    done_when: "Focused elements remain visible above sticky headers and overlays."
+
+  - id: language-of-parts
+    source: custom
+    maps_to: ["3.1.2"]
+    checks: "Detects runs of text in a different script/language without a lang attribute."
+    pass_means: "No unmarked foreign-language passages were detected."
+    fail_means: null
+    review_means: "Candidate foreign-language text detected; confirm whether a lang attribute is needed."
+    fix_template: lang_attr
+    done_when: "Foreign-language passages carry an accurate lang attribute."
+
+  - id: consistent-help
+    source: custom
+    maps_to: ["3.2.6"]
+    checks: "Compares the relative order of repeated help mechanisms across shared header/footer regions."
+    pass_means: "Repeated help links appear in the same relative order across inspected pages."
+    fail_means: "Repeated help mechanisms appear in a different relative order across pages."
+    review_means: "Help mechanism consistency requires verification across skipped/variant pages."
+    fix_template: null
+    done_when: "Help links appear in the same relative order on every page."
+
+  - id: form-error-identification
+    source: custom
+    maps_to: ["3.3.1"]
+    checks: "Performs a safe empty form submit and checks for text error messages, aria-invalid, and aria-describedby."
+    pass_means: "Empty submit produced associated text error identification."
+    fail_means: "Form submission failed to show text error identification or programmatic association."
+    review_means: "Form validation requires manual submission testing."
+    fix_template: error_text
+    done_when: "Invalid fields show visible text errors linked via aria-invalid and aria-describedby."
+
+  - id: select-name
+    source: axe
+    maps_to: ["4.1.2", "3.3.2"]
+    checks: "Every <select> element has an accessible name."
+    pass_means: "All <select> elements have an accessible name."
+    fail_means: "A <select> element has no accessible name."
+    review_means: null
+    fix_template: form_label
+    done_when: "Every <select> has a visible <label for=\"...\"> or accessible name."
+
+  - id: form-field-instructions
+    source: custom
+    maps_to: ["3.3.2"]
+    checks: "Checks form controls for persistent visible labels and required/format instructions (not placeholder-only)."
+    pass_means: "All form controls have visible labels and instructions."
+    fail_means: "Form control relies on a placeholder only or lacks a visible label."
+    review_means: "Form label/instruction clarity requires human verification."
+    fix_template: form_label
+    done_when: "Every form field has a persistent visible <label> and clear instructions."
+
+  - id: form-error-helpfulness
+    source: custom
+    maps_to: ["3.3.3"]
+    checks: "Submits invalid input formats and inspects whether error text suggests a correction."
+    pass_means: "Error message provides a helpful correction suggestion."
+    fail_means: null
+    review_means: "Error suggestion text requires human review for helpfulness."
+    fix_template: error_text
+    done_when: "Format errors explain how to correct the input."
+
+  - id: reflow
+    source: custom
+    maps_to: ["1.4.10"]
+    checks: "Renders the page at 320 CSS px viewport width and detects horizontal overflow."
+    pass_means: "No horizontal overflow occurred at 320 px."
+    fail_means: "Page overflows horizontally at 320 px outside exempt content."
+    review_means: "Horizontal overflow detected; verify whether content is exempt (table/map)."
+    fix_template: null
+    done_when: "Page reads without horizontal scrolling at 320 CSS px."
+
+  - id: aria-widget-structure
+    source: custom
+    maps_to: ["4.1.2"]
+    checks: "Checks custom ARIA widgets (tablist, menu, combobox, etc.) for required roles and states."
+    pass_means: "Observed ARIA widgets have required structural roles."
+    fail_means: "ARIA widget is missing required child roles or states."
+    review_means: "ARIA widget structure requires screen-reader verification."
+    fix_template: aria_on_trigger
+    done_when: "Custom ARIA widgets expose complete roles, states, and keyboard support."
+
+  - id: aria-state-on-non-focusable
+    source: custom
+    maps_to: ["4.1.2"]
+    checks: "Detects aria-expanded, aria-pressed, or aria-selected placed on non-focusable elements like <li> or <div>."
+    pass_means: "No interactive ARIA state attributes were found on non-focusable elements."
+    fail_means: "Interactive ARIA state is placed on a non-focusable element instead of its trigger button."
+    review_means: null
+    fix_template: aria_on_trigger
+    done_when: "aria-expanded/pressed/selected is placed on the focusable <button> trigger."
+
+  - id: noninteractive-aria-control
+    source: custom
+    maps_to: ["4.1.2"]
+    checks: "Detects aria-expanded or interactive ARIA state on non-focusable elements such as <li>."
+    pass_means: "No interactive ARIA state attributes were found on non-focusable elements."
+    fail_means: "Interactive ARIA state is placed on a non-focusable element instead of its trigger button."
+    review_means: null
+    fix_template: aria_on_trigger
+    done_when: "aria-expanded/pressed/selected is placed on the focusable <button> trigger."
+
+  - id: target-size
+    source: custom
+    maps_to: ["2.5.8"]
+    checks: "Measures bounding boxes and spacing of pointer targets against the 24x24 CSS px minimum."
+    pass_means: "All measured pointer targets meet 24x24 px or spacing requirements."
+    fail_means: "Pointer target is smaller than 24x24 px and overlaps adjacent targets."
+    review_means: "Small pointer target detected; confirm whether an inline-text or other exemption applies."
+    fix_template: target_size
+    done_when: "All non-exempt targets are at least 24x24 CSS px or adequately spaced."

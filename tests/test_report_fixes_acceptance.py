@@ -28,8 +28,9 @@ from a11y_audit.remediation.templates import (
 
 
 def test_reflow_never_suggests_overflow_x_on_root():
-    """Reflow remediation must never target :root with overflow-x."""
-    # When selector is empty, :root, or html
+    """Unmeasured root hints emit no CSS; scoped source advice preserves content."""
+    from playwright.sync_api import sync_playwright
+
     for bad_sel in [":root", "html", "body", ""]:
         fix = generate_rule_fix(
             rule_id="reflow",
@@ -37,92 +38,135 @@ def test_reflow_never_suggests_overflow_x_on_root():
             dom_snippet="<div class='wide-table' style='width: 600px;'>...</div>",
             detail={"title": "Horizontal overflow at 320 CSS pixels"},
         )
+        assert not fix.after_code
         assert ":root" not in fix.after_code
         assert "overflow-x: hidden" not in fix.after_code
-        assert "overflow-wrap: break-word" in fix.after_code
-        assert "box-sizing: border-box" in fix.after_code
+        assert "unmeasured" in fix.implementation_instructions
 
         rec, after, instr, _ = _specific_fix_advice("reflow", bad_sel, "1.4.10", {}, "vanilla")
+        assert not after
         assert ":root" not in after
-        assert "Never apply overflow-x: hidden on :root" in rec
+        assert "unmeasured" in instr
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            page.set_content('<div class="wide-table" style="width:600px">Recorded content</div>')
+            target = page.locator(".wide-table")
+            snippet = target.evaluate("el => el.outerHTML")
+            detail = {
+                "selector_match_count": target.count(),
+                "visible": target.is_visible(),
+            }
+            fix = generate_rule_fix("reflow", ".wide-table", snippet, detail)
+            rec, after, _, _ = _specific_fix_advice(
+                "reflow", ".wide-table", "1.4.10", detail, "vanilla", snippet
+            )
+            for code in (fix.after_code, after):
+                assert ".wide-table" in code
+                assert ":root" not in code
+                assert "overflow-x: hidden" not in code
+                assert "overflow-wrap: break-word" in code
+                assert "box-sizing: border-box" in code
+            assert "Never apply overflow-x: hidden on :root" in rec
+        finally:
+            browser.close()
 
 
 def test_reflow_verifier_only_marks_verified_if_scroll_gone_at_320px():
     """Reflow verifier must only mark verified_by_rescan if horizontal scroll is gone at 320px."""
-    page = MagicMock()
-    page.locator.return_value.count.return_value = 1
-    page.viewport_size = {"width": 1280, "height": 720}
+    from playwright.sync_api import sync_playwright
 
-    fix = generate_rule_fix(
-        rule_id="reflow",
-        selector=".table-container",
-        dom_snippet="<div class='table-container'>...</div>",
-    )
-
-    # Case 1: Page still overflows after patch -> FAIL, verified_by_rescan=False
-    page.evaluate.return_value = True  # scrollWidth > window.innerWidth + 1
-    res_fail = validate_rule_fix_in_playwright(
-        page=page,
-        rule_id="reflow",
-        selector=".table-container",
-        dom_snippet="<div class='table-container'>...</div>",
-        fix=fix,
-    )
-    assert res_fail["status"] == "FAIL"
-    assert res_fail["verified_by_rescan"] is False
-    assert "Horizontal scroll remains present" in res_fail["details"]
-
-    # Case 2: Page no longer overflows after patch -> PASS, verified_by_rescan=True
-    page.evaluate.return_value = False  # scrollWidth <= window.innerWidth + 1
-    res_pass = validate_rule_fix_in_playwright(
-        page=page,
-        rule_id="reflow",
-        selector=".table-container",
-        dom_snippet="<div class='table-container'>...</div>",
-        fix=fix,
-    )
-    assert res_pass["status"] == "PASS"
-    assert res_pass["verified_by_rescan"] is True
-    assert "horizontal scroll is gone" in res_pass["details"]
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page(viewport={"width": 1280, "height": 720})
+            original_viewport = page.viewport_size
+            overflow_script = "() => document.documentElement.scrollWidth > innerWidth + 1"
+            for persistent_overflow in (True, False):
+                child = (
+                    '<div style="min-width:600px">Unrepaired wide child</div>'
+                    if persistent_overflow else "Content that can wrap"
+                )
+                page.set_content(
+                    '<style>body{margin:0}</style>'
+                    f'<div class="table-container" style="width:600px">{child}</div>'
+                )
+                assert not page.evaluate(overflow_script)
+                page.set_viewport_size({"width": 320, "height": 800})
+                assert page.evaluate(overflow_script)
+                page.set_viewport_size(original_viewport)
+                target = page.locator(".table-container")
+                snippet = target.evaluate("el => el.outerHTML")
+                fix = generate_rule_fix(
+                    "reflow", ".table-container", snippet,
+                    {"selector_match_count": target.count(), "visible": target.is_visible()},
+                )
+                assert fix.after_code
+                result = validate_rule_fix_in_playwright(
+                    page, "reflow", ".table-container", snippet, fix
+                )
+                assert page.viewport_size == original_viewport
+                assert result["status"] == ("FAIL" if persistent_overflow else "PASS")
+                assert result["verified_by_rescan"] is (not persistent_overflow)
+                assert result["verification_scope"] == "browser_snapshot_preview"
+                assert result["source_applied"] is False
+                if persistent_overflow:
+                    assert "Horizontal scroll remains present" in result["details"]
+                else:
+                    assert "horizontal scroll is gone" in result["details"]
+                page.set_viewport_size({"width": 320, "height": 800})
+                assert page.evaluate(overflow_script) is persistent_overflow
+                page.set_viewport_size(original_viewport)
+        finally:
+            browser.close()
 
 
 def test_contrast_verifier_uses_same_threshold_as_check():
     """Verifier must enforce 4.5 for normal text and 3.0 for large text."""
-    page = MagicMock()
-    page.locator.return_value.count.return_value = 1
-    fix = generate_rule_fix(
-        rule_id="color-contrast",
-        selector=".caption",
-        dom_snippet="<span class='caption'>Small text</span>",
-        detail={"required_ratio": 4.5, "fg_color": "#767676", "bg_color": "#ffffff"},
-    )
+    import pytest
+    from playwright.sync_api import sync_playwright
 
-    # Normal text (requires 4.5:1): if measured ratio is 3.5:1, it MUST fail
-    page.evaluate.return_value = 3.50
-    res_normal = validate_rule_fix_in_playwright(
-        page=page,
-        rule_id="color-contrast",
-        selector=".caption",
-        dom_snippet="<span class='caption'>Small text</span>",
-        fix=fix,
-        detail={"required_ratio": 4.5},
-    )
-    assert res_normal["status"] == "FAIL"
-    assert res_normal["verified_by_rescan"] is False
-    assert "fails required 4.5:1 threshold" in res_normal["details"]
+    from a11y_audit.checks.contrast import qualify_contrast_target
+    from a11y_audit.remediation.colors import contrast_ratio
 
-    # Large text (requires 3.0:1): measured ratio 3.50 MUST pass
-    res_large = validate_rule_fix_in_playwright(
-        page=page,
-        rule_id="color-contrast",
-        selector=".heading",
-        dom_snippet="<h1 class='heading'>Large heading</h1>",
-        fix=fix,
-        detail={"required_ratio": 3.0, "text_classification": "large text"},
-    )
-    assert res_large["status"] == "PASS"
-    assert res_large["verified_by_rescan"] is True
-    assert "meets required 3.0:1 threshold" in res_large["details"]
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            page.set_content(
+                '<style>body{background:white}.caption,.heading{display:block;width:300px;'
+                'color:#aaa;background:white}.caption{font:16px Arial}'
+                '.heading{font:bold 28px Arial}</style>'
+                '<span class="caption">Small text</span><h1 class="heading">Large heading</h1>'
+            )
+            candidate_ratio = contrast_ratio("#888888", "#ffffff")
+            assert 3.0 < candidate_ratio < 4.5
+            for selector, threshold, expected in (
+                (".caption", 4.5, "FAIL"), (".heading", 3.0, "PASS")
+            ):
+                detail = qualify_contrast_target(page, selector)
+                assert detail["required_ratio"] == threshold
+                snippet = page.locator(selector).evaluate("el => el.outerHTML")
+                generated = generate_rule_fix("color-contrast", selector, snippet, detail)
+                assert generated.after_code
+                # Deliberately test one candidate between the two measured thresholds.
+                candidate = generated.model_copy(
+                    update={"after_code": f"{selector} {{ color: #888888; }}"}
+                )
+                result = validate_rule_fix_in_playwright(
+                    page, "color-contrast", selector, snippet, candidate, detail
+                )
+                assert result["status"] == expected
+                assert result["verified_by_rescan"] is (expected == "PASS")
+                assert result["claimed_ratio"] == pytest.approx(candidate_ratio)
+                assert result["recheck_ratio"] == pytest.approx(candidate_ratio)
+                assert f"required {threshold:.2f}:1" in result["details"]
+                assert result["verification_scope"] == "browser_snapshot_preview"
+                assert result["source_applied"] is False
+        finally:
+            browser.close()
 
 
 def test_alt_text_clusters_do_not_mix_elements_whose_alt_differs():

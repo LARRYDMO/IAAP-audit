@@ -209,23 +209,42 @@ def check_cross_page(
     dup_titles = {t for t, count in title_counts.items() if count > 1 and t}
     has_dup_titles = bool(dup_titles)
 
-    # 3.2.6 Consistent Help: if help mechanism is offered on multiple pages,
-    # it must appear in the same relative order (header/main/footer).
-    pages_with_help = []
-    help_by_url: dict[str, Any] = {}
-    for page in items:
-        raw_help = page.get("help") or []
-        help_list = raw_help if isinstance(raw_help, list) else []
-        p_url = str(page.get("url") or "")
-        help_by_url[p_url] = help_list
-        if help_list:
-            sections = tuple(h.get("section", "other") for h in help_list if isinstance(h, dict))
-            pages_with_help.append((p_url, help_list, sections))
+    # Compare help inside repeated components only. An extra main-content email
+    # does not change the relative order of repeated header/footer help mechanisms.
+    from collections import Counter
+    from math import ceil
 
-    help_inconsistent = False
-    if len(pages_with_help) >= 2:
-        section_patterns = {p[2] for p in pages_with_help}
-        help_inconsistent = len(section_patterns) > 1
+    component_counts: Counter[str] = Counter()
+    for page in items:
+        component_counts.update({str(h.get("component_hash")) for h in page.get("help", [])
+                                 if isinstance(h, dict) and h.get("component_hash")})
+    repeated_components = {key for key, count in component_counts.items()
+                           if count >= ceil(len(items) * .8)}
+
+    def help_key(help_item: dict[str, Any]) -> str:
+        return str(help_item.get("help_key") or help_item.get("href") or
+                   help_item.get("text") or "").strip().casefold()
+
+    help_by_url: dict[str, Any] = {}
+    key_counts: Counter[str] = Counter()
+    for page in items:
+        repeated = [h for h in page.get("help", []) if isinstance(h, dict) and (
+            h.get("section") in {"header", "footer", "nav", "navigation", "banner", "contentinfo"}
+            or str(h.get("component_hash") or "") in repeated_components)]
+        help_by_url[str(page.get("url") or "")] = repeated
+        key_counts.update({help_key(h) for h in repeated if help_key(h)})
+    repeated_keys = {key for key, count in key_counts.items() if count >= 2}
+    pages_with_help = []
+    patterns = set()
+    for page in items:
+        url = str(page.get("url") or "")
+        help_list = [h for h in help_by_url[url] if help_key(h) in repeated_keys]
+        help_by_url[url] = help_list
+        sequence = tuple((h.get("section", "other"), help_key(h)) for h in help_list)
+        patterns.add(sequence)
+        if help_list:
+            pages_with_help.append((url, help_list, sequence))
+    help_inconsistent = bool(repeated_keys) and len(patterns) > 1
 
     results = []
 

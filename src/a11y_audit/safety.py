@@ -1,6 +1,7 @@
 """Safety checks: authorized domains and SSRF protection."""
 
 import ipaddress
+import re
 import socket
 from pathlib import Path
 from urllib.parse import urlparse
@@ -75,7 +76,14 @@ def is_test_staging_url(url: str) -> bool:
     """Return True if the URL path, query, or hostname matches test/staging fixture patterns."""
     parsed = urlparse(url)
     target = f"{parsed.hostname or ''}/{parsed.path or ''}?{parsed.query or ''}".lower()
-    return any(pattern in target for pattern in TEST_STAGING_PATTERNS)
+    hostname = parsed.hostname or ""
+    try:
+        if not is_safe_ip(hostname):
+            return True
+    except ValueError:
+        pass
+    return bool(re.search(r"(?:^|[/.?=_-])(test|xss|nosql|mass-assign|lorem|dummy)(?:$|[/.?=_-])",
+                          target)) or any(pattern in target for pattern in TEST_STAGING_PATTERNS)
 
 
 def validate_url(url: str, authorized: set[str]) -> None:

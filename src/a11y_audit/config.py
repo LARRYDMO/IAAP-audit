@@ -21,6 +21,11 @@ class AppConfig(BaseModel):
     ai_model_preflight: bool = True
     ai_max_inference_calls: int = Field(default=250, ge=0)
     ai_budget_seconds: float | None = Field(default=300.0, gt=0)
+    ai_wall_budget_fraction: float | None = Field(default=0.2, ge=0, le=1)
+    ai_enabled_rules: list[str] = Field(default_factory=lambda: [
+        "alt-text-quality", "image-alt", "images-of-text", "color-alone",
+        "link-button-clarity", "heading-label-quality", "form-error-helpfulness",
+    ])
     ai_max_input_characters: int = Field(default=32000, ge=1000)
     ai_max_output_tokens: int = Field(default=1500, ge=1, le=8192)
     ai_escalation_model: str | None = None
@@ -33,6 +38,8 @@ class AppConfig(BaseModel):
     max_pages_per_cluster: int = Field(default=3, ge=1)
     max_depth: int = Field(default=3, ge=0)
     page_timeout_ms: int = Field(default=30_000, ge=1)
+    minimum_rendered_text_characters: int = Field(default=200, ge=0)
+    allowed_document_hosts: list[str] = Field(default_factory=list)
     user_agent: str = "a11y-audit/0.1.0"
     confidence_threshold: float = Field(default=0.85, ge=0, le=1)
     database_path: str = "data/a11y_audit.db"

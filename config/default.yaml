@@ -9,6 +9,15 @@ ollama_cold_start_timeout_seconds: 180
 ai_model_preflight: true
 ai_max_inference_calls: 250
 ai_budget_seconds: 300
+ai_wall_budget_fraction: 0.2
+ai_enabled_rules:
+  - alt-text-quality
+  - image-alt
+  - images-of-text
+  - color-alone
+  - link-button-clarity
+  - heading-label-quality
+  - form-error-helpfulness
 ai_max_input_characters: 32000
 ai_max_output_tokens: 1500
 ai_escalation_model: null
@@ -20,6 +29,9 @@ page_delay_seconds: 1.0
 max_pages_per_site: 50
 max_depth: 3
 page_timeout_ms: 30000
+minimum_rendered_text_characters: 200
+# Exact document hosts or explicit subdomain patterns; no public CDN is trusted implicitly.
+allowed_document_hosts: []
 user_agent: "a11y-audit/0.1.0"
 
 # Decision engine

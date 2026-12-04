@@ -1,0 +1,200 @@
+version: 1
+templates:
+  pause_control:
+    title: "Add visible, keyboard-operable Pause/Play control"
+    general: "Give every auto-moving element a visible, keyboard-operable Pause button placed before or on the content, or remove autoplay. Honour prefers-reduced-motion by not starting motion when reduced motion is enabled."
+    specific: "Add a visible, keyboard-operable Pause/Play button to {component} and skip autoplay when prefers-reduced-motion: reduce is active."
+    before: |
+      <video autoplay muted loop playsinline class="background-video">
+        <source src="/assets/banner.mp4" type="video/mp4">
+      </video>
+    after: |
+      <div class="video-background">
+        <video id="hero-video" autoplay muted loop playsinline aria-hidden="true">
+          <source src="{src}" type="video/mp4">
+        </video>
+        <button type="button" class="video-toggle" aria-pressed="false"
+                aria-label="Pause background video">Pause</button>
+      </div>
+    effort: S
+    done_when: "Each moving media element can be paused with Tab + Enter, the button is visible on focus, and nothing autoplays with prefers-reduced-motion enabled."
+
+  video_text_alternative:
+    title: "Provide text alternative or mark decorative video"
+    general: "Provide a text description next to informative silent video, or mark purely decorative video with aria-hidden=\"true\"."
+    specific: "If {selector} conveys information, add a text description beside it; if purely decorative, add aria-hidden=\"true\" and confirm no information is lost."
+    before: "<video autoplay muted loop playsinline></video>"
+    after: "<video autoplay muted loop playsinline aria-hidden=\"true\"></video>"
+    effort: S
+    done_when: "Informative silent videos have an equivalent text description; decorative videos are hidden from assistive technology."
+
+  captions_track:
+    title: "Add synchronised captions track"
+    general: "Provide synchronised captions for all prerecorded video with spoken or meaningful audio."
+    specific: "Add <track kind=\"captions\" src=\"{src}.vtt\" srclang=\"en\" default> to {selector}."
+    before: "<video controls src=\"/video.mp4\"></video>"
+    after: "<video controls src=\"/video.mp4\"><track kind=\"captions\" src=\"/video.vtt\" srclang=\"en\" label=\"English\" default></video>"
+    effort: M
+    done_when: "Every video with an audio track displays accurate, synchronised captions."
+
+  contrast_solid:
+    title: "Increase text contrast to meet WCAG AA"
+    general: "Adjust foreground or background colour tokens so normal text reaches at least 4.5:1 and large text reaches at least 3:1."
+    specific: "Change {property} of {selector} from {old} to {new} (ratio {old_ratio} -> {new_ratio}) in the design token or component stylesheet."
+    before: "{selector} {{ color: {old}; }}"
+    after: "{selector} {{ color: {new}; }}"
+    effort: S
+    done_when: "Computed contrast ratio for {selector} reaches at least {required_ratio}:1."
+
+  contrast_over_image:
+    title: "Add scrim or overlay behind text over image"
+    general: "For text rendered over photographs or gradients, add a solid or semi-opaque overlay so contrast holds across the entire background."
+    specific: "Add a semi-opaque overlay behind {selector} (e.g. background: rgb(0 0 0 / 0.55) on the text container) so the lightest/darkest sampled region meets {required_ratio}:1."
+    before: ".hero-overlay {{ color: #ffffff; }}"
+    after: ".hero-overlay {{ color: #ffffff; background: rgb(0 0 0 / 0.55); padding: 0.25rem 0.5rem; }}"
+    effort: S
+    done_when: "Measured contrast of {selector} against its rendered background meets {required_ratio}:1 across all states."
+
+  inline_link_cue:
+    title: "Add non-colour visual cue (underline) to inline links"
+    general: "Ensure links inside body text are distinguished by more than colour alone, typically with an underline."
+    specific: "Add an underline to inline links in {selector} (e.g. text-decoration: underline; text-underline-offset: 2px;) scoped to the content component."
+    before: ".prose a {{ color: #2563eb; text-decoration: none; }}"
+    after: ".prose a {{ color: #2563eb; text-decoration: underline; text-underline-offset: 2px; }}"
+    effort: S
+    done_when: "Inline links are underlined or otherwise visually distinguished without relying on colour alone."
+
+  link_distinct_names:
+    title: "Differentiate links with identical text and different destinations"
+    general: "Make link text (or its accessible name) unique when links point to different destinations within the same section."
+    specific: "Links named \"{name}\" go to {href_a} and {href_b}; give each link a distinct accessible name or append visually hidden context."
+    before: "<a href=\"{href_a}\">{name}</a>\n<a href=\"{href_b}\">{name}</a>"
+    after: "<a href=\"{href_a}\">{name} <span class=\"sr-only\">(Option 1)</span></a>\n<a href=\"{href_b}\">{name} <span class=\"sr-only\">(Option 2)</span></a>"
+    effort: S
+    done_when: "No two links in the same landmark share an identical accessible name while pointing to different URLs."
+
+  link_name:
+    title: "Provide a descriptive accessible name for the link"
+    general: "Ensure every link has a non-empty accessible name describing its destination or action."
+    specific: "Give {selector} a clear accessible name (visible text, alt text on a child image, or aria-label describing the destination)."
+    before: "<a href=\"/people/profile\"><img src=\"/avatar.jpg\" alt=\"\"></a>"
+    after: "<a href=\"/people/profile\" aria-label=\"View profile\"><img src=\"/avatar.jpg\" alt=\"\"></a>"
+    effort: S
+    done_when: "axe link-name passes and screen readers announce the link's destination."
+
+  form_label:
+    title: "Associate a visible label with the form control"
+    general: "Every form input and <select> must have a persistent visible <label for=\"...\"> and clear required/format instructions."
+    specific: "Add a visible <label for=\"{id}\">{suggested_label}</label> and matching id on {selector}; keep any placeholder option as a prompt only."
+    before: "<select name=\"service\"><option value=\"\">Select service</option></select>"
+    after: "<label for=\"service\">What service are you looking for? (required)</label>\n<select id=\"service\" name=\"service\" required><option value=\"\">Select service</option></select>"
+    effort: S
+    done_when: "select-name and form-field-instructions pass and the visible label remains shown during input."
+
+  error_text:
+    title: "Identify field errors in text with ARIA association"
+    general: "Show a clear text error message next to each invalid field, set aria-invalid=\"true\", and link the message with aria-describedby."
+    specific: "On invalid submit for {selector}, render a text error message, set aria-invalid=\"true\" and aria-describedby pointing to the error ID, and move focus to the first invalid field."
+    before: "<input id=\"email\" type=\"email\" class=\"error\">"
+    after: "<input id=\"email\" type=\"email\" aria-invalid=\"true\" aria-describedby=\"email-error\">\n<p id=\"email-error\" role=\"alert\">Enter an email address like name@example.com.</p>"
+    effort: S
+    done_when: "Empty or invalid form submission displays associated text errors announced by assistive technology."
+
+  list_markup:
+    title: "Use semantic list markup for grouped links"
+    general: "Wrap groups of three or more related navigation or footer links in <ul><li>...</li></ul> while keeping the visual flex/grid layout."
+    specific: "Wrap the grouped links in {selector} inside a <ul> with each link in an <li>, preserving layout with display: flex; list-style: none."
+    before: "<div class=\"policy-links\"><a href=\"/privacy\">Privacy</a><a href=\"/terms\">Terms</a></div>"
+    after: "<ul class=\"policy-links\" style=\"display:flex; list-style:none; padding:0;\"><li><a href=\"/privacy\">Privacy</a></li><li><a href=\"/terms\">Terms</a></li></ul>"
+    effort: S
+    done_when: "Screen readers announce the link group as a list with item count."
+
+  single_h1:
+    title: "Use one primary <h1> per page"
+    general: "Reserve <h1> for the main page title and use <h2>–<h6> for section and card headings."
+    specific: "Keep one primary <h1> on {selector}'s page and change secondary <h1> elements to <h2> (retaining visual styling via CSS class)."
+    before: "<h1 class=\"card-title\">Team Member</h1>"
+    after: "<h2 class=\"card-title h1-style\">Team Member</h2>"
+    effort: S
+    done_when: "Each page contains exactly one primary <h1> heading."
+
+  aria_on_trigger:
+    title: "Move ARIA state attributes to a focusable trigger button"
+    general: "Place aria-expanded, aria-haspopup, and aria-controls on the focusable <button> trigger rather than on a non-focusable <li> or <div>."
+    specific: "Move aria-expanded/aria-haspopup from {selector} onto a focusable <button> trigger inside it and link aria-controls to the submenu ID."
+    before: "<li aria-expanded=\"false\"><a href=\"/services\">Services</a><ul>...</ul></li>"
+    after: "<li><a href=\"/services\">Services</a><button type=\"button\" aria-expanded=\"false\" aria-controls=\"services-menu\" aria-label=\"Toggle Services submenu\"></button><ul id=\"services-menu\">...</ul></li>"
+    effort: S
+    done_when: "aria-expanded is on a focusable <button> and toggles state on keyboard activation."
+
+  skip_link:
+    title: "Add a 'Skip to main content' link"
+    general: "Provide a skip link as the first focusable element targeting <main id=\"main-content\" tabindex=\"-1\">."
+    specific: "Add <a class=\"skip-link\" href=\"#main-content\">Skip to main content</a> as the first focusable element before the header."
+    before: "<body><header>...</header><main>...</main></body>"
+    after: "<body><a class=\"skip-link\" href=\"#main-content\">Skip to main content</a><header>...</header><main id=\"main-content\" tabindex=\"-1\">...</main></body>"
+    effort: S
+    done_when: "Pressing Tab once reveals the skip link and activating it moves focus to <main>."
+
+  page_title:
+    title: "Provide a unique, descriptive <title>"
+    general: "Set a descriptive <title> for every page and update it on SPA route changes."
+    specific: "Set a unique, descriptive <title> on {selector} describing the page topic and site name."
+    before: "<title>Document</title>"
+    after: "<title>Contact Us | Site Name</title>"
+    effort: S
+    done_when: "Every page and PDF has a unique, descriptive title."
+
+  lang_attr:
+    title: "Declare page or passage language with lang"
+    general: "Set a valid lang attribute on <html> and on any foreign-language passage."
+    specific: "Add a valid lang attribute (e.g. lang=\"en\") to {selector}."
+    before: "<html>"
+    after: "<html lang=\"en\">"
+    effort: S
+    done_when: "html-has-lang and html-lang-valid pass."
+
+  focus_style:
+    title: "Restore a clear :focus-visible indicator"
+    general: "Never remove focus outlines without providing an equally visible high-contrast replacement."
+    specific: "Add a high-contrast :focus-visible outline to {selector} (e.g. outline: 2px solid #1d4ed8; outline-offset: 2px;)."
+    before: "{selector}:focus {{ outline: none; }}"
+    after: "{selector}:focus-visible {{ outline: 2px solid #1d4ed8; outline-offset: 2px; }}"
+    effort: S
+    done_when: "Tabbing to {selector} displays a clearly visible focus ring."
+
+  scroll_padding:
+    title: "Prevent sticky headers/overlays from obscuring focus"
+    general: "Set scroll-padding-top equal to the sticky header height and ensure floating banners do not cover focused elements."
+    specific: "Add scroll-padding-top to html/body matching the sticky header height so {selector} is not covered when focused."
+    before: "html {{ scroll-behavior: smooth; }}"
+    after: "html {{ scroll-behavior: smooth; scroll-padding-top: 88px; }}"
+    effort: S
+    done_when: "Tabbing to {selector} scrolls it clear of any sticky header or banner."
+
+  target_size:
+    title: "Enlarge pointer target or add spacing (>=24x24 CSS px)"
+    general: "Ensure non-exempt interactive controls are at least 24x24 CSS px or have sufficient spacing so 24 px circles do not overlap."
+    specific: "Increase padding or min-width/min-height of {selector} to at least 24x24 CSS px (or add spacing between adjacent targets)."
+    before: "{selector} {{ padding: 2px; }}"
+    after: "{selector} {{ min-width: 24px; min-height: 24px; padding: 6px; }}"
+    effort: S
+    done_when: "target-size check passes for {selector}."
+
+  autocomplete_token:
+    title: "Add HTML autocomplete attribute to personal-data input"
+    general: "Add standard autocomplete tokens (name, email, tel, etc.) to fields collecting the user's personal information."
+    specific: "Add the appropriate autocomplete token to {selector}."
+    before: "<input type=\"email\" name=\"email\">"
+    after: "<input type=\"email\" name=\"email\" autocomplete=\"email\">"
+    effort: S
+    done_when: "All personal-data inputs expose valid autocomplete tokens."
+
+  status_region:
+    title: "Announce dynamic status messages via ARIA live region"
+    general: "Render status messages that appear without moving focus into a pre-existing container with role=\"status\" or role=\"alert\"."
+    specific: "Render the status update for {selector} into a pre-existing role=\"status\" container."
+    before: "<div class=\"toast\">Saved</div>"
+    after: "<div class=\"toast\" role=\"status\" aria-live=\"polite\">Saved</div>"
+    effort: S
+    done_when: "Screen readers announce status updates without moving focus."

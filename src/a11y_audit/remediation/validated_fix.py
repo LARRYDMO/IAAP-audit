@@ -8,11 +8,11 @@ from __future__ import annotations
 
 import json
 import logging
-import re
 from typing import TYPE_CHECKING, Any
 
 from ..ai.call_wrapper import AICallWrapper
 from ..ai.schemas import ValidatedFixSuggestion
+from .colors import contrast_ratio, parse_color, relative_luminance
 
 if TYPE_CHECKING:
     from playwright.sync_api import Page
@@ -121,86 +121,7 @@ DEFAULT_PALETTE = [
     "#ffffff",
 ]
 
-NAMED_COLORS: dict[str, tuple[int, int, int]] = {
-    "white": (255, 255, 255),
-    "black": (0, 0, 0),
-    "red": (255, 0, 0),
-    "blue": (0, 0, 255),
-    "green": (0, 128, 0),
-    "yellow": (255, 255, 0),
-    "gray": (128, 128, 128),
-    "grey": (128, 128, 128),
-    "darkgray": (169, 169, 169),
-    "darkgrey": (169, 169, 169),
-    "lightgray": (211, 211, 211),
-    "lightgrey": (211, 211, 211),
-    "navy": (0, 0, 128),
-    "teal": (0, 128, 128),
-}
-
-
-def parse_color(color_str: str) -> tuple[int, int, int] | None:
-    """Parse a CSS hex, rgb, or named color into RGB integer values."""
-    if not color_str:
-        return None
-    val = color_str.strip().lower()
-    if val in NAMED_COLORS:
-        return NAMED_COLORS[val]
-
-    # Hex match #rgb or #rrggbb
-    if val.startswith("#"):
-        hex_digits = val.lstrip("#")
-        if len(hex_digits) == 3:
-            return (
-                int(hex_digits[0] * 2, 16),
-                int(hex_digits[1] * 2, 16),
-                int(hex_digits[2] * 2, 16),
-            )
-        if len(hex_digits) >= 6:
-            return (
-                int(hex_digits[0:2], 16),
-                int(hex_digits[2:4], 16),
-                int(hex_digits[4:6], 16),
-            )
-
-    # rgb / rgba match
-    rgb_match = re.search(r"rgba?\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)", val)
-    if rgb_match:
-        return (
-            int(rgb_match.group(1)),
-            int(rgb_match.group(2)),
-            int(rgb_match.group(3)),
-        )
-
-    return None
-
-
-def relative_luminance(rgb: tuple[int, int, int]) -> float:
-    """Calculate relative luminance using standard WCAG 2.2 formula."""
-    normalized = []
-    for c in rgb:
-        v = c / 255.0
-        normalized.append(v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4)
-    r, g, b = normalized
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
-
-
-def contrast_ratio(
-    fg: str | tuple[int, int, int],
-    bg: str | tuple[int, int, int],
-) -> float:
-    """Compute the WCAG contrast ratio between foreground and background colors."""
-    fg_rgb = fg if isinstance(fg, tuple) else parse_color(fg)
-    bg_rgb = bg if isinstance(bg, tuple) else parse_color(bg)
-
-    if fg_rgb is None or bg_rgb is None:
-        return 1.0
-
-    l1 = relative_luminance(fg_rgb)
-    l2 = relative_luminance(bg_rgb)
-    lighter = max(l1, l2)
-    darker = min(l1, l2)
-    return round((lighter + 0.05) / (darker + 0.05), 2)
+# Keep public compatibility exports, using the single unrounded implementation.
 
 
 def passing_colors(

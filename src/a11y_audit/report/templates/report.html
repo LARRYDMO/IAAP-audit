@@ -6,10 +6,10 @@
   <style>
     :root {
       color-scheme: light;
-      --ink: #0f172a;
+      --ink: {{ branding.secondary_hex_color if branding and branding.secondary_hex_color else '#0f172a' }};
       --muted: #475569;
-      --accent: #0284c7;
-      --accent-dark: #0369a1;
+      --accent: {{ branding.primary_hex_color if branding and branding.primary_hex_color else '#0284c7' }};
+      --accent-dark: {{ branding.primary_hex_color if branding and branding.primary_hex_color else '#0369a1' }};
       --accent-light: #e0f2fe;
       --border: #cbd5e1;
       --border-subtle: #e2e8f0;
@@ -29,6 +29,49 @@
       line-height: 1.45;
       margin: 0;
       padding: 0;
+    }
+    .verdict-grid { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+    .verdict-square {
+      display: inline-block; padding: 3px 6px; border-radius: 3px; font-size: 7.5pt;
+      font-weight: 700; text-decoration: none; border: 1px solid transparent;
+    }
+    .verdict-not-met { background: #dc2626; color: #fff; }
+    .verdict-review { background: #d97706; color: #fff; }
+    .verdict-no-issues { background: #fff; color: #15803d; border-color: #16a34a; }
+    .verdict-met { background: #16a34a; color: #fff; }
+    .verdict-na { background: #e2e8f0; color: #475569; }
+    .verdict-not-tested { background: #fff; color: #0f172a; border-color: #0f172a; }
+    .criterion-card {
+      border: 1px solid var(--border); border-radius: 6px; margin: 10px 0;
+      padding: 10px 14px; background: #fff; page-break-inside: avoid;
+    }
+    .criterion-card-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 8px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px; margin-bottom: 8px;
+    }
+    .incomplete-coverage-banner {
+      background: repeating-linear-gradient(45deg, #fef3c7, #fef3c7 6px, #fffbeb 6px, #fffbeb 12px);
+      border: 1px solid #f59e0b; padding: 3px 8px; font-size: 7.5pt; border-radius: 3px; margin-top: 4px;
+    }
+    .criterion-block { margin: 6px 0; font-size: 8.5pt; }
+    .criterion-block-title {
+      font-size: 7.5pt; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--muted); margin: 0 0 2px;
+    }
+    .toc-sidebar {
+      position: fixed; left: 10px; top: 12px; width: 210px; max-height: calc(100vh - 24px);
+      overflow-y: auto; background: #f8fafc; border: 1px solid var(--border); border-radius: 6px;
+      padding: 8px 10px; font-size: 7.5pt; z-index: 50;
+    }
+    @media screen and (min-width: 1180px) {
+      .with-toc { margin-left: 230px; }
+    }
+    @media screen and (max-width: 1179px) {
+      .toc-sidebar { display: none; }
+    }
+    @media print {
+      .toc-sidebar, .html-filters, .no-print-details { display: none !important; }
+      .with-toc { margin-left: 0 !important; }
     }
     h1, h2, h3, h4 { color: #0f172a; page-break-after: avoid; }
     h1 { font-size: 22pt; margin-top: 10mm; line-height: 1.2; }
@@ -345,8 +388,27 @@
 <body>
   <!-- PAGE 1: COVER & MANDATORY SCOPE DISCLOSURE -->
   <section class="cover" aria-labelledby="report-title">
-    <p class="eyebrow">Automated Pre-Audit Findings &bull; Accessibility Evaluation Support</p>
-    <h1 id="report-title">WCAG 2.2 AA Automated Pre-Audit Report</h1>
+    {% if branding and branding.logo_file %}
+    <div style="margin-bottom: 10px;"><img src="{{ branding.logo_file }}" alt="{{ branding.organization_name }} logo" style="max-height: 48px;"></div>
+    {% endif %}
+    <p class="eyebrow">
+      {% if branding and branding.organization_name %}{{ branding.organization_name }} &bull; {% endif %}
+      {% if auditor_verification and auditor_verification.status == 'AUDITOR_VERIFIED' %}
+        <span class="badge badge-automated">AUDITOR_VERIFIED</span> &bull;
+      {% else %}
+        Automated Pre-Audit Findings &bull;
+      {% endif %}
+      {{ compliance_profile.label if compliance_profile else 'WCAG 2.2 Level A/AA' }}
+    </p>
+    <h1 id="report-title">{{ (branding.organization_name ~ ' — ') if (branding and branding.id != 'default') else '' }}WCAG 2.2 AA {% if auditor_verification and auditor_verification.status == 'AUDITOR_VERIFIED' %}Verified Audit Report{% else %}Automated Pre-Audit Report{% endif %}</h1>
+    {% if auditor_verification and auditor_verification.status == 'AUDITOR_VERIFIED' %}
+    <div style="margin: 6px 0 10px; padding: 8px 12px; background: #f0fdf4; border: 1px solid #16a34a; border-radius: 4px; font-size: 8.5pt;">
+      <strong>AUDITOR_VERIFIED:</strong> Reviewed by <strong>{{ auditor_verification.auditor_name or 'IAAP Auditor' }}</strong>
+      {% if auditor_verification.auditor_certification_id %} ({{ auditor_verification.auditor_certification_id }}){% endif %}
+      {% if auditor_verification.verified_at %} on {{ auditor_verification.verified_at }}{% endif %}
+      &bull; {{ auditor_verification.resolved_count }} decision(s) recorded.
+    </div>
+    {% endif %}
     <p style="font-size: 12pt; color: var(--muted); margin-top: 0;">Automated WCAG 2.2 Level A/AA Pre-Evaluation & Auditor Action Guide</p>
     
     <div class="cover-meta">
@@ -362,26 +424,24 @@
         Discovery recorded {{ page_execution_summary.discovery_failed }} failures or blocks,
         {{ page_execution_summary.redirects }} redirects and
         {{ page_execution_summary.duplicates }} duplicates separately.
-        Full automated execution does not establish WCAG conformance.</p>
-      <p><strong>Screenshot attempts:</strong> {{ screenshot_accounting.attempted }} attempted /
-        {{ screenshot_accounting.captured }} captured / {{ screenshot_accounting.failed_attempts }} failed;
-        {{ screenshot_accounting.not_attempted }} unavailable or skipped before capture.
+        </p>
+      <p><strong>Screenshot attempts (page/element captures):</strong> {{ report_metrics.screenshots.attempted }} attempted /
+        {{ report_metrics.screenshots.captured }} captured / {{ report_metrics.screenshots.failed_attempts }} failed;
+        {{ report_metrics.screenshots.not_attempted }} unavailable or skipped before capture.
         {% if screenshot_accounting.historical_accounting == 'UNKNOWN' %}Historical attempt accounting is unknown.{% endif %}
         Image inventory counts use a separate denominator.</p>
-      <p><strong>AI advisories:</strong> {{ ai_advisories.generated }} generated;
-        {{ ai_advisories.review_decisions }} review decisions recorded.
-        {% for state, count in ai_advisories.state_counts.items() %}{{ state }}: {{ count }}. {% endfor %}
+      <p><strong>AI advisories:</strong> {{ report_metrics.advisories }} per-occurrence verdicts displayed;
+        <strong>Suggestions (fix snippets):</strong> {{ report_metrics.suggestions }} displayed;
         Suggestions do not resolve deterministic findings or verify source changes.</p>
       <p><strong>Audit duration:</strong> {{ scan_metrics.runtime_display or "n/a" }} (report export measured separately in performance_profile.json)</p>
       <p><strong>Accessibility Standard:</strong> WCAG 2.2 Level A & AA (55 Success Criteria Inventory)</p>
       <p><strong>Evaluation Engines:</strong> {{ evaluation_engines or "axe-core 4.10.2 + WCAG Semantic Heuristics (Deterministic Suite • AI: disabled)" }}</p>
       <p><strong>Automated outcome distribution (not an accessibility score):</strong>
-        {{ criterion_metrics.pass_headline }} / {{ criterion_metrics.fail_count }} FAIL / {{ criterion_metrics.review_count }} REVIEW / {{ automation_summary.outcome_na }} N/A / {{ automation_summary.outcome_not_tested }} NOT TESTED across 55 criteria.
+        {{ criterion_metrics.pass_headline }} / {{ criterion_metrics.fail_count }} FAIL / {{ criterion_metrics.review_count }} NEEDS_REVIEW / {{ automation_summary.outcome_na }} NOT_APPLICABLE / {{ automation_summary.outcome_not_tested }} NOT_TESTED across 55 criteria.
         <br><span style="font-size:7.5pt; color:var(--muted); font-style:italic;">PASS describes executed automated checks only. Where manual verification is required, criterion outcomes remain subject to auditor review.</span>
       </p>
       {% if ai_enabled %}
       <p><strong>AI Evaluation &amp; Triage:</strong>
-        Resolution rate: <strong>{{ ai_metrics.resolution_rate_display }}</strong> ({{ ai_metrics.confirmed }} confirmed + {{ ai_metrics.false_positive }} false positive / {{ ai_metrics.total_heuristic }} heuristic findings) &bull;
         AI calls: <strong>{{ ai_metrics.inference_attempts }}</strong> sent attempts (incl. {{ ai_metrics.retried_requests }} retries) &bull;
         Cache lookups: <strong>{{ ai_metrics.cache_lookups }}</strong> &bull;
         Cache hits: <strong>{{ ai_metrics.cache_hits }}</strong> &bull;
@@ -398,36 +458,139 @@
     </div>
 
     <div class="notice">
-      <strong>Automated Pre-Audit Notice & Legal Boundary:</strong> This tool supports accessibility evaluation and <strong>does not certify IAAP or WCAG conformance</strong>. Automated software alone cannot evaluate all user contexts, assistive technologies, or nuanced human judgments. The metrics and findings below provide an automated pre-audit to prioritize engineering remediation and guide human auditor review.
+      <strong>Automated Pre-Audit Notice &amp; Legal Boundary:</strong> This report is an automated pre-audit. It is not a WCAG 2.2 conformance claim and does not replace an evaluation by a qualified accessibility professional (e.g. IAAP CPACC/WAS certified auditor).
     </div>
   </section>
 
+  {% if criterion_principles %}
+  <nav class="toc-sidebar" aria-label="Criteria table of contents">
+    <strong style="display:block; margin-bottom:4px;">WCAG 2.2 Criteria (55)</strong>
+    <div class="html-filters" style="margin-bottom:6px;">
+      <select id="filter-verdict" aria-label="Filter by verdict" style="width:100%; font-size:7pt; margin-bottom:3px;" onchange="filterCriterionCards()">
+        <option value="ALL">All verdicts</option>
+        <option value="NOT_MET">Not Met</option>
+        <option value="NEEDS_VERIFICATION">Needs Verification</option>
+        <option value="NO_ISSUES_FOUND">No Issues Found</option>
+        <option value="NOT_APPLICABLE">Not Applicable</option>
+        <option value="NOT_TESTED">Not Tested</option>
+      </select>
+      <select id="filter-level" aria-label="Filter by level" style="width:100%; font-size:7pt;" onchange="filterCriterionCards()">
+        <option value="ALL">All levels (A/AA)</option>
+        <option value="A">Level A</option>
+        <option value="AA">Level AA</option>
+      </select>
+    </div>
+    {% for grp in criterion_principles %}
+    <div style="margin-top:4px;">
+      <strong>{{ grp.name }}</strong>
+      <div style="display:flex; flex-wrap:wrap; gap:2px; margin-top:2px;">
+        {% for cr in grp.criteria %}
+        <a href="#{{ cr.anchor_id }}" class="verdict-square {{ cr.verdict_badge_class }}" style="padding:1px 4px; font-size:6.5pt;">{{ cr.sc }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </nav>
+  <script>
+    function filterCriterionCards() {
+      const v = document.getElementById('filter-verdict')?.value || 'ALL';
+      const l = document.getElementById('filter-level')?.value || 'ALL';
+      document.querySelectorAll('.criterion-card').forEach(card => {
+        const matchV = (v === 'ALL' || card.dataset.verdict === v);
+        const matchL = (l === 'ALL' || card.dataset.level === l);
+        card.style.display = (matchV && matchL) ? '' : 'none';
+      });
+    }
+  </script>
+  {% endif %}
+
   <main>
+    <div{% if criterion_principles %} class="with-toc"{% endif %}>
     <!-- PAGE 2: DECISION-ORIENTED OUTCOME METRICS -->
     <h2 class="page-break">Executive summary</h2>
+    {% if plain_summary %}<p>{{ plain_summary }}</p>{% endif %}
+    {% if sebi_readiness_summary %}
+    <div style="margin: 10px 0; padding: 10px 14px; background: #eff6ff; border: 1px solid #93c5fd; border-left: 4px solid var(--accent); border-radius: 4px; font-size: 8.5pt;">
+      <strong style="font-size: 9.5pt; color: var(--ink);">SEBI Compliance Readiness Summary (IS 17802 + GIGW 3.0)</strong>
+      <ul style="margin: 4px 0 0 18px; padding: 0;">
+        <li><strong>Automated Pre-Audit Status:</strong> {{ sebi_readiness_summary.automated_preaudit_status }}</li>
+        <li><strong>Manual Verification Status:</strong> {{ sebi_readiness_summary.manual_verification_status }}</li>
+        <li><strong>Usability Testing Sign-Off:</strong> {{ sebi_readiness_summary.usability_testing_signoff }}</li>
+        <li><strong>Remediation Action Plan:</strong> {{ sebi_readiness_summary.remediation_target_note }}</li>
+      </ul>
+    </div>
+    {% endif %}
+    {% if criterion_principles %}
+    <div style="margin: 10px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card);">
+      <strong style="font-size: 9pt;">55-Criterion Verdict Grid (WCAG 2.2 Level A/AA)</strong>
+      {% for grp in criterion_principles %}
+      <div style="margin-top: 5px;">
+        <span style="font-size: 7.5pt; font-weight: 700; color: var(--muted);">{{ grp.name }}:</span>
+        <span class="verdict-grid" style="display:inline-flex; margin:0 0 0 4px;">
+          {% for cr in grp.criteria %}
+          <a href="#{{ cr.anchor_id }}" class="verdict-square {{ cr.verdict_badge_class }}" title="{{ cr.sc }} {{ cr.title }} — {{ cr.verdict_label }}">{{ cr.sc }}</a>
+          {% endfor %}
+        </span>
+      </div>
+      {% endfor %}
+      <p class="meta" style="margin: 6px 0 0; font-size: 7.5pt;">
+        NOT MET {{ verdict_grid_counts.NOT_MET }} &bull;
+        NEEDS VERIFICATION {{ verdict_grid_counts.NEEDS_VERIFICATION }} &bull;
+        NO ISSUES FOUND {{ verdict_grid_counts.NO_ISSUES_FOUND }} &bull;
+        N/A {{ verdict_grid_counts.NOT_APPLICABLE }} &bull;
+        NOT TESTED {{ verdict_grid_counts.NOT_TESTED }} &bull;
+        Coverage incomplete on {{ verdict_grid_counts.incomplete_coverage }} criteria
+      </p>
+    </div>
+    {% endif %}
+    {% if top_5_fixes %}
+    <div style="margin: 10px 0;">
+      <h3 style="font-size: 9.5pt; margin-bottom: 4px;">Top {{ top_5_fixes|length }} Fixes</h3>
+      <table style="width:100%; font-size:8pt; border-collapse:collapse;">
+        <thead><tr style="background:#f1f5f9;"><th>#</th><th>Fix</th><th>Criteria</th><th>Effort</th><th>Done when</th></tr></thead>
+        <tbody>
+          {% for row in top_5_fixes %}
+          <tr>
+            <td>{{ row.rank }}</td>
+            <td>{{ row.title }}</td>
+            <td>{% if row.sc_anchor %}<a href="#{{ row.sc_anchor }}">{{ row.criteria }}</a>{% else %}{{ row.criteria }}{% endif %}</td>
+            <td>{{ row.effort }}</td>
+            <td>{{ row.done_when }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
     <p class="meta">Decision-oriented outcome metrics derived from stored evaluation outcomes:</p>
+    <style>
+      @media print { .no-print-details { display: none !important; } }
+    </style>
+    <details class="no-print-details"><summary>Root-cause count view (suspected test content)</summary>
+      <label><input type="checkbox" id="exclude-suspected" onchange="document.getElementById('counts-all').hidden=this.checked;document.getElementById('counts-filtered').hidden=!this.checked;"> Exclude SUSPECTED_TEST_CONTENT from this count view</label>
+      {% for view in content_count_views %}<div id="{{ 'counts-filtered' if view.exclude_suspected else 'counts-all' }}" {% if view.exclude_suspected %}hidden{% endif %}>
+      <p>{{ view.root_causes }} root causes; {{ view.open_fail_root_causes }} open FAIL root causes.</p><p>Priority: {% for label, count in view.priority.items() %}{{ label }} {{ count }} {% endfor %}. Severity: {% for label, count in view.severity.items() %}{{ label }} {{ count }} {% endfor %}.</p></div>{% endfor %}
+      <p class="meta">The report and exports retain all findings. Headline and scope summaries include all observations; this optional count view excludes only explicitly flagged suspected test content.</p>
+    </details>
     <div class="metrics">
       <div class="metric">
-        <strong>{{ criterion_metrics.pass_count }} / {{ automation_summary.total_criteria }}</strong>
-        <span class="metric-sub">Criteria with automated PASS outcomes (median {{ criterion_metrics.median_pass_pages }} {{ 'page' if criterion_metrics.median_pass_pages == 1 else 'pages' }})</span>
-        <span class="metric-detail">{{ criterion_metrics.pass_headline }} &bull; {{ criterion_metrics.fail_count }} FAIL &bull; {{ criterion_metrics.review_count }} REVIEW</span>
-        <span class="metric-detail" style="font-size:7pt;">Element check outcomes: {{ metrics.pass_count }} PASS / {{ metrics.fail_count }} FAIL / {{ metrics.needs_review_count }} NEEDS REVIEW; not an overall WCAG score.</span>
+        <strong>{{ report_metrics.open_fail_root_causes }}</strong>
+        <span class="metric-sub">Open FAIL root causes</span>
+        <span class="metric-detail">{{ report_metrics.root_causes }} total root-cause cards</span>
       </div>
       <div class="metric">
-        <strong>{{ summary.finding_count }}</strong>
-        <span class="metric-sub">Unique Root-Cause Issues</span>
-        <span class="metric-detail">{{ summary.total_occurrences }} total occurrences across pages</span>
+        <strong>{{ report_metrics.review_tasks }}</strong>
+        <span class="metric-sub">Review tasks</span>
       </div>
       <div class="metric">
-        <strong>{{ summary.inconclusive_count }}</strong>
-        <span class="metric-sub">Grouped Review Tasks</span>
-        <span class="metric-detail">{{ metrics.needs_review_count }} check outcomes need review</span>
+        <strong>{{ report_metrics.pages.failed + report_metrics.pages.partially_audited }}</strong>
+        <span class="metric-sub">Pages failed or partial</span>
       </div>
       <div class="metric">
         <strong>{{ automation_summary.executed_count }}/{{ automation_summary.total_criteria }}</strong>
         <span class="metric-sub">Criteria Executed</span>
         <span class="metric-detail">{{ automation_summary.executed_count }} executed &bull; {{ automation_summary.not_executed_count }} not executed</span>
-        <span class="metric-detail" style="font-size:7pt;">{{ automation_summary.outcome_pass }} PASS &bull; {{ automation_summary.outcome_fail }} FAIL &bull; {{ automation_summary.outcome_review }} REVIEW &bull; {{ automation_summary.outcome_na }} N/A</span>
+        <span class="metric-detail" style="font-size:7pt;">{{ automation_summary.outcome_pass }} PASS &bull; {{ automation_summary.outcome_fail }} FAIL &bull; {{ automation_summary.outcome_review }} NEEDS_REVIEW &bull; {{ automation_summary.outcome_na }} NOT_APPLICABLE</span>
       </div>
     </div>
 
@@ -435,6 +598,7 @@
     {% if scope_method_box %}
     <div class="scope-method-box" style="margin: 14px 0; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 4px;">
       <h3 style="margin-top: 0; margin-bottom: 6px; font-size: 10pt; color: #0f172a; text-transform: uppercase; letter-spacing: 0.03em;">Scope &amp; Method: Journey-Scoped Audit</h3>
+      <p class="meta">Documents matched to journeys: {{ scope_method_box.docs_covered_count }} of {{ report_metrics.documents.total }} discovered resources. Documents outside journeys: {{ scope_method_box.docs_not_covered_count }}.</p>
       <p style="font-size: 8.5pt; color: #334155; margin: 0 0 10px;">
         <strong>Audit Journeys &amp; Coverage:</strong> Evaluated user journeys, pages, and documents representing key user workflows:
       </p>
@@ -456,7 +620,7 @@
               <td style="padding: 4px 8px; border: 1px solid var(--border);">
                 <span class="badge badge-{{ 'critical' if j.priority == 'critical' else ('high' if j.priority == 'high' else 'neutral') }}">{{ j.priority|upper }}</span>
               </td>
-              <td style="padding: 4px 8px; border: 1px solid var(--border);">{{ j.finding_count }} finding(s)</td>
+              <td style="padding: 4px 8px; border: 1px solid var(--border);">{{ j.finding_count }} finding(s){% if j.coverage_incomplete %}<br><strong>Coverage incomplete</strong> ({{ j.coverage_gaps|length }} coverage gap(s)){% endif %}</td>
             </tr>
             {% endfor %}
           </tbody>
@@ -465,7 +629,7 @@
       {% endif %}
 
       <div style="font-size: 8pt; color: #475569; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
-        <div><strong>Journey-matched pages:</strong> {{ scope_method_box.pages_covered_count }} scanned page(s) matching the scope profile</div>
+        <div><strong>Journey-matched pages:</strong> {{ scope_method_box.pages_covered_count }} inspected page(s) matching the scope profile</div>
         <div><strong>Documents in scope:</strong> {{ scope_method_box.docs_covered_count }} discovered document(s).
           Retrieval and audit outcomes are listed separately below.</div>
         {% if scope_method_box.pages_not_covered_count > 0 %}
@@ -480,38 +644,41 @@
     {% endif %}
 
     <!-- Findings Summary by Scope (In-Scope First, Out-of-Scope Separately) -->
-    {% if executive_summary_counts %}
+    {% if scope_summary %}
     <div style="margin: 14px 0;">
       <h3 style="font-size: 9.5pt; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.03em;">Executive Findings Summary by Scope</h3>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
         <div style="padding: 10px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 4px;">
           <h4 style="margin: 0 0 4px; font-size: 9pt; color: #166534;">In-Scope Findings (Audited Journeys)</h4>
-          <div style="font-size: 16pt; font-weight: 700; color: #15803d;">{{ executive_summary_counts.in_scope.total }}</div>
+          <p class="meta">{{ scope_summary.pages_matched }} of {{ scope_summary.pages_inspected }} inspected page(s) matched to journeys</p>
+          <div style="font-size: 16pt; font-weight: 700; color: #15803d;">{{ scope_summary.in_scope.total }}</div>
           <div style="font-size: 8pt; color: #166534; margin-top: 3px;">
-            <strong>Priority:</strong> P1: {{ executive_summary_counts.in_scope.p1 }} &bull; P2: {{ executive_summary_counts.in_scope.p2 }} &bull; P3: {{ executive_summary_counts.in_scope.p3 }} &bull; P4: {{ executive_summary_counts.in_scope.p4 }}
+            <strong>Priority:</strong> P1: {{ scope_summary.in_scope.p1 }} &bull; P2: {{ scope_summary.in_scope.p2 }} &bull; P3: {{ scope_summary.in_scope.p3 }} &bull; P4: {{ scope_summary.in_scope.p4 }}
           </div>
           <div style="font-size: 7.5pt; color: #166534; margin-top: 2px;">
-            <strong>Severity:</strong> Critical: {{ executive_summary_counts.in_scope.critical }} &bull; High: {{ executive_summary_counts.in_scope.high }} &bull; Medium: {{ executive_summary_counts.in_scope.medium }} &bull; Low: {{ executive_summary_counts.in_scope.low }}
+            <strong>Severity:</strong> Critical: {{ scope_summary.in_scope.critical }} &bull; High: {{ scope_summary.in_scope.high }} &bull; Medium: {{ scope_summary.in_scope.medium }} &bull; Low: {{ scope_summary.in_scope.low }}
           </div>
         </div>
 
         <div style="padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px;">
           <h4 style="margin: 0 0 4px; font-size: 9pt; color: #475569;">Out-of-Scope Findings (Scanned / Appendix)</h4>
-          <div style="font-size: 16pt; font-weight: 700; color: #334155;">{{ executive_summary_counts.out_of_scope.total }}</div>
+          <div style="font-size: 16pt; font-weight: 700; color: #334155;">{{ scope_summary.out_of_scope.total }}</div>
           <div style="font-size: 8pt; color: #64748b; margin-top: 3px;">
-            <strong>Priority:</strong> P1: {{ executive_summary_counts.out_of_scope.p1 }} &bull; P2: {{ executive_summary_counts.out_of_scope.p2 }} &bull; P3: {{ executive_summary_counts.out_of_scope.p3 }} &bull; P4: {{ executive_summary_counts.out_of_scope.p4 }}
+            <strong>Priority:</strong> P1: {{ scope_summary.out_of_scope.p1 }} &bull; P2: {{ scope_summary.out_of_scope.p2 }} &bull; P3: {{ scope_summary.out_of_scope.p3 }} &bull; P4: {{ scope_summary.out_of_scope.p4 }}
           </div>
           <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">
-            <strong>Severity:</strong> Critical: {{ executive_summary_counts.out_of_scope.critical }} &bull; High: {{ executive_summary_counts.out_of_scope.high }} &bull; Medium: {{ executive_summary_counts.out_of_scope.medium }} &bull; Low: {{ executive_summary_counts.out_of_scope.low }}
+            <strong>Severity:</strong> Critical: {{ scope_summary.out_of_scope.critical }} &bull; High: {{ scope_summary.out_of_scope.high }} &bull; Medium: {{ scope_summary.out_of_scope.medium }} &bull; Low: {{ scope_summary.out_of_scope.low }}
           </div>
         </div>
       </div>
+      <p><strong>Total root causes: {{ scope_summary.total }}</strong> = in-scope {{ scope_summary.in_scope.total }} + appendix {{ scope_summary.out_of_scope.total }}.</p>
     </div>
     {% endif %}
 
     <!-- Confidence & Limitations Box -->
     <div class="confidence-limitations-box" style="margin: 12px 0; padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px;">
       <h3 style="margin-top: 0; margin-bottom: 6px; font-size: 9.5pt; color: #0f172a; text-transform: uppercase; letter-spacing: 0.03em;">Confidence &amp; Limitations</h3>
+      {% if confidence_and_limitations.ai_block_reasons %}<p class="meta"><strong>AI blocks by reason:</strong> {% for reason, count in confidence_and_limitations.ai_block_reasons.items() %}{{ reason }} {{ count }}{% if not loop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
       <div style="font-size: 8.5pt; color: #334155; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
         <div><strong>URL inspection scope:</strong> {{ confidence_and_limitations.page_set_summary }}</div>
         <div><strong>Pages with Opaque/Blank Render:</strong> {{ confidence_and_limitations.opaque_or_blank_count }} page(s)</div>
@@ -552,37 +719,19 @@
     </p>
     {% endif %}
 
-    <!-- AI Performance & Triage Summary Banner -->
-    {% if ai_enabled %}
-    <div class="ai-summary-bar" style="margin: 10px 0; padding: 8px 12px; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px; font-size: 8pt; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;">
-      <div><strong>AI Resolution Rate:</strong> {{ ai_metrics.resolution_rate_display }} ({{ ai_metrics.confirmed }} confirmed + {{ ai_metrics.false_positive }} false positive / {{ ai_metrics.total_heuristic }} heuristic findings)</div>
-      <div><strong>AI Calls:</strong> {{ ai_metrics.inference_attempts }} sent attempts &bull; <strong>Blocked before request:</strong> {{ ai_metrics.blocked_without_request }} &bull; <strong>Cache Hits:</strong> {{ ai_metrics.cache_hits }} &bull; <strong>Cache Hit Ratio:</strong> {{ ai_metrics.cache_hit_ratio_display or "0.0%" }} &bull; <strong>Suggestions:</strong> {{ ai_metrics.suggestions_generated if ai_metrics.suggestions_generated is not none else 'n/a' }} generated / {{ ai_metrics.suggestions_displayed if ai_metrics.suggestions_displayed is not none else 'n/a' }} displayed &bull; <strong>Review decisions recorded:</strong> {{ ai_metrics.review_items_resolved }} ({{ ai_metrics.suggestions_accepted }} accepted / {{ ai_metrics.suggestions_rejected }} rejected) &bull; <strong>Image Pixels:</strong> {{ image_pixel_summary.pixels_captured }} captured / {{ image_pixel_summary.no_pixels_captured }} failed &bull; <strong>Prompt:</strong> <code>{{ ai_metrics.prompt_version }}</code></div>
-    </div>
-    {% endif %}
-
-    {% if ai_enabled and ai_triage_summary and ai_triage_summary.total > 0 %}
-    <div class="ai-triage-delta" style="margin: 12px 0; padding: 10px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; font-size: 8.5pt; color: #166534;">
-      <strong>[AI TRIAGE]</strong> Heuristic findings: {{ ai_triage_summary.total }} |
-      Resolved as false positive: {{ ai_triage_summary.resolved_fp }} |
-      Confirmed: {{ ai_triage_summary.confirmed }} |
-      Escalated: {{ ai_triage_summary.escalated }} |
-      Open issues: {{ ai_triage_summary.open_before }} &rarr; {{ ai_triage_summary.open_after }}
-    </div>
-    {% endif %}
-    
     <!-- Detailed Outcome Counts Breakdown -->
     <div style="display:flex; flex-wrap:wrap; gap:8px; margin: 10px 0; font-size:8pt; background:var(--bg-card); padding:8px 12px; border-radius:4px; border:1px solid var(--border);">
-      <span><strong>Check Outcomes:</strong></span>
+      <span><strong>Element check outcomes:</strong></span>
       <span><span class="badge badge-automated">Automated PASS outcomes: {{ metrics.pass_count }}</span></span>
       <span><span class="badge badge-critical">FAIL: {{ metrics.fail_count }}</span></span>
-      <span><span class="badge badge-manual">NEEDS REVIEW: {{ metrics.needs_review_count }}</span></span>
-      <span><span class="badge badge-unknown">NOT APPLICABLE: {{ metrics.not_applicable_count }}</span></span>
+      <span><span class="badge badge-manual">NEEDS_REVIEW: {{ metrics.needs_review_count }}</span></span>
+      <span><span class="badge badge-unknown">NOT_APPLICABLE: {{ metrics.not_applicable_count }}</span></span>
       {% if metrics.error_count %}<span><span class="badge badge-critical">ERROR: {{ metrics.error_count }}</span></span>{% endif %}
       {% if metrics.ai_error_count %}<span><span class="badge" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;">AI ERRORS: {{ metrics.ai_error_count }}</span></span>{% endif %}
       {% if metrics.skipped_count %}<span><span class="badge badge-unknown">SKIPPED: {{ metrics.skipped_count }}</span></span>{% endif %}
     </div>
     <p class="meta" style="font-size:7.5pt; margin-top:-4px; margin-bottom:8px;">
-      <strong>Check Accounting Note:</strong> Executed denominator ({{ metrics.evaluated_check_denominator }}) = PASS ({{ metrics.pass_count }}) + FAIL ({{ metrics.fail_count }}) + NEEDS REVIEW ({{ metrics.needs_review_count }}). The {{ metrics.not_applicable_count }} NOT APPLICABLE checks evaluated features demonstrably absent on the sampled pages (such as captions for audio/video or missing form structures) and are recorded separately from the pass-rate denominator.
+      <strong>Check Accounting Note:</strong> Executed denominator ({{ metrics.evaluated_check_denominator }}) = PASS ({{ metrics.pass_count }}) + FAIL ({{ metrics.fail_count }}) + NEEDS_REVIEW ({{ metrics.needs_review_count }}). The {{ metrics.not_applicable_count }} NOT_APPLICABLE checks evaluated features demonstrably absent on the sampled pages (such as captions for audio/video or missing form structures) and are recorded separately from the pass-rate denominator.
     </p>
 
     <!-- Crawl Coverage & Template Clusters -->
@@ -619,7 +768,14 @@
     </div>
     {% endif %}
 
-    <p>This report covers a <strong>{{ pages|length }}-page sample audit</strong> ({{ crawl_scope_label }}). A targeted sample of <strong>{{ pages|length }}</strong> page(s) was crawled and evaluated against the <strong>55 WCAG 2.2 Level A & AA</strong> criteria. Findings reflect only this evaluated sample, not a site-wide assessment.</p>
+    <p>This {{ pages|length }}-page sample audit records each requested resource and its execution status; it is not a site-wide assessment. Execution and discovery scope are recorded in the header.</p>
+    <h3>Per-page summary</h3>
+    <table><thead><tr><th>Page</th><th>Status / HTTP</th><th>axe violations</th><th>Heuristic FAILs</th><th>Review items</th><th>Journey</th></tr></thead>
+    <tbody>{% for page in page_summary %}<tr><td>{{ page.url }}</td><td>{{ page.status }} / {{ page.http_status if page.http_status is not none else 'Unknown' }}</td><td>{{ page.axe_violations }}</td><td>{{ page.heuristic_fails }}</td><td>{{ page.review_items }}</td><td>{{ page.journeys|join(', ') }}</td></tr>{% endfor %}</tbody></table>
+    {% set failed_pages = page_summary|selectattr('status', 'equalto', 'FAILED')|list %}
+    {% if failed_pages %}<h3>Pages that could not be evaluated</h3>
+    <p>Unavailable pages are barriers to access and contribute to no automated PASS counts.</p>
+    <table><thead><tr><th>Page</th><th>HTTP status</th><th>Rendered text length</th><th>Reason</th></tr></thead><tbody>{% for page in failed_pages %}<tr><td>{{ page.url }}</td><td>{{ page.http_status if page.http_status is not none else 'Unknown' }}</td><td>{{ page.body_length if page.body_length is not none else 'Unknown' }}</td><td>{{ page.reason or 'Page could not be evaluated' }}</td></tr>{% endfor %}</tbody></table>{% endif %}
 
     <!-- Priority and Severity Charts -->
     <div class="chart-grid">
@@ -657,7 +813,7 @@
       <strong>{{ automation_summary.capability_manual }}</strong> require complete human manual evaluation.
       On this evaluated sample, <strong>{{ automation_summary.executed_count }}</strong> criteria had automated checks executed, while <strong>{{ automation_summary.not_executed_count }}</strong> were not executed on the sampled pages.
       Semantic heuristics (alternative text quality, link purpose, error suggestions, images of text, headings/labels, label-in-name, page language, and use of color) use programmatic signals only and do not prove complete WCAG conformance.
-      INCONCLUSIVE items are listed separately and require human review.
+      NEEDS_REVIEW items are listed separately and require human review.
     </div>
 
     {% if reference_audit %}
@@ -665,7 +821,8 @@
     <h2 class="page-break">Consolidated Issue Register and Verification Observations</h2>
     <p class="meta">
       Human auditor baseline evaluation and verification observations (<strong>{{ reference_audit.target_name }}</strong> &bull; Testing Environment: <strong>{{ reference_audit.testing_environment }}</strong>).
-      This register documents the {{ reference_audit.summary.total }} baseline accessibility issues recorded during manual evaluation and their retest verification status.
+      This imported register documents {{ reference_audit.summary.total }} baseline accessibility issues and their recorded historical statuses. Automated retests from the present scan are listed separately in the reconciliation table.
+      <strong>Site-wide claims are the register author's; this scan inspected {{ page_counts.inspected }} page(s).</strong>
     </p>
 
     <!-- Executive Summary of Benchmark Audit -->
@@ -742,7 +899,7 @@
 
       <h4 style="font-size: 9.5pt; font-weight: 700; color: #0f172a; margin: 2px 0;">{{ issue.title }}</h4>
       <div class="meta" style="font-size: 7.5pt; margin-bottom: 4px;">
-        <strong>Page URL:</strong> <code>{{ issue.url or issue.page_url }}</code> &bull; <strong>Testing Environment:</strong> {{ issue.testing_environment or reference_audit.testing_environment }} &bull; <strong>Users Affected:</strong> {{ issue.user_group or issue.users_affected }}
+        <strong>Page URL:</strong> <code>{{ issue.url or issue.page_url }}</code> &bull; <strong>Testing Environment:</strong> {{ issue.testing_environment or reference_audit.testing_environment }} &bull; <strong>Users Affected:</strong> {{ issue.users_affected|join(', ') }}
       </div>
 
       <div style="margin: 4px 0;">
@@ -767,13 +924,13 @@
 
       {% if issue.current_code %}
       <div style="margin: 4px 0;">
-        <span class="meta" style="font-weight: 600;">Current code on the page:</span>
+        <span class="meta" style="font-weight: 600;">Code captured in the supplied register:</span>
         <pre style="background: #f8fafc; border: 1px solid var(--border-subtle); padding: 4px 8px; border-radius: 3px; font-size: 7.5pt; overflow-x: auto; margin: 2px 0;"><code>{{ issue.current_code }}</code></pre>
       </div>
       {% endif %}
 
       <div style="background: {% if issue.status == 'Fixed' %}#f0fdf4{% elif issue.status == 'Partially Fixed' %}#fffbeb{% elif issue.status == 'Not Fixed' %}#fef2f2{% else %}#f8fafc{% endif %}; border: 1px solid {% if issue.status == 'Fixed' %}#bbf7d0{% elif issue.status == 'Partially Fixed' %}#fde68a{% elif issue.status == 'Not Fixed' %}#fecaca{% else %}#e2e8f0{% endif %}; border-radius: 4px; padding: 6px 8px; margin-top: 6px;">
-        <strong style="color: {% if issue.status == 'Fixed' %}#166534{% elif issue.status == 'Partially Fixed' %}#92400e{% elif issue.status == 'Not Fixed' %}#991b1b{% else %}#334155{% endif %};">Observation:</strong>
+        <strong style="color: {% if issue.status == 'Fixed' %}#166534{% elif issue.status == 'Partially Fixed' %}#92400e{% elif issue.status == 'Not Fixed' %}#991b1b{% else %}#334155{% endif %};">Imported observation:</strong>
         <span style="font-size: 7.5pt;">{{ issue.verification_observation or issue.observation }}</span>
       </div>
 
@@ -841,7 +998,22 @@
                 <strong>Confidence:</strong> {{ item.confidence_display }}
               </div>
             {% endif %}
-            {% if item.ai_classification %}
+            {% if item.ai_distribution.sample_size %}
+              <p class="meta"><strong>Per-occurrence AI distribution:</strong> {% for label, count in item.ai_distribution.counts.items() %}{{ label }} {{ count }}{% if not loop.last %} &bull; {% endif %}{% endfor %}; sample {{ item.ai_distribution.sample_size }} of {{ item.ai_distribution.total_occurrences }}.</p>
+              {% for occurrence in item.occurrences[:5] %}
+                {% if occurrence.ai_error %}
+                  <p class="meta">{{ occurrence.page_url }} <code>{{ occurrence.selector }}</code>: <strong>AI: error ({{ occurrence.ai_error.type or 'inference' }})</strong> &mdash; {{ occurrence.ai_error.reason or 'No valid inference response' }}</p>
+                {% elif occurrence.ai_classification %}
+                  <p class="meta">{{ occurrence.page_url }} <code>{{ occurrence.selector }}</code>: {{ occurrence.ai_classification }}{% if occurrence.ai_reason %} &mdash; {{ occurrence.ai_reason }}{% endif %}</p>
+                {% endif %}
+              {% endfor %}
+              {% if item.occurrences|length > 5 %}
+                <p class="meta" style="font-style:italic;">+ {{ item.occurrences|length - 5 }} more occurrence(s) in findings_appendix.json</p>
+              {% endif %}
+            {% else %}
+              {% for occurrence in item.occurrences[:5] %}{% if occurrence.ai_error %}<p class="meta">{{ occurrence.page_url }} <code>{{ occurrence.selector }}</code>: <strong>AI: error ({{ occurrence.ai_error.type or 'inference' }})</strong> &mdash; {{ occurrence.ai_error.reason or 'No valid inference response' }}</p>{% endif %}{% endfor %}
+            {% endif %}
+            {% if item.ai_classification and item.occurrences|length <= 1 %}
               <div style="font-size:7.5pt; margin-top:2px; color:var(--muted);">
                 <strong>AI-suggested: {{ item.ai_classification }}</strong>
                 {% if item.support_level %} ({{ item.support_level }} support){% endif %}
@@ -878,7 +1050,7 @@
           {% if is_review_finding %}
           <span class="badge" style="background:#fef3c7; color:#92400e; border:1px solid #d97706; font-weight:700;">NEEDS REVIEW</span>
           {% else %}
-          <span class="badge badge-unknown">{{ finding.finding_status or "OPEN" }}</span>
+          <span class="badge badge-unknown">Lifecycle: {{ finding.finding_status or "OPEN" }}</span>
           {% endif %}
           {% if finding.journeys and finding.journeys != ['unscoped'] %}
           <span class="badge" style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; font-size:7pt;">Journey: {{ finding.journeys|join(', ') }}</span>
@@ -906,6 +1078,7 @@
         </div>
         <span class="meta">
           <strong>{{ finding.public_id or finding.id }}</strong> &bull;
+          {% if finding.flags %}<span class="badge badge-unknown">{{ finding.flags|join(', ') }}</span>{% endif %}
           Occurrences: <strong>{{ finding.occurrence_count or 1 }}</strong>
           {% if finding.rule_id and finding.rule_id.startswith('pdf-') %}
           &bull; <span class="badge badge-medium" style="font-size:7pt;">{% if finding.scope_known %}affects {{ finding.document_count or 0 }} documents, {{ finding.host_reference_count or 0 }} host references{% else %}Document scope provenance requires review{% endif %}</span>
@@ -916,6 +1089,7 @@
       </div>
 
       <h3 id="finding-{{ finding.id }}" class="finding-title">{{ finding.title }}</h3>
+      {% if finding.source_finding_ids %}<p class="meta">Original observation IDs: {{ finding.source_finding_ids|join(', ') }}.</p>{% endif %}
       {% if finding.rule_id and finding.rule_id.startswith('pdf-') %}
       <p class="meta" style="font-size:7.5pt; color:var(--muted); margin:2px 0 6px;">
         <strong>Template Scope:</strong> {% if finding.scope_known %}{{ finding.document_count or 0 }} documents, {{ finding.host_reference_count or 0 }} host references{% else %}Document scope provenance requires review{% endif %}
@@ -953,13 +1127,13 @@
         <strong>Model:</strong> {{ finding.model_name or 'n/a' }} &bull;
         <strong>Prompt:</strong> {{ finding.prompt_version or 'v1' }} &bull;
         <strong>Confidence:</strong> {{ finding.confidence or 'n/a' }}
-        {% else %}
-        <strong>Confidence:</strong> n/a (deterministic)
         {% endif %}
       </p>
       <p class="meta">
         <strong>Rule:</strong> <code>{{ finding.rule_id }}</code> ({{ finding.rule_engine or 'deterministic' }}) &bull;
         <strong>Selector:</strong> <code>{{ finding.selector or "document" }}</code>
+        {% if finding.sources|length > 1 %}<br><strong>Source rules:</strong> {{ finding.sources|join(', ') }}{% endif %}
+        {% if finding.ai_error %}<br><strong>AI: error ({{ finding.ai_error.type or 'inference' }})</strong> &mdash; {{ finding.ai_error.reason or 'No valid inference response' }}{% endif %}
       </p>
       {% if finding.related_checks and finding.related_checks|length > 1 %}
       <div class="meta">
@@ -984,6 +1158,7 @@
         Blocks Task: <code>{{ finding.rubric_factors.blocks_task }}</code> &bull;
         Affects: <code>{{ finding.rubric_factors.affects_assistive_tech }}</code> &bull;
         Critical Flow: <code>{{ finding.rubric_factors.on_critical_flow }}</code> &bull;
+        {% if finding.critical_journeys %}Justified by: {{ finding.critical_journeys|join(', ') }} &bull;{% endif %}
         Rubric Score: <code>{{ finding.rubric_factors.score }} &rarr; {{ finding.priority }}</code>
       </div>
       {% endif %}
@@ -998,21 +1173,21 @@
             <tr style="background: #e2e8f0;">
               <th style="width: 50%;">Page URL</th>
               <th style="width: 32%;">Element Selector</th>
-              <th style="width: 18%;">Finding ID</th>
+              <th>ROOT-CAUSE ID</th><th>OCCURRENCE ID</th>
             </tr>
           </thead>
           <tbody>
-            {% for occ in finding.occurrences[:6] %}
+            {% for occ in finding.occurrences[:5] %}
             <tr>
               <td><code>{{ occ.page_url }}</code></td>
               <td><code>{{ occ.selector }}</code></td>
-              <td><code>{{ occ.public_id }}</code></td>
+              <td style="white-space: nowrap; font-size: 6.5pt;"><code>{{ occ.root_cause_id }}</code></td><td style="white-space: nowrap; font-size: 6.5pt;"><code>{{ occ.occurrence_id }}</code></td>
             </tr>
             {% endfor %}
-            {% if finding.occurrences|length > 6 %}
+            {% if finding.occurrences|length > 5 %}
             <tr>
-              <td colspan="3" style="color: var(--muted); font-style: italic; font-size: 7pt; padding: 3px 4px;">
-                ... and {{ finding.occurrences|length - 6 }} more occurrence(s) across sampled pages preserved in companion findings_appendix.json.
+              <td colspan="4" style="color: var(--muted); font-style: italic; font-size: 7pt; padding: 3px 4px;">
+                ... and {{ finding.occurrences|length - 5 }} more occurrence(s) across sampled pages preserved in companion findings_appendix.json.
               </td>
             </tr>
             {% endif %}
@@ -1068,6 +1243,10 @@
         </div>
       </div>
       {% endif %}
+      {% if finding.ai_distribution.sample_size %}
+      <p class="meta"><strong>Per-occurrence AI distribution:</strong> {% for label, count in finding.ai_distribution.counts.items() %}{{ label }} {{ count }} {% endfor %}; sample {{ finding.ai_distribution.sample_size }} of {{ finding.ai_distribution.total_occurrences }}.</p>
+      {% for occurrence in finding.occurrences %}{% if occurrence.ai_classification %}<p class="meta">{{ occurrence.occurrence_id }}: {{ occurrence.ai_classification }}{% if occurrence.ai_reason %} &mdash; {{ occurrence.ai_reason }}{% endif %}</p>{% endif %}{% endfor %}
+      {% endif %}
 
       {% if finding.reproduction_steps %}
       <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:8px 10px; border-radius:4px; margin:6px 0; font-size:8.5pt;">
@@ -1099,9 +1278,8 @@
         <strong>Verification:</strong> {{ finding.verification_status }}.
         {% if finding.preview_verification %}
         <br><strong>Temporary browser preview:</strong> {{ finding.preview_verification.status or 'NOT_TESTED' }}.
-        Preview results do not verify a change to the website source.
         {% endif %}
-        {{ finding.remediation_verification }}
+        {% if finding.preview_verification %}Preview only &mdash; source not modified.{% else %}{{ finding.remediation_verification }}{% endif %}
       </div>
       {% endif %}
 
@@ -1165,6 +1343,171 @@
     </article>
     {% endmacro %}
 
+    {% if criterion_principles %}
+    <!-- CRITERION-BY-CRITERION RESULTS (55 WCAG 2.2 A/AA CARDS) -->
+    <h2 class="page-break" id="criterion-results">Criterion-by-Criterion Results (WCAG 2.2 Level A/AA)</h2>
+    <p class="meta">All 55 WCAG 2.2 Level A/AA criteria in standard order. Each finding is rendered in full once under its primary criterion.</p>
+    {% for grp in criterion_principles %}
+    <h3 id="principle-{{ grp.name|lower }}">{{ grp.name }}</h3>
+    {% for cr in grp.criteria %}
+    <article class="criterion-card" id="{{ cr.anchor_id }}" data-verdict="{{ cr.verdict }}" data-level="{{ cr.level }}">
+      <div class="criterion-card-header">
+        <div>
+          <strong style="font-size:10pt;">{{ cr.sc }} {{ cr.title }}</strong>
+          <span class="badge badge-neutral">Level {{ cr.level }}</span>
+          <div class="meta" style="font-size:7.5pt;">Principle: {{ cr.principle }} &bull; Guideline: {{ cr.guideline }}</div>
+          {% if cr.incomplete %}
+          <div class="incomplete-coverage-banner">Incomplete coverage: {{ cr.incomplete_summary }}</div>
+          {% endif %}
+        </div>
+        <span class="verdict-square {{ cr.verdict_badge_class }}">{{ cr.verdict_label }}</span>
+      </div>
+
+      <div class="criterion-block">
+        <div class="criterion-block-title">1. What the rule requires</div>
+        <p style="margin:2px 0;">{{ cr.requires }}</p>
+        <p class="meta" style="margin:2px 0; font-size:7.5pt;">
+          {% if cr.applies_to %}<strong>Applies to:</strong> {{ cr.applies_to|join(', ') }}. {% endif %}
+          {% if cr.not_applicable_when %}<strong>Does not apply to:</strong> {{ cr.not_applicable_when }} {% endif %}
+          {% if cr.understanding_url %}<a href="{{ cr.understanding_url }}">W3C Understanding {{ cr.sc }}</a>{% endif %}
+        </p>
+      </div>
+
+      <div class="criterion-block">
+        <div class="criterion-block-title">2. Who is affected</div>
+        <p style="margin:2px 0;">{% if cr.users_affected %}<strong>{{ cr.users_affected|join(', ') }}:</strong> {% endif %}{{ cr.impact }}</p>
+      </div>
+
+      <div class="criterion-block">
+        <div class="criterion-block-title">3. Result on this site</div>
+        <p style="margin:2px 0;">{{ cr.verdict_meaning }}</p>
+        <p class="meta" style="margin:2px 0; font-size:7.5pt;">
+          Pages checked {{ cr.coverage.pages_checked }} &bull; flagged {{ cr.coverage.pages_flagged }} &bull; skipped {{ cr.coverage.pages_skipped }}
+          {% if cr.elements_checked %} | Elements checked {{ cr.elements_checked }} &bull; failed {{ cr.elements_failed }} &bull; review {{ cr.elements_review }}{% endif %}
+        </p>
+        {% if cr.page_outcomes and cr.is_expanded_default %}
+        <div style="font-size:7pt; margin-top:3px;">
+          {% for po in cr.page_outcomes[:10] %}
+            <span style="margin-right:6px;"><code>{{ po.url }}</code>: <strong>{{ po.symbol }}</strong></span>
+          {% endfor %}
+          {% if cr.page_outcomes|length > 10 %}<span class="meta">+ {{ cr.page_outcomes|length - 10 }} more</span>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="criterion-block">
+        <div class="criterion-block-title">4. How it was checked</div>
+        {% if cr.rules %}
+        <ul style="margin:2px 0 2px 16px; padding:0; font-size:7.5pt;">
+          {% for r in cr.rules %}
+          <li><code>{{ r.rule_id }}</code>{% if r.checks_desc %} &mdash; {{ r.checks_desc }}{% endif %} ({{ r.checked }} checked, {{ r.passed }} passed, {{ r.failed }} failed, {{ r.review }} review)</li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="meta" style="margin:2px 0; font-size:7.5pt;">No automated rule executed for this criterion; manual evaluation required.</p>
+        {% endif %}
+        <p class="meta" style="margin:2px 0; font-size:7.5pt;"><strong>Automation limits:</strong> {{ cr.automation_limits }}</p>
+      </div>
+
+      {% if cr.is_expanded_default %}
+      <div class="criterion-block">
+        <div class="criterion-block-title">5. What is wrong</div>
+        {% if cr.findings %}
+          {% for finding in cr.findings %}
+            <div id="finding-{{ finding.root_cause_id }}">{{ render_finding_card(finding) }}</div>
+          {% endfor %}
+        {% else %}
+          <p class="meta" style="margin:2px 0;">No root-cause failure cards recorded for this criterion.</p>
+        {% endif %}
+      </div>
+
+      <div class="criterion-block">
+        <div class="criterion-block-title">6. How to fix it</div>
+        <p style="margin:2px 0;"><strong>6a General pattern:</strong> {{ cr.fix_pattern }}</p>
+        {% for finding in cr.findings %}
+          {% if finding.fix %}
+          <div style="margin:4px 0; padding:6px 8px; background:#f8fafc; border-left:3px solid var(--accent); font-size:8pt;">
+            <strong>6b {{ finding.root_cause_id }} (Effort: {{ finding.fix.effort }}):</strong> {{ finding.fix.specific }}
+            {% if finding.fix.before %}<pre style="margin:3px 0; font-size:7pt;"><code>{{ finding.fix.before }}</code></pre>{% endif %}
+            {% if finding.fix.after %}<pre style="margin:3px 0; font-size:7pt;"><code>{{ finding.fix.after }}</code></pre>{% endif %}
+            {% if finding.fix.done_when %}<div class="meta" style="font-size:7.5pt;"><strong>Done when:</strong> {{ finding.fix.done_when }}</div>{% endif %}
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="criterion-block">
+        <div class="criterion-block-title">7. What a human must still check</div>
+        {% if cr.manual_checks %}
+        <ol style="margin:2px 0 2px 16px; padding:0; font-size:7.5pt;">
+          {% for step in cr.manual_checks %}<li>{{ step }}</li>{% endfor %}
+        </ol>
+        {% endif %}
+        {% if cr.review_items %}
+        <p class="meta" style="margin:2px 0; font-size:7.5pt;"><strong>Queued review items ({{ cr.review_items_total }}):</strong>
+          {% for ri in cr.review_items %}<code>{{ ri.selector or ri.scope }}</code>{% if not loop.last %}, {% endif %}{% endfor %}
+          {% if cr.review_items_total > 5 %} (+ {{ cr.review_items_total - 5 }} more in appendix){% endif %}
+        </p>
+        {% endif %}
+      </div>
+
+      <div class="criterion-block">
+        <div class="criterion-block-title">8. Related</div>
+        <p class="meta" style="margin:2px 0; font-size:7.5pt;">
+          {% if cr.register_issues %}
+            Register issues: {% for ri in cr.register_issues %}#{{ ri.issue_number }} ({{ ri.baseline_status }} &rarr; {{ ri.tool_outcome or ri.retest_status }}, {{ ri.agreement }}){% if not loop.last %}; {% endif %}{% endfor %}.
+          {% else %}
+            No baseline register issues mapped to this criterion.
+          {% endif %}
+        </p>
+      </div>
+      {% else %}
+      <details>
+        <summary style="cursor:pointer; font-size:7.5pt; color:var(--accent);">Show human check steps &amp; related details</summary>
+        <div class="criterion-block">
+          <div class="criterion-block-title">6. General fix pattern</div>
+          <p style="margin:2px 0;">{{ cr.fix_pattern }}</p>
+        </div>
+        <div class="criterion-block">
+          <div class="criterion-block-title">7. What a human must still check</div>
+          <ol style="margin:2px 0 2px 16px; padding:0; font-size:7.5pt;">
+            {% for step in cr.manual_checks %}<li>{{ step }}</li>{% endfor %}
+          </ol>
+        </div>
+      </details>
+      {% endif %}
+    </article>
+    {% endfor %}
+    {% endfor %}
+    {% endif %}
+
+    {% if fix_plan %}
+    <!-- DEVELOPER FIX PLAN (ORDERED WORK LIST) -->
+    <h2 class="page-break" id="fix-plan">Developer Fix Plan (Ordered Work List)</h2>
+    <p class="meta">All open FAIL root causes ordered by priority, pages affected, and estimated effort (S &lt; 2h, M 0.5&ndash;2d, L &gt; 2d).</p>
+    <table style="width:100%; font-size:7.5pt; border-collapse:collapse;">
+      <thead>
+        <tr style="background:#f1f5f9;">
+          <th>#</th><th>Fix</th><th>Criteria</th><th>Where</th><th>Pages</th><th>Effort</th><th>Done when</th><th>Card</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in fix_plan %}
+        <tr>
+          <td>{{ row.rank }}</td>
+          <td>{{ row.title }}</td>
+          <td>{{ row.criteria }}</td>
+          <td><code>{{ row.where }}</code></td>
+          <td>{{ row.pages }}</td>
+          <td>{{ row.effort }}</td>
+          <td>{{ row.done_when }}</td>
+          <td>{% if row.sc_anchor %}<a href="#{{ row.sc_anchor }}">&rarr; {{ row.criteria }}</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+
     <!-- SECTION A: IN-SCOPE FINDINGS GROUPED BY JOURNEY -->
     <h2 class="page-break" id="section-a-findings">Section A: In-Scope Findings Grouped by Journey</h2>
     <p>In-scope findings are mapped to user journeys representing key user workflows and business priorities:</p>
@@ -1186,19 +1529,19 @@
       </div>
 
       {% if j_group.findings %}
+        <ul>
         {% for finding in j_group.findings %}
-          {{ render_finding_card(finding) }}
+          <li><a href="#finding-{{ finding.root_cause_id }}"><strong>{{ finding.root_cause_id }}</strong></a> (SC {{ finding.wcag_criterion }}, {{ finding.priority }}): {{ finding.title }}</li>
         {% endfor %}
-      {% else %}
-        <p style="font-size: 8.5pt; color: var(--muted); margin: 6px 12px 16px;">No accessibility barriers identified within this journey scope.</p>
+        </ul>
+      {% elif not j_group.references and not j_group.coverage_incomplete %}
+        <p class="meta">No automated barriers identified on evaluated pages in this journey scope.</p>
       {% endif %}
+      {% for ref in j_group.references %}<p class="meta">See <a href="#finding-{{ ref.root_cause_id }}">{{ ref.root_cause_id }}</a> under {{ ref.journey }}.</p>{% endfor %}
+      {% if j_group.coverage_incomplete %}<p><strong>Coverage incomplete</strong></p>{% for gap in j_group.coverage_gaps %}<p class="meta">COVERAGE_GAP: {{ gap.url }} &mdash; {{ gap.reason }}</p>{% endfor %}{% endif %}
     </section>
     {% else %}
-      {% for finding in in_scope_findings or findings %}
-        {{ render_finding_card(finding) }}
-      {% else %}
-        <p>No actionable failures were recorded for this scan.</p>
-      {% endfor %}
+      <p class="meta">No journey groups defined.</p>
     {% endfor %}
 
     <!-- SECTION B (APPENDIX): OTHER FINDINGS -->
@@ -1206,11 +1549,37 @@
     <p class="meta">The following findings were detected during the automated scan on out-of-scope pages or unscoped components. As documented in the audit scope, out-of-scope areas are not part of the primary audited scope; absence of findings there does not imply conformance.</p>
 
     {% if section_b_findings %}
+      <ul>
       {% for finding in section_b_findings %}
-        {{ render_finding_card(finding) }}
+        <li><a href="#finding-{{ finding.root_cause_id }}"><strong>{{ finding.root_cause_id }}</strong></a> (SC {{ finding.wcag_criterion }}, {{ finding.priority }}): {{ finding.title }}</li>
       {% endfor %}
+      </ul>
     {% else %}
       <p style="font-size: 8.5pt; color: var(--muted); margin: 6px 0 16px;">No out-of-scope findings recorded during this scan.</p>
+    {% endif %}
+    {% if other_findings %}
+      <h3>Unmapped Findings</h3>
+      {% for finding in other_findings %}
+        <div id="finding-{{ finding.root_cause_id }}">{{ render_finding_card(finding) }}</div>
+      {% endfor %}
+    {% endif %}
+    {% if auditor_false_positives %}
+      <h3>Auditor-Dismissed False Positives ({{ auditor_false_positives|length }})</h3>
+      <p class="meta">Findings reviewed and marked FALSE_POSITIVE by an IAAP-certified auditor; excluded from the Developer Fix Plan and retained here for transparency.</p>
+      <ul>
+        {% for fp in auditor_false_positives %}
+        <li><strong>{{ fp.root_cause_id }}</strong> (SC {{ fp.wcag_criterion }}): {{ fp.title }}
+          {% if fp.auditor_decision and fp.auditor_decision.auditor_notes %} &mdash; <em>{{ fp.auditor_decision.auditor_notes }}</em>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if excluded_test_findings %}
+      <h3>Excluded / Suspected Test Content ({{ excluded_test_findings|length }})</h3>
+      <p class="meta">Quarantined non-production or pentest URLs excluded from WCAG criterion verdicts and the Developer Fix Plan.</p>
+      {% for finding in excluded_test_findings %}
+        <div id="finding-{{ finding.root_cause_id }}">{{ render_finding_card(finding) }}</div>
+      {% endfor %}
     {% endif %}
 
     <!-- LIKELY FALSE POSITIVES -->
@@ -1296,12 +1665,14 @@
               Download: {{ doc.download_status }}; parse: {{ doc.parse_status }};
               automated checks: {{ doc.accessibility_status }}.
             </div>
+            <p class="meta">Resolved URL: <code>{{ doc.resolved_url }}</code><br>Retrieval: {{ doc.retrieval_status }}.</p>
+            {% for attempt in doc.transport_attempts %}<p class="meta">{{ attempt }}</p>{% endfor %}
           </td>
           <td style="padding: 6px 8px; vertical-align: top;">
             <div>
               <span class="meta" style="font-size: 7.5pt;">Tagged:</span>
               {% if doc.audit_outcome == 'NOT_TESTED' %}
-                <span class="badge badge-unknown">NOT TESTED</span>
+                <span class="badge badge-unknown">NOT_TESTED</span>
               {% elif doc.is_tagged %}
                 <span class="badge badge-automated">Yes</span>
               {% else %}
@@ -1372,7 +1743,7 @@
             {% elif doc.audit_outcome == 'NOT_TESTED' %}
               <span class="badge badge-unknown" style="background:#f3f4f6; color:#4b5563; border:1px solid #d1d5db;">NOT_TESTED</span>
             {% else %}
-              <span class="badge badge-manual">REVIEW</span>
+              <span class="badge badge-manual">NEEDS_REVIEW</span>
             {% endif %}
           </td>
           <td style="padding: 6px 8px; vertical-align: top;">
@@ -1399,10 +1770,10 @@
     <p>Separation of tool capability, execution status, audit outcome, and manual review requirements across all 55 criteria:</p>
     
     <div style="display:flex; flex-wrap:wrap; gap:10px; margin: 8px 0 12px; font-size:7.5pt; background:var(--bg-card); padding:8px 12px; border-radius:4px; border:1px solid var(--border);">
-      <div><strong>Evaluation Scope:</strong> Evaluated across {{ pages|length }} inspected page(s){% if document_audits and document_audits|length > 0 %} and {{ document_audits|length }} PDF document(s){% endif %}.</div>
+      <div><strong>Evaluation Scope:</strong> Evaluated across {{ page_counts.inspected }} inspected page(s){% if page_counts.skipped %} ({{ page_counts.skipped }} skipped by template deduplication){% endif %}{% if document_audits and document_audits|length > 0 %} and {{ document_audits|length }} PDF document(s){% endif %}.</div>
       <div><strong>Tool Capability:</strong> {{ automation_summary.capability_automated }} Automated &bull; {{ automation_summary.capability_partial }} Partial &bull; {{ automation_summary.capability_manual }} Manual</div>
       <div><strong>Execution on Sample:</strong> {{ automation_summary.executed_count }} Executed &bull; {{ automation_summary.not_executed_count }} Not Executed</div>
-      <div><strong>Sample Outcomes:</strong> {{ automation_summary.outcome_pass }} PASS &bull; {{ automation_summary.outcome_fail }} FAIL &bull; {{ automation_summary.outcome_review }} REVIEW &bull; {{ automation_summary.outcome_na }} N/A &bull; {{ automation_summary.outcome_not_tested }} NOT TESTED</div>
+      <div><strong>Sample Outcomes:</strong> {{ automation_summary.outcome_pass }} PASS &bull; {{ automation_summary.outcome_fail }} FAIL &bull; {{ automation_summary.outcome_review }} NEEDS_REVIEW &bull; {{ automation_summary.outcome_na }} NOT_APPLICABLE &bull; {{ automation_summary.outcome_not_tested }} NOT_TESTED</div>
       <div><strong>Auditor Review:</strong> {{ automation_summary.manual_required }} Required &bull; {{ automation_summary.manual_optional }} Optional &bull; {{ automation_summary.manual_no }} No</div>
     </div>
     <table class="matrix-table">
@@ -1411,8 +1782,11 @@
           <th style="width: 7%;">ID</th>
           <th style="width: 20%;">Criterion Title</th>
           <th style="width: 5%;">Level</th>
+          {% if compliance_profile and compliance_profile.show_is_17802 %}<th>IS 17802</th>{% endif %}
+          {% if compliance_profile and compliance_profile.show_gigw %}<th>GIGW 3.0</th>{% endif %}
+          {% if compliance_profile and compliance_profile.show_en_301_549 %}<th>EN 301 549</th>{% endif %}
           <th style="width: 10%;">Capability</th>
-          <th style="width: 8%;">Pages</th>
+          <th>Pages checked</th><th>Pages flagged</th>
           <th style="width: 10%;">Execution</th>
           <th style="width: 10%;">Outcome</th>
           <th style="width: 11%;">Manual Review</th>
@@ -1425,6 +1799,9 @@
         <td><strong>{{ item.criterion }}</strong></td>
         <td>{{ item.title }}<br><span class="meta">{{ item.principle }}</span></td>
         <td><strong>{{ item.level }}</strong></td>
+        {% if compliance_profile and compliance_profile.show_is_17802 %}<td style="font-size:7pt;">{{ item.is_17802_clause }}</td>{% endif %}
+        {% if compliance_profile and compliance_profile.show_gigw %}<td style="font-size:7pt;">{{ item.gigw_3_0_guideline }}</td>{% endif %}
+        {% if compliance_profile and compliance_profile.show_en_301_549 %}<td style="font-size:7pt;">{{ item.en_301_549_clause }}</td>{% endif %}
         <td>
           {% if item.capability == 'AUTOMATED' or item.status == 'TESTED_AUTOMATED' %}
           <span class="badge badge-automated">Automated</span>
@@ -1436,9 +1813,10 @@
         </td>
         <td>
           <span class="badge {{ 'badge-low' if (item.pages_executed and item.pages_executed > 0) else 'badge-unknown' }}">
-            {{ item.pages_executed_display or item.pages_executed or 0 }}
+            {{ item.pages_checked }}
           </span>
         </td>
+        <td>{{ item.pages_flagged }}</td>
         <td>
           <span class="badge {{ 'badge-low' if (item.execution_status == 'EXECUTED' or item.check_ids) else 'badge-unknown' }}">
             {{ item.execution_status or ('EXECUTED' if item.check_ids else 'NOT_EXECUTED') }}
@@ -1450,21 +1828,15 @@
           {% elif item.audit_outcome == 'FAIL' %}
           <span class="badge badge-critical">FAIL</span>
           {% elif item.audit_outcome in ['NEEDS_REVIEW', 'INCONCLUSIVE'] %}
-          <span class="badge badge-manual">REVIEW</span>
+          <span class="badge badge-manual">NEEDS_REVIEW</span>
           {% elif item.audit_outcome == 'NOT_APPLICABLE' %}
-          <span class="badge badge-unknown">N/A</span>
+          <span class="badge badge-unknown">NOT_APPLICABLE</span>
           {% else %}
-          <span class="badge badge-unknown">NOT TESTED</span>
+          <span class="badge badge-unknown">NOT_TESTED</span>
           {% endif %}
         </td>
         <td>
-          {% if item.manual_review_needed == 'YES' or item.status != 'TESTED_AUTOMATED' %}
-          <span class="badge badge-manual">Required</span>
-          {% elif item.manual_review_needed == 'OPTIONAL' %}
-          <span class="badge badge-low">Optional</span>
-          {% else %}
-          <span class="badge badge-automated">No</span>
-          {% endif %}
+          <span class="badge badge-manual">{{ item.manual_review }}</span>
         </td>
         <td style="font-size: 7pt; line-height: 1.2;">{{ item.notes }}</td>
       </tr>
@@ -1484,6 +1856,11 @@
         <td>{{ observation.evidence }}<br>{{ observation.remediation_notes }}<br>Verification: {{ observation.verification_evidence or 'Not verified' }}</td>
       </tr>{% endfor %}</tbody>
     </table>
+    {% endif %}
+    {% if manual_reconciliation %}
+    <h2>Manual-register reconciliation</h2>
+    <p>Baseline status is the imported register statement. Automated retest status uses actual same-page/criterion records. Agreement is scoped to these signals, and does not verify every element or a site-wide fix.</p>
+    <table><thead><tr><th>Issue / page / SC</th><th>Register status</th><th>Tool retest outcome</th><th>Retest method</th><th>Agreement</th></tr></thead><tbody>{% for row in manual_reconciliation %}<tr><td>{{ row.issue_number }}<br>{{ row.url }}<br>{{ row.sc|join(', ') }}</td><td>{{ row.baseline_status }}</td><td>{{ row.retest_status }}</td><td>{{ row.retest_method }}</td><td>{{ row.agreement }}{% if row.heuristic_gap %} — heuristic gap{% endif %}</td></tr>{% endfor %}</tbody></table>
     {% endif %}
     {% if resolved_findings %}
     <h2>Findings resolved after implementation and retest</h2>
@@ -1516,7 +1893,7 @@
     {% if crawl_ledger.total > 20 %}<p>The first 20 URL records are shown here; the complete ledger is included in JSON and the URL inventory artifact.</p>{% endif %}
     {% endif %}
     <section class="appendix" aria-labelledby="appendix-pages" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);">
-      <h2 id="appendix-pages">Sampled pages ({{ pages|length }})</h2>
+      <h2 id="appendix-pages">Page inventory ({{ page_counts.selected }} selected; {{ page_counts.inspected }} inspected; {{ page_counts.skipped }} skipped)</h2>
       {% if findings_appendix_path or url_inventory_path %}
       <div style="margin: 8px 0 12px; padding: 8px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; font-size: 7.5pt;">
         <strong>Audit Data Artifacts:</strong>
@@ -1528,15 +1905,40 @@
         {% endif %}
       </div>
       {% endif %}
-      <p class="meta">Comprehensive inventory of all {{ pages|length }} sampled URLs evaluated during this audit run:</p>
+      <p class="meta">URLs selected during crawl ({{ page_counts.inspected }} inspected, {{ page_counts.skipped }} skipped via template clustering):</p>
       <div style="columns: 2; column-gap: 24px; font-size: 7pt; word-break: break-all;">
         <ol style="margin: 0; padding-left: 20px;">
           {% for p in pages %}
-          <li style="margin-bottom: 2px;"><code>{{ p.url }}</code></li>
+          <li style="margin-bottom: 2px;"><code>{{ p.url }}</code> <span style="color: var(--muted);">[{{ p.inspection_state }}{% if p.sampled_by %} &mdash; sampled via {{ p.sampled_by }}{% endif %}]</span></li>
           {% endfor %}
         </ol>
       </div>
     </section>
+    {% if displayed_ai_advisories or ai_advisories.generated or scan_metrics.ai_request_profile.request_records or confidence_and_limitations.ai_block_reasons or (ai_triage_summary and ai_triage_summary.total) %}
+    <h2>Appendix: AI tool health</h2>
+    <p>Recorded AI review log: {{ ai_advisories.generated }} evidence-bound records (remediation suggestions and triage); {{ ai_advisories.review_decisions }} review decisions. {% for state, count in ai_advisories.state_counts.items() %}{{ state }}: {{ count }}. {% endfor %}These workflow records are separate from the displayed per-occurrence advisory count.</p>
+    {% if confidence_and_limitations.ai_block_reasons %}<p><strong>AI blocked before request, by reason:</strong> {% for reason, count in confidence_and_limitations.ai_block_reasons.items() %}{{ reason }}: {{ count }}{% if not loop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
+    {% if displayed_ai_advisories %}<h3>Displayed AI advisory verdicts</h3>
+    <table><thead><tr><th>Kind / measured reference</th><th>Verdict</th><th>Rationale for this occurrence</th></tr></thead><tbody>{% for advisory in displayed_ai_advisories %}<tr><td>{{ advisory.kind }}{% if advisory.advisory_id %}; advisory {{ advisory.advisory_id }}; finding database reference {{ advisory.finding_reference }}{% else %}<br>{{ advisory.url }} <code>{{ advisory.selector }}</code>{% endif %}</td><td>{{ advisory.verdict }}</td><td>{{ advisory.reason or 'No rationale recorded' }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+    {% if ai_enabled %}
+    <div class="ai-summary-bar" style="margin: 10px 0; padding: 8px 12px; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px; font-size: 8pt; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;">
+      <div><strong>AI Resolution Rate:</strong> {{ ai_metrics.resolution_rate_display }} ({{ ai_metrics.confirmed }} confirmed + {{ ai_metrics.false_positive }} false positive / {{ ai_metrics.total_heuristic }} heuristic findings)</div>
+      <div><strong>AI Calls:</strong> {{ ai_metrics.inference_attempts }} sent attempts &bull; <strong>Blocked before request:</strong> {{ ai_metrics.blocked_without_request }} &bull; <strong>Cache Hits:</strong> {{ ai_metrics.cache_hits }} &bull; <strong>Cache Hit Ratio:</strong> {{ ai_metrics.cache_hit_ratio_display or "0.0%" }} &bull; <strong>Suggestions:</strong> {{ report_metrics.suggestions }} fix snippets displayed &bull; <strong>Review decisions recorded:</strong> {{ ai_metrics.review_items_resolved }} ({{ ai_metrics.suggestions_accepted }} accepted / {{ ai_metrics.suggestions_rejected }} rejected) &bull; <strong>Image Pixels:</strong> {{ image_pixel_summary.pixels_captured }} captured / {{ image_pixel_summary.no_pixels_captured }} failed &bull; <strong>Prompt:</strong> <code>{{ ai_metrics.prompt_version }}</code></div>
+    </div>
+    {% endif %}
+
+    {% if ai_enabled and ai_triage_summary and ai_triage_summary.total > 0 %}
+    <div class="ai-triage-delta" style="margin: 12px 0; padding: 10px 14px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; font-size: 8.5pt; color: #166534;">
+      <strong>[AI TRIAGE]</strong> Heuristic findings: {{ ai_triage_summary.total }} |
+      Resolved as false positive: {{ ai_triage_summary.resolved_fp }} |
+      Confirmed: {{ ai_triage_summary.confirmed }} |
+      Escalated: {{ ai_triage_summary.escalated }} |
+      Open issues: {{ ai_triage_summary.open_before }} &rarr; {{ ai_triage_summary.open_after }}
+    </div>
+    {% endif %}
+    {% endif %}
+
+    </div>
   </main>
 </body>
 </html>

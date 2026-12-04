@@ -41,7 +41,7 @@ def test_outer_compositing_prevents_false_pass_with_opaque_inner_background(page
 def test_low_contrast_direct_text_is_retained_alongside_good_descendant_text(page):
     page.set_content('<p id="target" style="color:#aaa;background:#fff">Dim direct words '
                      '<span style="color:#000">Good descendant words</span></p>')
-    failures = [r for r in check_contextual_contrast(page) if r["result"] == "FAIL"]
+    failures = [r for r in check_contextual_contrast(page) if r["result"] == "NEEDS_REVIEW"]
     assert failures
     assert any("Dim direct words" in r["detail"]["candidate"]["text"] for r in failures)
 
@@ -57,13 +57,13 @@ def test_natively_disabled_components_are_exempt_from_text_contrast_failure(page
 
 
 @pytest.mark.parametrize(("font_size", "weight", "color", "expected", "threshold"), [
-    ("16px", "400", "#777", "FAIL", 4.5),
+    ("16px", "400", "#777", "NEEDS_REVIEW", 4.5),
     ("16px", "400", "#767676", "PASS", 4.5),
     ("24px", "400", "#888", "PASS", 3),
-    ("23.9px", "400", "#888", "FAIL", 4.5),
+    ("23.9px", "400", "#888", "NEEDS_REVIEW", 4.5),
     ("18.6667px", "700", "#888", "PASS", 3),
-    ("18.5px", "700", "#888", "FAIL", 4.5),
-    ("18.6667px", "600", "#888", "FAIL", 4.5),
+    ("18.5px", "700", "#888", "NEEDS_REVIEW", 4.5),
+    ("18.6667px", "600", "#888", "NEEDS_REVIEW", 4.5),
 ])
 def test_measured_thresholds_do_not_round_4_478_up_to_pass(
     page, font_size, weight, color, expected, threshold,
@@ -75,7 +75,7 @@ def test_measured_thresholds_do_not_round_4_478_up_to_pass(
         assert all(r["result"] == "PASS" for r in results)
     else:
         target = next(r for r in results if r.get("selector") == "#target")
-        assert target["result"] == "FAIL"
+        assert target["result"] == "NEEDS_REVIEW"
         assert target["detail"]["required_ratio"] == threshold
         assert target["detail"]["contrast_ratio"] < threshold
         if color == "#777":

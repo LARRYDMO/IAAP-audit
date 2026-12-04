@@ -313,6 +313,54 @@ def test_link_descendant_underline_is_rendered_non_color_cue(page):
     assert [r["result"] for r in results] == ["PASS"]
 
 
+def test_original_neo_link_only_underline_wrapper_is_not_color_alone(page):
+    # Exact recorded sentence/markup from the original Neo rendered HTML,
+    # before its separately isolated remediation preview.
+    page.set_content(
+        '<style>p{color:black}a{color:inherit;text-decoration:none}</style>'
+        '<p>In case of any queries regarding our services, please write to '
+        '<u><a href="mailto:info.transwealth@neowealthpartners.com" '
+        'data-a11y-name-index="6" data-a11y-findex="11">'
+        'info.transwealth@neowealthpartners.com</a></u> <br><br></p>'
+    )
+    target = page.locator('a[data-a11y-name-index="6"]')
+    original = target.evaluate("el => el.outerHTML")
+    assert target.evaluate("el => getComputedStyle(el).textDecorationLine") == "none"
+    assert target.evaluate(
+        "el => getComputedStyle(el.parentElement).textDecorationLine"
+    ) == "underline"
+    assert [r["result"] for r in check_color_alone(page)] == ["PASS"]
+    assert target.evaluate("el => el.outerHTML") == original
+
+
+@pytest.mark.parametrize(("markup", "expected"), [
+    ('<span style="text-decoration:underline"><span><a id="target" href="#">'
+     'privacy policy</a></span></span>', "PASS"),
+    ('<a id="target" href="#" style="text-decoration:underline">privacy policy</a>', "PASS"),
+    ('<u>Other text <a id="target" href="#">privacy policy</a></u>', "FAIL"),
+    ('<u style="text-decoration-color:transparent"><a id="target" href="#">'
+     'privacy policy</a></u>', "FAIL"),
+    ('<u style="text-decoration-thickness:0px"><a id="target" href="#">'
+     'privacy policy</a></u>', "FAIL"),
+    ('<u><a id="target" href="#" style="display:inline-block">privacy policy</a></u>', "FAIL"),
+    ('<a id="target" href="#" style="text-decoration:underline;'
+     'text-decoration-color:transparent">privacy policy</a>', "FAIL"),
+    ('<a id="target" href="#"><u style="text-decoration-color:transparent">'
+     'privacy policy</u></a>', "FAIL"),
+])
+def test_link_underline_cue_requires_visible_link_specific_decoration(page, markup, expected):
+    page.set_content('<style>p{color:black}a{color:inherit;text-decoration:none}</style>'
+                     f'<p>Surrounding text {markup} more text.</p>')
+    assert [r["result"] for r in check_color_alone(page)] == [expected]
+
+
+def test_shared_paragraph_underline_does_not_distinguish_its_link(page):
+    page.set_content('<style>p{color:black;text-decoration:underline}'
+                     'a{color:inherit;text-decoration:none}</style>'
+                     '<p>Surrounding text <a href="#">privacy policy</a> more text.</p>')
+    assert [r["result"] for r in check_color_alone(page)] == ["FAIL"]
+
+
 def test_partial_descendant_underline_does_not_overclaim_entire_link_distinction(page):
     page.set_content('<style>a {text-decoration:none;color:#111}</style>'
                      '<p style="color:#111">Read the <a href="#"><u>privacy</u> policy</a>.</p>')

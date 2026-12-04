@@ -84,22 +84,26 @@ def test_contrast_uses_unrounded_luminance_for_threshold_decisions() -> None:
 
 
 def test_contrast_fix_has_configurable_margin_and_never_invents_background() -> None:
-    fix = generate_rule_fix(
-        "color-contrast",
-        "#text",
-        '<p id="text">Text</p>',
-        {
-            "fg_color": "#777777",
-            "bg_color": "#ffffff",
-            "required_ratio": 4.5,
-            "contrast_safety_margin": 0.75,
-        },
-    )
     import re
 
-    colour = re.search(r"color:\s*(#[0-9A-Fa-f]{6})", fix.after_code)
-    assert colour is not None
-    assert contrast_ratio(colour.group(1), "white") >= 5.25
+    from playwright.sync_api import sync_playwright
+
+    from a11y_audit.checks.contrast import qualify_contrast_target
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            snippet = '<p id="text" style="color:#777;background:white">Text</p>'
+            page.set_content(snippet)
+            detail = qualify_contrast_target(page, "#text")
+            detail["contrast_safety_margin"] = 0.75
+            fix = generate_rule_fix("color-contrast", "#text", snippet, detail)
+            colour = re.search(r"color:\s*(#[0-9A-Fa-f]{6})", fix.after_code)
+            assert colour is not None
+            assert contrast_ratio(colour.group(1), "white") >= 5.25
+        finally:
+            browser.close()
     unknown = generate_rule_fix("color-contrast", "#text", '<p id="text">Text</p>', {})
     assert unknown.after_code == ""
     assert "measurement" in unknown.recommended_change

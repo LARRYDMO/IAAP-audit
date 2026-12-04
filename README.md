@@ -4,12 +4,28 @@ A command-line tool and local audit engine that evaluates websites against **WCA
 
 Designed to run **100% locally** on a laptop without external cloud dependencies.
 
+The current remediation request, `PREAUDIT_TOOL_CHANGES.md`, is tracked in
+[the pre-audit remediation report](docs/PREAUDIT_REMEDIATION_2026-11-15.md) and
+[the separate issue/fix log](ISSUE_FIX_LOG.md). It covers error-page accounting,
+conservative visual measurements and fix selectors, shared media/form inventories,
+report reconciliation, content-based journeys and bounded optional AI.
+
+`--config config/neo_preaudit.yaml` loads the explicit Neo document-host/model
+profile. Its published regulatory PDF links currently return HTTP 404; transport
+failures remain NOT_TESTED coverage gaps. The profile does not expand HTML crawl
+authorization. AI remains opt-in; `ai_enabled_rules` chooses eligible rules,
+`ai_wall_budget_fraction` defaults to 0.2 of preceding deterministic runtime,
+and `ai_budget_seconds` supplies an absolute cap. Set the fraction to `null`
+explicitly when a bounded local-model test needs an independent absolute budget.
+
+Current remediation validation (2026-11-15): **1116 passed, 8 skipped, zero failures/errors**. Real local Qwen/Gemma and all four export formats passed; four unavailable live PDFs remain NOT_TESTED. See the current remediation dossier and receipt paths.
+
 The detection investigation requested in `iaap_audit_master_engineering_prompt (1).md`
-is recorded in [the current engineering dossier](docs/DETECTION_ENGINEERING_2026-11-12.md).
+is recorded in [the earlier engineering dossier](docs/DETECTION_ENGINEERING_2026-11-12.md).
 It records reproduced defects, report schema changes, controlled benchmarks and
 acceptance evidence. Validation statements for the earlier upgrade below are dated history.
 
-Delivery validation: **966 passed, 8 optional-artifact skips, zero failures**. Controlled fixtures retain 27/27 unnamed-button targets and both contrast targets; 9/9 detection and 11/11 pipeline checks pass. Live local Qwen and persistent cache checks pass. See the dossier for blocked production accuracy/historical comparisons and remaining limits.
+Earlier detection-delivery validation (2026-11-13): **966 passed, 8 optional-artifact skips, zero failures**. Controlled fixtures retained 27/27 unnamed-button targets and both contrast targets; 9/9 detection and 11/11 pipeline checks passed. See that dated dossier for its evidence and limits.
 
 The accuracy upgrade requested in `README_New.md` is documented in
 [`docs/ACCURACY_UPGRADE_2026-11-11.md`](docs/ACCURACY_UPGRADE_2026-11-11.md).
@@ -23,7 +39,7 @@ ten-page Ollama-assisted runs completed. See the
 [latest validation report](output/engineering-upgrade-2026-11-11/live-neo-release/report.pdf)
 and dossier for measured results and controlled-pilot limitations.
 
-> **Legal & Standards Notice:** This tool produces automated pre-audit findings to accelerate engineering remediation and guide human auditor review. It does not certify IAAP or WCAG legal conformance. IAAP certifies professionals, not websites.
+> **Legal & Standards Notice:** This report is an automated pre-audit. It is not a WCAG 2.2 conformance claim and does not replace an evaluation by a qualified accessibility professional (e.g. IAAP CPACC/WAS certified auditor).
 
 ---
 

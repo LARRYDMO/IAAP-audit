@@ -2,6 +2,7 @@
 
 from contextlib import closing
 from pathlib import Path
+from typing import Annotated
 
 import typer
 
@@ -50,7 +51,7 @@ def scan(
         False, "--clean", help="Remove intermediate raw page folders after report generation."
     ),
     exclude_test_urls: bool = typer.Option(
-        True,
+        False,
         "--exclude-test-urls/--no-exclude-test-urls",
         help="Exclude test/staging fixture URLs (sample hygiene).",
     ),
@@ -72,9 +73,13 @@ def scan(
         "--non-interactive/--interactive",
         help="Accept the derived scope automatically; use --interactive to review it first.",
     ),
+    config_file: Annotated[Path | None, typer.Option(
+        "--config", exists=True, dir_okay=False, readable=True,
+        help="Load a YAML configuration profile, including explicit document hosts and AI rules.",
+    )] = None,
 ) -> None:
     """Run an accessibility pre-audit on a URL or the URLs listed in URLS_FILE."""
-    config = cfg.load_config()
+    config = cfg.load_config(config_file) if config_file is not None else cfg.load_config()
     config.redact_evidence = redact_evidence
     if max_pages is not None:
         config.max_pages_per_site = max_pages
@@ -472,6 +477,20 @@ def retriage_color_alone(
     typer.echo(f"  Confirmed (True Inline Text Block Defects): {counts['fail_459_in_text_block']}")
 
     conn.close()
+
+
+@app.command()
+def serve(
+    host: str = typer.Option("127.0.0.1", "--host", help="Bind host for the web workbench."),
+    port: int = typer.Option(8000, "--port", help="Bind port for the web workbench."),
+    db_path: str = typer.Option("output/audit.db", "--db", help="Path to SQLite database."),
+) -> None:
+    """Start the HITL Auditor Review Workbench and REST API server."""
+    import uvicorn
+
+    from .server.app import create_app
+
+    uvicorn.run(create_app(db_path=db_path), host=host, port=port)
 
 
 if __name__ == "__main__":

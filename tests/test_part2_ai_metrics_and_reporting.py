@@ -179,8 +179,12 @@ def test_distinct_page_evidence_is_not_reused_in_review_queue(test_db: sqlite3.C
         "a11y_audit.ai.decorative.classify_image_purpose", return_value=mock_decision
     ) as mock_call:
         stats = classify_review_queue_images(conn, scan_id=1, caller=wrapper)
-        # Deduplication: same logo on 5 pages must be one model call
-        assert mock_call.call_count == 1
+        # Actual page URLs remain semantic evidence even when image pixels match.
+        assert mock_call.call_count == 5
+        assert {call.kwargs["evidence_metadata"]["page_url"]
+                for call in mock_call.call_args_list} == {
+                    f"https://example.com/p{i}" for i in range(1, 6)
+                }
         assert stats["vision_classified"] == 5
 
     # Check that all 5 results received the classification and clean instruction

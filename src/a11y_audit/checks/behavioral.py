@@ -4,6 +4,7 @@ from typing import Any
 
 from ._common import persist_result
 from .rules import REFLOW, RESIZE_TEXT, TEXT_SPACING
+from .visual import VISUAL_HELPERS_JS
 
 
 def _overflow(page: Any) -> bool:
@@ -13,13 +14,14 @@ def _overflow(page: Any) -> bool:
 def _find_overflowing_element(page: Any) -> dict[str, Any] | None:
     """Find visible DOM elements causing horizontal overflow at 320px, ignoring hidden honeypots."""
     return page.evaluate(
-        """() => {
+        "() => {" + VISUAL_HELPERS_JS + """
           const winW = window.innerWidth || 320;
           const all = document.querySelectorAll('*');
           let worst = null;
           let maxDiff = 0;
 
           const isVisuallyRendered = (el) => {
+            if (isVisuallyHidden(el)) return false;
             if (!el || el.nodeType !== 1) return false;
             if (el.closest('[inert]') || el.closest('[aria-hidden="true"]')) return false;
             const style = window.getComputedStyle(el);

@@ -307,6 +307,37 @@ CREATE TABLE IF NOT EXISTS criterion_coverage (
     notes TEXT,
     UNIQUE(scan_id, criterion)
 );
+
+CREATE TABLE IF NOT EXISTS review_decisions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    scan_id INTEGER NOT NULL REFERENCES scans(id) ON DELETE CASCADE,
+    target_type TEXT NOT NULL CHECK (target_type IN ('finding', 'review_task', 'criterion')),
+    target_id TEXT NOT NULL,
+    decision TEXT NOT NULL CHECK (
+        decision IN (
+            'PENDING', 'CONFIRMED_FAIL', 'PASS', 'FALSE_POSITIVE', 'NOT_APPLICABLE', 'DEFERRED'
+        )
+    ),
+    auditor_name TEXT NOT NULL DEFAULT '',
+    auditor_certification_id TEXT NOT NULL DEFAULT '',
+    auditor_notes TEXT NOT NULL DEFAULT '',
+    evidence_attachments TEXT NOT NULL DEFAULT '[]',
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(scan_id, target_type, target_id)
+);
+
+CREATE TABLE IF NOT EXISTS branding_profiles (
+    id TEXT PRIMARY KEY,
+    organization_name TEXT NOT NULL,
+    logo_file TEXT NOT NULL DEFAULT '',
+    primary_hex_color TEXT NOT NULL DEFAULT '#0284c7',
+    secondary_hex_color TEXT NOT NULL DEFAULT '#0f172a',
+    footer_disclaimer_text TEXT NOT NULL DEFAULT '',
+    contact_email TEXT NOT NULL DEFAULT '',
+    auditor_signature_block TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 
 

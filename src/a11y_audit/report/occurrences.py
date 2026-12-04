@@ -46,11 +46,28 @@ def recorded_page_urls(item: dict[str, Any], *, original: bool = False) -> list[
                 return
         if not isinstance(value, dict):
             return
-        for key in ("url", "page_url", "page_urls", "affected_urls_list", "affected_urls",
-                    "affected_pages", "pages", "page_items", "host_page_urls"):
+        for key in (
+            "url",
+            "page_url",
+            "page_urls",
+            "affected_urls_list",
+            "affected_urls",
+            "affected_pages",
+            "pages",
+            "page_items",
+            "host_page_urls",
+        ):
             add(value.get(key))
-        for key in ("raw_detail", "detail", "finding_detail", "evidence", "summary",
-                    "document_scope", "raw_details", "raw_evidence"):
+        for key in (
+            "raw_detail",
+            "detail",
+            "finding_detail",
+            "evidence",
+            "summary",
+            "document_scope",
+            "raw_details",
+            "raw_evidence",
+        ):
             visit(value.get(key), depth + 1)
         occurrences = value.get("occurrences")
         if isinstance(occurrences, (list, tuple, set)):
@@ -82,8 +99,11 @@ def recorded_page_count(item: dict[str, Any]) -> int:
             for key in ("page_ids", "host_page_ids"):
                 identifiers = value.get(key)
                 if isinstance(identifiers, (list, tuple, set)):
-                    page_ids.update(str(identifier) for identifier in identifiers
-                                    if identifier is not None and not isinstance(identifier, bool))
+                    page_ids.update(
+                        str(identifier)
+                        for identifier in identifiers
+                        if identifier is not None and not isinstance(identifier, bool)
+                    )
             if value.get("page_id") is not None:
                 page_ids.add(str(value["page_id"]))
             for key in ("page_reference_count", "host_reference_count"):
@@ -92,12 +112,22 @@ def recorded_page_count(item: dict[str, Any]) -> int:
                     recorded_counts.append(count)
             page_items = value.get("page_items")
             if isinstance(page_items, list):
-                recorded_counts.append(sum(
-                    bool(recorded_page_urls({"page_items": [entry]})) for entry in page_items
-                ))
-            for key in ("raw_detail", "detail", "finding_detail", "evidence", "summary",
-                        "document_scope", "raw_details", "raw_evidence", "page_items",
-                        "pages", "occurrences"):
+                recorded_counts.append(
+                    sum(bool(recorded_page_urls({"page_items": [entry]})) for entry in page_items)
+                )
+            for key in (
+                "raw_detail",
+                "detail",
+                "finding_detail",
+                "evidence",
+                "summary",
+                "document_scope",
+                "raw_details",
+                "raw_evidence",
+                "page_items",
+                "pages",
+                "occurrences",
+            ):
                 nested = value.get(key)
                 if key in {"raw_detail", "detail", "finding_detail", "evidence"}:
                     parsed = nested
@@ -141,6 +171,10 @@ def review_occurrence(item: dict[str, Any]) -> dict[str, Any]:
             "capture_failure_reason", item.get("capture_failure_reason")
         ),
         "evidence": detail,
+        "ai_classification": item.get("ai_classification") or detail.get("ai_classification"),
+        "ai_reason": item.get("ai_reason") or detail.get("ai_reason"),
+        "ai_error": item.get("ai_error") or detail.get("ai_error"),
+        "ai_status": item.get("ai_status") or detail.get("ai_status"),
     }
 
 

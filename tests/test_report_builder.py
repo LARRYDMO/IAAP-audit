@@ -115,8 +115,9 @@ def test_rendered_report_contains_required_sections_and_no_banned_words(tmp_path
     text = re.sub(r"<[^>]+>", " ", rendered)
     assert "Executive summary" in text
     assert "Automated coverage disclosure" in text
-    assert "INCONCLUSIVE items" in text
-    assert not re.search(r"\b(compliant|certified)\b", text, re.IGNORECASE)
+    assert "NEEDS_REVIEW items" in text
+    assert not re.search(r"\bcompliant\b|(?<!CPACC/WAS )\bcertified\b", text, re.IGNORECASE)
+    assert "not a WCAG 2.2 conformance claim" in text
     assert 'alt="Evidence screenshot' in rendered
     assert "<h1" in rendered and "<h2" in rendered
     conn.close()

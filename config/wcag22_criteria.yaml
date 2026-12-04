@@ -11,6 +11,7 @@ criteria:
   vision_required: true
   automation: PARTIAL
   checks:
+  - carousel-semantics
   - image-alt
   - alt-text-quality
   - pdf-image-only
@@ -87,6 +88,9 @@ criteria:
   vision_required: false
   automation: PARTIAL
   checks:
+  - multiple-primary-headings
+  - likely-missing-list
+  - document-structure
   - label
   - form-field-multiple-labels
   - pdf-tagged
@@ -376,6 +380,7 @@ criteria:
   vision_required: false
   automation: PARTIAL
   checks:
+  - duplicate-link-purpose
   - link-name
   - link-button-clarity
   - axe-tag:wcag244
@@ -404,6 +409,7 @@ criteria:
   vision_required: false
   automation: PARTIAL
   checks:
+  - multiple-primary-headings
   - heading-label-quality
   steps:
   - Review headings and labels.
@@ -610,6 +616,8 @@ criteria:
   vision_required: false
   automation: PARTIAL
   checks:
+  - form-field-no-name
+  - form-field-instructions
   - label
   - form-field-multiple-labels
   - axe-tag:wcag332
@@ -672,6 +680,9 @@ criteria:
   vision_required: false
   automation: PARTIAL
   checks:
+  - form-field-no-name
+  - noninteractive-aria-control
+  - aria-widget-structure
   - button-name
   - input-button-name
   - link-name

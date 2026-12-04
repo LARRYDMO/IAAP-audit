@@ -7,6 +7,8 @@ BUTTON_NAME = "button-name"
 INPUT_BUTTON_NAME = "input-button-name"
 LINK_NAME = "link-name"
 FORM_FIELD_MULTIPLE_LABELS = "form-field-multiple-labels"
+FORM_FIELD_NO_NAME = "form-field-no-name"
+FORM_FIELD_INSTRUCTIONS = "form-field-instructions"
 CONTEXTUAL_CONTRAST = "contextual-contrast"
 KEYBOARD_REACHABLE = "keyboard-reachable"
 KEYBOARD_TRAP = "keyboard-trap"
@@ -101,6 +103,11 @@ EMITTED_RULE_IDS = frozenset(
         INPUT_BUTTON_NAME,
         LINK_NAME,
         FORM_FIELD_MULTIPLE_LABELS,
+        FORM_FIELD_NO_NAME,
+        FORM_FIELD_INSTRUCTIONS,
+        "multiple-primary-headings", "noninteractive-aria-control", "likely-missing-list",
+        "duplicate-link-purpose", "aria-widget-structure", "carousel-semantics",
+        "document-structure",
         CONTEXTUAL_CONTRAST,
         KEYBOARD_REACHABLE,
         KEYBOARD_TRAP,

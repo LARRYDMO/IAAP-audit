@@ -56,9 +56,21 @@ def test_form_instruction_fallback_keeps_original_control_instead_of_inventing_i
 
     recommendation, code, instructions, verification = _specific_fix_advice(
         "form-field-multiple-labels", "#service", "3.3.2", {}, "plain HTML",
+        dom_snippet=SOURCE,
     )
     assert "visible" in recommendation.lower()
     assert "aria-label alone does not" in recommendation
+    assert "multiple <label> associations" in recommendation
+    assert "preserve its choices and behavior" in recommendation
     assert code == ""
-    assert "Preserve the control type, choices" in instructions
-    assert any("visible" in step for step in verification)
+    assert "component owning the recorded target" in instructions
+    assert any("original rule" in step for step in verification)
+
+    fix = generate_rule_fix("form-field-multiple-labels", "#service", SOURCE)
+    assert fix.before_code == SOURCE
+    assert fix.after_code == ""
+    assert "<input" not in fix.after_code
+    assert "preserve its choices and behavior" in fix.recommended_change
+    assert 'name="service"' in fix.before_code
+    assert 'value="wealth"' in fix.before_code
+    assert 'onchange="choose(this)"' in fix.before_code

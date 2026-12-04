@@ -37,7 +37,7 @@ def test_focus_visible_template_bans_autofocus():
     assert "autofocus" not in fix.recommended_change.lower()
     assert "autofocus" not in fix.after_code.lower()
     assert "autofocus" not in fix.implementation_instructions.lower()
-    assert ":focus-visible" in fix.after_code or "outline" in fix.after_code
+    assert fix.after_code == ""  # Unmeasured static selector cannot safely emit CSS.
     assert "outline" in fix.recommended_change.lower()
 
     ok, reason = is_advice_compliant("focus-visible", fix, "input")
@@ -69,7 +69,7 @@ def test_color_alone_template_bans_aria_and_scopes_selector():
     assert "aria" not in fix.recommended_change.lower()
     assert "aria" not in fix.after_code.lower()
     assert "a:nth-of-type(1)" not in fix.after_code
-    assert 'a[href="/about-us"]' in fix.after_code or "underline" in fix.after_code
+    assert fix.after_code == ""  # Static href uniqueness has not been measured.
     rec_lower = fix.recommended_change.lower()
     assert "underline" in rec_lower or "border" in rec_lower
 
@@ -96,7 +96,7 @@ def test_focus_not_obscured_uses_scroll_margin_or_sticky_offset():
     )
     rec_lower = fix.recommended_change.lower()
     assert "scroll-margin" in rec_lower or "sticky" in rec_lower
-    assert "scroll-margin" in fix.after_code.lower() or "offset" in fix.after_code.lower()
+    assert fix.after_code == ""  # Source selector must first be qualified live.
 
     ok, reason = is_advice_compliant("focus-not-obscured", fix, "button.video-pause-control")
     assert ok is True
@@ -139,14 +139,23 @@ def test_contrast_fix_uses_computed_passing_color_and_shows_ratio():
             }
         ]
     }
-    fix = generate_rule_fix(
-        rule_id="color-contrast",
-        selector=".dogood",
-        dom_snippet=snippet,
-        detail=detail,
-    )
+    from playwright.sync_api import sync_playwright
+
+    from a11y_audit.checks.contrast import qualify_contrast_target
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            page.set_content('<h2 class="dogood" style="color:#0d1220;background:#000614;'
+                             'font-size:160px;font-weight:bold">DO GOOD</h2>')
+            measured = qualify_contrast_target(page, ".dogood")
+            detail.update(measured)
+            fix = generate_rule_fix("color-contrast", ".dogood", snippet, detail)
+        finally:
+            browser.close()
     assert passing_color in fix.recommended_change
-    assert f"{new_ratio}:1" in fix.recommended_change
+    assert f"{new_ratio:.2f}:1" in fix.recommended_change
     assert "contrast ratio" in fix.recommended_change.lower()
 
     ok, reason = is_advice_compliant("color-contrast", fix, ".dogood")

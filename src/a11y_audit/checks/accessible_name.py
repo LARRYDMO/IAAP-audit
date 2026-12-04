@@ -87,20 +87,64 @@ const a11ySelector = el => {
     return '#' + CSS.escape(el.id);
   return '[data-a11y-name-index="' + el.getAttribute('data-a11y-name-index') + '"]';
 };
+const a11yPaintedUnderline = style => {
+  const color = style.textDecorationColor || style.color || '';
+  const transparent = color === 'transparent' ||
+    /rgba\([^)]*,\s*0(?:\.0+)?\)$/.test(color) ||
+    /\/\s*0(?:\.0+)?%?\s*\)$/.test(color);
+  return (style.textDecorationLine || '').includes('underline') &&
+    !transparent && parseFloat(style.textDecorationThickness) !== 0;
+};
+const a11yInlineDecorationPath = (from, source) => {
+  for (let node = from; node && node !== source; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    if (!['inline', 'contents'].includes(style.display) ||
+        ['absolute', 'fixed'].includes(style.position) || style.cssFloat !== 'none') return false;
+  }
+  return true;
+};
 const a11yLinkCue = el => {
   const parentStyle = getComputedStyle(el.parentElement || el);
+  const ancestorUnderlines = [];
+  // Text decoration propagates through inline descendants without appearing in
+  // their computed text-decoration. A link-only <u>/<span> can therefore paint
+  // the link's underline even when getComputedStyle(link) says "none".
+  // Shared text-block decoration does not distinguish the link from its prose.
+  for (let owner = el.parentElement; owner; owner = owner.parentElement) {
+    const style = getComputedStyle(owner);
+    if (style.display !== 'inline' || !a11yInlineDecorationPath(el, owner)) break;
+    const outside = document.createTreeWalker(owner, NodeFilter.SHOW_TEXT);
+    let shared = false;
+    while (outside.nextNode()) {
+      const text = outside.currentNode;
+      if (!el.contains(text) && a11yFlat(text.textContent) &&
+          a11yVisuallyExposed(text.parentElement)) {
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        if ([...range.getClientRects()].some(rect => rect.width > 0 && rect.height > 0)) {
+          shared = true;
+          break;
+        }
+      }
+    }
+    if (shared) break;
+    if (a11yPaintedUnderline(style)) ancestorUnderlines.push(owner);
+  }
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   const colors = new Set();
   let count = 0, cued = 0;
   while (walker.nextNode()) {
     const text = walker.currentNode;
-    if (!a11yFlat(text.textContent) || a11yHidden(text.parentElement)) continue;
+    if (!a11yFlat(text.textContent) || a11yHidden(text.parentElement) ||
+        !a11yVisuallyExposed(text.parentElement)) continue;
     count++;
     colors.add(getComputedStyle(text.parentElement).color);
-    let hasCue = false;
+    let hasCue = ancestorUnderlines.some(owner =>
+      a11yInlineDecorationPath(text.parentElement, owner));
     for (let node = text.parentElement; node; node = node.parentElement) {
       const style = getComputedStyle(node);
-      hasCue ||= (style.textDecorationLine || '').includes('underline') ||
+      hasCue ||= (a11yPaintedUnderline(style) &&
+        a11yInlineDecorationPath(text.parentElement, node)) ||
         (parseFloat(style.borderBottomWidth) > 0 &&
          !['none', 'hidden'].includes(style.borderBottomStyle)) ||
         (parseFloat(style.outlineWidth) > 0 && style.outlineStyle !== 'none') ||

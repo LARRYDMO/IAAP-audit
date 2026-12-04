@@ -1,5 +1,7 @@
 """Tests verifying PDF report page count reduction and deduplication."""
 
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pypdf
@@ -79,17 +81,25 @@ def test_scan_53_pdf_has_fewer_than_150_pages(tmp_path: Path):
     if not db_path.exists():
         pytest.skip("data/a11y_audit.db not found")
 
-    conn = init_db(db_path)
-    # Check that scan 53 exists
-    row = conn.execute("SELECT id FROM scans WHERE id = 53").fetchone()
-    if not row:
-        pytest.skip("Scan 53 not found in data/a11y_audit.db")
+    # Work on a coherent SQLite snapshot, including committed WAL contents.
+    # Migration, scope updates and report-side writes must never touch history.
+    isolated_db = tmp_path / "scan53-isolated.db"
+    with (
+        closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)) as source,
+        closing(sqlite3.connect(isolated_db)) as snapshot,
+    ):
+        source.backup(snapshot)
+    with closing(init_db(isolated_db)) as conn:
+        # Check that scan 53 exists
+        row = conn.execute("SELECT id FROM scans WHERE id = 53").fetchone()
+        if not row:
+            pytest.skip("Scan 53 not found in data/a11y_audit.db")
 
-    output_pdf = tmp_path / "shrunk_scan_53.pdf"
-    build_report(conn, 53, output_pdf)
+        output_pdf = tmp_path / "shrunk_scan_53.pdf"
+        build_report(conn, 53, output_pdf)
 
-    assert output_pdf.exists()
-    reader = pypdf.PdfReader(str(output_pdf))
-    page_count = len(reader.pages)
-    print(f"\n[PDF SHRINK VERIFICATION] Page count: {page_count} (target: < 150)")
-    assert page_count < 150, f"Expected < 150 pages, but got {page_count}"
+        assert output_pdf.exists()
+        reader = pypdf.PdfReader(str(output_pdf))
+        page_count = len(reader.pages)
+        print(f"\n[PDF SHRINK VERIFICATION] Page count: {page_count} (target: < 150)")
+        assert page_count < 150, f"Expected < 150 pages, but got {page_count}"

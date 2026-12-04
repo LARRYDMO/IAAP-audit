@@ -15,10 +15,25 @@ import logging
 import re
 from typing import Any
 
+from .cache_context import canonical_evidence
 from .call_wrapper import AICallError, AICallWrapper
 from .schemas import EvidencePacket, TriageAssessment, TriageResult
+from .telemetry import blocked, failure
 
 LOGGER = logging.getLogger(__name__)
+
+LINK_COLOR_TRIAGE_PROMPT = """Task: evaluate WCAG 2.2 SC 1.4.1 (Use of Color) for this link.
+
+Focus ONLY on colour and non-colour visual cues (underline, border-bottom, font-weight, icon)
+and whether the link is inside a block of prose vs a navigation menu, footer, button, or card.
+Do NOT look for images or alt text; this is a text-link styling check.
+
+Evidence Packet:
+{packet_json}
+
+Return ONLY JSON matching the six-verdict schema. Cite evidence_used using ONLY
+these supplied field references: target_html, ancestor_chain, surrounding_text, computed."""
+
 
 TRIAGE_TASK_PROMPT = """Task: decide whether this automated finding is a real WCAG issue.
 
@@ -46,7 +61,7 @@ a conformance statement or proof that a repair was applied."""
 
 def compute_triage_dedup_hash(packet: EvidencePacket) -> str:
     """Hash complete evidence so differing elements or page states never share triage."""
-    p_dict = packet.model_dump(exclude={"finding_id", "page_url"})
+    p_dict = canonical_evidence(packet.model_dump())
     if p_dict.get("selector"):
         p_dict["selector"] = re.sub(
             r"\[data-a11y-[a-z0-9_-]+=['\"][^'\"]*['\"]\]", "", str(p_dict["selector"])
@@ -237,16 +252,17 @@ def triage_finding(
         LOGGER.warning("evidence_incomplete for %s: missing %s", packet.finding_id, missing_str)
         return TriageResult(
             verdict="needs_human",
-            confidence=0.0,
+            confidence=None,
             reason=f"evidence_incomplete: missing {missing_str}",
             missing_evidence=missing_str,
             suggested_severity=None,
+            **blocked(caller, "missing_evidence", "triage_finding"),
         )
 
     if is_image_dependent and not packet.screenshot_crop_b64:
         return TriageResult(
             verdict="needs_human",
-            confidence=0.0,
+            confidence=None,
             source="evidence-preflight",
             model_name=None,
             reason=(
@@ -254,22 +270,31 @@ def triage_finding(
             ),
             missing_evidence="screenshot_crop_b64",
             suggested_severity=None,
+            **blocked(caller, "missing_pixels", "triage_finding"),
         )
     if is_image_dependent and not is_vision:
         return TriageResult(
             verdict="needs_human",
-            confidence=0.0,
+            confidence=None,
             source="evidence-preflight",
             reason=(
                 "Visual assessment requires manual verification of image content "
                 "and surrounding context. Manually inspect the image and its surrounding context."
             ),
             suggested_severity=None,
+            **blocked(caller, "vision_model_not_configured", "triage_finding"),
         )
 
     code_result = can_code_triage(packet)
     if code_result is not None:
         return code_result
+
+    if not getattr(caller, "rule_enabled", lambda rule: True)(packet.rule):
+        return TriageResult(
+            verdict="needs_human", confidence=None, source="evidence-preflight",
+            reason="AI is not enabled for this rule; retain deterministic review.",
+            **blocked(caller, "rule_not_enabled", "triage_finding"),
+        )
 
     if is_image_dependent and packet.screenshot_crop_b64:
         from .decorative import (
@@ -334,10 +359,11 @@ def triage_finding(
                 )
                 return TriageResult(
                     verdict="needs_human",
-                    confidence=conf_val if purpose.classification != "needs_human" else 0.0,
+                    confidence=conf_val,
                     model_reported_confidence=purpose.model_reported_confidence,
                     source="AI-suggested",
                     model_name=v_model,
+                    ai_status=purpose.ai_status, ai_error=purpose.ai_error,
                     reason=(
                         f"Image purpose remains uncertain at confidence {confidence_note} "
                         f"(support: {purpose.support_level}). "
@@ -352,6 +378,7 @@ def triage_finding(
                     model_reported_confidence=purpose.model_reported_confidence,
                     source="AI-suggested",
                     model_name=v_model,
+                    ai_status=purpose.ai_status, ai_error=purpose.ai_error,
                     reason=(
                         f"AI suggests decorative based on supplied pixels and context: "
                         f"{purpose.reason} Manually verify before dismissing the finding."
@@ -365,6 +392,7 @@ def triage_finding(
                     model_reported_confidence=purpose.model_reported_confidence,
                     source="AI-suggested",
                     model_name=v_model,
+                    ai_status=purpose.ai_status, ai_error=purpose.ai_error,
                     reason=(
                         f"AI identified text embedded in the image: {purpose.reason} "
                         "Manually determine whether a WCAG exception applies and verify the "
@@ -384,6 +412,7 @@ def triage_finding(
                         model_reported_confidence=purpose.model_reported_confidence,
                         source="AI-suggested",
                         model_name=v_model,
+                    ai_status=purpose.ai_status, ai_error=purpose.ai_error,
                         reason=f"AI-suggested {purpose.classification}: {purpose.reason}",
                         suggested_severity="medium",
                     )
@@ -395,20 +424,34 @@ def triage_finding(
                     confidence=0.0,
                     source="AI-suggested",
                     model_name=v_model,
+                    ai_status=purpose.ai_status, ai_error=purpose.ai_error,
                     reason=f"AI-suggested needs_human: {purpose.reason}",
                     suggested_severity=None,
                 )
         except Exception as exc:
             LOGGER.warning("Vision purpose classification error for %s: %s", packet.finding_id, exc)
 
-    packet_dict = packet.model_dump(exclude={"screenshot_crop_b64"})
-    user_prompt = TRIAGE_TASK_PROMPT.format(packet_json=json.dumps(packet_dict, indent=2))
-
-    system_instruction = (
-        "You are an accessibility triage specialist. Distinguish actual accessibility barriers "
-        "from tool false positives. Use ONLY the provided evidence. "
-        "Cite specific evidence in your reason."
+    packet_dict = canonical_evidence(packet.model_dump(exclude={"screenshot_crop_b64"}))
+    is_link_color = (
+        packet.wcag == "1.4.1"
+        or "color-alone" in packet.rule.lower()
+        or "link-in-text-block" in packet.rule.lower()
     )
+    if is_link_color:
+        user_prompt = LINK_COLOR_TRIAGE_PROMPT.format(packet_json=json.dumps(packet_dict, indent=2))
+        system_instruction = (
+            "You are an accessibility triage specialist evaluating WCAG 2.2 SC 1.4.1 "
+            "(Use of Color) for a text link. Inspect computed color, background-color, "
+            "text-decoration, border-bottom, and surrounding text context. Never mention "
+            "images or alt text."
+        )
+    else:
+        user_prompt = TRIAGE_TASK_PROMPT.format(packet_json=json.dumps(packet_dict, indent=2))
+        system_instruction = (
+            "You are an accessibility triage specialist. Distinguish actual accessibility "
+            "barriers from tool false positives. Use ONLY the provided evidence. "
+            "Cite specific evidence in your reason."
+        )
 
     semantic_cache_key = f"triage:{packet.rule.lower()}:{compute_triage_dedup_hash(packet)}"
     image_model = None
@@ -440,6 +483,7 @@ def triage_finding(
             allowed.add("screenshot_crop_b64")
         res = call_res.data.to_legacy(allowed)
         res.source = "ai-triage"
+        res.ai_status = "CACHED" if call_res.cached else "COMPLETED"
         res.model_name = (
             getattr(call_res, "model", None) or getattr(caller, "model", None) or "qwen2.5:7b"
         )
@@ -450,12 +494,13 @@ def triage_finding(
         LOGGER.warning("Triage call error for %s: %s", packet.finding_id, exc)
         return TriageResult(
             verdict="needs_human",
-            confidence=0.0,
+            confidence=None,
             source="ai-triage",
             model_name=getattr(caller, "model", None),
             reason=f"ai_error: {exc}",
             missing_evidence="ai_error",
             suggested_severity=None,
+            **failure(caller, exc),
         )
 
 

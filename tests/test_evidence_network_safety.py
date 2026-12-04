@@ -105,28 +105,38 @@ def test_local_data_and_blob_pixel_capture_does_not_use_resource_transport(
 ):
     encoded = png_crop_b64()
     data_url = "data:image/png;base64," + encoded
-    source = data_url if source_kind == "data" else "blob:https://public.example/local-image"
+    from playwright.sync_api import sync_playwright
 
-    class Locator:
-        @property
-        def first(self):
-            return self
-
-        def evaluate(self, script):
-            if "const tag" in script:
-                return {"tag": "img", "src": source, "hidden": False}
-            if "canvas.toDataURL" in script:
-                return data_url
-
-        def scroll_into_view_if_needed(self, **kwargs):
-            pass
-
-    page = _page()
-    page.locator = lambda selector: Locator()
     monkeypatch.setattr("a11y_audit.evidence.image._fetch_image_bytes",
                         lambda *args: pytest.fail("local pixels triggered network fetch"))
-    result = capture_element_pixels(page, "#image")
-    assert result.pixels_captured and result.crop_b64
-    expected = "data_url" if source_kind == "data" else "canvas/SVG screenshot"
-    assert result.capture_method == expected
-    assert base64.b64decode(result.crop_b64)
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            context = browser.new_context(service_workers="block")
+            external_requests = []
+
+            def block_external(route):
+                external_requests.append(route.request.url)
+                route.abort()
+
+            context.route("**/*", block_external)
+            page = context.new_page()
+            page.set_content('<!doctype html><img id="image" alt="Local pixels">')
+            if source_kind == "data":
+                page.locator("#image").evaluate("(el,src) => el.src=src", data_url)
+            else:
+                page.locator("#image").evaluate("""(el,encoded) => {
+                  const bytes=Uint8Array.from(atob(encoded),char=>char.charCodeAt(0));
+                  el.src=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
+                }""", encoded)
+            page.locator("#image").evaluate("el => el.decode()")
+            original = page.locator("#image").evaluate("el => el.outerHTML")
+            result = capture_element_pixels(page, "#image")
+            assert result.pixels_captured and result.crop_b64
+            expected = "data_url" if source_kind == "data" else "canvas/SVG screenshot"
+            assert result.capture_method == expected
+            assert base64.b64decode(result.crop_b64)
+            assert external_requests == []
+            assert page.locator("#image").evaluate("el => el.outerHTML") == original
+        finally:
+            browser.close()

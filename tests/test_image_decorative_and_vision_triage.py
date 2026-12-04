@@ -112,7 +112,8 @@ def test_classify_image_purpose_no_crop_returns_needs_human():
         crop_b64=None,
     )
     assert decision.classification == "needs_human"
-    assert decision.confidence == 0.0
+    assert decision.confidence is None
+    assert decision.ai_status in {"BLOCKED", "ERROR"}
     assert "No sufficient image crop" in decision.reason
 
 
@@ -138,7 +139,8 @@ def test_image_pixels_without_context_are_not_classified():
     )
 
     assert decision.classification == "needs_human"
-    assert decision.confidence == 0.0
+    assert decision.confidence is None
+    assert decision.ai_status in {"BLOCKED", "ERROR"}
     assert custom_call.call_count == 0
 
 

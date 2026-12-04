@@ -1,5 +1,45 @@
 # Audit tool issue and fix log
 
+## Pre-audit remediation - 2026-11-15
+
+The active request is `PREAUDIT_TOOL_CHANGES.md`. The complete per-ID register for
+C01-C06, R01-R12, H01-H09, S01-S04, A01-A04 and W01-W04 is maintained in
+[`docs/PREAUDIT_REMEDIATION_2026-11-15.md`](docs/PREAUDIT_REMEDIATION_2026-11-15.md).
+Reproductions and validation receipts are under `output/preaudit-2026-11-15/`.
+
+Additional defects found during implementation/review:
+
+| Issue | Correction | Evidence |
+| --- | --- | --- |
+| Redirect transport failure lost the actual failed hop | Preserve failed URL through retry and show requested/resolved/failure URLs separately | `document-review-reproduction.log`, document regression suite |
+| Default hygiene exclusion could discard audit findings | Retain suspect pages/findings by default; tag and offer a count view | CLI profile and content hygiene regressions |
+| Different measured contrast pairs shared a CSS-ID fix group | Include measured color pair, background kind, threshold and state in the root key | `contrast-group-reproduction.log` -> `contrast-group-fixed.log` |
+| Duplicate image IDs returned the first image's pixels for another source | Require unique unchanged original DOM identity before associating pixels | `image-identity-reproduction.log` -> `visual-freeze.log` |
+| Same-target contrast qualification rescanned every text target per finding | One exact-target browser evaluation per qualification | 200-target instrumentation regression |
+| Failed HTTP-200 render could invent an HTTP-200 navigation defect | SITE_DEFECT HTTP warning requires actual status >=400 | transport/execution regression suite |
+| Preliminary scope extraction duplicated completed page-shape records | Persist only the completed comparison record | resume integration regressions |
+| Template-skipped pages lost content journey signals | Retain discovery signals, prefer journey representatives, inspect skipped pages for documents | scope/execution regressions |
+| HTTP-200 HTML/cookie challenges bypassed document browser retry | Validate transport content inside the retry boundary, revalidate browser bytes, and share one total deadline | `document-http200-reproduction.log` -> `document-http200-validation.log` |
+| AI-disabled PDF reports ended with an empty AI appendix | Render the appendix only for recorded AI activity, advisory records or explicit block reasons | `appendix-focused.log` and final PDF visual review |
+| Legacy fake-AI responses depended on transient finding IDs | Match synthetic responses by unique stable evidence and explicitly opt fixture rules into AI | `golden-ai-diagnostic.log` -> `golden-ai-fixture-validation.log`; evaluation labels unchanged |
+| Persistence grouping lost secondary criteria in report cards | Union explicitly retained criterion metadata from source checks and occurrences | `report-multisc-reproduction.log` and `report-final-corrections-exact.log` |
+| Embedded PDF urgency policy hid its real critical journey factor | Preserve the observed journey factor; express the secondary-document urgency cap separately in the shared rubric and narrative | `report-critical-pdf-reproduction.log` -> `report-final-corrections-exact.log` |
+| Same-target axe precedence used quadratic browser round trips | Resolve unique source/axe selectors in one identity batch | `visual-readonly-review/axe-precedence-round-trips.json`, visual strict policy suite |
+| Custom contrast could declare a separate FAIL without an axe verdict | Keep custom measurements as NEEDS_REVIEW with no numeric fix; prove solid-background FAIL through actual axe | `visual-strict-policy.log`, frozen fixture contract |
+| Optional historical tests could migrate or scope the original database | Read-only SQLite backup into each test's temporary database before migration/report work | `historical-isolation-validation.log`; original assertions retained |
+| Contrast pixel sampling was absent from screenshot attempt totals | Record measurement attempts, inline PNG hashes and document association using a distinct capture purpose | final visual/capture regression suite and final capture accounting |
+| Signed URL dictionary keys leaked credentials and erased numeric page counts | Recursively redact mapping keys, retain canonical private URL identity as a digest, preserve numeric counts and safely aggregate same-page fragment variants | `privacy-mapping-reproduction.log` -> `privacy-focused.log`; unchanged artifact secret scanner in `privacy-secret-fixed.log` |
+| Reproduction steps exposed transient tool selectors and email heuristics invented footer context | Use only a measured unique source selector from the same observation; otherwise reference recorded evidence. Honor recorded landmark ancestry in the defect narrative | `report-source-target-focused.log`, `report-source-target-context.log`, `neo-source-target-preview/` and final refreshed PDF review |
+| Link-color detector missed a visible underline from a link-only ancestor wrapper | Include effective ancestor decoration that distinguishes the link, while retaining the shared-paragraph negative control | `ancestor-underline-readonly-proof/`, focused browser regressions and final live Neo report |
+| AI-assisted report mislabelled a selector as a navigation URL and showed injected attributes in suggested HTML | Derive page navigation from the same occurrence and keep tool attributes out of displayed implementation markup | final C06/R04 presentation regressions and rendered real Ollama report |
+
+The live document acceptance check reached all four published Neo regulatory PDF
+URLs on the separate configured host. Each returned HTTP 404. This external
+blocker is retained explicitly; successful controlled downloads/parsing do not
+turn those unavailable live documents into an audited PASS.
+
+Current remediation validation (2026-11-15): **1116 passed, 8 skipped, zero failures/errors**. Real local Qwen/Gemma and all four export formats passed; four unavailable live PDFs remain NOT_TESTED. See the current remediation dossier and receipt paths.
+
 This log records defects found while making the audit tool reliable and
 unattended. It describes changes to the tool, not repairs to client websites.
 Run-specific finding inventories are exported separately under

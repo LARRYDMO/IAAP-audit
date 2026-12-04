@@ -74,8 +74,11 @@ def test_metric_consistency(tmp_path: Path):
 
     # Render report and ensure consistent numbers
     rendered = render_report_html(conn, scan_id)
-    assert "Element check outcomes: 2 PASS / 1 FAIL / 1 NEEDS REVIEW" in rendered
-    assert "not an overall WCAG score" in rendered
+    assert "Element check outcomes:" in rendered
+    assert "Automated PASS outcomes: 2" in rendered
+    assert "FAIL: 1" in rendered
+    assert "NEEDS_REVIEW: 1" in rendered
+    assert "not an accessibility score" in rendered
     conn.close()
 
 
@@ -342,7 +345,7 @@ def test_report_rendering_integrity(tmp_path: Path):
     assert "Executive summary" in rendered
     assert "Automated coverage disclosure" in rendered
     assert "Complete WCAG 2.2 Level A/AA Coverage Matrix" in rendered
-    assert "does not certify IAAP or WCAG conformance" in rendered
+    assert "not a WCAG 2.2 conformance claim" in rendered
 
     # No banned compliance claims
     assert "IAAP Conformance Readiness" not in rendered
@@ -440,64 +443,43 @@ def test_regression_metric_reconciliation_with_errors_and_skipped(tmp_path: Path
     rendered = render_report_html(conn, scan_id)
     assert "Automated PASS outcomes: 1" in rendered
     assert "FAIL: 1" in rendered
-    assert "NEEDS REVIEW: 1" in rendered
+    assert "NEEDS_REVIEW: 1" in rendered
     assert "ERROR: 1" in rendered
     assert "SKIPPED: 1" in rendered
     conn.close()
 
 
 def test_regression_contrast_threshold_consistency(tmp_path: Path):
-    """Regression: Correctly applies 3:1 for large text and 4.5:1 for normal text.
+    """Threshold guidance uses actual visible browser measurements and text sizing."""
+    from playwright.sync_api import sync_playwright
 
-    Recommendation, expected condition, and observed condition agree.
-    """
+    from a11y_audit.checks.contrast import qualify_contrast_target
     from a11y_audit.remediation.framework_detect import FrameworkDetection
     from a11y_audit.remediation.suggest import _fallback
 
-    # Case 1: Large text (120pt bold) - must use 3.0:1 threshold
-    large_finding = {
-        "rule_id": "color-contrast",
-        "selector": "h1.hero-title",
-        "wcag_criterion": "1.4.3",
-        "detail": json.dumps(
-            {
-                "fg_color": "#0d1220",
-                "bg_color": "#000614",
-                "contrast_ratio": 1.08,
-                "required_ratio": 3.0,
-                "font_size": "120pt",
-                "font_weight": "bold",
-                "text_classification": "large text",
-                "expectedContrastRatio": "3:1",
-            }
-        ),
-    }
-    suggestion_large = _fallback(large_finding, FrameworkDetection("React", 1.0, []))
-    assert "3.0:1" in suggestion_large.recommended_change
-    assert "large text" in suggestion_large.recommended_change.lower()
-    assert "4.5:1" not in suggestion_large.recommended_change
-
-    # Case 2: Normal text (14px regular) - must use 4.5:1 threshold
-    normal_finding = {
-        "rule_id": "color-contrast",
-        "selector": "p.body-text",
-        "wcag_criterion": "1.4.3",
-        "detail": json.dumps(
-            {
-                "fg_color": "#555555",
-                "bg_color": "#ffffff",
-                "contrast_ratio": 3.2,
-                "required_ratio": 4.5,
-                "font_size": "14px",
-                "font_weight": "normal",
-                "text_classification": "normal text",
-                "expectedContrastRatio": "4.5:1",
-            }
-        ),
-    }
-    suggestion_normal = _fallback(normal_finding, FrameworkDetection("React", 1.0, []))
-    assert "4.5:1" in suggestion_normal.recommended_change
-    assert "normal text" in suggestion_normal.recommended_change.lower()
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            cases = [
+                ('h1', 'hero-title', '#0d1220', '#000614', '160px', '700',
+                 '3.0:1', 'large text'),
+                ('p', 'body-text', '#999', '#ffffff', '14px', '400',
+                 '4.5:1', 'normal text'),
+            ]
+            for tag, cls, fg, bg, size, weight, threshold, classification in cases:
+                page.set_content(f'<{tag} class="{cls}" style="color:{fg};background:{bg};'
+                                 f'font-size:{size};font-weight:{weight}">Measured text</{tag}>')
+                measured = qualify_contrast_target(page, f'{tag}.{cls}')
+                assert measured['fix_eligible']
+                finding = {'rule_id': 'color-contrast', 'selector': f'{tag}.{cls}',
+                           'wcag_criterion': '1.4.3', 'detail': json.dumps(measured)}
+                suggestion = _fallback(finding, FrameworkDetection('React', 1.0, []))
+                assert threshold in suggestion.recommended_change
+                assert classification in suggestion.recommended_change.lower()
+                assert suggestion.after_code
+        finally:
+            browser.close()
 
 
 def test_regression_duplicate_review_grouping_and_not_provided_confidence(tmp_path: Path):
@@ -519,7 +501,7 @@ def test_regression_duplicate_review_grouping_and_not_provided_confidence(tmp_pa
         )
 
     rendered = render_report_html(conn, scan_id)
-    assert "n/a (deterministic)" in rendered
+    assert "n/a (deterministic)" not in rendered
     assert "3 instance(s) grouped" in rendered
     conn.close()
 

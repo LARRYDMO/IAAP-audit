@@ -64,6 +64,7 @@ class _MockVisionCaller:
                 "created_at": "2026-10-26T12:00:00Z",
                 "latency_seconds": 0.1,
                 "raw_output": self.decision.model_dump_json(),
+                "cached": False,
             },
         )()
 
@@ -72,7 +73,7 @@ class _MockVisionCaller:
 
 
 def test_ai_image_analysis_no_crop_returns_needs_human() -> None:
-    """If no image crop is provided, return needs_human with 0 confidence."""
+    """Missing pixels block inference and leave confidence unavailable."""
     caller = _MockVisionCaller()
     # 1. None crop
     res = classify_image_purpose(
@@ -82,7 +83,8 @@ def test_ai_image_analysis_no_crop_returns_needs_human() -> None:
         context="Surrounding paragraph text about products.",
     )
     assert res.classification == "needs_human"
-    assert res.confidence == 0.0
+    assert res.confidence is None
+    assert res.ai_status == "BLOCKED"
     assert "visual assessment was unavailable" in res.reason.lower()
     assert caller.calls_made == 0
 
@@ -95,7 +97,8 @@ def test_ai_image_analysis_no_crop_returns_needs_human() -> None:
         context="Surrounding paragraph text.",
     )
     assert res2.classification == "needs_human"
-    assert res2.confidence == 0.0
+    assert res2.confidence is None
+    assert res2.ai_status == "BLOCKED"
     assert "visual assessment was unavailable" in res2.reason.lower()
     assert caller.calls_made == 0
 
@@ -110,7 +113,8 @@ def test_ai_image_analysis_no_context_returns_needs_human() -> None:
         context="",
     )
     assert res.classification == "needs_human"
-    assert res.confidence == 0.0
+    assert res.confidence is None
+    assert res.ai_status == "BLOCKED"
     assert (
         "visual assessment unavailable" in res.reason.lower()
         or "visual assessment was unavailable" in res.reason.lower()
@@ -175,6 +179,7 @@ def test_ai_decorative_does_not_convert_to_confirmed_fp(tmp_path: Any) -> None:
     det = json.loads(row["detail"])
     assert det["label"] == "AI-suggested"
     assert det["ai_classification"] == "decorative"
+    assert det["ai_status"] == "COMPLETED" and det["ai_error"] is None
     assert "human_check" in det
 
 

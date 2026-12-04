@@ -2,6 +2,8 @@
 
 import csv
 import json
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -296,74 +298,81 @@ def test_arvesta_scan_acceptance(tmp_path: Path) -> None:
     if not db_path.exists():
         pytest.skip("data/a11y_audit.db not found")
 
-    conn = init_db(str(db_path))
+    # Work on a coherent SQLite snapshot, including committed WAL contents.
+    # Migration, scope updates and report-side writes must never touch history.
+    isolated_db = tmp_path / "scan278-isolated.db"
+    with (
+        closing(sqlite3.connect(db_path.resolve().as_uri() + "?mode=ro", uri=True)) as source,
+        closing(sqlite3.connect(isolated_db)) as snapshot,
+    ):
+        source.backup(snapshot)
+    with closing(init_db(isolated_db)) as conn:
+        # Verify scan 278 exists
+        scan_row = conn.execute("SELECT id FROM scans WHERE id = 278").fetchone()
+        if not scan_row:
+            pytest.skip("Scan 278 not found in data/a11y_audit.db")
 
-    # Verify scan 278 exists
-    scan_row = conn.execute("SELECT id FROM scans WHERE id = 278").fetchone()
-    if not scan_row:
-        pytest.skip("Scan 278 not found in data/a11y_audit.db")
+        profile = ScopeProfile(
+            journeys=[
+                Journey(
+                    name="Read policies and disclosures",
+                    priority="critical",
+                    url_patterns=["*policy-viewer*key=policies*"],
+                    documents=["*policy*", "*fair-practice*", "*customer-awareness*"],
+                ),
+                Journey(
+                    name="Grievance redressal",
+                    priority="critical",
+                    url_patterns=["*ombudsman*"],
+                    documents=["*ombudsman*"],
+                ),
+                Journey(
+                    name="Financial reporting and disclosures",
+                    priority="normal",
+                    url_patterns=["*financial-reports*"],
+                    documents=["*liquidity-risk*"],
+                ),
+            ]
+        )
 
-    profile = ScopeProfile(
-        journeys=[
-            Journey(
-                name="Read policies and disclosures",
-                priority="critical",
-                url_patterns=["*policy-viewer*key=policies*"],
-                documents=["*policy*", "*fair-practice*", "*customer-awareness*"],
-            ),
-            Journey(
-                name="Grievance redressal",
-                priority="critical",
-                url_patterns=["*ombudsman*"],
-                documents=["*ombudsman*"],
-            ),
-            Journey(
-                name="Financial reporting and disclosures",
-                priority="normal",
-                url_patterns=["*financial-reports*"],
-                documents=["*liquidity-risk*"],
-            ),
-        ]
-    )
+        # Apply scope to scan 278
+        stats = apply_scope_to_scan(conn, 278, profile)
+        assert stats["total_findings"] >= 11
+        assert stats["in_scope_findings"] > 0
+        assert stats["out_of_scope_findings"] > 0
 
-    # Apply scope to scan 278
-    stats = apply_scope_to_scan(conn, 278, profile)
-    assert stats["total_findings"] >= 11
-    assert stats["in_scope_findings"] > 0
-    assert stats["out_of_scope_findings"] > 0
+        # Build report
+        pdf_out = tmp_path / "arvesta_acceptance_report.pdf"
+        rendered_html = build_report(conn, 278, pdf_out, scope_profile=profile)
 
-    # Build report
-    pdf_out = tmp_path / "arvesta_acceptance_report.pdf"
-    rendered_html = build_report(conn, 278, pdf_out, scope_profile=profile)
+        # 1. Required notice sentence
+        required_sentence = (
+            "Out-of-scope areas were scanned but are not part of the audited scope; "
+            "absence of findings there does not mean conformance."
+        )
+        assert required_sentence in rendered_html
 
-    # 1. Required notice sentence
-    required_sentence = (
-        "Out-of-scope areas were scanned but are not part of the audited scope; "
-        "absence of findings there does not mean conformance."
-    )
-    assert required_sentence in rendered_html
+        # 2. Executive summary / Section A leads with policy, grievance, and disclosure journeys
+        assert "Read policies and disclosures" in rendered_html
+        assert "Grievance redressal" in rendered_html
+        assert "Financial reporting and disclosures" in rendered_html
 
-    # 2. Executive summary / Section A leads with policy, grievance, and disclosure journeys
-    assert "Read policies and disclosures" in rendered_html
-    assert "Grievance redressal" in rendered_html
-    assert "Financial reporting and disclosures" in rendered_html
+        # 3. Section B (appendix) exists and contains out-of-scope findings (carousel & contrast)
+        assert "Section B (Appendix): Other Findings" in rendered_html
+        assert "button.absolute" in rendered_html or "A11Y-1dfb796d60" in rendered_html
 
-    # 3. Section B (appendix) exists and contains out-of-scope findings (carousel & contrast)
-    assert "Section B (Appendix): Other Findings" in rendered_html
-    assert "button.absolute" in rendered_html or "A11Y-1dfb796d60" in rendered_html
+        # 4. JSON export check
+        json_path = pdf_out.with_suffix(".json")
+        assert json_path.exists()
+        report_json = json.loads(json_path.read_text(encoding="utf-8"))
+        assert "scope_method_box" in report_json
+        assert "section_a_journeys" in report_json
+        assert "section_b_findings" in report_json
+        assert "in_scope_findings" in report_json
+        assert "out_of_scope_findings" in report_json
 
-    # 4. JSON export check
-    json_path = pdf_out.with_suffix(".json")
-    assert json_path.exists()
-    report_json = json.loads(json_path.read_text(encoding="utf-8"))
-    assert "scope_method_box" in report_json
-    assert "section_a_journeys" in report_json
-    assert "section_b_findings" in report_json
-    assert "in_scope_findings" in report_json
-    assert "out_of_scope_findings" in report_json
-
-    total_findings = len(report_json["in_scope_findings"]) + len(
-        report_json["out_of_scope_findings"]
-    )
-    assert total_findings == len(report_json["findings"])
-    assert len(report_json["findings"]) >= 11
+        total_findings = len(report_json["in_scope_findings"]) + len(
+            report_json["out_of_scope_findings"]
+        )
+        assert total_findings == len(report_json["findings"])
+        assert len(report_json["findings"]) >= 11

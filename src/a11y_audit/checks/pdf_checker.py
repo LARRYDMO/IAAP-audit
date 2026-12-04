@@ -24,6 +24,7 @@ import re
 import sqlite3
 import urllib.parse
 from pathlib import Path
+from time import monotonic
 from typing import Any
 
 import pypdf
@@ -897,9 +898,11 @@ def download_and_audit_pdf(
     max_bytes: int = 50 * 1024 * 1024,
     page: Any = None,
     timeout_seconds: float = 15.0,
+    allowed_document_hosts: list[str] | None = None,
 ) -> dict[str, Any]:
     """Fetch through validated redirects with a bounded streaming body, then audit."""
-    from ..crawler.safe_fetch import FetchError, fetch_bytes
+    from ..crawler.document_policy import document_validator
+    from ..crawler.safe_fetch import FetchError, browser_fetch_bytes, fetch_bytes
 
     parsed_input = urllib.parse.urlparse(url)
     if parsed_input.scheme.lower() not in {"http", "https"}:
@@ -908,18 +911,63 @@ def download_and_audit_pdf(
     clean_host_url = sanitize_url(host_page_url)
     file_name = urllib.parse.urlparse(clean_url).path.rsplit("/", 1)[-1] or "document.pdf"
     resource_key = hashlib.sha256(urllib.parse.urldefrag(url)[0].encode()).hexdigest()
+    transport_attempts: list[dict[str, str]] = []
+    deadline = monotonic() + timeout_seconds
+
+    def remaining_time() -> float:
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise FetchError('download deadline exceeded', url=url)
+        return remaining
+
+    def validate_document(response: Any) -> None:
+        # Validate both transports with the same policy. An HTTP-200 challenge
+        # page is a failed document retrieval and may need browser credentials.
+        if len(response.content) > max_bytes:
+            raise FetchError('document exceeds size limit', url=response.final_url)
+        accepted = {'', 'application/pdf', 'application/octet-stream', 'binary/octet-stream'}
+        if response.content_type not in accepted:
+            raise FetchError('response Content-Type is not a PDF document', url=response.final_url)
+        if not response.content.startswith(b'%PDF-'):
+            raise FetchError('response does not have a PDF header', url=response.final_url)
+
     try:
-        fetched = fetch_bytes(
-            url, authorized, max_bytes=max_bytes, timeout_seconds=timeout_seconds,
-            page=page, validate=validate_url,
-        )
-        accepted_types = {"", "application/pdf", "application/octet-stream", "binary/octet-stream"}
-        if fetched.content_type not in accepted_types:
-            raise FetchError("response Content-Type is not a PDF document")
-        if not fetched.content.startswith(b"%PDF-"):
-            raise FetchError("response does not have a PDF header")
-    except (FetchError, OSError) as exc:
-        reason = str(exc) if isinstance(exc, FetchError) else "network request failed"
+        validator = document_validator(host_page_url, authorized, allowed_document_hosts,
+                                       address_validator=validate_url)
+        host = (parsed_input.hostname or '').lower()
+        if host == 'docsend.com' or host.endswith('.docsend.com'):
+            raise FetchError('NOT_RETRIEVABLE (third-party viewer); raw PDF link required')
+        try:
+            fetched = fetch_bytes(
+                url, authorized, max_bytes=max_bytes, timeout_seconds=remaining_time(),
+                page=page, validate=validator,
+            )
+            validate_document(fetched)
+            transport_attempts.append({'transport': 'http', 'status': 'COMPLETED'})
+        except FetchError as initial:
+            transport_attempts.append({'transport': 'http', 'status': 'FAILED',
+                                       'reason': str(initial)})
+            # Policy/size rejection must never trigger a less restrictive browser request.
+            retryable = str(initial).startswith((
+                'HTTP ', 'network request', 'response Content-Type is not a PDF document',
+                'response does not have a PDF header',
+            ))
+            if page is None or not retryable:
+                raise
+            retry_timeout = remaining_time()
+            try:
+                fetched = browser_fetch_bytes(
+                    page, initial.url or url, authorized, max_bytes=max_bytes,
+                    timeout_seconds=retry_timeout, validate=validator)
+                validate_document(fetched)
+                transport_attempts.append({'transport': 'browser_context', 'status': 'COMPLETED'})
+            except Exception as retry:
+                transport_attempts.append({'transport': 'browser_context', 'status': 'FAILED',
+                                           'reason': str(retry)})
+                raise FetchError(f'{initial}; {retry}',
+                                 url=getattr(retry, 'url', '') or initial.url or url) from retry
+    except (FetchError, OSError, ValueError) as exc:
+        reason = str(exc) if isinstance(exc, (FetchError, ValueError)) else "network request failed"
         LOGGER.warning("PDF download not tested for %s: %s", clean_url, reason)
         error = f"could not fetch: {reason}"
         return {
@@ -931,6 +979,12 @@ def download_and_audit_pdf(
                 "issues": [error], "fetch_status": "FAILED", "parse_status": "NOT_TESTED",
                 "accessibility_status": "NOT_TESTED",
                 "resource_key": resource_key,
+                "requested_url": clean_url,
+                "resolved_url": sanitize_url(getattr(exc, 'url', '') or url),
+                "failure_url": sanitize_url(getattr(exc, 'url', '') or url),
+                "retrieval_status": (
+                    'NOT_RETRIEVABLE' if 'NOT_RETRIEVABLE' in reason else 'FAILED'),
+                "transport_attempts": transport_attempts,
                 "stages": {"download": "FAILED", "parse": "NOT_TESTED",
                            "accessibility_checks": "NOT_TESTED"},
             },
@@ -942,6 +996,9 @@ def download_and_audit_pdf(
     )
     summary = result["summary"]
     summary["fetch_status"] = "COMPLETED"
+    summary["requested_url"] = clean_url
+    summary["resolved_url"] = sanitize_url(fetched.final_url)
+    summary["transport_attempts"] = transport_attempts
     summary["resource_key"] = resource_key
     summary["parse_status"] = "FAILED" if summary.get("error") else "COMPLETED"
     summary["accessibility_status"] = "NOT_TESTED" if summary.get("error") else "COMPLETED"
@@ -1018,6 +1075,7 @@ def audit_page_pdf_documents(
     authorized: set[str],
     assessment: Any = None,
     timings: Any = None,
+    allowed_document_hosts: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     """Scan active page for linked/embedded PDF documents, audit them, and record results."""
     from ._common import persist_result
@@ -1040,7 +1098,8 @@ def audit_page_pdf_documents(
               });
               document.querySelectorAll('a[href]').forEach(a => {
                 const href = a.getAttribute('href') || a.href || '';
-                if (href && (href.toLowerCase().includes('.pdf') ||
+                if (href && (href.toLowerCase().includes('docsend.com/') ||
+                             href.toLowerCase().includes('.pdf') ||
                              href.toLowerCase().endsWith('.pdf'))) {
                   items.push({ type: 'link', src: href, text: (a.textContent || '').trim() });
                 }
@@ -1099,7 +1158,7 @@ def audit_page_pdf_documents(
             path_lower = parsed_link.path.lower()
             if any(k in path_lower for k in ("viewer", "policy-viewer")):
                 continue
-            if not path_lower.endswith(".pdf"):
+            if not path_lower.endswith(".pdf") and 'docsend.com' not in elem_src.lower():
                 continue
 
         # Extract actual PDF target URL from iframe if it uses a viewer wrapper (e.g. ?file=...pdf)
@@ -1115,6 +1174,7 @@ def audit_page_pdf_documents(
 
         is_pdf = (
             ".pdf" in target_src.lower()
+            or 'docsend.com/' in target_src.lower()
             or "pdf" in str(elem.get("type", "")).lower()
             or (assessment and getattr(assessment, "has_embedded_pdf", False))
         )
@@ -1166,6 +1226,7 @@ def audit_page_pdf_documents(
             host_page_lang=host_lang,
             has_navigation=has_download_link,
             page=page,
+            allowed_document_hosts=allowed_document_hosts,
         )
         summary = pdf_audit_res.get("summary", {})
         if summary and prior_result is None:
@@ -1237,6 +1298,7 @@ def audit_discovered_pdf_documents(
     output_dir: Path | str,
     authorized: set[str],
     timings: Any = None,
+    allowed_document_hosts: list[str] | None = None,
 ) -> int:
     """Enumerate every distinct PDF across all discovered pages (including template-skipped pages)
     and ensure each distinct PDF is audited once.
@@ -1259,19 +1321,6 @@ def audit_discovered_pdf_documents(
         if p_status != "skipped_template_cluster":
             continue
 
-        u_lower = u.lower()
-        is_candidate = (
-            "viewer" in u_lower
-            or "pdf" in u_lower
-            or "policy" in u_lower
-            or "disclosure" in u_lower
-            or "report" in u_lower
-            or "document" in u_lower
-            or len(page_urls) <= 30
-        )
-        if not is_candidate:
-            continue
-
         page_id = p_row["id"]
         try:
             p = context.new_page()
@@ -1284,6 +1333,7 @@ def audit_discovered_pdf_documents(
                 output_dir=output_dir,
                 authorized=authorized,
                 timings=timings,
+                allowed_document_hosts=allowed_document_hosts,
             )
             audited_count += 1
         except Exception as exc:
