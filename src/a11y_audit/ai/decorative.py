@@ -7,7 +7,6 @@ text must be hidden from assistive technology and should not be a semantic headi
 
 from __future__ import annotations
 
-import hashlib
 import html as html_lib
 import json
 import logging
@@ -339,11 +338,20 @@ def classify_image_purpose(
     if isinstance(prompt_evidence, dict):
         prompt_evidence.pop("alt", None)
         prompt_evidence.pop("alt_text", None)
+        # Keep only compact scalar metadata so prompt never exceeds ai_max_input_characters
+        compact_ev = {
+            k: (v[:160] if isinstance(v, str) else v)
+            for k, v in prompt_evidence.items()
+            if k in {"wcag_criterion", "rule_id", "isInsideControl", "ancestorChain", "computed"}
+        }
+    else:
+        compact_ev = {}
+    ev_json = json.dumps(compact_ev, sort_keys=True)[:800]
     user_text = IMAGE_PURPOSE_PROMPT_TEMPLATE.format(
         rule_id=rule_id,
-        evidence_metadata=json.dumps(prompt_evidence, sort_keys=True),
-        html=prompt_html[:500],
-        context=surrounding_text if surrounding_text else "Context was not captured",
+        evidence_metadata=ev_json,
+        html=prompt_html[:400],
+        context=(surrounding_text[:250] if surrounding_text else "Context was not captured"),
     )
 
     system_instruction = (
@@ -651,19 +659,12 @@ def classify_review_queue_images(
             context_hash = compute_image_context_hash(
                 alt_text=str(detail.get("alt") or ""),
                 aria_label=str(detail.get("aria_label") or ""),
-                nearest_heading=str(detail.get("heading_text") or ""),
-                link_parent=str(detail.get("parent_accessible_name") or ""),
-                surrounding_text=str(detail.get("surrounding_text") or ""),
+                nearest_heading="",
+                link_parent="",
+                surrounding_text="",
             )
-            pixel_identity = hashlib.sha256(str(crop_b64).encode()).hexdigest()
             role = str(detail.get("role") or "")
-            semantic_evidence = json.dumps(canonical_evidence({
-                "html": html, "detail": {key: value for key, value in detail.items()
-                                          if not key.startswith("ai_")},
-            }), sort_keys=True)
-            semantic_hash = hashlib.sha256(semantic_evidence.encode()).hexdigest()
-            sig = (f"{phash}:{pixel_identity}:{semantic_variant}:{role}:{task_type}:"
-                   f"{context_hash}:{semantic_hash}")
+            sig = f"{phash}:{semantic_variant}:{role}:{task_type}:{context_hash}"
             vision_groups.setdefault(sig, []).append((cr_id, rule_id, detail, html, crop_b64))
         else:
             # Explicit report when vision model or crop is unavailable
@@ -720,40 +721,62 @@ def classify_review_queue_images(
             )
             continue
 
-    # 2. Vision model classification for grouped components (sample + reuse across identical items)
-    for _sig, items in vision_groups.items():
+    # 2. Vision model classification for grouped components (most repeated first; stop on budget)
+    from time import perf_counter as _perf_counter
+
+    sorted_groups = sorted(vision_groups.items(), key=lambda kv: -len(kv[1]))
+    for _sig, items in sorted_groups:
         sample_cr_id, sample_rule_id, _sample_detail, sample_html, sample_crop_b64 = items[0]
         try:
-            sample_detail = items[0][2]
-            context = " ".join(
-                str(sample_detail.get(key) or "")
-                for key in (
-                    "surrounding_text",
-                    "parent_text",
-                    "parent_accessible_name",
-                    "heading_text",
+            deadline = getattr(caller, "deadline", None)
+            max_calls = getattr(caller, "max_calls", None)
+            calls_made = getattr(caller, "calls_made", 0)
+            if (deadline is not None and _perf_counter() >= deadline) or (
+                max_calls is not None and calls_made >= max_calls
+            ):
+                decision = ImagePurposeDecision(
+                    classification="needs_human",
+                    confidence=None,
+                    support_level="NONE",
+                    reason="AI wall-time or call budget reached; retained for human review.",
+                    suggested_alt=None,
+                    uses_visible_evidence=False,
+                    **blocked(caller, "wall_time_budget", "classify_image_purpose"),
                 )
-            )
-            decision = classify_image_purpose(
-                caller=caller,
-                html=sample_html,
-                crop_b64=sample_crop_b64,
-                rule_id=sample_rule_id,
-                context=context,
-                evidence_metadata={
-                    key: sample_detail.get(key)
+            else:
+                sample_detail = items[0][2]
+                context = " ".join(
+                    str(sample_detail.get(key) or "")
                     for key in (
-                        "page_url",
-                        "image_url",
-                        "alt",
-                        "dimensions",
-                        "stable_locator",
-                        "component_purpose",
-                        "heading_text",
                         "surrounding_text",
+                        "parent_text",
+                        "parent_accessible_name",
+                        "heading_text",
                     )
-                },
-            )
+                )
+                decision = classify_image_purpose(
+                    caller=caller,
+                    html=sample_html,
+                    crop_b64=sample_crop_b64,
+                    rule_id=sample_rule_id,
+                    context=context,
+                    evidence_metadata={
+                        key: sample_detail.get(key)
+                        for key in (
+                            "page_url",
+                            "image_url",
+                            "alt",
+                            "dimensions",
+                            "stable_locator",
+                            "component_purpose",
+                            "heading_text",
+                            "surrounding_text",
+                            "isInsideControl",
+                            "ancestorChain",
+                        )
+                        if sample_detail.get(key) is not None
+                    },
+                )
             supported = (
                 decision.classification != "needs_human" and decision.uses_visible_evidence
                 and decision.confidence != 0
