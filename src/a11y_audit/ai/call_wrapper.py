@@ -55,8 +55,6 @@ def ai_phase_budget(
     floor = max(60.0, 8.0 * inspected_pages) if inspected_pages > 0 else 0.0
     if relative is not None and floor > 0.0:
         relative = max(relative, floor)
-    elif relative is None and floor > 0.0:
-        relative = floor
     limits = [
         value
         for value in (getattr(config, "ai_budget_seconds", None), relative)
@@ -102,8 +100,8 @@ def compute_input_hash(
 
 
 def _extract_json_text(text: str) -> str:
-    """Strip markdown code fence wrappers from model outputs."""
-    cleaned = text.strip()
+    """Strip <think> blocks and markdown code fence wrappers from model outputs."""
+    cleaned = re.sub(r"<think>.*?</think>", "", text or "", flags=re.IGNORECASE | re.DOTALL).strip()
     if cleaned.startswith("```"):
         first_newline = cleaned.find("\n")
         if first_newline != -1:
@@ -526,9 +524,9 @@ class AICallWrapper:
                 user_content,
             ],
             "stream": False,
-            "keep_alive": "5m",
-            "options": {"temperature": 0, "seed": seed, "num_ctx": 16384,
-                        "num_predict": getattr(self.config, 'ai_max_output_tokens', 1500)},
+            "keep_alive": "10m",
+            "options": {"temperature": 0, "seed": seed, "num_ctx": 4096,
+                        "num_predict": getattr(self.config, 'ai_max_output_tokens', 1024)},
         }
         if schema_cls is not None:
             payload["format"] = schema_cls.model_json_schema()
@@ -682,7 +680,7 @@ class AICallWrapper:
             from ..evidence.image import resize_image_crop
 
             with contextlib.suppress(Exception):
-                image_b64, _, _ = resize_image_crop(image_b64, max_longest_side=1024)
+                image_b64, _, _ = resize_image_crop(image_b64, max_longest_side=768)
 
         target_model = model_override
         if not target_model and image_b64:
@@ -710,8 +708,14 @@ class AICallWrapper:
             'resolved_provider': ('anthropic' if self.provider == 'anthropic' or (
                 self.provider == 'auto' and os.getenv('ANTHROPIC_API_KEY')
                 and 'claude' in target_model.lower()) else 'ollama'),
-            'configuration': (self.config.model_dump(exclude={
-                'database_path', 'output_dir', 'hosted_vision_api_key'}) if self.config else {}),
+            'configuration': ({
+                k: getattr(self.config, k, None)
+                for k in (
+                    'model', 'vision_model', 'use_hosted_vision', 'hosted_vision_model',
+                    'ollama_seed', 'confidence_threshold', 'ai_enabled_rules',
+                    'ai_max_output_tokens', 'ai_escalation_model',
+                )
+            } if self.config else {}),
         }
         versioned_schema = json.dumps(schema_context, sort_keys=True, separators=(',', ':'))
         if cache_key_override:
@@ -830,7 +834,16 @@ class AICallWrapper:
                     )
                     continue
                 self.total_failures += 1
-                LOGGER.warning("AI task %s failed: %s", task_name, type(err).__name__)
+                raw_preview = (raw_output or "")[:500].replace("\n", "\\n")
+                if raw_preview:
+                    LOGGER.warning(
+                        "AI task %s failed (%s): raw_output[:500]=%r",
+                        task_name,
+                        type(err).__name__,
+                        raw_preview,
+                    )
+                else:
+                    LOGGER.warning("AI task %s failed: %s", task_name, type(err).__name__)
                 if isinstance(err, AICallBudgetExceeded):
                     raise
                 raise AICallError(

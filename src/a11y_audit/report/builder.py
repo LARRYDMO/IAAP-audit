@@ -345,6 +345,25 @@ def _reproduction_steps(
     public_target = _reproduction_target(item, detail_dict, selector)
     existing = item.get("reproduction_steps") or detail_dict.get("reproduction_steps")
     placeholder = bool(existing and re.search(r"Navigate to ['\"]?Cross-page", str(existing)))
+    clean_r = rule_id.lower()
+    if clean_r.startswith("pdf-") and (
+        not existing
+        or "in DOM" in str(existing)
+        or "pdf:structTree" in str(existing)
+        or "'body'" in str(existing)
+    ):
+        from .catalogue import _pdf_component_label
+
+        pdf_label = _pdf_component_label(
+            item,
+            detail_dict or {},
+            str(item.get("dom_snippet") or item.get("before_code") or ""),
+        )
+        return (
+            f"1. Open '{pdf_label}' in Adobe Acrobat Pro (or its source Word/InDesign document).\n"
+            "2. Check File -> Properties (Description / Initial View) and the Tags panel.\n"
+            f"3. Verify against WCAG {criterion} ({clean_r}) requirements."
+        )
     if existing and not placeholder:
         steps = _repair_selector_navigation(str(existing), item, detail_dict, selector)
         return _public_reproduction_targets(steps, selector, public_target)
@@ -428,6 +447,19 @@ def _reproduction_steps(
             f"1. Navigate to '{url_str}'.\n"
             "2. Tab sequentially through interactive controls from document start.\n"
             f"3. Observe that focus order bypasses '{target}'."
+        )
+    if clean_r.startswith("pdf-"):
+        from .catalogue import _pdf_component_label
+
+        pdf_label = _pdf_component_label(
+            item,
+            item.get("finding_detail") or item.get("detail") or {},
+            str(item.get("dom_snippet") or item.get("before_code") or ""),
+        )
+        return (
+            f"1. Open '{pdf_label}' in Adobe Acrobat Pro (or its source Word/InDesign document).\n"
+            "2. Check File -> Properties (Description / Initial View) and the Tags panel.\n"
+            f"3. Verify against WCAG {criterion} ({clean_r}) requirements."
         )
     return (
         f"1. Navigate to '{url_str}'.\n"
@@ -744,6 +776,17 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
     # 1. Observed values & normalized detail from the single source object
     detail_dict = _normalize_finding_detail(item)
     item["finding_detail"] = detail_dict
+    from .catalogue import shorten_selector_for_display
+
+    raw_snippet = str(
+        item.get("dom_snippet") or item.get("html") or item.get("before_code") or ""
+    )
+    item["display_selector"] = shorten_selector_for_display(
+        selector,
+        dom_snippet=raw_snippet,
+        detail=detail_dict,
+        rule_id=rule_id,
+    )
     item["capture_qualifications"] = _capture_qualifications(item)
     observed = str(item.get("observed_condition") or "")
     if "contrast" in rule_id.lower():
@@ -763,6 +806,16 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
         item["description"] = describe_actual_defect(
             rule_id,
             selector,
+            str(item.get("dom_snippet") or item.get("html") or item.get("before_code") or ""),
+            detail_dict,
+        )
+    elif rule_id.startswith("pdf-"):
+        from ..decision.severity_rubric import describe_actual_defect
+
+        item["original_description"] = item.get("description")
+        item["description"] = describe_actual_defect(
+            rule_id,
+            item["display_selector"],
             str(item.get("dom_snippet") or item.get("html") or item.get("before_code") or ""),
             detail_dict,
         )
@@ -3883,17 +3936,54 @@ def _report_context(
 
     from urllib.parse import urlparse
 
+    from .catalogue import build_criterion_results, build_fix_plan, shorten_selector_for_display
+
     section_b_findings = list(out_of_scope_findings)
     suspected_urls = set(scan_config.get("suspected_test_content_urls") or [])
     _placeholder_href_re = re.compile(
-        r'(?:article-123|lorem|href=["\']https?://[^"\']*example\.com)', re.IGNORECASE
+        r"(?:article-123|lorem|href=[\"']https?://[^\"']*example\.com|"
+        r"xss-test|mass-assign-test|security-tester|security-audit-test|verify-test)",
+        re.IGNORECASE,
     )
     for finding in findings:
+        raw_sel = str(finding.get("selector") or "")
+        disp_sel = shorten_selector_for_display(
+            raw_sel,
+            dom_snippet=str(finding.get("dom_snippet") or finding.get("before_code") or ""),
+            detail=finding.get("finding_detail") or finding.get("detail") or {},
+            rule_id=str(finding.get("rule_id") or ""),
+        )
+        finding["display_selector"] = disp_sel
+        if disp_sel and raw_sel and "data-a11y-" in raw_sel:
+            for txt_key in ("severity_rationale", "description"):
+                val = str(finding.get(txt_key) or "")
+                if raw_sel in val:
+                    finding[txt_key] = val.replace(raw_sel, disp_sel)
+        for occ in finding.get("occurrences") or []:
+            occ_sel = str(occ.get("selector") or "")
+            occ["display_selector"] = shorten_selector_for_display(
+                occ_sel,
+                dom_snippet=str(occ.get("dom_snippet") or occ.get("html") or ""),
+                rule_id=str(finding.get("rule_id") or ""),
+            )
         f_host = (urlparse(str(finding.get("url") or "")).hostname or "").lower()
-        snippet_text = str(finding.get("dom_snippet") or "")
+        snippet_text = " ".join(
+            str(x or "")
+            for x in (
+                finding.get("dom_snippet"),
+                finding.get("before_code"),
+                finding.get("selector"),
+                finding.get("url"),
+            )
+        )
+        occ_texts = " ".join(
+            f"{occ.get('page_url', '')} {occ.get('dom_snippet', '')} {occ.get('selector', '')}"
+            for occ in (finding.get("occurrences") or [])
+        )
+        combined_text = f"{snippet_text} {occ_texts}"
         is_placeholder = bool(
-            _placeholder_href_re.search(snippet_text)
-            and f_host not in {"example.com", "www.example.com"}
+            _placeholder_href_re.search(combined_text)
+            and f_host not in {"example.com", "www.example.com", "127.0.0.1", "localhost"}
         )
         matched_suspected = suspected_urls.intersection(
             finding.get("affected_urls_list") or [finding.get("url")]
@@ -3902,6 +3992,10 @@ def _report_context(
             finding["flags"] = list(
                 dict.fromkeys((finding.get("flags") or []) + ["SUSPECTED_TEST_CONTENT"])
             )
+    active_open_fail_root_causes = sum(
+        f.get("outcome") == "FAIL" and "SUSPECTED_TEST_CONTENT" not in (f.get("flags") or [])
+        for f in findings
+    )
     content_count_views = []
     for exclude in (False, True):
         selected = [
@@ -3918,8 +4012,6 @@ def _report_context(
                 "severity": dict(Counter(f["severity"] for f in selected)),
             }
         )
-
-    from .catalogue import build_criterion_results, build_fix_plan
 
     criterion_results = build_criterion_results(
         findings=findings,
@@ -3951,6 +4043,58 @@ def _report_context(
         "NOT_APPLICABLE": verdict_counts_raw.get("NOT_APPLICABLE", 0),
         "NOT_TESTED": verdict_counts_raw.get("NOT_TESTED", 0),
         "incomplete_coverage": sum(1 for cr in criterion_results if cr.get("incomplete")),
+    }
+    non_quarantined_findings = [
+        f for f in findings if "SUSPECTED_TEST_CONTENT" not in (f.get("flags") or [])
+    ]
+    active_summary, _, _ = build_executive_summary(
+        non_quarantined_findings, matrix, inconclusive
+    )
+    active_in_scope = [f for f in non_quarantined_findings if f.get("in_scope", True)]
+    active_out_scope = [f for f in non_quarantined_findings if not f.get("in_scope", True)]
+    active_in_sev = Counter(item.get("severity") or "UNKNOWN" for item in active_in_scope)
+    active_in_prio = Counter(item.get("priority") or "P4" for item in active_in_scope)
+    active_out_sev = Counter(item.get("severity") or "UNKNOWN" for item in active_out_scope)
+    active_out_prio = Counter(item.get("priority") or "P4" for item in active_out_scope)
+    active_scope_summary = {
+        "total": len(non_quarantined_findings),
+        "pages_matched": scope_summary["pages_matched"],
+        "pages_inspected": scope_summary["pages_inspected"],
+        "pages_skipped": scope_summary["pages_skipped"],
+        "pages_total": scope_summary["pages_total"],
+        "in_scope": {
+            "total": len(active_in_scope),
+            "p1": active_in_prio.get("P1", 0),
+            "p2": active_in_prio.get("P2", 0),
+            "p3": active_in_prio.get("P3", 0),
+            "p4": active_in_prio.get("P4", 0),
+            "critical": active_in_sev.get("CRITICAL", 0),
+            "high": active_in_sev.get("HIGH", 0),
+            "medium": active_in_sev.get("MEDIUM", 0),
+            "low": active_in_sev.get("LOW", 0),
+        },
+        "out_of_scope": {
+            "total": len(active_out_scope),
+            "p1": active_out_prio.get("P1", 0),
+            "p2": active_out_prio.get("P2", 0),
+            "p3": active_out_prio.get("P3", 0),
+            "p4": active_out_prio.get("P4", 0),
+            "critical": active_out_sev.get("CRITICAL", 0),
+            "high": active_out_sev.get("HIGH", 0),
+            "medium": active_out_sev.get("MEDIUM", 0),
+            "low": active_out_sev.get("LOW", 0),
+        },
+    }
+    pass_cnt = verdict_grid_counts["NO_ISSUES_FOUND"] + verdict_grid_counts["MET_CONFIRMED"]
+    active_criterion_metrics = {
+        **criterion_metrics,
+        "fail_count": verdict_grid_counts["NOT_MET"],
+        "review_count": verdict_grid_counts["NEEDS_VERIFICATION"],
+        "pass_count": pass_cnt,
+        "pass_headline": (
+            f"{pass_cnt} criteria PASS on the pages where they ran "
+            f"(median {page_counts['inspected']} pages; parsed documents counted separately)"
+        ),
     }
     criterion_principles = [
         {
@@ -4061,6 +4205,10 @@ def _report_context(
         "verdict_grid_counts": verdict_grid_counts,
         "fix_plan": fix_plan,
         "top_5_fixes": top_5_fixes,
+        "active_open_fail_root_causes": active_open_fail_root_causes,
+        "active_summary": active_summary,
+        "active_scope_summary": active_scope_summary,
+        "active_criterion_metrics": active_criterion_metrics,
         "plain_summary": plain_summary,
         "other_findings": other_findings,
         "excluded_test_findings": excluded_test_findings,
@@ -4151,6 +4299,8 @@ def _report_context(
     }
     displayed_advisories = []
     seen_advisories = set()
+    grouped_advisories: list[dict[str, Any]] = []
+    grouped_advisory_map: dict[tuple[Any, ...], dict[str, Any]] = {}
     for item in manual_review_queue + findings:
         for occurrence in item.get("occurrences") or []:
             verdict = occurrence.get("ai_classification")
@@ -4165,15 +4315,40 @@ def _report_context(
             if key in seen_advisories:
                 continue
             seen_advisories.add(key)
-            displayed_advisories.append(
-                {
-                    "kind": "image_purpose",
-                    "verdict": verdict,
-                    "reason": occurrence.get("ai_reason"),
-                    "url": occurrence.get("page_url"),
-                    "selector": occurrence.get("selector"),
-                }
+            clean_sel = shorten_selector_for_display(
+                str(occurrence.get("selector") or ""),
+                dom_snippet=str(occurrence.get("html") or occurrence.get("dom_snippet") or ""),
             )
+            adv_row = {
+                "kind": "image_purpose",
+                "verdict": verdict,
+                "reason": occurrence.get("ai_reason"),
+                "url": occurrence.get("page_url"),
+                "selector": clean_sel or occurrence.get("selector"),
+            }
+            displayed_advisories.append(adv_row)
+
+            img_sig = (
+                occurrence.get("phash")
+                or occurrence.get("image_sha256")
+                or adv_row["selector"]
+            )
+            g_key = ("image_purpose", img_sig, verdict, occurrence.get("ai_reason") or "")
+            g_entry = grouped_advisory_map.get(g_key)
+            if g_entry is None:
+                g_entry = {
+                    **adv_row,
+                    "occurrence_count": 1,
+                    "page_urls": [adv_row["url"]] if adv_row["url"] else [],
+                    "page_count": 1 if adv_row["url"] else 0,
+                }
+                grouped_advisory_map[g_key] = g_entry
+                grouped_advisories.append(g_entry)
+            else:
+                g_entry["occurrence_count"] += 1
+                if adv_row["url"] and adv_row["url"] not in g_entry["page_urls"]:
+                    g_entry["page_urls"].append(adv_row["url"])
+                    g_entry["page_count"] = len(g_entry["page_urls"])
     for advisory in ai_advisories.get("suggestions") or []:
         if advisory.get("kind") != "triage":
             continue
@@ -4182,17 +4357,18 @@ def _report_context(
         if key in seen_advisories:
             continue
         seen_advisories.add(key)
-        displayed_advisories.append(
-            {
-                "kind": "triage",
-                "advisory_id": advisory.get("advisory_id"),
-                "finding_reference": advisory.get("finding_id"),
-                "verdict": suggestion.get("verdict") or "NEEDS_REVIEW",
-                "reason": suggestion.get("reason") or suggestion.get("rationale"),
-                "state": advisory.get("state"),
-            }
-        )
+        triage_row = {
+            "kind": "triage",
+            "advisory_id": advisory.get("advisory_id"),
+            "finding_reference": advisory.get("finding_id"),
+            "verdict": suggestion.get("verdict") or "NEEDS_REVIEW",
+            "reason": suggestion.get("reason") or suggestion.get("rationale"),
+            "state": advisory.get("state"),
+        }
+        displayed_advisories.append(triage_row)
+        grouped_advisories.append({**triage_row, "occurrence_count": 1, "page_count": 1})
     context["displayed_ai_advisories"] = displayed_advisories
+    context["grouped_ai_advisories"] = grouped_advisories
     context["report_metrics"] = canonical_metrics(context)
     ai_metrics["legacy_generation_counters"] = {
         "ai_suggestions_generated": ai_metrics.get("suggestions_generated"),

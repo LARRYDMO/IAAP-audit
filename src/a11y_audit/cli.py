@@ -44,6 +44,12 @@ def scan(
         False, "--ai", help="Enable optional contextual AI analysis (disabled by default)."
     ),
     no_ai: bool = typer.Option(False, "--no-ai", help="Disable contextual AI analysis."),
+    ai_max_calls: int | None = typer.Option(
+        None, "--ai-max-calls", min=0, help="Maximum AI inference calls per scan."
+    ),
+    ai_deadline_seconds: float | None = typer.Option(
+        None, "--ai-deadline-seconds", min=1.0, help="AI phase wall-time deadline in seconds."
+    ),
     max_pages: int | None = typer.Option(
         None, "--max-pages", min=1, help="Maximum pages to crawl per site."
     ),
@@ -83,6 +89,10 @@ def scan(
     config.redact_evidence = redact_evidence
     if max_pages is not None:
         config.max_pages_per_site = max_pages
+    if ai_max_calls is not None:
+        config.ai_max_inference_calls = ai_max_calls
+    if ai_deadline_seconds is not None:
+        config.ai_budget_seconds = ai_deadline_seconds
 
     # CLI --no-ai wins over --ai, which wins over env/YAML. Default is disabled.
     skip_ai = not cfg.resolve_ai_enabled(cli_ai=ai, cli_no_ai=no_ai, config=config)

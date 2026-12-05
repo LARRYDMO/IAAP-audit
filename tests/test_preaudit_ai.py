@@ -126,8 +126,8 @@ def test_actual_timeout_is_visible_on_the_affected_occurrence(tmp_path):
 
 
 def test_default_fraction_and_explicit_live_test_override_keep_absolute_cap():
-    assert ai_phase_budget(config(), 100) == 20
-    assert ai_phase_budget(config(), 5000) == 300
+    assert ai_phase_budget(config(ai_wall_budget_fraction=0.2, ai_budget_seconds=300), 100) == 20
+    assert ai_phase_budget(config(ai_wall_budget_fraction=0.2, ai_budget_seconds=300), 5000) == 300
     assert ai_phase_budget(config(ai_wall_budget_fraction=None, ai_budget_seconds=180), 1) == 180
     assert ai_phase_budget(config(ai_wall_budget_fraction=0), 100) == 0
 

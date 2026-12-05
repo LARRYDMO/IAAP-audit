@@ -27,6 +27,25 @@ LINK_COLOR_TRIAGE_PROMPT = """Task: evaluate WCAG 2.2 SC 1.4.1 (Use of Color) fo
 Focus ONLY on colour and non-colour visual cues (underline, border-bottom, font-weight, icon)
 and whether the link is inside a block of prose vs a navigation menu, footer, button, or card.
 Do NOT look for images or alt text; this is a text-link styling check.
+Confirm FAIL (CONFIRMED) if the link has no non-color cue (underline/border/bold) and <3:1
+contrast against surrounding text; otherwise mark FALSE_POSITIVE.
+
+Evidence Packet:
+{packet_json}
+
+Return ONLY JSON matching the six-verdict schema. Cite evidence_used using ONLY
+these supplied field references: target_html, ancestor_chain, surrounding_text, computed."""
+
+
+PAUSE_STOP_HIDE_TRIAGE_PROMPT = """Task: evaluate WCAG 2.2 SC 2.2.2 (Pause, Stop, Hide)
+for this media element.
+
+Inspect <video> attributes (autoplay, loop, muted, controls) in target_html and any nearby or
+global pause/stop buttons or controls reported in surrounding_text or computed context.
+Do NOT look for images or alt text.
+Confirm FAIL (CONFIRMED) if auto-playing moving content can play for >5 seconds without a
+visible pause, stop, or hide mechanism; mark FALSE_POSITIVE if controls or a pause/stop button
+are present or autoplay is absent.
 
 Evidence Packet:
 {packet_json}
@@ -437,13 +456,26 @@ def triage_finding(
         or "color-alone" in packet.rule.lower()
         or "link-in-text-block" in packet.rule.lower()
     )
+    is_pause_stop = (
+        packet.wcag == "2.2.2"
+        or "pause-stop-hide" in packet.rule.lower()
+    )
     if is_link_color:
         user_prompt = LINK_COLOR_TRIAGE_PROMPT.format(packet_json=json.dumps(packet_dict, indent=2))
         system_instruction = (
             "You are an accessibility triage specialist evaluating WCAG 2.2 SC 1.4.1 "
             "(Use of Color) for a text link. Inspect computed color, background-color, "
-            "text-decoration, border-bottom, and surrounding text context. Never mention "
-            "images or alt text."
+            "text-decoration, border-bottom, font-weight, and surrounding text context. "
+            "Never mention images or alt text."
+        )
+    elif is_pause_stop:
+        user_prompt = PAUSE_STOP_HIDE_TRIAGE_PROMPT.format(
+            packet_json=json.dumps(packet_dict, indent=2)
+        )
+        system_instruction = (
+            "You are an accessibility triage specialist evaluating WCAG 2.2 SC 2.2.2 "
+            "(Pause, Stop, Hide). Inspect <video> attributes (autoplay, loop, muted, controls) "
+            "and nearby/global pause or stop controls. Never mention images or alt text."
         )
     else:
         user_prompt = TRIAGE_TASK_PROMPT.format(packet_json=json.dumps(packet_dict, indent=2))
@@ -489,6 +521,14 @@ def triage_finding(
         )
         if res.verdict == "needs_human":
             res.confidence = None
+        LOGGER.debug(
+            "Heuristic triage %s (%s): verdict=%s confidence=%s reason=%s",
+            packet.finding_id,
+            packet.rule,
+            res.verdict,
+            res.confidence,
+            res.reason,
+        )
         return res
     except (AICallError, Exception) as exc:
         LOGGER.warning("Triage call error for %s: %s", packet.finding_id, exc)

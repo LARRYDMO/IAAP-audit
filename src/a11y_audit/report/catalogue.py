@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -79,29 +79,112 @@ def load_remediation_catalogue() -> dict[str, dict[str, Any]]:
     return {str(k): dict(v) for k, v in (data.get("templates") or {}).items()}
 
 
-def shorten_selector_for_display(selector: str) -> str:
-    """Shorten brittle full DOM paths and strip scanner data-a11y-* attributes (N13, #6)."""
+_HEX6_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+_DATA_A11Y_ATTR_RE = re.compile(r"\[data-a11y-[a-z0-9_-]+=['\"][^'\"]*['\"]\]")
+
+
+def _derive_selector_from_snippet(dom_snippet: str) -> str:
+    """Derive a readable semantic CSS selector (tag.class or tag#id) from an HTML snippet."""
+    snippet = (dom_snippet or "").strip()
+    if not snippet:
+        return ""
+    tag_m = re.match(r"<([a-zA-Z0-9_-]+)\b([^>]*)", snippet)
+    if not tag_m:
+        return ""
+    tag = tag_m.group(1).lower()
+    attrs = tag_m.group(2)
+    id_m = re.search(r'\bid=["\']([^"\']+)["\']', attrs)
+    if id_m and id_m.group(1).strip():
+        return f"{tag}#{id_m.group(1).strip()}"
+    cls_m = re.search(r'\bclass=["\']([^"\']+)["\']', attrs)
+    if cls_m:
+        classes = [c.strip() for c in cls_m.group(1).split() if c.strip()]
+        semantic_cls = [
+            c for c in classes if not re.match(r"^(?:svelte|css|sc)-[a-z0-9]+$", c, re.I)
+        ]
+        chosen = semantic_cls[0] if semantic_cls else (classes[0] if classes else "")
+        if chosen:
+            return f"{tag}.{chosen}"
+    name_m = re.search(r'\bname=["\']([^"\']+)["\']', attrs)
+    if name_m and name_m.group(1).strip():
+        return f'{tag}[name="{name_m.group(1).strip()}"]'
+    return tag
+
+
+def _pdf_component_label(finding: dict[str, Any], detail: dict[str, Any], snippet: str) -> str:
+    """Extract readable PDF filename(s) for pdf-* rules rather than internal/HTML selectors."""
+    files: list[str] = []
+    for key in ("affected_files", "files"):
+        val = detail.get(key)
+        if isinstance(val, list):
+            for item in val:
+                if isinstance(item, dict) and item.get("file_name"):
+                    files.append(str(item["file_name"]))
+                elif isinstance(item, str) and item.strip():
+                    files.append(item.strip())
+    for key in ("file_name", "document_url"):
+        v = str(detail.get(key) or finding.get(key) or "").strip()
+        if v:
+            fname = v.rsplit("/", 1)[-1].split("?")[0]
+            if fname and fname not in files:
+                files.append(fname)
+    title_str = str(finding.get("title") or detail.get("title") or "")
+    for m in re.findall(r"([A-Za-z0-9_.-]+\.pdf)\b", f"{title_str} {snippet}", re.I):
+        if m not in files:
+            files.append(m)
+    count_m = re.search(r"(\d+)\s+of\s+\d+", f"{title_str} {snippet}", re.I)
+    if files:
+        unique_files = list(dict.fromkeys(files))
+        if count_m and int(count_m.group(1)) > len(unique_files):
+            return f"{count_m.group(1)} PDF documents ({', '.join(unique_files[:2])}, ...)"
+        if len(unique_files) == 1:
+            return unique_files[0]
+        return f"{len(unique_files)} PDF documents ({', '.join(unique_files[:2])})"
+    if count_m:
+        return f"{count_m.group(1)} PDF documents"
+    return "audited PDF document"
+
+
+def shorten_selector_for_display(
+    selector: str,
+    dom_snippet: str = "",
+    detail: dict[str, Any] | None = None,
+    rule_id: str = "",
+) -> str:
+    """Shorten brittle full DOM paths, strip data-a11y-* attrs, and fall back to HTML semantics."""
+    if rule_id.startswith("pdf-") or (selector or "").strip().startswith("pdf:"):
+        return _pdf_component_label({"rule_id": rule_id}, detail or {}, dom_snippet)
+
     sel = (selector or "").strip()
-    sel = re.sub(r"\[data-a11y-[a-z0-9_-]+=['\"][^'\"]*['\"]\]", "", sel).strip()
-    if not sel or sel.startswith("#"):
-        return sel
-    parts = [p.strip() for p in sel.split(" > ") if p.strip()]
-    if len(parts) <= 3:
-        return sel
-    anchor_idx = 0
-    for idx in range(len(parts) - 1, -1, -1):
-        part = parts[idx]
-        if "#" in part:
-            anchor_idx = idx
-            break
-        cleaned = _HASHED_CLASS_RE.sub("", part)
-        if "." in cleaned and not cleaned.endswith("."):
-            anchor_idx = idx
-            break
-    if anchor_idx > 0:
-        tail = " > ".join(_HASHED_CLASS_RE.sub("", p) for p in parts[anchor_idx:])
-        return tail
-    return " > ".join(parts[-3:])
+    sel = _DATA_A11Y_ATTR_RE.sub("", sel).strip()
+    # Clean dangling combinators if any part became empty
+    sel = re.sub(r"^(?:\s*>\s*)+|(?:\s*>\s*)+$", "", sel).strip()
+    if sel and not re.fullmatch(r"[a-zA-Z0-9_-]+", sel):
+        if sel.startswith("#"):
+            return sel
+        parts = [p.strip() for p in sel.split(" > ") if p.strip()]
+        if len(parts) <= 3:
+            return sel
+        anchor_idx = 0
+        for idx in range(len(parts) - 1, -1, -1):
+            part = parts[idx]
+            if "#" in part:
+                anchor_idx = idx
+                break
+            cleaned = _HASHED_CLASS_RE.sub("", part)
+            if "." in cleaned and not cleaned.endswith("."):
+                anchor_idx = idx
+                break
+        if anchor_idx > 0:
+            tail = " > ".join(
+                (_HASHED_CLASS_RE.sub("", p) if "." in _HASHED_CLASS_RE.sub("", p) else p)
+                for p in parts[anchor_idx:]
+            )
+            return tail
+        return " > ".join(parts[-3:])
+
+    derived = _derive_selector_from_snippet(dom_snippet)
+    return derived or sel or "target element"
 
 
 def criterion_verdict(
@@ -184,7 +267,11 @@ def resolve_finding_fix(finding: dict[str, Any]) -> dict[str, Any]:
     template_key = rule_meta.get("fix_template")
 
     # Infer template from rule_id or criterion when not explicitly mapped
-    if not template_key:
+    if rule_id == "pdf-structure-headings":
+        template_key = "pdf_structure_headings"
+    elif rule_id == "pdf-title":
+        template_key = "pdf_title"
+    elif not template_key:
         crit = str(finding.get("wcag_criterion") or "")
         if "contrast" in rule_id and "contextual" in rule_id:
             template_key = "contrast_over_image"
@@ -226,18 +313,31 @@ def resolve_finding_fix(finding: dict[str, Any]) -> dict[str, Any]:
             template_key = "lang_attr"
 
     tpl = templates.get(str(template_key or ""))
-    detail = finding.get("detail") if isinstance(finding.get("detail"), dict) else {}
+    detail: dict[str, Any] = {}
+    if isinstance(finding.get("detail"), dict):
+        detail.update(finding["detail"])
+    if isinstance(finding.get("finding_detail"), dict):
+        for k, v in finding["finding_detail"].items():
+            if detail.get(k) is None and v is not None:
+                detail[k] = v
     snippet = str(finding.get("dom_snippet") or finding.get("before_code") or "")
-    display_sel = shorten_selector_for_display(str(finding.get("selector") or "target element"))
-    component = str(finding.get("component_label") or finding.get("component") or display_sel)
-    if not display_sel and snippet:
-        cls_m = re.search(r'\bclass=["\']([^"\']+)["\']', snippet)
-        tag_m = re.search(r"<([a-zA-Z0-9_-]+)", snippet)
-        if cls_m:
-            first_cls = cls_m.group(1).split()[0]
-            display_sel = f".{first_cls}"
-        elif tag_m:
-            display_sel = tag_m.group(1).lower()
+    if rule_id.startswith("pdf-"):
+        component = _pdf_component_label(finding, detail, snippet)
+        display_sel = component
+    else:
+        display_sel = shorten_selector_for_display(
+            str(finding.get("selector") or ""),
+            dom_snippet=snippet,
+            detail=detail,
+            rule_id=rule_id,
+        )
+        explicit_comp = str(
+            finding.get("component_label") or finding.get("component") or ""
+        ).strip()
+        if explicit_comp and not _DATA_A11Y_ATTR_RE.search(explicit_comp):
+            component = explicit_comp
+        else:
+            component = display_sel
 
     src_m = re.search(r'\bsrc=["\']([^"\']+)["\']', snippet, re.I)
     observed_src = detail.get("src") or (src_m.group(1) if src_m else "") or "/media/video.mp4"
@@ -250,11 +350,89 @@ def resolve_finding_fix(finding: dict[str, Any]) -> dict[str, Any]:
     observed_link_name = (
         detail.get("link_text") or (text_m[:60] if text_m else "") or "Link text"
     )
-    req_ratio = detail.get("required_ratio") or (
-        "3.00" if detail.get("is_large_text") else "4.50"
+    desc_text = str(finding.get("description") or finding.get("observed_condition") or "")
+    raw_req = detail.get("required_ratio")
+    if raw_req is None:
+        m_req = re.search(r"threshold\s+([0-9]+(?:\.[0-9]+)?):1", desc_text, re.I)
+        if m_req:
+            raw_req = float(m_req.group(1))
+    is_large = bool(detail.get("is_large_text")) or (
+        raw_req is not None and float(raw_req) <= 3.1
     )
-    old_color = detail.get("fg_color") or detail.get("old_color") or "#777777"
-    new_color = detail.get("suggested_fg") or detail.get("new_color") or "#1f2937"
+    req_ratio_num = 3.0 if is_large else 4.5
+    req_ratio = f"{req_ratio_num:.2f}"
+
+    raw_fg = str(detail.get("fg_color") or detail.get("old_color") or "").strip()
+    raw_bg = str(detail.get("bg_color") or "").strip()
+    if not raw_fg:
+        m_fg = re.search(r"text\s*\((#[0-9a-fA-F]{6})\)|fg:\s*(#[0-9a-fA-F]{6})", desc_text)
+        if m_fg:
+            raw_fg = m_fg.group(1) or m_fg.group(2)
+    if not raw_bg:
+        m_bg = re.search(r"background\s*\((#[0-9a-fA-F]{6})\)|bg:\s*(#[0-9a-fA-F]{6})", desc_text)
+        if m_bg:
+            raw_bg = m_bg.group(1) or m_bg.group(2)
+
+    old_color = raw_fg if _HEX6_RE.fullmatch(raw_fg) else "current foreground color"
+    raw_new = str(detail.get("suggested_fg") or detail.get("new_color") or "").strip()
+    new_color = raw_new if _HEX6_RE.fullmatch(raw_new) else ""
+    after_candidate = str(finding.get("after_code") or "")
+    if not new_color and after_candidate:
+        m_after_hex = re.search(r"color\s*:\s*(#[0-9a-fA-F]{6})\b", after_candidate)
+        if m_after_hex:
+            cand_hex = m_after_hex.group(1)
+            if _HEX6_RE.fullmatch(raw_bg):
+                from ..remediation.validated_fix import contrast_ratio as _cr_chk
+                from ..remediation.validated_fix import parse_color as _pc_chk
+
+                c_rgb = _pc_chk(cand_hex)
+                b_rgb = _pc_chk(raw_bg)
+                if (
+                    c_rgb is not None
+                    and b_rgb is not None
+                    and _cr_chk(c_rgb, b_rgb) >= req_ratio_num
+                ):
+                    new_color = cand_hex
+            else:
+                new_color = cand_hex
+    if not new_color and _HEX6_RE.fullmatch(raw_bg):
+        from ..remediation.validated_fix import contrast_ratio as _contrast_ratio
+        from ..remediation.validated_fix import parse_color, passing_colors, relative_luminance
+
+        bg_rgb = parse_color(raw_bg)
+        candidates = passing_colors(raw_bg, min_ratio=req_ratio_num)
+        bg_lum = relative_luminance(bg_rgb) if bg_rgb is not None else None
+        # Prefer clean neutral high-contrast tones appropriate for light vs dark backgrounds
+        preferred = (
+            ["#f8fafc", "#f1f5f9", "#e2e8f0", "#ffffff"]
+            if bg_lum is not None and bg_lum < 0.25
+            else ["#1f2937", "#374151", "#111827", "#000000"]
+        )
+        for cand in preferred:
+            cand_rgb = parse_color(cand)
+            if (
+                _HEX6_RE.fullmatch(cand)
+                and cand_rgb is not None
+                and bg_rgb is not None
+                and _contrast_ratio(cand_rgb, bg_rgb) >= req_ratio_num
+            ):
+                new_color = cand
+                break
+        if not new_color and candidates:
+            new_color = next((c for c in candidates if _HEX6_RE.fullmatch(c)), "#f8fafc")
+    if not _HEX6_RE.fullmatch(new_color):
+        new_color = "#1f2937"
+
+    raw_ratio = detail.get("ratio") or detail.get("contrast_ratio")
+    if raw_ratio is None:
+        m_rat = re.search(r"ratio(?:\s+of)?\s+([0-9]+(?:\.[0-9]+)?):1", desc_text, re.I)
+        if m_rat:
+            raw_ratio = m_rat.group(1)
+    old_ratio_display = (
+        f"{float(raw_ratio):.2f}:1" if isinstance(raw_ratio, (int, float))
+        else (f"{raw_ratio}:1" if raw_ratio and ":" not in str(raw_ratio)
+              else (str(raw_ratio) if raw_ratio else "below threshold"))
+    )
 
     fmt = _SafeFormatDict(
         selector=display_sel,
@@ -265,8 +443,8 @@ def resolve_finding_fix(finding: dict[str, Any]) -> dict[str, Any]:
         property=detail.get("property") or "color",
         old=old_color,
         new=new_color,
-        old_ratio=detail.get("ratio") or detail.get("contrast_ratio") or "below threshold",
-        new_ratio=req_ratio,
+        old_ratio=old_ratio_display,
+        new_ratio=f"{req_ratio}:1",
         required_ratio=req_ratio,
         token=detail.get("token") or "design token",
         bg_max=detail.get("bg_max") or "background",
@@ -287,8 +465,24 @@ def resolve_finding_fix(finding: dict[str, Any]) -> dict[str, Any]:
 
     if tpl:
         specific = _safe_format(str(tpl.get("specific") or ""), fmt)
-        before = finding.get("before_code") or _safe_format(str(tpl.get("before") or ""), fmt)
-        after = finding.get("after_code") or _safe_format(str(tpl.get("after") or ""), fmt)
+        if rule_id.startswith("pdf-"):
+            before = _safe_format(str(tpl.get("before") or ""), fmt)
+            after = _safe_format(str(tpl.get("after") or ""), fmt)
+        elif template_key == "contrast_solid" and _HEX6_RE.fullmatch(new_color):
+            before = finding.get("before_code") or _safe_format(str(tpl.get("before") or ""), fmt)
+            after_candidate = str(finding.get("after_code") or "")
+            # Replace malformed 7-digit hex or failing dark color on dark bg if present
+            if (
+                not after_candidate
+                or "#31f2937" in after_candidate
+                or ("4.5:1" in after_candidate and req_ratio == "3.00")
+            ):
+                after = _safe_format(str(tpl.get("after") or ""), fmt)
+            else:
+                after = after_candidate
+        else:
+            before = finding.get("before_code") or _safe_format(str(tpl.get("before") or ""), fmt)
+            after = finding.get("after_code") or _safe_format(str(tpl.get("after") or ""), fmt)
         effort = str(tpl.get("effort") or "S")
         done_when = _safe_format(
             str(tpl.get("done_when") or rule_meta.get("done_when") or ""), fmt
@@ -400,19 +594,44 @@ def build_criterion_results(
     docs_failed = sum(1 for d in document_audits if d.get("audit_outcome") == "NOT_TESTED")
     docs_checked = len(document_audits) - docs_failed
 
-    checks_by_sc: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for c in checks:
-        sc = str(c.get("criterion") or "")
-        if sc:
-            checks_by_sc[sc].append(c)
+    quarantined_check_ids: set[Any] = set()
+    quarantined_by_sc: Counter[str] = Counter()
+    _pentest_check_re = re.compile(
+        r"(?:article-123|lorem|xss-test|mass-assign-test|"
+        r"security-tester|security-audit-test|verify-test)",
+        re.IGNORECASE,
+    )
 
     findings_by_sc: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for f in findings:
-        if exclude_suspected_test_content and "SUSPECTED_TEST_CONTENT" in (f.get("flags") or []):
-            continue
         primary, _related = _assign_primary_and_related_criteria(f, valid_criteria)
+        if exclude_suspected_test_content and "SUSPECTED_TEST_CONTENT" in (f.get("flags") or []):
+            if f.get("check_result_id") is not None:
+                quarantined_check_ids.add(f["check_result_id"])
+            for occ in f.get("occurrences") or []:
+                if occ.get("check_result_id") is not None:
+                    quarantined_check_ids.add(occ["check_result_id"])
+            if primary:
+                quarantined_by_sc[primary] += 1
+            continue
         if primary:
             findings_by_sc[primary].append(f)
+
+    checks_by_sc: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for c in checks:
+        sc = str(c.get("criterion") or "")
+        if not sc:
+            continue
+        cid = c.get("id") if c.get("id") is not None else c.get("check_result_id")
+        if exclude_suspected_test_content and cid is not None and cid in quarantined_check_ids:
+            continue
+        if exclude_suspected_test_content and str(c.get("result") or "").upper() == "FAIL":
+            c_url = str(c.get("url") or "")
+            if not any(h in c_url for h in ("127.0.0.1", "localhost", "example.com")):
+                c_det = str(c.get("detail") or "")
+                if _pentest_check_re.search(c_det):
+                    continue
+        checks_by_sc[sc].append(c)
 
     review_by_sc: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for item in manual_review_queue:
@@ -430,6 +649,14 @@ def build_criterion_results(
         sc = str(entry["id"])
         sc_checks = checks_by_sc.get(sc, [])
         sc_findings = findings_by_sc.get(sc, [])
+        q_count = quarantined_by_sc.get(sc, 0)
+        # If every failure under this SC was quarantined into SUSPECTED_TEST_CONTENT,
+        # downgrade orphaned FAIL check_results for this SC to PASS for verdict calculation.
+        if q_count > 0 and not any(f.get("outcome") == "FAIL" for f in sc_findings):
+            sc_checks = [
+                ({**c, "result": "PASS"} if str(c.get("result") or "").upper() == "FAIL" else c)
+                for c in sc_checks
+            ]
         sc_reviews = review_by_sc.get(sc, [])
         sc_reg = reg_by_sc.get(sc, [])
 
@@ -490,10 +717,13 @@ def build_criterion_results(
                 outcomes.append(str(f["outcome"]))
         # Reconcile with coverage_matrix (single source of truth across header, grid, and matrix)
         matrix_row = matrix_by_sc.get(sc)
-        if matrix_row and not outcomes:
-            m_outcome = str(matrix_row.get("audit_outcome") or "")
-            if m_outcome in {"PASS", "FAIL", "NEEDS_REVIEW", "NOT_APPLICABLE"}:
-                outcomes.append(m_outcome)
+        if not outcomes:
+            if q_count > 0:
+                outcomes.append("NEEDS_REVIEW" if sc_reviews else "PASS")
+            elif matrix_row:
+                m_outcome = str(matrix_row.get("audit_outcome") or "")
+                if m_outcome in {"PASS", "FAIL", "NEEDS_REVIEW", "NOT_APPLICABLE"}:
+                    outcomes.append(m_outcome)
 
         coverage = {
             "pages_checked": len(inspected_pages),
@@ -536,6 +766,11 @@ def build_criterion_results(
             "verdict_label": verdict_info["label"],
             "verdict_badge_class": verdict_info["badge_class"],
             "verdict_meaning": verdict_info["meaning"],
+            "quarantined_note": (
+                f"{q_count} suspected test-content finding(s) quarantined in Appendix."
+                if q_count > 0
+                else ""
+            ),
             "incomplete": verdict_info["incomplete"],
             "incomplete_summary": verdict_info["incomplete_summary"],
             "coverage": coverage,
@@ -558,12 +793,34 @@ def build_criterion_results(
     return results
 
 
+def _normalized_element_dedup_key(f: dict[str, Any], where: str) -> tuple[str, str]:
+    """Build (url, normalized_dom_element) key for cross-engine fix-plan deduplication."""
+    rule_id = str(f.get("rule_id") or "")
+    url = str(f.get("url") or "").split("#", 1)[0].rstrip("/").lower()
+    if rule_id.startswith("pdf-"):
+        return (f"pdf:{rule_id}", where.lower())
+    snippet = str(f.get("dom_snippet") or f.get("before_code") or "")
+    derived = _derive_selector_from_snippet(snippet)
+    # Strip :nth-child / data-a11y-* when comparing DOM identity if HTML signature exists
+    elem_key = derived or where
+    if snippet:
+        name_m = re.search(r'\bname=["\']([^"\']+)["\']', snippet)
+        href_m = re.search(r'\bhref=["\']([^"\']+)["\']', snippet)
+        extra = ""
+        if name_m:
+            extra += f"[name={name_m.group(1)}]"
+        if href_m:
+            extra += f"[href={href_m.group(1)}]"
+        elem_key = f"{elem_key}{extra}"
+    return (url, elem_key.lower())
+
+
 def build_fix_plan(
     findings: list[dict[str, Any]],
     *,
     exclude_suspected_test_content: bool = True,
 ) -> list[dict[str, Any]]:
-    """Build §B7 flat, ordered developer fix plan (priority -> pages affected -> effort)."""
+    """Build §B7 flat, ordered developer fix plan with cross-engine element deduplication."""
     open_fail = [
         f
         for f in findings
@@ -574,22 +831,57 @@ def build_fix_plan(
         )
     ]
     rows: list[dict[str, Any]] = []
+    merged_by_key: dict[tuple[str, str], dict[str, Any]] = {}
     for f in open_fail:
         fix = f.get("fix") or resolve_finding_fix(f)
         pages_count = int(f.get("affected_pages") or len(f.get("affected_urls_list") or []) or 1)
         prio = str(f.get("priority") or "P4")
         effort = str(fix.get("effort") or "S")
         sc = str(f.get("wcag_criterion") or "")
-        rows.append({
+        where = (
+            str(fix.get("component") or "").strip()
+            or shorten_selector_for_display(
+                str(f.get("selector") or ""),
+                dom_snippet=str(f.get("dom_snippet") or f.get("before_code") or ""),
+                detail=f.get("finding_detail") or f.get("detail") or {},
+                rule_id=str(f.get("rule_id") or ""),
+            )
+            or "target element"
+        )
+        dedup_key = _normalized_element_dedup_key(f, where)
+        existing = merged_by_key.get(dedup_key)
+        if existing is not None:
+            existing_scs = [s.strip() for s in existing["criteria"].split(",") if s.strip()]
+            if sc and sc not in existing_scs:
+                existing_scs.append(sc)
+                existing_scs.sort()
+                existing["criteria"] = ", ".join(existing_scs)
+            rc_id = str(f.get("root_cause_id") or "")
+            if rc_id and rc_id not in existing["root_cause_id"]:
+                existing["root_cause_id"] = f"{existing['root_cause_id']}, {rc_id}"
+            existing["pages"] = max(existing["pages"], pages_count)
+            if _PRIORITY_ORDER.get(prio, 9) < _PRIORITY_ORDER.get(existing["priority"], 9):
+                existing["priority"] = prio
+                existing["sc_anchor"] = (
+                    f"sc-{sc.replace('.', '-')}" if sc else existing["sc_anchor"]
+                )
+                existing["title"] = fix.get("title") or existing["title"]
+                existing["done_when"] = fix.get("done_when") or existing["done_when"]
+            existing["_sort_key"] = (
+                _PRIORITY_ORDER.get(existing["priority"], 9),
+                -existing["pages"],
+                _EFFORT_ORDER.get(existing["effort"], 9),
+                existing["criteria"],
+            )
+            continue
+
+        row = {
             "root_cause_id": f.get("root_cause_id") or "",
             "title": fix.get("title") or f.get("title") or "",
             "specific": fix.get("specific") or "",
             "criteria": sc,
             "sc_anchor": f"sc-{sc.replace('.', '-')}" if sc else "",
-            "where": (
-                fix.get("component")
-                or shorten_selector_for_display(str(f.get("selector") or ""))
-            ),
+            "where": where,
             "pages": pages_count,
             "priority": prio,
             "effort": effort,
@@ -600,7 +892,9 @@ def build_fix_plan(
                 _EFFORT_ORDER.get(effort, 9),
                 sc,
             ),
-        })
+        }
+        merged_by_key[dedup_key] = row
+        rows.append(row)
     rows.sort(key=lambda r: r["_sort_key"])
     for idx, row in enumerate(rows, 1):
         row["rank"] = idx

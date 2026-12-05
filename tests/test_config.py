@@ -7,7 +7,12 @@ def test_load_config_defaults():
     """Config returns defaults when file does not exist."""
     config = load_config("nonexistent.yaml")
     assert config.ollama_url == "http://localhost:11434"
-    assert config.model == "qwen2.5:7b"
+    assert config.model == "qwen3-vl:8b-instruct"
+    assert config.vision_model == "qwen3-vl:8b-instruct"
+    assert config.ai_max_inference_calls == 500
+    assert config.ai_budget_seconds == 3600.0
+    assert config.ai_wall_budget_fraction is None
+    assert config.ai_max_output_tokens == 1024
     assert config.max_concurrent_pages == 4
     assert config.confidence_threshold == 0.85
 

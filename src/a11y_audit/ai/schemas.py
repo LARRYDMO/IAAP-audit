@@ -150,7 +150,26 @@ class TriageAssessment(BaseModel):
 
     def to_legacy(self, allowed_evidence: set[str]) -> TriageResult:
         """Ground references and retain the old public/report interface."""
-        grounded = bool(self.evidence_used) and set(self.evidence_used).issubset(allowed_evidence)
+        def _normalize_ref(ref: str) -> str:
+            r = (ref or "").strip()
+            if r.startswith("computed.") or r in {
+                "computed_styles", "color", "background_color", "background-color",
+                "text_decoration", "text-decoration", "border_bottom", "border-bottom",
+                "font_weight", "font-weight",
+            }:
+                return "computed"
+            if r.startswith("target_html.") or r in {"html", "dom_snippet"}:
+                return "target_html"
+            if r.startswith("ancestor_chain.") or r == "ancestors":
+                return "ancestor_chain"
+            if r.startswith("surrounding_text.") or r == "context":
+                return "surrounding_text"
+            if r.startswith("screenshot_crop_b64.") or r == "screenshot":
+                return "screenshot_crop_b64"
+            return r
+
+        normalized_refs = {_normalize_ref(r) for r in self.evidence_used if r}
+        grounded = bool(normalized_refs) and normalized_refs.issubset(allowed_evidence)
         uncertain = (
             self.manual_review_required or not grounded
             or self.verdict in {"INSUFFICIENT_EVIDENCE", "NEEDS_MANUAL_REVIEW"}

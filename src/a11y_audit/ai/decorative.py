@@ -7,6 +7,8 @@ text must be hidden from assistive technology and should not be a semantic headi
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import html as html_lib
 import json
 import logging
@@ -14,10 +16,10 @@ import re
 import sqlite3
 from typing import Any
 
-from ..evidence.image import compute_phash, is_sufficient_image_crop
+from ..evidence.image import is_sufficient_image_crop
 from ..evidence.packet import compute_image_cache_key, compute_image_context_hash
 from .cache_context import canonical_evidence
-from .call_wrapper import AICallWrapper
+from .call_wrapper import AICallBudgetExceeded, AICallWrapper
 from .schemas import (
     DecorativeVsContentDecision,
     ImageAnalysisVerdict,
@@ -26,6 +28,18 @@ from .schemas import (
 from .telemetry import blocked, failure
 
 LOGGER = logging.getLogger(__name__)
+
+
+def _compute_image_bytes_sha256(crop_b64: str) -> str:
+    """Return SHA-256 hex digest of decoded image bytes for exact pixel deduplication."""
+    clean = re.sub(r"^data:image/[^;]+;base64,", "", (crop_b64 or "").strip())
+    try:
+        raw = base64.b64decode(clean, validate=False)
+        if raw:
+            return hashlib.sha256(raw).hexdigest()
+    except Exception:
+        pass
+    return hashlib.sha256(clean.encode("utf-8")).hexdigest()
 
 IMAGE_TRIAGE_PROMPT_VERSION = "image-triage-v4.0"
 
@@ -290,8 +304,8 @@ def classify_image_purpose(
             **blocked(caller, "missing_context", "classify_image_purpose"),
         )
 
-    # Compute pHash and context hash for cross-scan and cross-page SQLite cache
-    phash = compute_phash(crop_b64)
+    # Compute SHA-256 pixel hash and context hash for cross-scan SQLite cache
+    img_sha = _compute_image_bytes_sha256(crop_b64)
     alt_text = str(metadata.get("alt") or "")
     aria_label = str(computed.get("aria_label") or "")
     nearest_heading = str(metadata.get("heading_text") or computed.get("nearest_heading") or "")
@@ -324,7 +338,7 @@ def classify_image_purpose(
     cache_key = compute_image_cache_key(
         model=target_vision_model,
         prompt_version=IMAGE_TRIAGE_PROMPT_VERSION,
-        phash=phash,
+        phash=img_sha,
         context_hash=ctx_hash,
         task_type="image-text" if rule_id == "images-of-text" else "image-purpose",
     )
@@ -376,6 +390,8 @@ def classify_image_purpose(
             cache_key_override=cache_key,
         )
         verdict_data: ImageAnalysisVerdict = call_res.data
+    except AICallBudgetExceeded:
+        raise
     except Exception as exc:
         LOGGER.warning(
             "Image classification failed after retry: %s; falling back to needs_human", exc
@@ -486,9 +502,11 @@ def classify_review_queue_images(
         (scan_id,),
     ).fetchall()
 
+    queued_images_count = len(rows)
     auto_decorative_count = 0
     vision_classified_count = 0
     needs_human_count = 0
+    budget_reached_count = 0
 
     # Group 1: Items to evaluate with vision model grouped by semantic signature
     vision_groups: dict[str, list[tuple[int, str, dict[str, Any], str, str]]] = {}
@@ -599,9 +617,9 @@ def classify_review_queue_images(
         )
 
         # Skip images-of-text on decorative SVGs, tiny icons (< 24px), aria-hidden, or alt=""
+        w_val = float(detail.get("width") or 0)
+        h_val = float(detail.get("height") or 0)
         if rule_id == "images-of-text":
-            w_val = float(detail.get("width") or 0)
-            h_val = float(detail.get("height") or 0)
             is_tiny = (0 < w_val < 24) or (0 < h_val < 24)
             is_svg_dec = "<svg" in html.lower() and (
                 'aria-hidden="true"' in html.lower()
@@ -616,6 +634,16 @@ def classify_review_queue_images(
                     (json.dumps(detail), cr_id),
                 )
                 continue
+        elif not is_auto and (
+            detail.get("isAutoDecorative")
+            or detail.get("capture_method")
+            in {"hidden_element", "tiny_or_hidden_element", "blank_placeholder"}
+        ):
+            is_auto = True
+            reason = (
+                "Auto-marked decorative: spacer/divider (<=2px), blank placeholder, "
+                "or hidden element."
+            )
 
         if is_auto:
             auto_decorative_count += 1
@@ -644,8 +672,8 @@ def classify_review_queue_images(
             and context_available
             and getattr(caller, "rule_enabled", lambda rule: True)(rule_id)
         ):
-            phash = compute_phash(crop_b64)
-            # Reuse only equivalent pixels with the same task and semantic context.
+            img_sha = _compute_image_bytes_sha256(crop_b64)
+            # Reuse only equivalent pixels with the same alt text, task, and semantic context.
             semantic_variant = (
                 "presentation"
                 if re.search(r"\brole\s*=\s*['\"](?:presentation|none)['\"]", html, re.I)
@@ -656,15 +684,17 @@ def classify_review_queue_images(
                 if rule_id in {"images-of-text", "image-of-text"}
                 else "image-purpose"
             )
+            norm_alt = " ".join(str(detail.get("alt") or "").strip().lower().split())
             context_hash = compute_image_context_hash(
-                alt_text=str(detail.get("alt") or ""),
+                alt_text=norm_alt,
                 aria_label=str(detail.get("aria_label") or ""),
                 nearest_heading="",
                 link_parent="",
                 surrounding_text="",
             )
             role = str(detail.get("role") or "")
-            sig = f"{phash}:{semantic_variant}:{role}:{task_type}:{context_hash}"
+            role_or_context = f"{semantic_variant}|{role}|{task_type}|{context_hash}"
+            sig = f"{img_sha}|{norm_alt}|{role_or_context}"
             vision_groups.setdefault(sig, []).append((cr_id, rule_id, detail, html, crop_b64))
         else:
             # Explicit report when vision model or crop is unavailable
@@ -725,24 +755,59 @@ def classify_review_queue_images(
     from time import perf_counter as _perf_counter
 
     sorted_groups = sorted(vision_groups.items(), key=lambda kv: -len(kv[1]))
-    for _sig, items in sorted_groups:
+
+    def _mark_remaining_budget_reached(
+        remaining_groups: list[tuple[str, list[tuple[int, str, dict[str, Any], str, str | None]]]],
+        reason_text: str,
+    ) -> None:
+        nonlocal needs_human_count, budget_reached_count
+        total_marked = 0
+        for _rem_sig, rem_items in remaining_groups:
+            for cr_id, _r_id, det, _h, _crop in rem_items:
+                needs_human_count += 1
+                budget_reached_count += 1
+                total_marked += 1
+                det["is_ai_draft"] = False
+                det["label"] = "AI unavailable"
+                det["ai_classification"] = "needs_human"
+                det["support_level"] = "NONE"
+                det["ai_status"] = "BLOCKED"
+                det["ai_block_reason"] = "budget_reached"
+                det["ai_error"] = reason_text
+                det["ai_reason"] = f"needs_human (budget_reached): {reason_text}"
+                det["visual_assessment"] = reason_text
+                det["human_check"] = (
+                    "Inspect image in browser to determine if decorative or informative."
+                )
+                conn.execute(
+                    "UPDATE check_results SET result = 'NEEDS_REVIEW', detail = ? WHERE id = ?",
+                    (json.dumps(det), cr_id),
+                )
+        LOGGER.info(
+            "Image triage budget reached (%s); marked %d remaining image(s) as needs_human.",
+            reason_text,
+            total_marked,
+        )
+
+    for idx, (_sig, items) in enumerate(sorted_groups):
         sample_cr_id, sample_rule_id, _sample_detail, sample_html, sample_crop_b64 = items[0]
         try:
             deadline = getattr(caller, "deadline", None)
             max_calls = getattr(caller, "max_calls", None)
-            calls_made = getattr(caller, "calls_made", 0)
+            if max_calls is None and getattr(caller, "config", None) is not None:
+                max_calls = getattr(caller.config, "ai_max_inference_calls", None)
+            calls_made = getattr(
+                caller, "inference_calls_made", getattr(caller, "calls_made", 0)
+            )
             if (deadline is not None and _perf_counter() >= deadline) or (
                 max_calls is not None and calls_made >= max_calls
             ):
-                decision = ImagePurposeDecision(
-                    classification="needs_human",
-                    confidence=None,
-                    support_level="NONE",
-                    reason="AI wall-time or call budget reached; retained for human review.",
-                    suggested_alt=None,
-                    uses_visible_evidence=False,
-                    **blocked(caller, "wall_time_budget", "classify_image_purpose"),
+                blocked(caller, "wall_time_budget", "classify_image_purpose")
+                _mark_remaining_budget_reached(
+                    sorted_groups[idx:],
+                    "AI wall-time or call budget reached; retained for human review.",
                 )
+                break
             else:
                 sample_detail = items[0][2]
                 context = " ".join(
@@ -851,6 +916,25 @@ def classify_review_queue_images(
                     """,
                     (conf_val, json.dumps(det), cr_id),
                 )
+        except AICallBudgetExceeded as exc:
+            err_msg = str(exc)
+            if "input character" in err_msg.lower():
+                for cr_id, _r_id, det, _h, _crop in items:
+                    needs_human_count += 1
+                    det["is_ai_draft"] = False
+                    det["label"] = "AI unavailable"
+                    det["ai_classification"] = "needs_human"
+                    det["ai_status"] = "BLOCKED"
+                    det["ai_block_reason"] = "input_size"
+                    det["ai_reason"] = f"needs_human (input_size): {err_msg}"
+                    det.update(failure(caller, exc))
+                    conn.execute(
+                        "UPDATE check_results SET result = 'NEEDS_REVIEW', detail = ? WHERE id = ?",
+                        (json.dumps(det), cr_id),
+                    )
+                continue
+            _mark_remaining_budget_reached(sorted_groups[idx:], err_msg)
+            break
         except Exception as exc:
             LOGGER.warning("Vision classification failed for component %s: %s", sample_cr_id, exc)
             for cr_id, _r_id, det, _h, _crop in items:
@@ -877,9 +961,12 @@ def classify_review_queue_images(
 
     conn.commit()
     return {
+        "queued_images": queued_images_count,
+        "unique_visuals": len(sorted_groups),
         "auto_decorative": auto_decorative_count,
         "vision_classified": vision_classified_count,
         "needs_human": needs_human_count,
+        "budget_reached": budget_reached_count,
         "vision_advisories_generated": vision_classified_count,
         "vision_advisories_displayed": vision_classified_count,
         "suggestions_generated": 0,

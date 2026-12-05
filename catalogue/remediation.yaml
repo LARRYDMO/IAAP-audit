@@ -198,3 +198,21 @@ templates:
     after: "<div class=\"toast\" role=\"status\" aria-live=\"polite\">Saved</div>"
     effort: S
     done_when: "Screen readers announce status updates without moving focus."
+
+  pdf_structure_headings:
+    title: "Add semantic heading tags (<H1>–<H6>) to tagged PDF"
+    general: "Tag document headings with logical <H1>–<H6> structure tags in the authoring tool (Word/InDesign) or Adobe Acrobat Pro Tags panel before exporting as Tagged PDF."
+    specific: "Tag headings logically (<H1>–<H6>) instead of generic <P> elements in {component} using the source authoring tool (Word/InDesign) or Adobe Acrobat Pro Tags panel."
+    before: "PDF Tags tree: flat <P> elements without <H1>–<H6> structural heading tags"
+    after: "Source document / Acrobat Pro Tags: apply Heading 1-Heading 3 (PDF H1-H3 structure tags) and re-export as Tagged PDF"
+    effort: S
+    done_when: "pdf-structure-headings passes and the PDF tag tree contains logical <H1>–<H6> headings."
+
+  pdf_title:
+    title: "Set PDF /Title metadata and enable DisplayDocTitle"
+    general: "Set a descriptive Document Title in PDF properties (/Info /Title) and configure Initial View to show Document Title (DisplayDocTitle = true)."
+    specific: "Set Document Properties -> Title and Initial View -> Show: Document Title (DisplayDocTitle = true) on {component}."
+    before: "PDF Catalog / ViewerPreferences: missing /Title or DisplayDocTitle=false"
+    after: "File -> Properties -> Description: Title = \"Document Title\" | Initial View -> Show: Document Title (/DisplayDocTitle true)"
+    effort: S
+    done_when: "pdf-title passes on all audited PDFs."

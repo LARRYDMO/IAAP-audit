@@ -2,14 +2,14 @@
 
 # Ollama model settings
 ollama_url: "http://localhost:11434"
-model: "qwen2.5:7b"
-vision_model: "qwen2.5vl:7b"
+model: "qwen3-vl:8b-instruct"
+vision_model: "qwen3-vl:8b-instruct" # Fast-batch option: qwen3-vl:4b
 ollama_timeout_seconds: 60
 ollama_cold_start_timeout_seconds: 180
 ai_model_preflight: true
-ai_max_inference_calls: 250
-ai_budget_seconds: 300
-ai_wall_budget_fraction: 0.2
+ai_max_inference_calls: 500
+ai_budget_seconds: 3600
+ai_wall_budget_fraction: null
 ai_enabled_rules:
   - alt-text-quality
   - image-alt
@@ -18,8 +18,9 @@ ai_enabled_rules:
   - link-button-clarity
   - heading-label-quality
   - form-error-helpfulness
+  - pause-stop-hide
 ai_max_input_characters: 32000
-ai_max_output_tokens: 1500
+ai_max_output_tokens: 1024
 ai_escalation_model: null
 ollama_seed: 42
 
@@ -31,7 +32,9 @@ max_depth: 3
 page_timeout_ms: 30000
 minimum_rendered_text_characters: 200
 # Exact document hosts or explicit subdomain patterns; no public CDN is trusted implicitly.
-allowed_document_hosts: []
+allowed_document_hosts:
+  - neowealthpartners.com
+  - www.neowealthpartners.com
 user_agent: "a11y-audit/0.1.0"
 
 # Decision engine

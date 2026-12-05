@@ -947,28 +947,64 @@ def download_and_audit_pdf(
         except FetchError as initial:
             transport_attempts.append({'transport': 'http', 'status': 'FAILED',
                                        'reason': str(initial)})
-            # Policy/size rejection must never trigger a less restrictive browser request.
-            retryable = str(initial).startswith((
-                'HTTP ', 'network request', 'response Content-Type is not a PDF document',
-                'response does not have a PDF header',
-            ))
-            if page is None or not retryable:
-                raise
-            retry_timeout = remaining_time()
-            try:
-                fetched = browser_fetch_bytes(
-                    page, initial.url or url, authorized, max_bytes=max_bytes,
-                    timeout_seconds=retry_timeout, validate=validator)
-                validate_document(fetched)
-                transport_attempts.append({'transport': 'browser_context', 'status': 'COMPLETED'})
-            except Exception as retry:
-                transport_attempts.append({'transport': 'browser_context', 'status': 'FAILED',
-                                           'reason': str(retry)})
-                raise FetchError(f'{initial}; {retry}',
-                                 url=getattr(retry, 'url', '') or initial.url or url) from retry
+            fetched = None
+            if (
+                str(initial).startswith('HTTP 404')
+                and host
+                and not host.startswith('www.')
+            ):
+                www_netloc = f"www.{host}"
+                if parsed_input.port:
+                    www_netloc = f"{www_netloc}:{parsed_input.port}"
+                www_url = urllib.parse.urlunparse(parsed_input._replace(netloc=www_netloc))
+                try:
+                    validator(www_url, authorized)
+                    www_fetched = fetch_bytes(
+                        www_url, authorized, max_bytes=max_bytes,
+                        timeout_seconds=remaining_time(), page=page, validate=validator,
+                    )
+                    validate_document(www_fetched)
+                    fetched = www_fetched
+                    transport_attempts.append(
+                        {'transport': 'http_www_fallback', 'status': 'COMPLETED'}
+                    )
+                except Exception as www_exc:
+                    transport_attempts.append(
+                        {'transport': 'http_www_fallback', 'status': 'FAILED',
+                         'reason': str(www_exc)}
+                    )
+            if fetched is None:
+                # Policy/size rejection must never trigger a less restrictive browser request.
+                retryable = str(initial).startswith((
+                    'HTTP ', 'network request', 'response Content-Type is not a PDF document',
+                    'response does not have a PDF header',
+                ))
+                if page is None or not retryable:
+                    raise
+                retry_timeout = remaining_time()
+                try:
+                    fetched = browser_fetch_bytes(
+                        page, initial.url or url, authorized, max_bytes=max_bytes,
+                        timeout_seconds=retry_timeout, validate=validator)
+                    validate_document(fetched)
+                    transport_attempts.append(
+                        {'transport': 'browser_context', 'status': 'COMPLETED'}
+                    )
+                except Exception as retry:
+                    transport_attempts.append(
+                        {'transport': 'browser_context', 'status': 'FAILED',
+                         'reason': str(retry)}
+                    )
+                    raise FetchError(
+                        f'{initial}; {retry}',
+                        url=getattr(retry, 'url', '') or initial.url or url,
+                    ) from retry
     except (FetchError, OSError, ValueError) as exc:
         reason = str(exc) if isinstance(exc, (FetchError, ValueError)) else "network request failed"
-        LOGGER.warning("PDF download not tested for %s: %s", clean_url, reason)
+        if "NOT_RETRIEVABLE" in reason:
+            LOGGER.debug("PDF download skipped for %s: %s", clean_url, reason)
+        else:
+            LOGGER.warning("PDF download not tested for %s: %s", clean_url, reason)
         error = f"could not fetch: {reason}"
         return {
             "summary": {
@@ -1344,7 +1380,42 @@ def audit_discovered_pdf_documents(
 
     # Consolidate and group PDF findings across the scan
     group_pdf_findings(conn, scan_id)
+    for summary_line in summarize_third_party_pdf_skips(conn, scan_id):
+        LOGGER.info(summary_line)
     return audited_count
+
+
+def summarize_third_party_pdf_skips(conn: sqlite3.Connection, scan_id: int) -> list[str]:
+    """Aggregate third-party PDF viewer skips by domain into concise summary lines."""
+    rows = conn.execute(
+        "SELECT url, raw_details FROM document_audits WHERE scan_id = ? ORDER BY id",
+        (scan_id,),
+    ).fetchall()
+    counts_by_domain: dict[str, int] = {}
+    for row in rows:
+        raw_str = row["raw_details"] if hasattr(row, "keys") else row[1]
+        if not raw_str:
+            continue
+        try:
+            summary = json.loads(raw_str).get("summary", {})
+        except Exception:
+            continue
+        err = str(summary.get("error") or "")
+        if (
+            summary.get("retrieval_status") == "NOT_RETRIEVABLE"
+            and "third-party viewer" in err.lower()
+        ):
+            url = str(summary.get("url") or (row["url"] if hasattr(row, "keys") else row[0]) or "")
+            domain = urllib.parse.urlparse(url).netloc.lower() or "unknown"
+            counts_by_domain[domain] = counts_by_domain.get(domain, 0) + 1
+    lines: list[str] = []
+    for domain, count in sorted(counts_by_domain.items()):
+        noun = "link" if count == 1 else "links"
+        lines.append(
+            f"documents: skipped {count} third-party viewer {noun} ({domain}) — "
+            "raw PDF link required"
+        )
+    return lines
 
 
 def group_pdf_findings(conn: sqlite3.Connection, scan_id: int) -> None:

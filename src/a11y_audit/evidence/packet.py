@@ -172,10 +172,15 @@ def validate_evidence_preflight(
 
     # 4. computed styles
     comp = packet.computed
-    if not comp.color or not comp.color.strip():
-        missing.append("computed.color")
-    if not comp.parent_text_color or not comp.parent_text_color.strip():
-        missing.append("computed.parent_text_color")
+    is_media_motion = (
+        getattr(packet, "wcag", "") == "2.2.2"
+        or "pause-stop-hide" in (getattr(packet, "rule", "") or "").lower()
+    )
+    if not is_media_motion:
+        if not comp.color or not comp.color.strip():
+            missing.append("computed.color")
+        if not comp.parent_text_color or not comp.parent_text_color.strip():
+            missing.append("computed.parent_text_color")
     if comp.text_decoration is None or not str(comp.text_decoration).strip():
         missing.append("computed.text_decoration")
     if comp.accessible_name is None:

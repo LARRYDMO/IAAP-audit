@@ -5,15 +5,30 @@ from __future__ import annotations
 import json
 from collections import Counter
 from contextlib import suppress
+from functools import lru_cache
 from typing import Any
 from urllib.parse import urlsplit
 
 from ..url_utils import sanitize_url
 
 
+@lru_cache(maxsize=8192)
+def _url_identity(raw: str, *, original: bool) -> str | None:
+    clean = sanitize_url(raw)
+    try:
+        parsed = urlsplit(clean)
+    except ValueError:
+        return None
+    if parsed.scheme in {"http", "https"} and parsed.netloc:
+        return raw if original else clean
+    return None
+
+
 def recorded_page_urls(item: dict[str, Any], *, original: bool = False) -> list[str]:
     """Read affected URLs from recorded scope/evidence, never from the scan inventory."""
     urls: list[str] = []
+    seen_urls: set[str] = set()
+    seen_objs: set[int] = set()
 
     def add(value: Any) -> None:
         if isinstance(value, str):
@@ -21,13 +36,9 @@ def recorded_page_urls(item: dict[str, Any], *, original: bool = False) -> list[
                 with suppress(ValueError):
                     add(json.loads(value))
                 return
-            clean = sanitize_url(value)
-            try:
-                parsed = urlsplit(clean)
-            except ValueError:
-                return
-            identity = value if original else clean
-            if parsed.scheme in {"http", "https"} and parsed.netloc and identity not in urls:
+            identity = _url_identity(value, original=original)
+            if identity is not None and identity not in seen_urls:
+                seen_urls.add(identity)
                 urls.append(identity)
         elif isinstance(value, list):
             for entry in value:
@@ -46,6 +57,10 @@ def recorded_page_urls(item: dict[str, Any], *, original: bool = False) -> list[
                 return
         if not isinstance(value, dict):
             return
+        obj_id = id(value)
+        if obj_id in seen_objs:
+            return
+        seen_objs.add(obj_id)
         for key in (
             "url",
             "page_url",
@@ -78,11 +93,40 @@ def recorded_page_urls(item: dict[str, Any], *, original: bool = False) -> list[
     return urls
 
 
+def _count_valid_page_items(entries: list[Any]) -> int:
+    total = 0
+    for entry in entries:
+        if isinstance(entry, dict):
+            candidate = entry.get("url") or entry.get("page_url")
+            if isinstance(candidate, str) and _url_identity(candidate, original=False) is not None:
+                total += 1
+        elif isinstance(entry, str) and _url_identity(entry, original=False) is not None:
+            total += 1
+    return total
+
+
 def recorded_page_count(item: dict[str, Any]) -> int:
     """Preserve recorded page IDs/query identities even when display URLs redact alike."""
     page_ids: set[str] = set()
     source_urls: set[str] = set()
     recorded_counts: list[int] = []
+    seen_objs: set[int] = set()
+
+    def _collect_direct_urls(val: Any) -> None:
+        if isinstance(val, str):
+            if val.lstrip().startswith("["):
+                with suppress(ValueError):
+                    _collect_direct_urls(json.loads(val))
+                return
+            identity = _url_identity(val, original=True)
+            if identity is not None:
+                source_urls.add(identity)
+        elif isinstance(val, list):
+            for entry in val:
+                if isinstance(entry, dict):
+                    _collect_direct_urls(entry.get("url") or entry.get("page_url"))
+                else:
+                    _collect_direct_urls(entry)
 
     def visit(value: Any, depth: int = 0) -> None:
         if depth > 6:
@@ -93,9 +137,17 @@ def recorded_page_count(item: dict[str, Any]) -> int:
             except ValueError:
                 return
         if isinstance(value, list):
+            obj_id = id(value)
+            if obj_id in seen_objs:
+                return
+            seen_objs.add(obj_id)
             for entry in value:
                 visit(entry, depth + 1)
         elif isinstance(value, dict):
+            obj_id = id(value)
+            if obj_id in seen_objs:
+                return
+            seen_objs.add(obj_id)
             for key in ("page_ids", "host_page_ids"):
                 identifiers = value.get(key)
                 if isinstance(identifiers, (list, tuple, set)):
@@ -112,9 +164,20 @@ def recorded_page_count(item: dict[str, Any]) -> int:
                     recorded_counts.append(count)
             page_items = value.get("page_items")
             if isinstance(page_items, list):
-                recorded_counts.append(
-                    sum(bool(recorded_page_urls({"page_items": [entry]})) for entry in page_items)
-                )
+                recorded_counts.append(_count_valid_page_items(page_items))
+            if depth > 0:
+                for u_key in (
+                    "url",
+                    "page_url",
+                    "page_urls",
+                    "affected_urls_list",
+                    "affected_urls",
+                    "affected_pages",
+                    "pages",
+                    "page_items",
+                    "host_page_urls",
+                ):
+                    _collect_direct_urls(value.get(u_key))
             for key in (
                 "raw_detail",
                 "detail",
@@ -128,15 +191,7 @@ def recorded_page_count(item: dict[str, Any]) -> int:
                 "pages",
                 "occurrences",
             ):
-                nested = value.get(key)
-                if key in {"raw_detail", "detail", "finding_detail", "evidence"}:
-                    parsed = nested
-                    if isinstance(parsed, str):
-                        with suppress(ValueError):
-                            parsed = json.loads(parsed)
-                    if isinstance(parsed, dict):
-                        source_urls.update(recorded_page_urls(parsed, original=True))
-                visit(nested, depth + 1)
+                visit(value.get(key), depth + 1)
 
     visit(item)
     url_count = len(source_urls) if source_urls else len(recorded_page_urls(item, original=True))

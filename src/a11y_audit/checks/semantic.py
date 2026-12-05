@@ -213,15 +213,32 @@ def check_alt_text_quality(
             const role = (img.getAttribute("role") || "").toLowerCase();
             const width = img.naturalWidth || img.width || 0;
             const height = img.naturalHeight || img.height || 0;
+            const rect = img.getBoundingClientRect();
             const isHidden = a11yHidden(img);
-            const isAutoDecorative = isHidden;
-            const isDecorative = role === "presentation" || role === "none" || isAutoDecorative;
+            const isTiny = (
+              (rect.width > 0 && rect.width <= 2) ||
+              (rect.height > 0 && rect.height <= 2) ||
+              (width > 0 && width <= 2) ||
+              (height > 0 && height <= 2)
+            );
             const parent = img.closest("a, button, [role='button'], [role='link']");
             const parentHasOtherText = parent
               ? (parent.innerText || parent.textContent || "").trim().length > 0
               : false;
             const parentNameInfo = parent ? a11yName(parent) : null;
             const parentAccessibleName = parentNameInfo?.name || "";
+            const isSoleUnnamedControlChild = Boolean(
+              parent && !parentHasOtherText && !parentAccessibleName
+            );
+            const isAutoDecorative = (
+              isHidden ||
+              isTiny ||
+              (img.getAttribute("aria-hidden") === "true" && !isSoleUnnamedControlChild)
+            );
+            const isDecorative = (
+              (role === "presentation" || role === "none" || isAutoDecorative) &&
+              !isSoleUnnamedControlChild
+            );
             const contextContainer = img.closest(
               "header, nav, main, section, article, figure, aside, footer, form"
             );
@@ -400,7 +417,14 @@ def check_alt_text_quality(
                     tag_name="img",
                 )
                 if not capture_res.pixels_captured:
-                    LOGGER.warning(
+                    log_fn = (
+                        LOGGER.debug
+                        if capture_res.capture_method in {
+                            "hidden_element", "tiny_or_hidden_element", "blank_placeholder"
+                        }
+                        else LOGGER.warning
+                    )
+                    log_fn(
                         "Image capture failed for '%s' (%s): %s",
                         selector,
                         capture_res.capture_method,
@@ -494,7 +518,14 @@ def check_alt_text_quality(
                     tag_name="img",
                 )
                 if not capture_res.pixels_captured:
-                    LOGGER.warning(
+                    log_fn = (
+                        LOGGER.debug
+                        if capture_res.capture_method in {
+                            "hidden_element", "tiny_or_hidden_element", "blank_placeholder"
+                        }
+                        else LOGGER.warning
+                    )
+                    log_fn(
                         "Image capture failed for '%s' (%s): %s",
                         selector,
                         capture_res.capture_method,
@@ -603,6 +634,14 @@ def check_alt_text_quality(
             and re.search(r"\b(?:logo|neo\s+group\s+logo)\b", effective_alt, re.IGNORECASE)
         ):
             reviews += 1
+            from ..evidence.image import capture_element_pixels
+
+            capture_res = capture_element_pixels(
+                page,
+                selector,
+                src=el.get("src", ""),
+                tag_name="img",
+            )
             results.append(
                 persist_result(
                     conn,
@@ -623,6 +662,14 @@ def check_alt_text_quality(
                             "Alt text should describe the link destination or action"
                         ),
                         "html": html,
+                        "screenshot_crop_b64": capture_res.crop_b64,
+                        "phash": capture_res.phash,
+                        "pixels_captured": capture_res.pixels_captured,
+                        "capture_method": capture_res.capture_method,
+                        "capture_failure_reason": capture_res.failure_reason,
+                        "byte_size": capture_res.byte_size,
+                        "is_non_blank": capture_res.is_non_blank,
+                        "capture_methods_tried": capture_res.methods_tried,
                         **image_evidence,
                         "reproduction_steps": (
                             f"1. Inspect '{selector}'. 2. Confirm that the alt text "
@@ -642,7 +689,14 @@ def check_alt_text_quality(
                 tag_name="img",
             )
             if not capture_res.pixels_captured:
-                LOGGER.warning(
+                log_fn = (
+                    LOGGER.debug
+                    if capture_res.capture_method in {
+                        "hidden_element", "tiny_or_hidden_element", "blank_placeholder"
+                    }
+                    else LOGGER.warning
+                )
+                log_fn(
                     "Image capture failed for '%s' (%s): %s",
                     selector,
                     capture_res.capture_method,
@@ -696,7 +750,14 @@ def check_alt_text_quality(
                 tag_name="img",
             )
             if not capture_res.pixels_captured:
-                LOGGER.warning(
+                log_fn = (
+                    LOGGER.debug
+                    if capture_res.capture_method in {
+                        "hidden_element", "tiny_or_hidden_element", "blank_placeholder"
+                    }
+                    else LOGGER.warning
+                )
+                log_fn(
                     "Image capture failed for '%s' (%s): %s",
                     selector,
                     capture_res.capture_method,
@@ -1295,7 +1356,13 @@ def check_images_of_text(
               ancestor = ancestor.parentElement;
             }
             const rect = img.getBoundingClientRect();
-            isHidden = isHidden || rect.width <= 0 || rect.height <= 0;
+            isHidden = (
+              isHidden ||
+              rect.width <= 2 ||
+              rect.height <= 2 ||
+              (width > 0 && width <= 2) ||
+              (height > 0 && height <= 2)
+            );
             const isAutoDecorative = isHidden;
             const isSvg = tagName === "svg" || src.endsWith(".svg");
             const svgHasText = isSvg && img.querySelector && !!img.querySelector("text");
@@ -1420,7 +1487,14 @@ def check_images_of_text(
             is_bg=img.get("isBg", False),
         )
         if not capture_res.pixels_captured:
-            LOGGER.warning(
+            log_fn = (
+                LOGGER.debug
+                if capture_res.capture_method in {
+                    "hidden_element", "tiny_or_hidden_element", "blank_placeholder"
+                }
+                else LOGGER.warning
+            )
+            log_fn(
                 "Image text check capture failed for '%s' (%s): %s",
                 img["selector"],
                 capture_res.capture_method,

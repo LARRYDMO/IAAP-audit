@@ -670,6 +670,28 @@ def describe_actual_defect(
         or clean_rule
         in {"unique-page-title", "pdf-embedded-lang-parts", "pdf-viewer-controls-obscured"}
     )
+    if clean_rule.startswith("pdf-"):
+        pdf_name = str(det.get("file_name") or "").strip()
+        if not pdf_name and det.get("document_url"):
+            pdf_name = str(det["document_url"]).rsplit("/", 1)[-1].split("?")[0]
+        if not pdf_name:
+            m_pdf = re.search(r"([A-Za-z0-9_.-]+\.pdf)\b", f"{title} {dom_snippet}", re.I)
+            if m_pdf:
+                pdf_name = m_pdf.group(1)
+        if not pdf_name or selector in {"", "body"} or selector.startswith("pdf:"):
+            pdf_name = pdf_name or selector or "audited PDF document"
+        if is_review:
+            return (
+                f"PDF document '{pdf_name}' flagged for review under {clean_rule}: {title}."
+                if title
+                else f"PDF document '{pdf_name}' requires auditor verification under {clean_rule}."
+            )
+        return (
+            f"PDF document '{pdf_name}' fails {clean_rule}: {title}."
+            if title
+            else f"PDF document '{pdf_name}' does not satisfy accessibility requirements for "
+                 f"{clean_rule}."
+        )
     if is_review:
         if title:
             return f"Element '{selector}' flagged for review under {clean_rule}: {title}."

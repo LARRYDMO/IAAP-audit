@@ -49,7 +49,7 @@ def is_crop_non_blank(image_input: bytes | str | Image.Image) -> bool:
         return False
 
 
-def is_sufficient_image_crop(crop_b64: str | None, minimum_dimension: int = 16) -> bool:
+def is_sufficient_image_crop(crop_b64: str | None, minimum_dimension: int = 8) -> bool:
     """Validate that an image crop contains decodable PNG pixels of useful size."""
     if not crop_b64:
         return False
@@ -92,9 +92,9 @@ def decode_image_bytes(image_input: bytes | str | Image.Image) -> tuple[Image.Im
 
 def resize_image_crop(
     image_input: bytes | str | Image.Image,
-    max_longest_side: int = 1024,
+    max_longest_side: int = 768,
 ) -> tuple[str, int, int]:
-    """Resize image so its longest side is at most max_longest_side (default 1024).
+    """Resize image so its longest side is at most max_longest_side (default 768).
 
     Returns (base64_png, width, height).
     """
@@ -177,7 +177,7 @@ def capture_element_pixels(
     is_svg: bool = False,
     is_bg: bool = False,
     padding: int = 8,
-    max_longest_side: int = 1024,
+    max_longest_side: int = 768,
     authorized: set[str] | None = None,
 ) -> ImageCaptureResult:
     """Associate an image asset only with one unchanged original DOM target."""
@@ -206,7 +206,7 @@ def _capture_element_pixels(
     is_svg: bool = False,
     is_bg: bool = False,
     padding: int = 8,
-    max_longest_side: int = 1024,
+    max_longest_side: int = 768,
     authorized: set[str] | None = None,
 ) -> ImageCaptureResult:
     """Capture real pixels for an <img>, <svg>, <canvas>, or CSS background element.
@@ -275,6 +275,11 @@ def _capture_element_pixels(
                     alt: alt,
                     cls: cls,
                     hidden: hidden,
+                    ariaHidden: el.getAttribute('aria-hidden') === 'true',
+                    width: rect.width,
+                    height: rect.height,
+                    naturalWidth: el.naturalWidth || 0,
+                    naturalHeight: el.naturalHeight || 0,
                     isSvg: tag === 'svg' || srcAttr.endsWith('.svg'),
                     isBg: bg && bg !== 'none' && bg.includes('url(')
                 };
@@ -294,13 +299,28 @@ def _capture_element_pixels(
     error_details: list[str] = []
     methods_tried: list[str] = []
 
-    if meta.get("hidden"):
+    rect_w = float(meta.get("width") or 0)
+    rect_h = float(meta.get("height") or 0)
+    nat_w = float(meta.get("naturalWidth") or 0)
+    nat_h = float(meta.get("naturalHeight") or 0)
+    is_tiny = (
+        (0 < rect_w <= 2)
+        or (0 < rect_h <= 2)
+        or (nat_w > 0 and nat_h > 0 and (nat_w <= 2 or nat_h <= 2))
+    )
+    if meta.get("hidden") or meta.get("ariaHidden") or is_tiny:
+        capture_method = "tiny_or_hidden_element" if is_tiny else "hidden_element"
+        reason = (
+            f"Element '{sel}' is a spacer/divider (<=2px) and skipped before capture"
+            if is_tiny
+            else f"Element '{sel}' is hidden or has no rendered area"
+        )
         return ImageCaptureResult(
             crop_b64=None,
             phash="",
             pixels_captured=False,
-            capture_method="hidden_element",
-            failure_reason=f"Element '{sel}' is hidden or has no rendered area",
+            capture_method=capture_method,
+            failure_reason=reason,
             byte_size=0,
             is_non_blank=False,
             methods_tried=[],
@@ -342,8 +362,14 @@ def _capture_element_pixels(
             try:
                 comma = resolved_src.find(",")
                 if comma != -1:
-                    raw_bytes = base64.b64decode(resolved_src[comma + 1 :])
-                    method_used = "data_url"
+                    decoded = base64.b64decode(resolved_src[comma + 1 :])
+                    if decoded and is_crop_non_blank(decoded):
+                        raw_bytes = decoded
+                        method_used = "data_url"
+                    else:
+                        error_details.append(
+                            "data_url was blank; falling back to element screenshot"
+                        )
             except Exception as e:
                 error_details.append(f"data_url failed: {e}")
         elif resolved_src.startswith(("http://", "https://", "/")):
@@ -476,8 +502,8 @@ def _capture_element_pixels(
         non_blank = is_crop_non_blank(raw_bytes)
         if not non_blank:
             failure_msg = "Captured image crop is blank (uniform flat color or fully transparent)"
-            LOGGER.info(
-                "Image capture '%s': methods tried=%s, result=FAILED, size=%d bytes, "
+            LOGGER.debug(
+                "Image capture '%s': methods tried=%s, result=SKIPPED_BLANK, size=%d bytes, "
                 "non_blank=False. Reason: %s",
                 sel,
                 ", ".join(methods_tried),
@@ -488,7 +514,7 @@ def _capture_element_pixels(
                 crop_b64=None,
                 phash="",
                 pixels_captured=False,
-                capture_method=method_used,
+                capture_method="blank_placeholder",
                 failure_reason=failure_msg,
                 byte_size=byte_size,
                 is_non_blank=False,
@@ -498,8 +524,8 @@ def _capture_element_pixels(
         crop_b64, w, h = resize_image_crop(raw_bytes, max_longest_side=max_longest_side)
         if not is_sufficient_image_crop(crop_b64, minimum_dimension=8):
             failure_msg = f"Image dimensions ({w}x{h}) below minimum 8x8 threshold or invalid PNG."
-            LOGGER.info(
-                "Image capture '%s': methods tried=%s, result=FAILED, size=%d bytes, "
+            LOGGER.debug(
+                "Image capture '%s': methods tried=%s, result=SKIPPED_TINY, size=%d bytes, "
                 "non_blank=True. Reason: %s",
                 sel,
                 ", ".join(methods_tried),

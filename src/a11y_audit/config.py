@@ -1,5 +1,6 @@
 """Configuration loading from YAML files."""
 
+import contextlib
 import os
 from pathlib import Path
 from typing import Any
@@ -14,20 +15,22 @@ class AppConfig(BaseModel):
     model_config = ConfigDict(allow_inf_nan=False)
 
     ollama_url: str = Field(default="http://localhost:11434", min_length=1)
-    model: str = Field(default="qwen2.5:7b", min_length=1)
-    vision_model: str | None = None
+    model: str = Field(default="qwen3-vl:8b-instruct", min_length=1)
+    # Fast-batch option: qwen3-vl:4b
+    vision_model: str | None = "qwen3-vl:8b-instruct"
     ollama_timeout_seconds: float = Field(default=60.0, gt=0)
     ollama_cold_start_timeout_seconds: float = Field(default=180.0, gt=0)
     ai_model_preflight: bool = True
-    ai_max_inference_calls: int = Field(default=250, ge=0)
-    ai_budget_seconds: float | None = Field(default=300.0, gt=0)
-    ai_wall_budget_fraction: float | None = Field(default=0.2, ge=0, le=1)
+    ai_max_inference_calls: int = Field(default=500, ge=0)
+    ai_budget_seconds: float | None = Field(default=3600.0, gt=0)
+    ai_wall_budget_fraction: float | None = Field(default=None, ge=0, le=1)
     ai_enabled_rules: list[str] = Field(default_factory=lambda: [
         "alt-text-quality", "image-alt", "images-of-text", "color-alone",
         "link-button-clarity", "heading-label-quality", "form-error-helpfulness",
+        "pause-stop-hide",
     ])
     ai_max_input_characters: int = Field(default=32000, ge=1000)
-    ai_max_output_tokens: int = Field(default=1500, ge=1, le=8192)
+    ai_max_output_tokens: int = Field(default=1024, ge=1, le=8192)
     ai_escalation_model: str | None = None
     ollama_seed: int = 42
     max_concurrent_pages: int = Field(default=4, ge=1)
@@ -111,4 +114,20 @@ def load_config(config_path: str | Path = "config/default.yaml") -> AppConfig:
     env_ai = parse_ai_env_value(os.getenv("AI_ANALYSIS_ENABLED"))
     if env_ai is not None:
         data["ai_analysis_enabled"] = env_ai
+    env_model = os.getenv("OLLAMA_MODEL")
+    if env_model and env_model.strip():
+        data["model"] = env_model.strip()
+    env_vision_model = os.getenv("OLLAMA_VISION_MODEL")
+    if env_vision_model and env_vision_model.strip():
+        data["vision_model"] = env_vision_model.strip()
+    env_max_calls = os.getenv("AI_MAX_CALLS")
+    if env_max_calls is not None and env_max_calls.strip():
+        with contextlib.suppress(ValueError):
+            data["ai_max_inference_calls"] = max(0, int(env_max_calls.strip()))
+    env_deadline = os.getenv("AI_DEADLINE_SECONDS")
+    if env_deadline is not None and env_deadline.strip():
+        with contextlib.suppress(ValueError):
+            val = float(env_deadline.strip())
+            if val > 0:
+                data["ai_budget_seconds"] = val
     return AppConfig(**data)

@@ -563,6 +563,20 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
         conn.execute("DROP TABLE scan_check_results")
         conn.execute("ALTER TABLE scan_check_results_migrated RENAME TO scan_check_results")
 
+    for index_sql in (
+        "CREATE INDEX IF NOT EXISTS idx_pages_scan_id ON pages(scan_id)",
+        "CREATE INDEX IF NOT EXISTS idx_check_results_page_id ON check_results(page_id)",
+        "CREATE INDEX IF NOT EXISTS idx_findings_cr_id ON findings(check_result_id)",
+        "CREATE INDEX IF NOT EXISTS idx_findings_scr_id ON findings(scan_check_result_id)",
+        "CREATE INDEX IF NOT EXISTS idx_evidence_finding_id ON evidence(finding_id)",
+        "CREATE INDEX IF NOT EXISTS idx_evidence_page_id ON evidence(page_id)",
+        "CREATE INDEX IF NOT EXISTS idx_fo_finding_id ON finding_occurrences(finding_id)",
+        "CREATE INDEX IF NOT EXISTS idx_doc_audits_scan_id ON document_audits(scan_id)",
+        "CREATE INDEX IF NOT EXISTS idx_review_dec_scan_id ON review_decisions(scan_id)",
+        "CREATE INDEX IF NOT EXISTS idx_ai_runs_scan_id ON ai_runs(scan_id)",
+    ):
+        conn.execute(index_sql)
+
     conn.commit()
     conn.execute("PRAGMA foreign_keys = ON")
     return conn

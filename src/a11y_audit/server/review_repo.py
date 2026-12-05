@@ -133,24 +133,40 @@ def list_review_queue(
     journey: str | None = None,
     decision_status: str | None = None,
     rule_id: str | None = None,
+    precomputed_ctx: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Return grouped NEEDS_REVIEW items and open FAIL cards with saved auditor decisions."""
-    findings_data, inconclusive, likely_fps, manual_reviews = _finding_data(conn, scan_id)
-    ctx = _report_context(
-        conn, scan_id, findings_data, inconclusive, likely_fps, manual_reviews
-    )
+    if precomputed_ctx is not None:
+        ctx = precomputed_ctx
+        all_findings = list(ctx.get("findings") or []) + list(
+            ctx.get("auditor_false_positives") or []
+        )
+    else:
+        findings_data, inconclusive, likely_fps, manual_reviews = _finding_data(conn, scan_id)
+        ctx = _report_context(
+            conn, scan_id, findings_data, inconclusive, likely_fps, manual_reviews
+        )
+        all_findings = list(ctx.get("findings") or [])
     decisions = {
         (d["target_type"], d["target_id"]): d for d in list_review_decisions(conn, scan_id)
     }
 
     items: list[dict[str, Any]] = []
-    for f in ctx.get("findings") or []:
+    for f in all_findings:
         if "SUSPECTED_TEST_CONTENT" in (f.get("flags") or []):
             continue
         rc_id = str(f.get("root_cause_id") or f.get("id") or "")
         saved = decisions.get(("finding", rc_id)) or {}
         ev = f.get("evidence") or []
         crop_uri = next((e.get("data_uri") for e in ev if e.get("data_uri")), "")
+        if not crop_uri:
+            for e in ev:
+                fp = str(e.get("file_path") or "")
+                if fp.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+                    from pathlib import Path
+
+                    crop_uri = f"/api/scans/{scan_id}/screenshots/{Path(fp).name}"
+                    break
         items.append({
             "target_type": "finding",
             "target_id": rc_id,
@@ -161,10 +177,14 @@ def list_review_queue(
             "priority": str(f.get("priority") or "P3"),
             "outcome": str(f.get("outcome") or "FAIL"),
             "journeys": f.get("journeys") or [],
-            "selector": str(f.get("selector") or ""),
+            "selector": str(f.get("display_selector") or f.get("selector") or ""),
             "dom_snippet": str(f.get("dom_snippet") or f.get("before_code") or ""),
             "screenshot_uri": crop_uri,
-            "ai_rationale": str(f.get("ai_reason") or f.get("description") or ""),
+            "model_name": str(f.get("model_name") or ""),
+            "ai_classification": str(f.get("triage_verdict") or ""),
+            "ai_rationale": str(
+                f.get("triage_reason") or f.get("ai_reason") or f.get("description") or ""
+            ),
             "affected_urls": (
                 f.get("affected_urls_list") or ([f.get("url")] if f.get("url") else [])
             ),
@@ -180,6 +200,20 @@ def list_review_queue(
         rt_id = str(rq.get("review_id") or f"{rq.get('criterion')}::{rq.get('rule_id')}")
         saved = decisions.get(("review_task", rt_id)) or {}
         occs = rq.get("occurrences") or []
+        rq_crop = ""
+        rq_model = str(rq.get("model_name") or "")
+        rq_cls = str(rq.get("ai_classification") or "")
+        rq_ctx = ""
+        for occ in occs:
+            if not rq_crop and occ.get("screenshot_crop_b64"):
+                b64 = str(occ["screenshot_crop_b64"]).strip()
+                rq_crop = b64 if b64.startswith("data:image/") else f"data:image/png;base64,{b64}"
+            if not rq_model and occ.get("model_name"):
+                rq_model = str(occ["model_name"])
+            if not rq_cls and occ.get("ai_classification"):
+                rq_cls = str(occ["ai_classification"])
+            if not rq_ctx and occ.get("surrounding_text"):
+                rq_ctx = str(occ["surrounding_text"])
         items.append({
             "target_type": "review_task",
             "target_id": rt_id,
@@ -190,9 +224,12 @@ def list_review_queue(
             "priority": str(rq.get("priority") or "P3"),
             "outcome": "NEEDS_REVIEW",
             "journeys": rq.get("journeys") or [],
-            "selector": str(rq.get("selector") or ""),
+            "selector": str(rq.get("display_selector") or rq.get("selector") or ""),
             "dom_snippet": str(occs[0].get("dom_snippet") or "") if occs else "",
-            "screenshot_uri": "",
+            "screenshot_uri": rq_crop,
+            "model_name": rq_model,
+            "ai_classification": rq_cls,
+            "surrounding_context": rq_ctx,
             "ai_rationale": str(rq.get("ai_reason") or rq.get("reason_undecided") or ""),
             "affected_urls": sorted(
                 {str(o.get("page_url") or "") for o in occs if o.get("page_url")}
@@ -334,9 +371,16 @@ def recalculate_scan_outcomes(
             1 for cr in ctx.get("criterion_results") or [] if cr.get("incomplete")
         ),
     }
+    ctx["findings"] = active_findings
     ctx["fix_plan"] = build_fix_plan(active_findings)
     ctx["top_5_fixes"] = ctx["fix_plan"][:5]
     ctx["auditor_false_positives"] = auditor_false_positives
+    ctx["active_open_fail_root_causes"] = sum(
+        1
+        for f in active_findings
+        if "SUSPECTED_TEST_CONTENT" not in (f.get("flags") or [])
+        and str(f.get("outcome") or "FAIL").upper() == "FAIL"
+    )
 
     # 4. Compliance Profile & Branding Profile
     comp_prof = resolve_compliance_profile(compliance_profile)

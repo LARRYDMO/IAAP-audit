@@ -716,12 +716,23 @@ def run_scan(
     previous = conn.execute(
         "SELECT id, urls, status, config_json FROM scans ORDER BY id DESC LIMIT 20"
     ).fetchall()
+    def _is_preallocated(row_cfg_json: str | None, status: str | None) -> bool:
+        if status != "running" or not row_cfg_json:
+            return False
+        try:
+            return bool(json.loads(row_cfg_json).get("preallocated_api_scan"))
+        except ValueError:
+            return False
+
     scan_id = next(
         (
             row["id"]
             for row in previous
             if row["urls"] == requested_urls and row["status"] != "completed"
-            and compatible_resume(row['config_json'], scan_config['resume_identity'])
+            and (
+                compatible_resume(row['config_json'], scan_config['resume_identity'])
+                or _is_preallocated(row['config_json'], row['status'])
+            )
             and not conn.execute(
                 "SELECT 1 FROM pages p JOIN check_results cr ON cr.page_id=p.id "
                 "WHERE p.scan_id=? AND p.status != 'completed' LIMIT 1", (row['id'],)
@@ -1292,7 +1303,11 @@ def run_scan(
                         }
                     )
 
-            from .checks.pdf_checker import audit_discovered_pdf_documents, group_pdf_findings
+            from .checks.pdf_checker import (
+                audit_discovered_pdf_documents,
+                group_pdf_findings,
+                summarize_third_party_pdf_skips,
+            )
 
             _emit(
                 progress,
@@ -1315,6 +1330,8 @@ def run_scan(
                 allowed_document_hosts=config.allowed_document_hosts,
             )
         group_pdf_findings(conn, scan_id)
+        for skip_line in summarize_third_party_pdf_skips(conn, scan_id):
+            _emit(progress, skip_line)
         from .crawler.scan_warnings import record_scan_warnings
 
         record_scan_warnings(conn, scan_id, page_shapes, getattr(timings, 'crawl_ledger', []))
@@ -1431,7 +1448,8 @@ def run_scan(
                 JOIN pages p ON p.id = cr.page_id
                 WHERE p.scan_id = ? AND cr.result = 'FAIL' AND f.rule_id IN (
                     'color-alone', 'alt-text-quality', 'link-button-clarity',
-                    'heading-label-quality', 'images-of-text', 'form-error-helpfulness'
+                    'heading-label-quality', 'images-of-text', 'form-error-helpfulness',
+                    'pause-stop-hide'
                 )
                 AND f.finding_status IN ('OPEN', 'NEEDS_REVIEW')
                 """,
@@ -1575,13 +1593,17 @@ def run_scan(
 
             _emit(progress, "ai: classifying manual review images with vision model")
             v_stats = classify_review_queue_images(conn, scan_id, ai_caller)
+            queued_cnt = v_stats.get("queued_images", 0)
+            uniq_cnt = v_stats.get("unique_visuals", 0)
             auto_cnt = v_stats.get("auto_decorative", 0)
             vis_cnt = v_stats.get("vision_classified", 0)
             hum_cnt = v_stats.get("needs_human", 0)
+            budget_cnt = v_stats.get("budget_reached", 0)
             _emit(
                 progress,
-                f"[AI REVIEW] Images classified: {auto_cnt} auto-decorative (<=2px/hidden), "
-                f"{vis_cnt} vision-classified, {hum_cnt} needs human review",
+                f"[AI REVIEW] {queued_cnt} queued images deduplicated to {uniq_cnt} unique visuals "
+                f"({vis_cnt} vision-classified, {auto_cnt} auto-decorative, "
+                f"{budget_cnt} budget_reached, {hum_cnt} needs human review)",
             )
 
             ai_caller.persist_recorded_calls(conn, scan_id)
