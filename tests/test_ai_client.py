@@ -79,8 +79,8 @@ def test_malformed_output_retries_once_then_is_inconclusive():
         assert OllamaHandler.requests[0]["options"] == {
             "temperature": 0,
             "seed": 42,
-            "num_ctx": 16384,
-            "num_predict": 1500,
+            "num_ctx": 4096,
+            "num_predict": client.config.ai_max_output_tokens,
         }
         assert "properties" in OllamaHandler.requests[0]["format"]
     finally:

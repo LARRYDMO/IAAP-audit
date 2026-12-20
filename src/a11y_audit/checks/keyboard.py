@@ -570,7 +570,9 @@ def _capture_focus_frame(page: Any) -> bytes | None:
             'input:not([type="button"]):not([type="submit"]):not([type="reset"]):'
             'not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]'
         )
-        frame = page.screenshot(mask=[sensitive], scale="css", animations="disabled")
+        frame = page.screenshot(
+            mask=[sensitive], scale="css", animations="disabled", caret="initial",
+        )
         return frame if isinstance(frame, bytes) else None
     except Exception as exc:
         LOGGER.debug("Focus comparison screenshot unavailable: %s", exc)
@@ -1268,6 +1270,26 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
                 else state.get("selector"),
                 "keyboard_reached": True,
                 "visible_focus_indicator": False,
+                "html": state.get("html", ""),
+                "computed_styles": state.get("computed_styles", {}),
+                "computed_outline": (
+                    f"{state.get('computed_styles', {}).get('outlineWidth', '')} "
+                    f"{state.get('computed_styles', {}).get('outlineStyle', '')} "
+                    f"{state.get('computed_styles', {}).get('outlineColor', '')}".strip()
+                ),
+                "focus_bounds": state.get("bounding_box", {}),
+                "focus_style_comparisons": state.get("focus_comparisons", []),
+                "pixel_focus_comparison": state.get("pixel_focus_comparison", {}),
+                "focus_state_screenshot_b64": state.get("focused_screenshot_b64"),
+                "unfocused_state_screenshot_b64": state.get("unfocused_screenshot_b64"),
+                "frame_focus_scope": state.get("frame_focus_scope"),
+                "observed_condition": (
+                    f"Element '{state.get('selector', '')}' lacks visible focus styling."
+                ),
+                "reproduction_steps": (
+                    f"On {page_url_str}, press Tab until reaching '{state.get('selector', '')}', "
+                    "then compare its focused and unfocused appearance."
+                ),
             }
             for state in invisible_by_selector.values()
         ]
@@ -1290,6 +1312,7 @@ def check_keyboard(page: Any, conn: Any = None, page_id: int | None = None) -> l
                 dom_snippet=first_inv.get("html", ""),
                 detail={
                     "title": "Missing visible focus indicator",
+                    "selector": first_inv.get("selector", ""),
                     "description": (
                         f"{len(occurrences)} keyboard-reached element(s) lacked a visible "
                         "focus indicator during this page's keyboard traversal."

@@ -500,48 +500,18 @@ def describe_actual_defect(
     det = detail or {}
 
     ctx = extract_element_context(dom_snippet, selector, det)
-    src_file = ctx.get("src_filename") or ""
     parent_link = ctx.get("parent_link_button_name") or selector
 
     if clean_rule in {"alt-text-quality", "image-alt"}:
-        alt_match = re.search(r'alt=["\']([^"\']*)["\']', dom_snippet)
-        has_alt_attr = bool(alt_match) or ("alt=" in snip_lower)
-        observed_alt = alt_match.group(1) if alt_match else ""
+        from ..remediation.image_purpose import ImageContext
 
-        if not has_alt_attr:
-            alt_desc = "lacks an 'alt' attribute entirely"
-        elif not observed_alt:
-            alt_desc = "has empty alt text (alt='')"
-        else:
-            alt_desc = f"has non-descriptive alt text (alt='{observed_alt}')"
-
-        if (
-            "menu" in sel_lower
-            or "navbar" in snip_lower
-            or "#menu" in sel_lower
-            or "navbar.svg" in src_file
-        ):
-            return (
-                f"Primary navigation toggle ('{selector or '#menu'}') {alt_desc}, "
-                "completely blocking navigation access for screen reader and speech input users."
-            )
-        has_logo = (
-            "logo" in sel_lower
-            or "logo" in snip_lower
-            or "neomi" in snip_lower
-            or "logo" in src_file.lower()
-        )
-        has_home_link = (
-            'href="/"' in snip_lower or "href='/'" in snip_lower or "logo" in src_file.lower()
-        )
-        if has_logo and has_home_link:
-            return (
-                f"Brand home link image ('{selector or 'img.logo'}') {alt_desc}, "
-                "leaving the primary home navigation link unannounced to screen readers."
-            )
+        image = ImageContext(dom_snippet)
+        observation = image.observation
+        if image.unnamed_menu:
+            observation += " The enclosing menu button has no name in the recorded markup."
         return (
-            f"Interactive control '{selector or 'image'}' contains an image that "
-            f"{alt_desc}, leaving destination unannounced to assistive technologies."
+            f"{selector or 'Recorded image'} — {observation} "
+            "Check whether it conveys information, names an action or is decorative."
         )
 
     if clean_rule in {"color-contrast", "contextual-contrast"}:
@@ -799,6 +769,15 @@ def evaluate_element_rubric(
         or clean_rule in {"alt-text-quality", "button-name", "link-name", "image-alt"}
     )
 
+    # A filename or class cannot establish that an image opens navigation or submits a form.
+    image_rule = clean_rule in {"image-alt", "alt-text-quality"}
+    if image_rule:
+        from ..remediation.image_purpose import ImageContext
+
+        is_nav_trigger = ImageContext(html_str).unnamed_menu
+        is_form_submit = False
+        has_no_name = is_nav_trigger
+
     # 2. Secondary/supplementary links with alternative ways (e.g. footer social media icons)
     is_social_or_footer = any(
         s in snip_lower or s in sel_lower
@@ -817,7 +796,7 @@ def evaluate_element_rubric(
     )
 
     if (
-        clean_rule in {"link-name", "button-name", "image-alt", "alt-text-quality"}
+        clean_rule in {"link-name", "button-name"}
         and is_social_or_footer
         and not is_nav_trigger
         and not is_form_submit
@@ -878,7 +857,7 @@ def evaluate_element_rubric(
         blocks = True
         critical = True
         tech = "multiple"
-    elif not is_page_level and any(
+    elif not image_rule and not is_page_level and any(
         k in sel_lower or (k in snip_lower and not snip_lower.startswith(("<html", "<body")))
         for k in ["header", "main-nav", "top-nav"]
     ):

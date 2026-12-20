@@ -71,7 +71,7 @@ def test_report_excludes_blocked_and_cached_latency_but_counts_sent_timeout(tmp_
         "ai_suggestions_generated": 20,
         "ai_suggestions_displayed": 20,
     }
-    rendered = _render_report_context(context)
+    rendered = _render_report_context(context, report_detail="technical")
     assert "Appendix: AI tool health" in rendered
     assert "<strong>15</strong> sent attempts" in rendered
     assert "106 blocked before a request was sent" in rendered

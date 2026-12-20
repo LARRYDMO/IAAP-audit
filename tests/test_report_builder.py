@@ -1,5 +1,8 @@
 """Tests for accessible report rendering and wording safeguards."""
 
+import base64
+import hashlib
+import json
 import re
 import sqlite3
 
@@ -14,6 +17,7 @@ from a11y_audit.db.repo import (
     create_page,
     create_scan,
 )
+from a11y_audit.decision.occurrences import attach_occurrence_evidence
 from a11y_audit.report.builder import (
     _validate_check_accounting,
     _validate_report_accounting,
@@ -118,23 +122,36 @@ def test_rendered_report_contains_required_sections_and_no_banned_words(tmp_path
     assert "NEEDS_REVIEW items" in text
     assert not re.search(r"\bcompliant\b|(?<!CPACC/WAS )\bcertified\b", text, re.IGNORECASE)
     assert "not a WCAG 2.2 conformance claim" in text
-    assert 'alt="Evidence screenshot' in rendered
+    # This fixture deliberately records a nonexistent image path. Do not print a broken image.
+    assert "Screenshot unavailable:" in rendered
+    assert "This is a document or page-level check; no element screenshot was recorded." in rendered
+    assert "no pixel location is inferred." in rendered
+    assert 'src="evidence/image.png"' not in rendered
     assert "<h1" in rendered and "<h2" in rendered
     conn.close()
 
 
 def test_evidence_images_embedded_as_data_uris(tmp_path):
-    """Evidence screenshot files on disk are encoded as base64 data URIs."""
+    """Own-target screenshot bytes embed exactly after explicit occurrence association."""
     conn: sqlite3.Connection = init_db(tmp_path / "report_img.db")
+    page_url = "https://example.test/"
+    selector = "#missing-alt"
+    source_html = '<img id="missing-alt" src="element-0.png">'
     scan_id = create_scan(
         conn,
-        ["https://example.test"],
+        [page_url],
         {"target_criteria": ["1.1.1"]},
         str(tmp_path),
     )
-    page_id = create_page(conn, scan_id, "https://example.test")
+    page_id = create_page(conn, scan_id, page_url)
     failed = add_check_result(
-        conn, page_id, "image-alt", "FAIL", 1.0, '{"help":"Images need alternate text"}', "1.1.1"
+        conn,
+        page_id,
+        "image-alt",
+        "FAIL",
+        1.0,
+        json.dumps({"help": "Images need alternate text", "selector": selector}),
+        "1.1.1",
     )
     finding_id = add_finding(
         conn,
@@ -143,18 +160,53 @@ def test_evidence_images_embedded_as_data_uris(tmp_path):
         check_result_id=failed,
         severity="HIGH",
         wcag_criterion="1.1.1",
+        rule_id="image-alt",
+        selector=selector,
+        dom_snippet=source_html,
     )
     img_file = tmp_path / "element-0.png"
     Image.new("RGB", (30, 20), "red").save(img_file, format="PNG")
-    add_evidence(
+    original_bytes = img_file.read_bytes()
+    evidence_id = add_evidence(
         conn,
         "element_screenshot",
         finding_id=finding_id,
         page_id=page_id,
+        # This generated PNG records target identity, not browser geometry.
+        content=json.dumps({"selector": selector, "page_url": page_url}),
         file_path=str(img_file),
+        sha256=hashlib.sha256(original_bytes).hexdigest(),
     )
+    attach_occurrence_evidence(
+        conn, finding_id, [evidence_id], check_result_id=failed, page_url=page_url
+    )
+    conn.commit()
+    occurrence = conn.execute(
+        "SELECT selector,html,page_id,page_url,check_result_id,evidence_ids "
+        "FROM finding_occurrences WHERE finding_id=?",
+        (finding_id,),
+    ).fetchone()
+    assert occurrence["selector"] == selector
+    assert occurrence["html"] == source_html
+    assert occurrence["page_id"] == page_id
+    assert occurrence["page_url"] == page_url
+    assert occurrence["check_result_id"] == failed
+    assert json.loads(occurrence["evidence_ids"]) == [evidence_id]
     rendered = render_report_html(conn, scan_id)
     assert "data:image/png;base64," in rendered
+    targets = re.findall(
+        r'<section class="target-evidence"[^>]*>(.*?)</section>', rendered, re.DOTALL
+    )
+    assert len(targets) == 1
+    target = targets[0]
+    assert f"<code>{selector}</code>" in target
+    assert page_url in target
+    assert f"Evidence {evidence_id}." in target
+    embedded = re.findall(r'<img\b[^>]*\bsrc="data:image/png;base64,([^"]+)"', target)
+    assert len(embedded) == 1
+    assert base64.b64decode(embedded[0], validate=True) == original_bytes
+    assert "Recorded viewport position:" not in target
+    assert "Viewport:" not in target
     conn.close()
 
 

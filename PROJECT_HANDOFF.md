@@ -1,18 +1,89 @@
 # Project Handoff — Accessibility Pre-Audit Tool
 
-## Current remediation - 2026-11-15
+## Current verification · 20 December 2026
 
-The user's `PREAUDIT_TOOL_CHANGES.md` is the active implementation specification.
-See [the new remediation report](docs/PREAUDIT_REMEDIATION_2026-11-15.md) for
-the acceptance register, current-source test receipts, external document failures
-and remaining limits. Earlier delivery counts below are historical.
+The application now retains per-target evidence, avoids inferred image names,
+and distinguishes a saved export from the completion of a new scan. The frontend
+build, nine detection checks and eleven pipeline checks passed. The first full
+test run was interrupted. Three report cases were corrected to require a
+scope disclosure and test escaping on markup that survives report regeneration.
+The earlier v15 and v16 results are historical.
+
+See the [verification record](docs/LIVE_WEBSITE_REVIEW_2026-12-19.md) and
+[issue log](ISSUE_FIX_LOG.md) for run limits and remaining manual work.
+
+## Historical v9 update - 2026-12-19
+
+Current update (2026-12-19): each recorded occurrence keeps its own evidence,
+WCAG requirement, observed barrier, supported repair guidance and verification
+steps. Screenshots, CSS-pixel locations and exact repair values are included
+only where recorded and qualified; unavailable captures or measurements remain
+explicit. The [current source freeze](output/evidence-ui-2026-12-18/source-freeze-v9.json)
+records source aggregate `bc85d06b10847e321ff69f8474d867f78790c1c3f50b302d5fd66c2ce6df39c6`. The actual stable frontend build passed with the complete
+current source and compiled assets unchanged before and after.
+
+The earlier capture repairs retain bounded five-second operations, strict
+target identity and truthful unavailable metadata. The original regression
+failed on old code and passed after repair; its failed JUnit is retained.
+The drawer now announces clipboard results within the active dialog and clears
+stale copied state on failure. Benchmark repairs preserve expected targets,
+fixtures and assertion inventories while measuring canonical target identities
+and the fixtures' actual partial/failed execution states.
+
+The controlled current v9 pipeline proof uses local fixtures with AI disabled.
+Assistant visual inspection covered all 27 rendered PDF pages and 15 UI
+captures saved by the proof, separate from the
+tool's Ollama path. Local Ollama vision remains unverified after two bounded
+timeouts. PDF extraction does not perform OCR; unreadable or image-only content
+can retain untested content checks. These checks and image review do not
+establish PDF/UA or complete WCAG conformance.
+
+**Historical v9 automated validation: PASS.** That suite recorded **1,440 passed, 0 failed, 0 errors and 7 historical optional-artifact skips** across 1,447 collected/finished/JUnit cases. Counts are derived from actual shard events/JUnit and match the independent review; they are not the latest source's acceptance result.
+
+All eight exact selections passed within the complete current v9 suite: ui-build-v3 9/9, api-qualification 50/50, precise-colour 73/73, report-presentation 17/17, aaa-privacy 33/33, review-verdict-integrity 30/30, v5-regression-contracts 11/11, capture-diagnostics 22/22. Scopes overlap and are not summed.
+
+The fresh controlled pipeline and automatic PDF/UI checks passed. Assistant visual inspection of saved images covered 27 actual PDF pages and 15 UI captures. The receipt reviewer_kind is model and human_review_performed is false. This inspection is separate from the tool's Ollama vision path, which remains unverified after two bounded timeouts.
+
+Fresh standalone benchmarks passed 9/9 detection and 11/11 pipeline assertions on current9. These controlled fixtures do not establish production accuracy or performance gains.
+
+Final acceptance is recorded separately by the pinned read-only collector after publication of these documents. Automated results do not establish complete WCAG or PDF conformance.
+
+The preserved [v5 suite review](output/evidence-ui-2026-12-18/full-suite-final-v5.review.json)
+is **FAIL**: 1,435 passed, four failed, zero errors and seven optional-artifact
+skips across 1,446 cases. Its PDF/UI proof is historical. The retained v8
+standalone run is also **FAIL** (detection9/9, pipeline10/11) because canonical
+string page IDs were compared directly with integer execution IDs. Neither
+failed run is relabelled as a pass. The original small-link capture failure was not reproduced in its unchanged
+isolated check; its historical cause remains unresolved. Original evaluation
+inputs and the current default database are checked against actual retained byte backups; the disclosed
+earlier database-initialization incident is not reversed or concealed.
+
+
+The retained historical v6 focused source aggregate is `d22735ca98e959596db43566b187b7b4abe603e3bf2be8b3678865f7e71f729b`.
+The v6 capture/test repairs, v8 drawer and benchmark fixes, and final v9 page-ID harness correction are recorded separately. The complete current v9 suite and proofs ran with the frozen source/tests/assets. Protect the actual post-diagnostic byte backups; installed Ollama vision remains unverified after its earlier two bounded timeouts.
+
+## Previous update - 2026-12-17
+
+The latest user request covers the GitHub update, selectable WCAG AAA, frontend
+refresh and readable reports/PDF handling. Read
+[the December engineering record](docs/AAA_UI_REPORT_UPDATE_2026-12-17.md)
+and [README.md](README.md) for current operation and evidence. The November
+specification and validation below are historical; do not reuse their counts
+or external HTTP observations as current acceptance.
+
+## Earlier remediation - 2026-11-15
+
+The November instruction attachment and separate dossier are absent from this
+checkout. Use the [current project guide](PROJECT_GUIDE.md),
+[issue/fix log](ISSUE_FIX_LOG.md) and current evidence dossier above. Earlier
+delivery counts and external document observations below are historical.
 
 Use `--config config/neo_preaudit.yaml` for the explicitly configured Neo document
-host and locally installed model tags. The four linked regulatory PDFs currently
-return HTTP 404; preserve those coverage gaps. Controlled fixture labels under
+host and locally installed model tags. The four linked regulatory PDFs returned
+HTTP 404 in the November run; those historical results remain coverage gaps. Controlled fixture labels under
 `fixtures/expected_findings.json` are separate from the protected evaluation data.
 
-Current remediation validation (2026-11-15): **1116 passed, 8 skipped, zero failures/errors**. Real local Qwen/Gemma and all four export formats passed; four unavailable live PDFs remain NOT_TESTED. See the current remediation dossier and receipt paths.
+Historical remediation validation (2026-11-15): **1116 passed, 8 skipped, zero failures/errors**. Real local Qwen/Gemma and all four export formats passed; four unavailable live PDFs remain NOT_TESTED. See the current remediation dossier and receipt paths.
 
 ## Detection engineering — 2026-11-12
 
@@ -38,6 +109,15 @@ local testing used `qwen2.5:7b` and `gemma4:e2b-it-qat`; model-availability clai
 in the older sections below are historical. Release assessment: controlled
 pilot with auditor review, subject to the dossier's remaining limitations.
 
+<details>
+<summary>Archived original handoff (2026-10-10): superseded instructions</summary>
+
+The following original handoff is retained as history. Its plan-only, test-only
+and no-dashboard restrictions are superseded by the user's explicit
+authorization to update the audit tool, build the UI, repair code and run tests.
+Its model inventory, implementation status, pending tasks and test counts are
+historical statements, not current operating instructions or validation.
+
 Put this file in the project root next to AGENTS.md. AGENTS.md holds the coding rules; this file holds the goal, status and working agreements. Status items are based on reports from a previous AI assistant and have NOT all been verified against the code. Verify before relying on them.
 
 For the current automation and reliability update, see
@@ -46,9 +126,9 @@ historical; use that log for newly verified changes and remaining limitations.
 
 ## 1. Goal (what we are building and why)
 
-A command-line tool that runs a one-time accessibility PRE-AUDIT on websites a client has authorized. It scans pages against WCAG 2.2 Level A/AA and produces a PDF/HTML report with:
+A local command-line and browser tool that runs a one-time accessibility PRE-AUDIT on websites a client has authorized. It selects WCAG 2.2 through AA or AAA and produces a PDF/HTML report with:
 - findings with evidence (screenshots, DOM snippets), severity and developer-ready fix suggestions
-- a coverage matrix: every Level A/AA criterion marked tested automatically / partly tested / needs manual review, based on what actually ran on that scan
+- a coverage inventory: all 55 AA or 86 AAA criteria, with outcomes and execution coverage based on what actually ran on that scan
 - a manual-review checklist with pre-filled evidence and test steps
 
 It is an automated pre-audit, not a certification or compliance tool. It must never claim a site is "compliant", "certified" or legally conformant.
@@ -127,3 +207,5 @@ Use `pathlib`; the machine runs Windows (PowerShell).
 - Updated benchmark summary to report AI analysis time and recommendation time separately
 - Verified all three accuracy refinements are working correctly through code review and testing
 - Test count increased from 45 to 47 tests passing
+
+</details>

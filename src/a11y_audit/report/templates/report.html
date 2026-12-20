@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>WCAG 2.2 AA Automated Pre-Audit Report</title>
+  <title>WCAG 2.2 {{ wcag_level }} Automated Pre-Audit Report</title>
   <style>
     :root {
       color-scheme: light;
@@ -398,9 +398,9 @@
       {% else %}
         Automated Pre-Audit Findings &bull;
       {% endif %}
-      {{ compliance_profile.label if compliance_profile else 'WCAG 2.2 Level A/AA' }}
+      {{ compliance_profile.label if compliance_profile else ('WCAG 2.2 through Level ' ~ wcag_level) }}
     </p>
-    <h1 id="report-title">{{ (branding.organization_name ~ ' — ') if (branding and branding.id != 'default') else '' }}WCAG 2.2 AA {% if auditor_verification and auditor_verification.status == 'AUDITOR_VERIFIED' %}Verified Audit Report{% else %}Automated Pre-Audit Report{% endif %}</h1>
+    <h1 id="report-title">{{ (branding.organization_name ~ ' — ') if (branding and branding.id != 'default') else '' }}WCAG 2.2 {{ wcag_level }} {% if auditor_verification and auditor_verification.status == 'AUDITOR_VERIFIED' %}Verified Audit Report{% else %}Automated Pre-Audit Report{% endif %}</h1>
     {% if auditor_verification and auditor_verification.status == 'AUDITOR_VERIFIED' %}
     <div style="margin: 6px 0 10px; padding: 8px 12px; background: #f0fdf4; border: 1px solid #16a34a; border-radius: 4px; font-size: 8.5pt;">
       <strong>AUDITOR_VERIFIED:</strong> Reviewed by <strong>{{ auditor_verification.auditor_name or 'IAAP Auditor' }}</strong>
@@ -409,7 +409,7 @@
       &bull; {{ auditor_verification.resolved_count }} decision(s) recorded.
     </div>
     {% endif %}
-    <p style="font-size: 12pt; color: var(--muted); margin-top: 0;">Automated WCAG 2.2 Level A/AA Pre-Evaluation & Auditor Action Guide</p>
+    <p style="font-size: 12pt; color: var(--muted); margin-top: 0;">Automated WCAG 2.2 through Level {{ wcag_level }} Pre-Evaluation & Auditor Action Guide</p>
     
     <div class="cover-meta">
       <p><strong>Scan Reference:</strong> Scan #{{ scan.id }} &bull; <strong>Date:</strong> {{ scan.created_at or "On Demand" }}</p>
@@ -434,11 +434,11 @@
         <strong>Suggestions (fix snippets):</strong> {{ report_metrics.suggestions }} displayed;
         Suggestions do not resolve deterministic findings or verify source changes.</p>
       <p><strong>Audit duration:</strong> {{ scan_metrics.runtime_display or "n/a" }} (report export measured separately in performance_profile.json)</p>
-      <p><strong>Accessibility Standard:</strong> WCAG 2.2 Level A & AA (55 Success Criteria Inventory)</p>
+      <p><strong>Accessibility Standard:</strong> WCAG 2.2 through Level {{ wcag_level }} ({{ criterion_count }} Success Criteria Inventory)</p>
       <p><strong>Evaluation Engines:</strong> {{ evaluation_engines or "axe-core 4.10.2 + WCAG Semantic Heuristics (Deterministic Suite • AI: disabled)" }}</p>
       <p><strong>Automated outcome distribution (not an accessibility score):</strong>
         {% set cm = active_criterion_metrics if active_criterion_metrics is defined else criterion_metrics %}
-        {{ cm.pass_headline }} / {{ cm.fail_count }} FAIL / {{ cm.review_count }} NEEDS_REVIEW / {{ verdict_grid_counts.NOT_APPLICABLE if verdict_grid_counts is defined else automation_summary.outcome_na }} NOT_APPLICABLE / {{ verdict_grid_counts.NOT_TESTED if verdict_grid_counts is defined else automation_summary.outcome_not_tested }} NOT_TESTED across 55 criteria.
+        {{ cm.pass_headline }} / {{ cm.fail_count }} FAIL / {{ cm.review_count }} NEEDS_REVIEW / {{ verdict_grid_counts.NOT_APPLICABLE if verdict_grid_counts is defined else automation_summary.outcome_na }} NOT_APPLICABLE / {{ verdict_grid_counts.NOT_TESTED if verdict_grid_counts is defined else automation_summary.outcome_not_tested }} NOT_TESTED across {{ criterion_count }} criteria.
         <br><span style="font-size:7.5pt; color:var(--muted); font-style:italic;">PASS describes executed automated checks only. Where manual verification is required, criterion outcomes remain subject to auditor review.</span>
       </p>
       {% if ai_enabled %}
@@ -465,7 +465,7 @@
 
   {% if criterion_principles %}
   <nav class="toc-sidebar" aria-label="Criteria table of contents">
-    <strong style="display:block; margin-bottom:4px;">WCAG 2.2 Criteria (55)</strong>
+    <strong style="display:block; margin-bottom:4px;">WCAG 2.2 Criteria ({{ criterion_count }})</strong>
     <div class="html-filters" style="margin-bottom:6px;">
       <select id="filter-verdict" aria-label="Filter by verdict" style="width:100%; font-size:7pt; margin-bottom:3px;" onchange="filterCriterionCards()">
         <option value="ALL">All verdicts</option>
@@ -476,9 +476,9 @@
         <option value="NOT_TESTED">Not Tested</option>
       </select>
       <select id="filter-level" aria-label="Filter by level" style="width:100%; font-size:7pt;" onchange="filterCriterionCards()">
-        <option value="ALL">All levels (A/AA)</option>
+        <option value="ALL">All selected levels</option>
         <option value="A">Level A</option>
-        <option value="AA">Level AA</option>
+        <option value="AA">Level AA</option>{% if wcag_level == "AAA" %}<option value="AAA">Level AAA</option>{% endif %}
       </select>
     </div>
     {% for grp in criterion_principles %}
@@ -523,7 +523,7 @@
     {% endif %}
     {% if criterion_principles %}
     <div style="margin: 10px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-card);">
-      <strong style="font-size: 9pt;">55-Criterion Verdict Grid (WCAG 2.2 Level A/AA)</strong>
+      <strong style="font-size: 9pt;">{{ criterion_count }}-Criterion Verdict Grid (WCAG 2.2 through Level {{ wcag_level }})</strong>
       {% for grp in criterion_principles %}
       <div style="margin-top: 5px;">
         <span style="font-size: 7.5pt; font-weight: 700; color: var(--muted);">{{ grp.name }}:</span>
@@ -733,7 +733,7 @@
       {% if metrics.skipped_count %}<span><span class="badge badge-unknown">SKIPPED: {{ metrics.skipped_count }}</span></span>{% endif %}
     </div>
     <p class="meta" style="font-size:7.5pt; margin-top:-4px; margin-bottom:8px;">
-      <strong>Check Accounting Note:</strong> Executed denominator ({{ metrics.evaluated_check_denominator }}) = PASS ({{ metrics.pass_count }}) + FAIL ({{ metrics.fail_count }}) + NEEDS_REVIEW ({{ metrics.needs_review_count }}). The {{ metrics.not_applicable_count }} NOT_APPLICABLE checks evaluated features demonstrably absent on the sampled pages (such as captions for audio/video or missing form structures) and are recorded separately from the pass-rate denominator.
+      <strong>Check Accounting Note:</strong> Evaluated-check denominator: {{ metrics.evaluated_check_denominator }}. Recorded formula: {{ metrics.pass_rate_formula }}. The {{ metrics.not_applicable_count }} NOT_APPLICABLE checks evaluated features demonstrably absent on the sampled pages and are outside this denominator, as are SKIPPED checks. ERROR outcomes never count as PASS.
     </p>
 
     <!-- Crawl Coverage & Template Clusters -->
@@ -810,7 +810,7 @@
     <!-- Automated Coverage & Scope Limitations -->
     <h2>Automated coverage disclosure</h2>
     <div class="notice notice-warning">
-      <strong>Coverage Limitations:</strong> An automated check execution does not constitute full criterion conformance. Out of 55 Level A/AA criteria:
+      <strong>Coverage Limitations:</strong> An automated check execution does not constitute full criterion conformance. Out of {{ criterion_count }} selected criteria:
       <strong>{{ automation_summary.capability_automated }}</strong> are fully automated,
       <strong>{{ automation_summary.capability_partial }}</strong> have partial automated heuristics requiring human review, and
       <strong>{{ automation_summary.capability_manual }}</strong> require complete human manual evaluation.
@@ -1347,9 +1347,9 @@
     {% endmacro %}
 
     {% if criterion_principles %}
-    <!-- CRITERION-BY-CRITERION RESULTS (55 WCAG 2.2 A/AA CARDS) -->
-    <h2 class="page-break" id="criterion-results">Criterion-by-Criterion Results (WCAG 2.2 Level A/AA)</h2>
-    <p class="meta">All 55 WCAG 2.2 Level A/AA criteria in standard order. Each finding is rendered in full once under its primary criterion.</p>
+    <!-- CRITERION-BY-CRITERION RESULTS (55 WCAG 2.2 CRITERION CARDS) -->
+    <h2 class="page-break" id="criterion-results">Criterion-by-Criterion Results (WCAG 2.2 through Level {{ wcag_level }})</h2>
+    <p class="meta">All {{ criterion_count }} WCAG 2.2 through Level {{ wcag_level }} criteria in standard order. Each finding is rendered in full once under its primary criterion.</p>
     {% for grp in criterion_principles %}
     <h3 id="principle-{{ grp.name|lower }}">{{ grp.name }}</h3>
     {% for cr in grp.criteria %}
@@ -1772,8 +1772,8 @@
     {% endif %}
 
     <!-- COMPLETE WCAG COVERAGE MATRIX -->
-    <h2 class="page-break">Complete WCAG 2.2 Level A/AA Coverage Matrix</h2>
-    <p>Separation of tool capability, execution status, audit outcome, and manual review requirements across all 55 criteria:</p>
+    <h2 class="page-break">Complete WCAG 2.2 through Level {{ wcag_level }} Coverage Matrix</h2>
+    <p>Separation of tool capability, execution status, audit outcome, and manual review requirements across all {{ criterion_count }} criteria:</p>
     
     <div style="display:flex; flex-wrap:wrap; gap:10px; margin: 8px 0 12px; font-size:7.5pt; background:var(--bg-card); padding:8px 12px; border-radius:4px; border:1px solid var(--border);">
       <div><strong>Evaluation Scope:</strong> Evaluated across {{ page_counts.inspected }} inspected page(s){% if page_counts.skipped %} ({{ page_counts.skipped }} skipped by template deduplication){% endif %}{% if document_audits and document_audits|length > 0 %} and {{ document_audits|length }} PDF document(s){% endif %}.</div>

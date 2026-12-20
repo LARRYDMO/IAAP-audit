@@ -7,7 +7,7 @@ import sqlite3
 import threading
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -27,6 +27,7 @@ class StartScanIn(BaseModel):
     max_pages: int = Field(default=25, ge=1, le=500)
     compliance_profile: str = Field(default="global_full")
     enable_ai: bool = Field(default=True)
+    wcag_level: Literal["AA", "AAA"] = "AA"
 
 
 def _extract_model_used(config_json: str | None, conn: sqlite3.Connection, scan_id: int) -> str:
@@ -43,9 +44,11 @@ def _extract_model_used(config_json: str | None, conn: sqlite3.Connection, scan_
         pass
     try:
         cfg = json.loads(config_json or "{}")
+        if not isinstance(cfg, dict):
+            return "unknown"
         if not cfg.get("ai_analysis_enabled") and cfg.get("execution_mode") != "full":
             return "disabled"
-        return str(cfg.get("vision_model") or cfg.get("model") or "qwen3-vl:8b-instruct")
+        return str(cfg.get("vision_model") or cfg.get("model") or "unknown")
     except ValueError:
         return "unknown"
 
@@ -121,11 +124,14 @@ def build_scans_router(conn_factory: Callable[[], sqlite3.Connection]) -> APIRou
                 except ValueError:
                     urls_list = [str(rd.get("urls") or "")]
                 target_url = str(urls_list[0]) if urls_list else ""
+                from a11y_audit.coverage.matrix import wcag_level_for_scan
+
                 counts = _scan_summary_counts(conn, int(rd["id"]))
                 scans_out.append({
                     "scan_id": int(rd["id"]),
                     "id": int(rd["id"]),
                     "target_url": target_url,
+                    "wcag_level": wcag_level_for_scan(conn, int(rd["id"])),
                     "urls": rd.get("urls") or "[]",
                     "created_at": rd.get("created_at") or "",
                     "status": rd.get("status") or "pending",
@@ -162,6 +168,7 @@ def build_scans_router(conn_factory: Callable[[], sqlite3.Connection]) -> APIRou
             cfg.database_path = str(db_path)
             cfg.max_pages_per_site = payload.max_pages
             cfg.ai_analysis_enabled = bool(payload.enable_ai)
+            cfg.wcag_level = payload.wcag_level
             host = (parsed.hostname or "site").lower()
             out_dir = Path(cfg.output_dir) / host
             out_dir.mkdir(parents=True, exist_ok=True)
@@ -207,7 +214,7 @@ def build_scans_router(conn_factory: Callable[[], sqlite3.Connection]) -> APIRou
                 job.finish(status="error", message=f"Scan error: {exc}")
 
         threading.Thread(target=_worker, daemon=True).start()
-        return {"scan_id": scan_id, "status": "running"}
+        return {"scan_id": scan_id, "status": "running", "wcag_level": payload.wcag_level}
 
     @router.get("/{scan_id}/stream", dependencies=[Depends(require_api_key)])
     async def api_stream_scan(scan_id: int) -> StreamingResponse:

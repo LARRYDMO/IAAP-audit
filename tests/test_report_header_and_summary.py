@@ -114,6 +114,7 @@ def test_report_header_and_summary_contains_ai_and_criterion_metrics(tmp_path: P
         conn,
         scan_id,
         timings={"total_seconds": 42.50, "ai_call_count": 3},
+        report_detail="technical",
     )
 
     # 1. AI Resolution Rate: (1 confirmed + 1 false_positive) / 2 heuristic findings = 100.0%

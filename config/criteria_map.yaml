@@ -2,6 +2,28 @@
 # Covers deterministic axe-core checks, custom heuristics, and scan-level rules.
 
 rules:
+  color-contrast-enhanced:
+    criteria:
+      - criterion: "1.4.6"
+        confidence: 1.0
+  identical-links-same-purpose:
+    criteria:
+      - criterion: "2.4.9"
+        confidence: 1.0
+  meta-refresh-no-exceptions:
+    criteria:
+      - criterion: "2.2.4"
+        confidence: 1.0
+      - criterion: "3.2.5"
+        confidence: 1.0
+  target-size-enhanced:
+    criteria:
+      - criterion: "2.5.5"
+        confidence: 1.0
+  link-purpose-only:
+    criteria:
+      - criterion: "2.4.9"
+        confidence: 1.0
   # Controls & Buttons (4.1.2 Name, Role, Value)
   button-name:
     criteria:

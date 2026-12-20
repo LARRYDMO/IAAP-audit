@@ -13,3 +13,6 @@ eval/site_tests/
 *.secret
 credentials.txt
 .cache/
+/output/
+/debug.log
+/CONTEXT_HANDOFF_*.md

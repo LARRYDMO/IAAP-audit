@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import io
+from html import escape
 from typing import Any
-
-from docx import Document
 
 
 def map_vpat_conformance_level(cr: dict[str, Any]) -> str:
@@ -55,11 +54,15 @@ def export_vpat_docx_bytes(
     edition: str = "INT",
 ) -> bytes:
     """Generate an editable VPAT 2.5 INT Word (.docx) document with Table 1 (A) & Table 2 (AA)."""
+    from docx import Document
+
     doc = Document()
     branding = ctx.get("branding") or {}
     org_name = branding.get("organization_name") or "Accessibility Pre-Audit Report"
     scan_info = ctx.get("scan") or {}
-    target_urls = scan_info.get("urls") or []
+    target_urls = scan_info.get("urls_list") or scan_info.get("urls") or []
+    if isinstance(target_urls, str):
+        target_urls = [target_urls]
     auditor_ver = ctx.get("auditor_verification") or {}
 
     doc.add_heading(f"{org_name} — Accessibility Conformance Report", level=0)
@@ -80,7 +83,8 @@ def export_vpat_docx_bytes(
         doc.add_paragraph(f"Contact: {branding['contact_email']}")
 
     criteria = ctx.get("criterion_results") or []
-    for table_num, level in ((1, "A"), (2, "AA")):
+    levels = ("A", "AA", "AAA") if ctx.get("wcag_level") == "AAA" else ("A", "AA")
+    for table_num, level in enumerate(levels, 1):
         doc.add_heading(f"Table {table_num}: Success Criteria, Level {level}", level=1)
         level_rows = [cr for cr in criteria if str(cr.get("level") or "").upper() == level]
         table = doc.add_table(rows=1, cols=3)
@@ -91,8 +95,9 @@ def export_vpat_docx_bytes(
         hdr[2].text = "Remarks and Explanations"
         for cr in level_rows:
             row_cells = table.add_row().cells
-            en_clause = cr.get("en_301_549_clause") or f"9.{cr['sc']}"
-            row_cells[0].text = f"{cr['sc']} {cr['title']} (Level {level}; EN {en_clause})"
+            en_clause = cr.get("en_301_549_clause") or (f"9.{cr['sc']}" if level != "AAA" else "")
+            mapping_note = f"; EN {en_clause}" if en_clause else ""
+            row_cells[0].text = f"{cr['sc']} {cr['title']} (Level {level}{mapping_note})"
             row_cells[1].text = map_vpat_conformance_level(cr)
             row_cells[2].text = build_vpat_remarks(cr)
 
@@ -107,18 +112,20 @@ def export_vpat_docx_bytes(
 def export_vpat_html(ctx: dict[str, Any], *, edition: str = "INT") -> str:
     """Render an HTML version of the VPAT 2.5 INT tables."""
     branding = ctx.get("branding") or {}
-    org_name = branding.get("organization_name") or "Accessibility Pre-Audit Report"
+    org_name = escape(str(branding.get("organization_name") or "Accessibility Pre-Audit Report"))
     criteria = ctx.get("criterion_results") or []
     sections = []
-    for table_num, level in ((1, "A"), (2, "AA")):
+    levels = ("A", "AA", "AAA") if ctx.get("wcag_level") == "AAA" else ("A", "AA")
+    for table_num, level in enumerate(levels, 1):
         rows_html = []
         for cr in criteria:
             if str(cr.get("level") or "").upper() != level:
                 continue
             conf = map_vpat_conformance_level(cr)
-            rem = build_vpat_remarks(cr)
+            rem = escape(build_vpat_remarks(cr))
             rows_html.append(
-                f"<tr><td>{cr['sc']} {cr['title']}</td><td>{conf}</td><td>{rem}</td></tr>"
+                f"<tr><td>{escape(str(cr['sc']))} {escape(str(cr['title']))}</td>"
+                f"<td>{conf}</td><td>{rem}</td></tr>"
             )
         sections.append(
             f"<h2>Table {table_num}: Success Criteria, Level {level}</h2>"
@@ -128,10 +135,10 @@ def export_vpat_html(ctx: dict[str, Any], *, edition: str = "INT") -> str:
         )
     return (
         "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
-        f"<title>{org_name} - VPAT 2.5 {edition.upper()}</title>"
+        f"<title>{org_name} - VPAT 2.5 {escape(edition.upper())}</title>"
         "<style>body{font-family:sans-serif;margin:24px;}table{width:100%;border-collapse:collapse;}"
         "th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top;}"
         "th{background:#f1f5f9;}</style></head><body>"
-        f"<h1>{org_name} — VPAT 2.5 {edition.upper()} ACR</h1>"
+        f"<h1>{org_name} — VPAT 2.5 {escape(edition.upper())} ACR</h1>"
         f"{''.join(sections)}</body></html>"
     )

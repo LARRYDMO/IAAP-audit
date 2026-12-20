@@ -5,33 +5,163 @@ from __future__ import annotations
 import json
 import sqlite3
 from collections.abc import Callable
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 
 from a11y_audit.checks.pdf_checker import summarize_third_party_pdf_skips
+from a11y_audit.crawler.execution import url_identity
+from a11y_audit.decision.occurrences import scope_occurrence_facts
+from a11y_audit.report.action_guide import build_action_guide
+from a11y_audit.report.privacy import public_report_data
+from api.routes.scans import _extract_model_used
 from api.state import cached_recalculate, require_api_key
+
+# Keep the browser representation aligned with AuditFinding in frontend/src/types.ts.
+# The action guide already includes each target's own sources, measurements, image
+# URLs and inline-only frames. Sending raw packets too duplicates the same pixels
+# in evidence, all_evidence, detail and screenshots for every occurrence.
+_DASHBOARD_FIELDS = frozenset({
+    "id", "root_cause_id", "public_id", "rule_id", "title", "wcag_criterion", "sc",
+    "outcome", "priority", "severity", "owner", "effort", "url", "selector",
+    "display_selector", "display_title", "description", "wcag_requirement", "wcag_title",
+    "wcag_understanding_url", "wcag_level", "barrier_summary", "expected_result",
+    "expected_behavior", "expected_condition", "actual_result", "actual_behavior",
+    "observed_condition", "repro_steps", "reproduction_steps", "recommended_fix",
+    "recommendation", "fix", "before_code", "after_code", "dom_snippet", "code_snippet",
+    "fix_snippet", "html_snippet", "affected_urls_list", "occurrence_count", "journeys",
+    "in_scope", "is_quarantined", "flags", "screenshot_url", "finding_status",
+    "action_guide", "auditor_decision",
+})
+_OCCURRENCE_FIELDS = frozenset({
+    "id", "page_id", "check_result_id", "rule_id", "page_url", "url", "selector",
+    "display_selector", "page_title",
+})
+
+
+def _dashboard_finding(finding: dict[str, Any]) -> dict[str, Any]:
+    """Retain all locations and their identities without serializing raw evidence twice."""
+    result = {key: value for key, value in finding.items() if key in _DASHBOARD_FIELDS}
+    if "occurrences" in finding:
+        result["occurrences"] = [
+            {key: value for key, value in row.items() if key in _OCCURRENCE_FIELDS}
+            for row in finding["occurrences"]
+        ]
+    return result
+
+
+def _attach_wcag_guidance(findings: list[dict[str, Any]], criteria: list[dict[str, Any]]) -> None:
+    """Expose the same canonical requirement used in the downloadable report."""
+    catalogue = {str(row["sc"]): row for row in criteria}
+    for finding in findings:
+        refs = [str(finding.get("primary_criterion") or finding.get("wcag_criterion") or "")]
+        refs.extend(str(sc) for sc in (finding.get("sc") or []))
+        row = next((catalogue[sc] for sc in refs if sc in catalogue), {})
+        finding["wcag_requirement"] = row.get("requires", "")
+        finding["wcag_title"] = row.get("title", "")
+        finding["wcag_level"] = row.get("level", "")
+        finding["wcag_understanding_url"] = row.get("understanding_url", "")
+
+
+def _refresh_occurrence_details(
+    conn: sqlite3.Connection, findings: list[dict[str, Any]], scan_id: int
+) -> None:
+    """Read post-capture facts only from an occurrence's exact own execution.
+
+    Initial occurrence snapshots precede screenshot qualification. A finding's
+    representative check is never a fallback for its other recorded targets.
+    This presentation refresh neither writes the database nor changes the cache.
+    """
+    for finding in findings:
+        refreshed_occurrences = []
+        for occurrence in finding.get("occurrences") or []:
+            if not isinstance(occurrence, dict):
+                continue
+            check_id = occurrence.get("check_result_id")
+            row = conn.execute(
+                "SELECT cr.page_id,cr.rule_id,cr.detail,p.url FROM check_results cr "
+                "JOIN pages p ON p.id=cr.page_id WHERE cr.id=? AND p.scan_id=?",
+                (check_id, scan_id),
+            ).fetchone() if check_id is not None else None
+            selector = str(occurrence.get("selector") or "")
+            identity_matches = bool(
+                row
+                and occurrence.get("page_id") is not None
+                and str(row["page_id"]) == str(occurrence["page_id"])
+                and row["rule_id"] == occurrence.get("rule_id")
+                and (
+                    not occurrence.get("page_url")
+                    or public_report_data(row["url"], key="page_url")
+                    == public_report_data(occurrence["page_url"], key="page_url")
+                )
+            )
+            if identity_matches:
+                try:
+                    latest = json.loads(row["detail"] or "{}")
+                except (TypeError, ValueError):
+                    latest = {}
+                if not isinstance(latest, dict):
+                    latest = {}
+                recorded_selectors = {
+                    latest[key] for key in ("selector", "stable_locator")
+                    if isinstance(latest.get(key), str) and latest[key]
+                }
+                recorded_page = latest.get("page_url")
+                detail_matches = (
+                    (not latest.get("rule_id") or latest["rule_id"] == row["rule_id"])
+                    and (not recorded_page or (
+                        isinstance(recorded_page, str)
+                        and url_identity(recorded_page) == url_identity(row["url"])
+                    ))
+                )
+                if selector and recorded_selectors == {selector} and detail_matches:
+                    # Replace the early snapshot: overlaying could retain stale
+                    # qualification, measurements, or aggregate scoping flags.
+                    occurrence["detail"] = public_report_data(latest)
+                    occurrence["html"] = str(occurrence["detail"].get("html") or "")
+                    occurrence["observed_condition"] = str(
+                        occurrence["detail"].get("observed_condition")
+                        or occurrence["detail"].get("description") or ""
+                    )
+                    for key in (
+                        "node_facts_scoped", "node_facts_available", "location_fact_limitations",
+                        "aggregate_fact_provenance", "finding_detail", "check_detail",
+                    ):
+                        occurrence.pop(key, None)
+                    occurrence["fact_source_selector"] = selector
+                    occurrence["fact_source_page_url"] = public_report_data(
+                        row["url"], key="page_url"
+                    )
+            refreshed_occurrences.append(scope_occurrence_facts(occurrence))
+        if "occurrences" in finding:
+            finding["occurrences"] = refreshed_occurrences
 
 
 def _attach_screenshot_urls(findings: list[dict[str, Any]], scan_id: int) -> None:
     """Attach safe /api/scans/{scan_id}/screenshots/{filename} URLs from evidence records."""
-    for f in findings:
-        shot_url = ""
-        data_uri = ""
-        for ev in f.get("evidence") or []:
-            fp = str(ev.get("file_path") or "").strip()
-            et = str(ev.get("evidence_type") or "")
-            if (
-                fp
-                and fp.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))
-                and (et == "element_screenshot" or not shot_url)
-            ):
-                shot_url = f"/api/scans/{scan_id}/screenshots/{Path(fp).name}"
-            if not data_uri and ev.get("data_uri"):
-                data_uri = str(ev["data_uri"])
-        f["screenshot_url"] = shot_url or data_uri
+
+    def image_url(ev: Any) -> str:
+        fp = str(ev.get("file_path") or "").strip()
+        if fp and fp.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+            return f"/api/scans/{scan_id}/screenshots/{Path(fp).name}"
+        from a11y_audit.report.action_guide import _inline_image
+
+        return _inline_image(ev)
+
+    for finding in findings:
+        guide = build_action_guide(finding, image_url=image_url)
+        finding["action_guide"] = public_report_data(guide)
+        finding["screenshot_url"] = next(
+            (
+                location["screenshot_url"]
+                for location in guide["locations"]
+                if location["screenshot_url"]
+            ),
+            "",
+        )
 
 
 def build_findings_router(conn_factory: Callable[[], sqlite3.Connection]) -> APIRouter:
@@ -45,9 +175,7 @@ def build_findings_router(conn_factory: Callable[[], sqlite3.Connection]) -> API
     ) -> dict[str, Any]:
         with conn_factory() as conn:
             try:
-                ctx = cached_recalculate(
-                    conn, scan_id, compliance_profile=compliance_profile
-                )
+                ctx = cached_recalculate(conn, scan_id, compliance_profile=compliance_profile)
             except ValueError as exc:
                 raise HTTPException(status_code=404, detail=str(exc)) from exc
 
@@ -89,8 +217,8 @@ def build_findings_router(conn_factory: Callable[[], sqlite3.Connection]) -> API
                     "status": scan_meta.get("status") or "",
                     "auditor_verification": ctx.get("auditor_verification"),
                     "compliance_profile": ctx.get("compliance_profile"),
-                    "model_used": (ctx.get("ai_metrics") or {}).get("model")
-                    or ("disabled" if not ctx.get("ai_enabled") else "qwen3-vl:8b-instruct"),
+                    "wcag_level": ctx.get("wcag_level", "AA"),
+                    "model_used": _extract_model_used(scan_meta.get("config_json"), conn, scan_id),
                 },
                 "kpis": {
                     "open_fail_root_causes": ctx.get(
@@ -122,25 +250,26 @@ def build_findings_router(conn_factory: Callable[[], sqlite3.Connection]) -> API
     @router.get("/{scan_id}/findings", dependencies=[Depends(require_api_key)])
     def api_scan_findings(
         scan_id: int,
+        response: Response,
         criterion: str | None = Query(default=None),
         priority: str | None = Query(default=None),
         journey: str | None = Query(default=None),
         scope: str | None = Query(default=None),
         search: str | None = Query(default=None),
+        x_findings_view: str | None = Header(default=None),
     ) -> dict[str, Any]:
+        response.headers.add_vary_header("X-Findings-View")
         with conn_factory() as conn:
             try:
                 ctx = cached_recalculate(conn, scan_id)
             except ValueError as exc:
                 raise HTTPException(status_code=404, detail=str(exc)) from exc
 
-            all_findings = [
-                dict(f)
-                for f in (
-                    list(ctx.get("findings") or [])
-                    + list(ctx.get("auditor_false_positives") or [])
-                )
-            ]
+            all_findings = deepcopy(
+                list(ctx.get("findings") or []) + list(ctx.get("auditor_false_positives") or [])
+            )
+            _refresh_occurrence_details(conn, all_findings, scan_id)
+            _attach_wcag_guidance(all_findings, list(ctx.get("criterion_results") or []))
             _attach_screenshot_urls(all_findings, scan_id)
             for f in all_findings:
                 f.setdefault("is_quarantined", "SUSPECTED_TEST_CONTENT" in (f.get("flags") or []))
@@ -184,12 +313,10 @@ def build_findings_router(conn_factory: Callable[[], sqlite3.Connection]) -> API
                     or s_q in str(f.get("title") or "").lower()
                     or s_q in str(f.get("rule_id") or "").lower()
                     or s_q in str(f.get("root_cause_id") or "").lower()
-                    or any(
-                        s_q in str(u).lower() for u in (f.get("affected_urls_list") or [])
-                    )
+                    or any(s_q in str(u).lower() for u in (f.get("affected_urls_list") or []))
                 ]
 
-            fix_plan = list(ctx.get("fix_plan") or [])
+            fix_plan = deepcopy(ctx.get("fix_plan") or [])
             rc_lookup = {str(f.get("root_cause_id") or ""): f for f in all_findings}
             for row in fix_plan:
                 rc_ids = [r.strip() for r in str(row.get("root_cause_id") or "").split(",")]
@@ -202,13 +329,15 @@ def build_findings_router(conn_factory: Callable[[], sqlite3.Connection]) -> API
                 )
                 row["screenshot_url"] = (primary_f or {}).get("screenshot_url") or ""
 
-            return {
+            if x_findings_view == "dashboard":
+                filtered = [_dashboard_finding(f) for f in filtered]
+            return public_report_data({
                 "scan_id": scan_id,
                 "total": len(filtered),
                 "quarantined_count": sum(1 for f in all_findings if f["is_quarantined"]),
                 "findings": filtered,
                 "fix_plan": fix_plan,
-            }
+            })
 
     @router.get("/{scan_id}/documents", dependencies=[Depends(require_api_key)])
     def api_scan_documents(scan_id: int) -> dict[str, Any]:

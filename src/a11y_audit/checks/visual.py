@@ -73,4 +73,44 @@ function stableTargetSelector(el) {
   const selector = path.join(' > ');
   return {selector, match_count: unique(selector) ? 1 : 0};
 }
+
+function sampleTargetClientRects(el) {
+  const hit = {sampled:0, blocked:0, outside_viewport:0, geometry:'client_rects',
+    client_rect_count:0, samples_per_rect:9, blockers:[], limitation:''};
+  const rects = [...el.getClientRects()];
+  hit.client_rect_count = rects.length;
+  if (!rects.length || rects.length > 64) {
+    hit.limitation = 'Target must have between 1 and 64 rendered client rectangles.';
+    return hit;
+  }
+  for (const rect of rects) {
+    if (![rect.left,rect.top,rect.right,rect.bottom,rect.width,rect.height]
+        .every(Number.isFinite) || rect.width <= 0 || rect.height <= 0) {
+      hit.limitation = 'Target client rectangle geometry is invalid or empty.';
+      return hit;
+    }
+    if (rect.left < -1 || rect.top < -1 || rect.right > innerWidth + 1 ||
+        rect.bottom > innerHeight + 1) {
+      hit.limitation = 'Target client rectangles are clipped or outside the viewport.';
+      return hit;
+    }
+  }
+  const blockers = new Set();
+  for (const rect of rects) {
+    for (const fx of [.2,.5,.8]) for (const fy of [.2,.5,.8]) {
+      const x = rect.left + rect.width*fx, y = rect.top + rect.height*fy;
+      hit.sampled++;
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) {
+        hit.outside_viewport++; continue;
+      }
+      const top = document.elementFromPoint(x,y);
+      if (!top || !(top === el || el.contains(top))) {
+        hit.blocked++;
+        if (top) blockers.add(top.tagName.toLowerCase());
+      }
+    }
+  }
+  hit.blockers = [...blockers];
+  return hit;
+}
 """

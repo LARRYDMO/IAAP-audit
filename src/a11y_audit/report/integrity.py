@@ -513,8 +513,11 @@ def validate_metrics(context: dict) -> None:
             raise ValueError("Scope summary in_scope + out_of_scope must equal total")
     criterion_results = context.get("criterion_results")
     if criterion_results is not None:
-        if len(criterion_results) != 55:
-            raise ValueError(f"Expected 55 criterion results, got {len(criterion_results)}")
+        expected_count = 86 if context.get("wcag_level") == "AAA" else 55
+        if len(criterion_results) != expected_count:
+            raise ValueError(
+                f"Expected {expected_count} criterion results, got {len(criterion_results)}"
+            )
         grid_counts = context.get("verdict_grid_counts") or {}
         actual_verdicts = Counter(cr["verdict"] for cr in criterion_results)
         for key in (

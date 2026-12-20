@@ -38,6 +38,7 @@ def test_hidden_flagged_elements_do_not_block_capture(tmp_path: Path) -> None:
         conn,
         flagged_elements=[{"selector": "#hidden", "html": '<div id="hidden"></div>'}],
         include_page_artifacts=False,
+        redact_evidence=False,  # This hidden-target test double has no browser image surface.
     )
 
     evidence = conn.execute(

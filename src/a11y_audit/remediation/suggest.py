@@ -9,7 +9,6 @@ from typing import Any, Protocol
 from pydantic import BaseModel, ConfigDict, Field
 
 from ..ai.ollama_client import OllamaError
-from .colors import is_gradient_or_image, solve_hue_preserving_contrast
 from .framework_detect import FrameworkDetection, detect_framework
 from .guidance import CSS_RULES, STRUCTURAL_ADVICE
 from .icon_inference import infer_icon_button_name
@@ -84,6 +83,32 @@ def _specific_fix_advice(
 ) -> tuple[str, str, str, list[str]]:
     """Return specific recommended change, code snippet, instructions, and verification steps."""
     clean_rule = rule_id.lower().strip()
+    if clean_rule in {
+        "image-alt", "alt-text-quality",
+        "color-contrast", "contextual-contrast", "color-contrast-enhanced", "non-text-contrast",
+    }:
+        from .templates import generate_rule_fix
+
+        measured = generate_rule_fix(clean_rule, selector, dom_snippet, detail, framework_name)
+        return (measured.recommended_change, measured.after_code,
+                measured.implementation_instructions, measured.validation_criteria)
+    from .aaa import aaa_remediation
+
+    aaa = aaa_remediation(clean_rule, selector, detail)
+    if aaa:
+        return (aaa["specific"], "", aaa["instructions"], aaa["verification"])
+    if clean_rule in {"link-name", "link-button-clarity"}:
+        target = selector or "the recorded link"
+        return (
+            f"Give '{target}' descriptive visible text or an accessible name based on "
+            "the destination's actual page or document title. Replace generic link wording "
+            "and retain its observed destination.",
+            "",
+            "Inspect the destination and the component source. Choose a truthful name, "
+            "keep the visible wording in that name, and preserve the link href and behavior.",
+            ["Confirm the link purpose from its accessible name or permitted programmatic context.",
+             "Test keyboard activation and the screen-reader announcement, then repeat the rule."],
+        )
     if clean_rule in STRUCTURAL_ADVICE:
         return (STRUCTURAL_ADVICE[clean_rule], "",
                 "Update the component owning the recorded target in source.",
@@ -104,128 +129,6 @@ def _specific_fix_advice(
                 "component's own class in source. Live match count is unmeasured.",
                 ["Measure exactly one visible target and repeat the original rule."])
 
-
-    if clean_rule in {"image-alt", "alt-text-quality"}:
-        rec = (
-            "Provide a meaningful, concise alt text describing the image content or function. "
-            'If purely decorative, set alt="".'
-        )
-        after = '<img src="..." alt="Descriptive purpose of image">'
-        instr = (
-            f"In the {framework_name} template owning '{selector or 'image'}', "
-            f"add an appropriate 'alt' attribute."
-        )
-        verif = [
-            f"Inspect '{selector or 'img'}' in DOM to confirm non-empty alt or alt=''.",
-            "Test with a screen reader to verify image description is announced accurately.",
-            "Re-run image-alt deterministic rule to confirm pass.",
-        ]
-        return rec, after, instr, verif
-
-    if clean_rule in {"color-contrast", "contextual-contrast", "non-text-contrast"}:
-        hit = detail.get("hit_test") or {}
-        if (detail.get("fix_eligible") is not True or detail.get("visible") is not True
-                or detail.get("background_kind") != "SOLID"
-                or detail.get("selector_match_count") != 1 or hit.get("sampled") != 9
-                or hit.get("blocked", 0) or hit.get("outside_viewport", 0)
-                or (detail.get("screenshot_capture") or {}).get("blocked_samples", 0)):
-            return ("Review the rendered text/background before changing CSS.", "",
-                    "Capture an unobstructed visible target and its effective background.",
-                    ["Confirm solid background and nine clear hit-test points."])
-        req_val = detail.get("required_ratio")
-        if req_val is None:
-            exp_str = str(detail.get("expectedContrastRatio") or "")
-            if (
-                "3:1" in exp_str
-                or "3.0" in exp_str
-                or detail.get("text_classification") == "large text"
-                or clean_rule == "non-text-contrast"
-                or "1.4.11" in str(detail.get("criterion") or "")
-            ):
-                req_ratio = 3.0
-            else:
-                req_ratio = 4.5
-        else:
-            try:
-                req_ratio = float(req_val)
-            except (ValueError, TypeError):
-                req_ratio = 4.5
-
-        is_large = (req_ratio <= 3.0) or (detail.get("text_classification") == "large text")
-        ratio_label = "3.0:1 (large text minimum)" if is_large else "4.5:1 (normal text minimum)"
-        fg = detail.get("fg_color")
-        bg = detail.get("bg_color")
-        if (not fg or not bg) and detail.get("nodes"):
-            node = detail["nodes"][0] if detail["nodes"] else {}
-            checks = node.get("any") or node.get("all") or []
-            if checks:
-                data = checks[0].get("data") or {}
-                fg = fg or data.get("fgColor")
-                bg = bg or data.get("bgColor")
-        if not fg or not bg:
-            return (
-                "Capture the failing text foreground and rendered background colors before "
-                "proposing a CSS change.",
-                "",
-                f"Inspect the rendered foreground/background pair for "
-                f"'{selector or 'element'}' in {framework_name}, then compute contrast "
-                "before changing a token.",
-                [
-                    "Record the actual foreground and effective background colors, including "
-                    "transparency and overlays.",
-                    f"Recalculate the ratio against the applicable {ratio_label} minimum.",
-                    "Re-run the contrast check after applying a measured change.",
-                ],
-            )
-
-        if is_gradient_or_image(bg):
-            target = selector or "element"
-            return (
-                f"Manual fix required: Background for '{target}' is an image or gradient. "
-                f"Review contrast manually with design team against {ratio_label}.",
-                "",
-                f"Inspect background image/gradient in {framework_name} and ensure readability.",
-                [
-                    "Sample minimum contrast points across image/gradient background.",
-                    f"Confirm contrast meets {req_ratio}:1 across all variations.",
-                ],
-            )
-
-        target_ratio = 3.0 if is_large else 4.5
-        solved = solve_hue_preserving_contrast(fg, bg, min_ratio=target_ratio)
-        if solved:
-            passing_color, new_ratio = solved
-            target = selector or "element"
-            rec = (
-                f"Update the text color of '{target}' from {fg} to {passing_color} "
-                f"(achieved contrast ratio: {new_ratio:.2f}:1 vs background {bg}, "
-                f"meets or exceeds {req_ratio}:1 requirement for {ratio_label}). "
-                f"Original color: {fg}."
-            )
-            after = (
-                f"/* CSS: Passing contrast ratio >= {req_ratio}:1 */\n"
-                f"{target} {{\n"
-                f"  color: {passing_color}; /* Ratio: {new_ratio:.2f}:1 vs {bg} */\n"
-                f"}}"
-            )
-        else:
-            target = selector or "element"
-            rec = (
-                f"Manual fix required: Adjust foreground color {fg} on '{target}' "
-                f"to achieve at least {req_ratio}:1 contrast against {bg} ({ratio_label}). "
-                f"Original color: {fg}."
-            )
-            after = ""
-
-        instr = (
-            f"Modify CSS or theme tokens for '{selector or 'element'}' in {framework_name} "
-            f"to meet the {ratio_label}."
-        )
-        verif = [
-            f"Use browser DevTools color picker to verify contrast ratio meets {req_ratio}:1.",
-            "Re-run color-contrast check to confirm pass.",
-        ]
-        return rec, after, instr, verif
 
     if clean_rule in {"target-size"}:
         rec = (

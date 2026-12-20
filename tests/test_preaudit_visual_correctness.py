@@ -1,9 +1,11 @@
 """Rendered regressions for PREAUDIT C02/C03/C06 and H06."""
 
 import base64
+import io
 import random
 
 import pytest
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 from a11y_audit.checks.contrast import check_contextual_contrast, qualify_contrast_target
@@ -120,21 +122,46 @@ def test_one_hundred_colour_pairs_use_identical_unrounded_ratio():
         assert preview_ratio(foreground, background) == contrast_ratio(foreground, background)
 
 
-def test_small_empty_link_uses_explicit_ancestor_context_with_same_target(page):
-    page.set_content('<main id="card" style="width:240px;height:160px;background:#ddd">'
-                     '<a id="tiny" href="/person" style="display:block;width:10px;'
-                     'height:10px;background:#aaa"></a></main>')
-    metadata = {}
-    crop = capture_padded_screenshot_b64(page, "#tiny", padding=0, capture_metadata=metadata)
-    assert crop
-    assert metadata["capture_method"] == "ancestor_context_highlight"
-    assert metadata["target_selector"] == "#tiny"
-    assert metadata["context_selector"] == "#card"
-    assert metadata["fallback_reason"] == "small_or_uniform_target_crop"
-    assert page.locator("#tiny").evaluate("el => el.outerHTML") == (
-        '<a id="tiny" href="/person" style="display:block;width:10px;'
-        'height:10px;background:#aaa"></a>'
+@pytest.mark.parametrize("device_scale_factor", [1, 2])
+def test_small_empty_link_uses_explicit_ancestor_context_with_same_target(
+    browser, device_scale_factor,
+):
+    page = browser.new_page(
+        viewport={"width": 800, "height": 600}, device_scale_factor=device_scale_factor,
     )
+    try:
+        page.set_content('<main id="card" style="position:relative;width:240px;'
+                         'height:160px;background:#ddd">'
+                         '<a id="tiny" href="/person" style="position:absolute;left:80px;'
+                         'top:60px;display:block;width:10px;height:10px;background:#aaa">'
+                         '</a></main>')
+        metadata = {}
+        crop = capture_padded_screenshot_b64(page, "#tiny", padding=0, capture_metadata=metadata)
+        assert crop, metadata
+        assert metadata["capture_method"] == "ancestor_context_highlight"
+        assert metadata["target_selector"] == "#tiny"
+        assert metadata["context_selector"] == "#card"
+        assert metadata["fallback_reason"] == "small_or_uniform_target_crop"
+        assert metadata["evidence_scope"] == "ancestor_context"
+        assert page.locator("#tiny").evaluate("el => el.outerHTML") == (
+            '<a id="tiny" href="/person" style="position:absolute;left:80px;'
+            'top:60px;display:block;width:10px;height:10px;background:#aaa"></a>'
+        )
+        image = Image.open(io.BytesIO(base64.b64decode(crop))).convert("RGB")
+        red = [(x, y) for y in range(image.height) for x in range(image.width)
+               if image.getpixel((x, y)) == (225, 29, 72)]
+        assert red, metadata
+        assert image.size == (240 * device_scale_factor, 160 * device_scale_factor)
+        assert (min(x for x, _ in red), min(y for _, y in red),
+                max(x for x, _ in red), max(y for _, y in red)) == (
+            80 * device_scale_factor, 60 * device_scale_factor,
+            90 * device_scale_factor, 70 * device_scale_factor,
+        )
+        assert image.getpixel((85 * device_scale_factor, 65 * device_scale_factor)) == (
+            170, 170, 170,
+        )
+    finally:
+        page.close()
 
 
 def test_two_hundred_qualifications_use_one_targeted_evaluation_each(page, monkeypatch):
@@ -313,34 +340,76 @@ def measurement_observation(page, tmp_path):
     conn.close()
 
 
-def test_contrast_measurement_records_real_inline_pixels_and_exact_association(
-    page, measurement_observation,
+def test_contrast_measurement_keeps_real_pixels_in_memory_with_exact_association(
+    page, measurement_observation, monkeypatch,
 ):
     import hashlib
     import io
+    import json
+    from functools import wraps
+    from inspect import signature
 
     from PIL import Image
+    from playwright.sync_api import Locator
 
+    from a11y_audit.crawler.execution import url_identity
     from a11y_audit.evidence.screenshot_ledger import load_capture_accounting
 
     conn, scan, page_id = measurement_observation
     original = page.locator("#target").evaluate("el => el.outerHTML")
+    real_screenshot = Locator.screenshot
+    observed_frames = []
+
+    @wraps(real_screenshot)
+    def observe_screenshot(locator, *args, **kwargs):
+        data = real_screenshot(locator, *args, **kwargs)
+        observed_frames.append((locator, data))
+        return data
+
+    assert signature(observe_screenshot) == signature(real_screenshot)
+    monkeypatch.setattr(Locator, "screenshot", observe_screenshot)
     rows = check_contextual_contrast(page, conn, page_id)
     measured = rows[0]["detail"]["sampled_luminance_range"]
     assert measured["status"] == "sampled"
+    assert measured["sample_count"] > 0 and measured["min"] == 0
     totals = load_capture_accounting(conn, scan)
     assert totals["reconciles"] and totals["attempted"] == totals["captured"] == 1
     assert totals["failed_attempts"] == totals["not_attempted"] == 0
+    assert totals["record_count"] == 1
     capture = totals["records"][0]
     assert capture["purpose"] == "contrast_measurement" and capture["selector"] == "#target"
+    assert capture["scan_id"] == scan and capture["page_id"] == page_id
+    assert capture["status"] == "CAPTURED" and capture["attempted"] is True
     assert measured["capture_attempt_id"] is not None
-    image_row = conn.execute("SELECT * FROM evidence WHERE id=?",
-                             (capture["inline_evidence_id"],)).fetchone()
-    assert image_row["evidence_type"] == "screenshot_frame" and image_row["file_path"] is None
-    data = base64.b64decode(image_row["content"].split(",", 1)[1])
-    assert hashlib.sha256(data).hexdigest() == capture["sha256"] == image_row["sha256"]
+    attempt_row = conn.execute("SELECT * FROM evidence WHERE id=?",
+                               (measured["capture_attempt_id"],)).fetchone()
+    assert attempt_row is not None and attempt_row["evidence_type"] == "capture_attempt"
+    assert attempt_row["page_id"] == page_id and attempt_row["file_path"] is None
+    assert json.loads(attempt_row["content"]) == capture
+    accepted = json.loads(conn.execute(
+        "SELECT content FROM evidence WHERE page_id=? AND evidence_type='page_execution'",
+        (page_id,),
+    ).fetchone()[0])
+    assert capture["observed_url_hash"] == accepted["accepted_final_url_hash"]
+    assert capture["observed_url_hash"] == url_identity(page.url)
+
+    assert len(observed_frames) == 1
+    actual_locator, data = observed_frames[0]
+    assert actual_locator.count() == 1
+    assert actual_locator.evaluate("el => el === document.querySelector('#target')")
+    assert isinstance(data, bytes) and data
+    assert hashlib.sha256(data).hexdigest() == capture["sha256"]
     with Image.open(io.BytesIO(data)) as image:
+        assert image.format == "PNG"
         image.verify()
+    assert capture["retention"] == "MEMORY_ONLY"
+    assert "inline_evidence_id" not in capture and capture["artifact_path"] is None
+    assert conn.execute(
+        "SELECT COUNT(*) FROM evidence WHERE evidence_type='screenshot_frame'",
+    ).fetchone()[0] == 0
+    encoded_pixels = base64.b64encode(data).decode("ascii")
+    assert all(encoded_pixels not in str(row[0] or "")
+               for row in conn.execute("SELECT content FROM evidence"))
     assert page.locator("#target").evaluate("el => el.outerHTML") == original
 
 
@@ -398,3 +467,69 @@ def test_changed_audit_document_cannot_return_measured_pixels(
     assert totals["not_attempted"] == (0 if when == "during" else 1)
     assert totals["records"][0]["status"] == ("FAILED" if when == "during" else "SKIPPED")
 
+
+def test_failed_visible_target_crop_reports_actual_io_failures(page, monkeypatch):
+    from playwright.sync_api import Locator
+
+    from a11y_audit.evidence.capture import require_target_capture
+
+    page.set_content(
+        '<main><div id="capture-target" style="position:absolute;left:80px;top:80px;'
+        'width:120px;height:80px;background:#ddd">Visible target</div></main>'
+    )
+    locator = page.locator("#capture-target")
+    assert require_target_capture(locator)["usable"] is True
+    original_html = locator.evaluate("el => el.outerHTML")
+    metadata = {}
+    observations = []
+    page_failure = (
+        "controlled page screenshot I/O failure " + "x" * 260
+        + "\nCall log:\n  data:image/png;base64," + "A" * 128
+    )
+    locator_failure = (
+        "controlled locator screenshot I/O failure"
+        "\nCall log:\n  controlled locator screenshot details"
+    )
+
+    def fail_page_screenshot(*args, **kwargs):
+        raise RuntimeError(page_failure)
+
+    def fail_locator_screenshot(_locator, *args, **kwargs):
+        raise OSError(locator_failure)
+
+    monkeypatch.setattr(page, "screenshot", fail_page_screenshot)
+    monkeypatch.setattr(Locator, "screenshot", fail_locator_screenshot)
+    crop = capture_padded_screenshot_b64(
+        page, "#capture-target", padding=0, capture_metadata=metadata,
+        capture_observer=lambda *observation: observations.append(observation),
+    )
+
+    assert crop is None
+    assert metadata["status"] == "unavailable"
+    assert metadata["usable"] is False
+    assert metadata["capture_failures"] == [
+        {"strategy": "padded_viewport_clip", "exception_type": "RuntimeError",
+         "reason": page_failure},
+        {"strategy": "locator_screenshot", "exception_type": "OSError",
+         "reason": locator_failure},
+    ]
+    summaries = metadata["reason"].split("; ")
+    assert len(summaries) == 2
+    assert summaries[0].startswith(
+        "Padded target screenshot: RuntimeError: controlled page screenshot I/O failure "
+    )
+    assert summaries[0].endswith("...")
+    assert all(len(summary) <= 240 for summary in summaries)
+    assert summaries[1] == (
+        "Target screenshot: OSError: controlled locator screenshot I/O failure"
+    )
+    assert "Call log:" not in metadata["reason"]
+    assert "data:image/png;base64," not in metadata["reason"]
+    assert "\n" not in metadata["reason"]
+    assert "Target is visible at all sampled hit-test points" not in metadata["reason"]
+    assert observations == [
+        ("padded_viewport_clip", "FAILED", True, f"RuntimeError: {page_failure}", None),
+        ("locator_screenshot", "FAILED", True, f"OSError: {locator_failure}", None),
+    ]
+    assert require_target_capture(locator)["usable"] is True
+    assert locator.evaluate("el => el.outerHTML") == original_html

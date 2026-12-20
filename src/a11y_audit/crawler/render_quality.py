@@ -7,12 +7,12 @@ instead of false PASS outcomes.
 
 from __future__ import annotations
 
+import io
 import json
 import logging
 import sqlite3
-import struct
 import urllib.parse
-import zlib
+import warnings
 from collections import Counter
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -71,70 +71,79 @@ class RenderQualityAssessment:
 
 
 def analyze_screenshot_pixels(data: bytes) -> dict[str, Any]:
-    """Perform fast, dependency-free raster analysis on a raw PNG byte buffer.
+    """Sample fully decoded PNG pixels on the existing x/y grid.
 
-    Calculates distinct sampled colors and whether the viewport is >98% one color.
+    Transparent pixels are composited onto white, matching Chromium's default
+    screenshot canvas. PNG filters, palettes and interlacing are decoder concerns;
+    compression residuals never represent displayed colours. The existing 98%
+    monochrome threshold is unchanged. Decode failures remain unknown/nonblank.
     """
+    failure = {
+        "error": True,
+        "distinct_colors": 0,
+        "primary_color_fraction": 0.0,
+        "is_viewport_monochrome": False,
+    }
     if not data or len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
-        return {
-            "error": True,
-            "distinct_colors": 0,
-            "primary_color_fraction": 0.0,
-            "is_viewport_monochrome": False,
-        }
+        return failure
+
+    from PIL import Image
 
     try:
-        width, height = struct.unpack(">II", data[16:24])
-        color_type = data[25]
-        channels = 4 if color_type == 6 else (3 if color_type == 2 else 1)
-
-        pos = 8
-        idat = bytearray()
-        while pos < len(data):
-            length = struct.unpack(">I", data[pos : pos + 4])[0]
-            chunk_type = data[pos + 4 : pos + 8]
-            if chunk_type == b"IDAT":
-                idat.extend(data[pos + 8 : pos + 8 + length])
-            pos += 12 + length
-
-        raw = zlib.decompress(idat)
-        stride = 1 + width * channels
-
-        colors: Counter[tuple[int, ...]] = Counter()
-        total = 0
-        step_y = max(1, height // 100)
-        step_x = max(1, width // 100)
-
-        for y in range(0, height, step_y):
-            row_offset = y * stride + 1
-            for x in range(0, width, step_x):
-                px_offset = row_offset + x * channels
-                px = tuple(raw[px_offset : px_offset + min(3, channels)])
-                colors[px] += 1
-                total += 1
-
-        if not colors or total == 0:
-            return {
-                "distinct_colors": 0,
-                "primary_color_fraction": 0.0,
-                "is_viewport_monochrome": False,
-            }
-
-        _, most_common_count = colors.most_common(1)[0]
-        fraction = most_common_count / total
-        return {
-            "distinct_colors": len(colors),
-            "primary_color_fraction": fraction,
-            "is_viewport_monochrome": fraction >= 0.98,
-        }
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(data)) as image:
+                width, height = image.size
+                if image.format != "PNG" or not 0 < width * height <= 40_000_000:
+                    return failure
+                image.verify()
+            with Image.open(io.BytesIO(data)) as image:
+                image.load()
+                xs = range(0, width, max(1, width // 100))
+                ys = range(0, height, max(1, height // 100))
+                if image.mode in {"I", "I;16", "I;16L", "I;16B"}:
+                    # Pillow keeps 16-bit grayscale as integer pixels. Plain RGB
+                    # conversion clips them; PNG's displayed 8-bit value is the
+                    # high byte, with tRNS matched against the original sample.
+                    pixels = image.load()
+                    transparent = image.info.get("transparency")
+                    colors = Counter(
+                        (255, 255, 255) if pixels[x, y] == transparent
+                        else (min(255, max(0, pixels[x, y] >> 8)),) * 3
+                        for y in ys for x in xs
+                    )
+                else:
+                    has_alpha = image.mode in {"RGBA", "LA", "PA"} or "transparency" in image.info
+                    if has_alpha:
+                        with (
+                            image.convert("RGBA") as rgba,
+                            Image.new("RGBA", image.size, (255, 255, 255, 255)) as background,
+                        ):
+                            background.alpha_composite(rgba)
+                            rgb = background.convert("RGB")
+                    else:
+                        rgb = image.convert("RGB")
+                    try:
+                        pixels = rgb.load()
+                        colors = Counter(pixels[x, y] for y in ys for x in xs)
+                    finally:
+                        rgb.close()
+                total = sum(colors.values())
+                if not colors or total == 0:
+                    return {
+                        "distinct_colors": 0,
+                        "primary_color_fraction": 0.0,
+                        "is_viewport_monochrome": False,
+                    }
+                fraction = colors.most_common(1)[0][1] / total
+                return {
+                    "distinct_colors": len(colors),
+                    "primary_color_fraction": fraction,
+                    "is_viewport_monochrome": fraction >= 0.98,
+                }
     except Exception as exc:
         LOGGER.debug("Pixel analysis error on screenshot: %s", exc)
-        return {
-            "error": True,
-            "distinct_colors": 0,
-            "primary_color_fraction": 0.0,
-            "is_viewport_monochrome": False,
-        }
+        return failure
 
 
 def is_blank_screenshot_bytes(data: bytes) -> bool:
@@ -223,14 +232,17 @@ def assess_render_quality(page: Page, timings: Any = None) -> RenderQualityAsses
         page_url = str(getattr(page, "url", ""))
         pdf_url = urllib.parse.urljoin(page_url, pdf_src)
 
-    # 2. Screenshot pixel analysis
+    # A lost or corrupt frame cannot establish that a page is blank.
+    # Retry only a failed inspection, never a valid monochrome frame.
     px_info: dict[str, Any] = {}
-    try:
-        shot_bytes = page.screenshot()
-        px_info = analyze_screenshot_pixels(shot_bytes)
-    except Exception as exc:
-        LOGGER.debug("Could not take screenshot for pixel analysis: %s", exc)
-        px_info = {}
+    for attempt in (1, 2):
+        try:
+            px_info = analyze_screenshot_pixels(page.screenshot(timeout=5_000))
+        except Exception as exc:
+            LOGGER.debug("Render screenshot attempt %d failed: %s", attempt, exc)
+            px_info = {}
+        if not dom_inspected or (px_info and not px_info.get("error")):
+            break
 
     pixels_inspected = bool(px_info) and not px_info.get("error")
     distinct_colors = int(px_info.get("distinct_colors") or 0)

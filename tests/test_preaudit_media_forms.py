@@ -100,14 +100,29 @@ def test_caption_track_presence_requires_quality_review(page):
 
 
 def test_early_script_play_is_recorded_and_large_infinite_animation_reviewed(page):
-    page.evaluate(MEDIA_PLAYBACK_INIT_SCRIPT)
-    page.set_content('<video loop muted></video><script>'
-                     "document.querySelector('video').play().catch(()=>{});</script>")
-    assert media_inventory(page)["items"][0]["autoplay"] is True
+    # Navigation starts a new performance clock and installs the real context script.
+    # set_content() would count the time spent creating the fixture against the 2s window.
+    page.goto(
+        "data:text/html,<video loop muted></video><script>"
+        "document.querySelector('video').play().catch(()=>{});</script>"
+    )
+    recorded = media_inventory(page)["items"][0]
+    assert recorded["autoplay"] is True
+    assert recorded["autoplay_evidence"] == "play within first 2 seconds"
     page.set_content('<style>@keyframes move{to{transform:translateX(1px)}}'
                      'div{width:90vw;height:40vh;animation:move 2s infinite}</style>'
                      '<div>Motion</div>')
     assert outcomes(check_media_and_timing(page), "2.2.2") == ["NEEDS_REVIEW"]
+
+
+def test_media_evidence_distinguishes_manual_from_declared_autoplay(page) -> None:
+    """A manually started player has no autoplay evidence until a signal is observed."""
+    page.set_content("<video controls></video><video autoplay muted></video>")
+    manual, declared = media_inventory(page)["items"]
+    assert manual["autoplay"] is False
+    assert manual["autoplay_evidence"] is None
+    assert declared["autoplay"] is True
+    assert declared["autoplay_evidence"] == "autoplay attribute"
 
 
 @pytest.mark.parametrize(("fixture", "rule", "expected"), [

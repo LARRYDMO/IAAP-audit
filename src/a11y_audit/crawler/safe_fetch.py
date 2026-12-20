@@ -33,6 +33,7 @@ class FetchResult:
     content_type: str
     status: int
     redirect_count: int
+    content_disposition: str = ""
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -74,6 +75,7 @@ def fetch_bytes(
     max_redirects: int = 5,
     page: Any = None,
     validate: Any = None,
+    user_agent: str = "",
 ) -> FetchResult:
     """Fetch a small resource with bounded bytes, time, and validated redirect hops.
 
@@ -102,9 +104,11 @@ def fetch_bytes(
         remaining = deadline - monotonic()
         if remaining <= 0:
             raise FetchError("download deadline exceeded")
-        request = urllib.request.Request(
-            current, headers={"User-Agent": "a11y-audit/1.0", "Accept-Encoding": "identity"}
-        )
+        safe_agent = (user_agent if isinstance(user_agent, str) and len(user_agent) <= 512
+                      and not any(char in user_agent for char in '\r\n') else '')
+        request = urllib.request.Request(current, headers={
+            "User-Agent": safe_agent or "a11y-audit/1.0", "Accept-Encoding": "identity",
+        })
         response = None
         try:
             try:
@@ -155,7 +159,7 @@ def fetch_bytes(
                 return FetchResult(
                     b"".join(chunks), current,
                     str(response.headers.get("Content-Type") or "").split(";", 1)[0].lower(),
-                    status, hop,
+                    status, hop, str(response.headers.get("Content-Disposition") or ""),
                 )
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise FetchError("network request failed or timed out", url=current) from exc
@@ -168,50 +172,29 @@ def browser_fetch_bytes(
 ) -> FetchResult:
     """Retry in the actual browser cookie/header context with streamed byte/time limits.
 
-    Tries page.evaluate(fetch) first (honours page.route in tests); if CORS/network
-    raises TypeError or page.evaluate is unavailable, falls back to page.request.get()
-    using the context's cookies. Redirect following is disabled.
+    Tries page.evaluate(fetch) first (honours page.route in tests). For cross-origin
+    resources, use the bounded streaming HTTP transport with browser cookies. The
+    Playwright request API buffers complete bodies before returning, so it cannot
+    enforce a download cap while receiving an untrusted resource.
     """
     try:
         (validate or validate_url)(url, authorized)
     except (SafetyError, ValueError) as exc:
         raise FetchError(f"unsafe/unauthorized address: {sanitize_text(str(exc))}") from exc
 
-    req_ctx = getattr(page, "request", None) or getattr(
-        getattr(page, "context", None), "request", None
-    )
+    if max_bytes <= 0 or timeout_seconds <= 0:
+        raise ValueError("Fetch limits must be positive")
+    deadline = monotonic() + timeout_seconds
 
-    def _try_api_request() -> FetchResult:
-        if req_ctx is None:
-            raise FetchError("cross-origin or network fetch blocked by browser", url=url)
-        try:
-            resp = req_ctx.get(
-                url,
-                headers={"Accept": "application/pdf"},
-                max_redirects=0,
-                timeout=int(timeout_seconds * 1000),
-            )
-            status = int(resp.status)
-            if 300 <= status < 400:
-                raise FetchError(f"browser retry refuses redirect ({status})")
-            if status != 200:
-                raise FetchError(f"HTTP {status}")
-            body = resp.body()
-            if len(body) > max_bytes:
-                raise FetchError("document exceeds size limit")
-            ctype = str((resp.headers or {}).get("content-type") or "").split(";")[0].lower()
-            final_url = str(resp.url or url)
-            (validate or validate_url)(final_url, authorized)
-            return FetchResult(body, final_url, ctype, 200, 0)
-        except FetchError:
-            raise
-        except Exception as exc:
-            raise FetchError(
-                f"browser-context request failed ({type(exc).__name__})", url=url
-            ) from exc
+    def _stream_with_browser_cookies(user_agent: str = '') -> FetchResult:
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise FetchError("download deadline exceeded", url=url)
+        return fetch_bytes(url, authorized, max_bytes=max_bytes, timeout_seconds=remaining,
+                           page=page, validate=validate, user_agent=user_agent)
 
     if not hasattr(page, "evaluate"):
-        return _try_api_request()
+        return _stream_with_browser_cookies()
 
     value = page.evaluate("""async ({url,cap,timeout}) => {
       const controller = new AbortController();
@@ -234,21 +217,27 @@ def browser_fetch_bytes(
         for (const chunk of chunks) for (let i=0;i<chunk.length;i+=8192)
           binary += String.fromCharCode(...chunk.subarray(i,i+8192));
         return {data:btoa(binary), url:response.url, status:response.status,
-          content_type:(response.headers.get('content-type') || '').split(';')[0].toLowerCase()};
+          content_type:(response.headers.get('content-type') || '').split(';')[0].toLowerCase(),
+          content_disposition:response.headers.get('content-disposition') || ''};
       } catch(error) {
-        if (error && error.name === 'TypeError') return {cors_or_network_error: true};
+        if (error && error.name === 'TypeError')
+          return {cors_or_network_error: true, user_agent:navigator.userAgent};
         return {error:'browser-context retry failed (' + (error?.name || 'Error') + ')'};
       }
       finally {clearTimeout(timer); controller.abort();}
     }""", {"url": url, "cap": max_bytes, "timeout": int(timeout_seconds * 1000)})
     if isinstance(value, dict) and value.get("cors_or_network_error"):
-        return _try_api_request()
+        return _stream_with_browser_cookies(str(value.get('user_agent') or ''))
     if not isinstance(value, dict) or not isinstance(value.get('data'), str):
         reason = value.get('error') if isinstance(value, dict) else None
-        raise FetchError(str(reason or 'browser-context retry returned no document'))
-    content = base64.b64decode(value['data'], validate=True)
+        raise FetchError(str(reason or 'browser-context retry returned no document'), url=url)
+    try:
+        content = base64.b64decode(value['data'], validate=True)
+    except (ValueError, TypeError) as exc:
+        raise FetchError('browser-context retry returned invalid document bytes', url=url) from exc
     if len(content) > max_bytes:
         raise FetchError('document exceeds size limit')
     final_url = str(value.get('url') or url)
     (validate or validate_url)(final_url, authorized)
-    return FetchResult(content, final_url, str(value.get('content_type') or ''), 200, 0)
+    return FetchResult(content, final_url, str(value.get('content_type') or ''), 200, 0,
+                       str(value.get('content_disposition') or ''))

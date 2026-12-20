@@ -31,6 +31,14 @@ def test_element_rubric_navigation_control_without_name_blocks_task():
         finding_data=finding,
     )
 
+    # A critical journey and filename alone do not establish an unnamed menu button.
+    assert not factors["blocks_task"]
+    assert priority != "P1"
+    assert "navigation" not in factors["rationale"].lower()
+    markup = f'<button aria-haspopup="menu">{finding["dom_snippet"]}</button>'
+    priority, severity, factors = evaluate_element_rubric(
+        rule_id="alt-text-quality", element_html=markup, selector="#menu", finding_data=finding,
+    )
     # Must have blocks_task=True and be on_critical_flow=True
     assert factors["blocks_task"] is True
     assert factors["on_critical_flow"] is True
@@ -39,7 +47,7 @@ def test_element_rubric_navigation_control_without_name_blocks_task():
 
     # Defect rationale must describe the actual defect, not generic text
     rationale = factors["rationale"]
-    assert "navigation" in rationale.lower()
+    assert "enclosing menu button" in rationale.lower()
     assert "menu" in rationale.lower() or "navbar" in rationale.lower()
     assert "generic" not in rationale.lower()
     assert "Image alt text contains file extension" not in rationale

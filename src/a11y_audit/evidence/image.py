@@ -181,12 +181,17 @@ def capture_element_pixels(
     authorized: set[str] | None = None,
 ) -> ImageCaptureResult:
     """Associate an image asset only with one unchanged original DOM target."""
-    from .capture import TargetCaptureUnavailable, guard_target_capture, require_unique_target
+    from .capture import (
+        TargetCaptureUnavailable,
+        guard_target_capture,
+        require_unique_target,
+        temporary_evidence_redaction,
+    )
 
     try:
         locator = page.locator(selector)
         require_unique_target(locator)
-        with guard_target_capture(locator):
+        with temporary_evidence_redaction(page), guard_target_capture(locator):
             return _capture_element_pixels(
                 page, selector, src=src, tag_name=tag_name, is_svg=is_svg, is_bg=is_bg,
                 padding=padding, max_longest_side=max_longest_side, authorized=authorized)
@@ -231,13 +236,6 @@ def _capture_element_pixels(
             is_non_blank=False,
             methods_tried=[],
         )
-
-    try:
-        from .capture import apply_evidence_redaction
-
-        apply_evidence_redaction(page)
-    except Exception:
-        pass
 
     # Inspect element in DOM if selector is available
     meta: dict[str, Any] = {}

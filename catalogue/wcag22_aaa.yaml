@@ -1,0 +1,914 @@
+version: 1
+standard: WCAG 2.2 additional Level AAA criteria
+source: https://www.w3.org/TR/WCAG22/
+criteria:
+- id: 1.2.6
+  title: Sign Language (Prerecorded)
+  level: AAA
+  principle: Perceivable
+  guideline: 1.2 Time-based Media
+  requires: Provide sign-language interpretation for prerecorded audio in synchronized
+    media.
+  applies_to:
+  - Prerecorded video with meaningful audio.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - deaf
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Play each recording and check that its sign-language interpretation conveys all
+    important audio.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Commission an accurate sign-language interpretation, synchronize it
+    with the recording, and make the interpreted version easy to find from the original
+    player.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/sign-language-prerecorded
+  source_url: https://www.w3.org/TR/WCAG22/#sign-language-prerecorded
+- id: 1.2.7
+  title: Extended Audio Description (Prerecorded)
+  level: AAA
+  principle: Perceivable
+  guideline: 1.2 Time-based Media
+  requires: Provide extended audio description when ordinary pauses cannot accommodate
+    essential visual information.
+  applies_to:
+  - Prerecorded video whose visual information needs longer descriptions than its
+    natural pauses allow.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - blind
+  - low_vision
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Compare the visuals with the description track and determine whether descriptions
+    need the video to pause.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Create an extended-description version that pauses the video while
+    describing important visual events, and link it beside the original recording.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded
+  source_url: https://www.w3.org/TR/WCAG22/#extended-audio-description-prerecorded
+- id: 1.2.8
+  title: Media Alternative (Prerecorded)
+  level: AAA
+  principle: Perceivable
+  guideline: 1.2 Time-based Media
+  requires: Provide a complete text alternative for prerecorded synchronized media
+    and prerecorded video-only content.
+  applies_to:
+  - Prerecorded video, including silent informative video.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - blind
+  - deaf
+  - cognitive
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Compare the alternative with the full recording, including speech, relevant sounds,
+    actions and on-screen information.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Publish a descriptive transcript that follows the recording sequence
+    and includes all meaningful audio and visual information; link it beside the player.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/media-alternative-prerecorded
+  source_url: https://www.w3.org/TR/WCAG22/#media-alternative-prerecorded
+- id: 1.2.9
+  title: Audio-only (Live)
+  level: AAA
+  principle: Perceivable
+  guideline: 1.2 Time-based Media
+  requires: Provide an equivalent alternative for live audio-only content.
+  applies_to:
+  - Live audio broadcasts and audio-only events.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - deaf
+  - hard_of_hearing
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Attend a representative live event and compare the alternative with the information
+    broadcast.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Provide real-time text or another equivalent time-based alternative,
+    identify it before the event, and verify that listeners can access it as information
+    is broadcast.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/audio-only-live
+  source_url: https://www.w3.org/TR/WCAG22/#audio-only-live
+- id: 1.3.6
+  title: Identify Purpose
+  level: AAA
+  principle: Perceivable
+  guideline: 1.3 Adaptable
+  requires: Expose the purpose of interface components, icons and regions in markup
+    so software can determine it.
+  applies_to:
+  - Interface components, meaningful icons and page regions.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - blind
+  - cognitive
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Inspect the accessibility tree and markup for meaningful purposes and verify them
+    with assistive technology.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Use appropriate native semantics, named landmarks and supported machine-readable
+    purpose metadata; ensure meaningful icons have a programmatically exposed purpose.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/identify-purpose
+  source_url: https://www.w3.org/TR/WCAG22/#identify-purpose
+- id: 1.4.6
+  title: Contrast (Enhanced)
+  level: AAA
+  principle: Perceivable
+  guideline: 1.4 Distinguishable
+  requires: Text needs at least 7:1 contrast, or 4.5:1 for large text; incidental
+    text and logotypes have defined exceptions.
+  applies_to:
+  - Visible text and images of text, including interactive states.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - low_vision
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules:
+  - color-contrast-enhanced
+  automation_limits: Automated checks cover only observed rendered content and selected
+    signals. Review dynamic states, applicable exceptions and equivalent alternatives
+    manually.
+  manual_checks:
+  - Measure normal and large text in every relevant state; review image backgrounds
+    and exceptions manually.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Adjust foreground and background colors to reach 7:1 for normal text
+    or 4.5:1 for large text. Test hover, focus, placeholder and image-backed text
+    without rounding borderline ratios.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced
+  source_url: https://www.w3.org/TR/WCAG22/#contrast-enhanced
+- id: 1.4.7
+  title: Low or No Background Audio
+  level: AAA
+  principle: Perceivable
+  guideline: 1.4 Distinguishable
+  requires: Speech-focused prerecorded audio has no background sound, a way to disable
+    it, or a background at least 20 dB below speech, subject to the criterion's exceptions.
+  applies_to:
+  - Prerecorded audio-only content primarily containing speech, excluding audio CAPTCHAs,
+    audio logos and primarily musical vocalization.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - hard_of_hearing
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Listen to eligible recordings, test background controls, and measure speech versus
+    background levels where needed.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Remove the background track, offer a separate control to turn it off,
+    or remix it at least 20 dB below foreground speech; review the short-sound exception.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/low-or-no-background-audio
+  source_url: https://www.w3.org/TR/WCAG22/#low-or-no-background-audio
+- id: 1.4.8
+  title: Visual Presentation
+  level: AAA
+  principle: Perceivable
+  guideline: 1.4 Distinguishable
+  requires: Users can achieve configurable colors, limited line width, non-justified
+    text, generous spacing and 200% resizing without horizontal line scrolling.
+  applies_to:
+  - Blocks of text, allowing presentation differences required by the writing system.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - low_vision
+  - cognitive
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Test available browser or site mechanisms for colors, line width (80 characters,
+    40 for CJK), alignment, line/paragraph spacing and 200% resizing.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Ensure supported browser or site controls can select colors, limit
+    line length, remove justification, set at least 1.5 line spacing with adequate
+    paragraph spacing, and resize text without horizontal line scrolling.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation
+  source_url: https://www.w3.org/TR/WCAG22/#visual-presentation
+- id: 1.4.9
+  title: Images of Text (No Exception)
+  level: AAA
+  principle: Perceivable
+  guideline: 1.4 Distinguishable
+  requires: Images of text are used only decoratively or when the specific presentation
+    is essential, including logotypes.
+  applies_to:
+  - Images that present readable text.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - low_vision
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Inspect each text-bearing image and determine whether its presentation is genuinely
+    essential or purely decorative.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Replace nonessential images of text with real, selectable text styled
+    in CSS; retain essential examples such as logotypes and provide suitable alternatives.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/images-of-text-no-exception
+  source_url: https://www.w3.org/TR/WCAG22/#images-of-text-no-exception
+- id: 2.1.3
+  title: Keyboard (No Exception)
+  level: AAA
+  principle: Operable
+  guideline: 2.1 Keyboard Accessible
+  requires: All functionality works through a keyboard interface without specific
+    keystroke timing, with no path-dependent-function exception.
+  applies_to:
+  - Every interactive function, including drawing or other functions exempted by the
+    Level A criterion.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - motor
+  - blind
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Complete each task using keyboard input only, including custom widgets and functions
+    ordinarily operated with a pointer.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Add a keyboard-operable equivalent for each function, provide predictable
+    focus and commands, and remove requirements for precisely timed key presses.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/keyboard-no-exception
+  source_url: https://www.w3.org/TR/WCAG22/#keyboard-no-exception
+- id: 2.2.3
+  title: No Timing
+  level: AAA
+  principle: Operable
+  guideline: 2.2 Enough Time
+  requires: Activities do not depend on timing except non-interactive synchronized
+    media and real-time events.
+  applies_to:
+  - Timed tasks, sessions, quizzes and other interactive activities.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - cognitive
+  - motor
+  - blind
+  - low_vision
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Exercise every timed activity and distinguish real-time events from author-imposed
+    limits.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Remove author-imposed time limits from eligible activities or provide
+    an untimed equivalent that preserves the same information and functionality.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/no-timing
+  source_url: https://www.w3.org/TR/WCAG22/#no-timing
+- id: 2.2.4
+  title: Interruptions
+  level: AAA
+  principle: Operable
+  guideline: 2.2 Enough Time
+  requires: Users can postpone or suppress interruptions, except emergencies.
+  applies_to:
+  - Automatic refreshes, notifications, popups and other interruptions.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - cognitive
+  - blind
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules:
+  - meta-refresh-no-exceptions
+  automation_limits: Automated checks cover only observed rendered content and selected
+    signals. Review dynamic states, applicable exceptions and equivalent alternatives
+    manually.
+  manual_checks:
+  - Observe interruptions and verify that users can postpone or suppress each non-emergency
+    interruption.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Remove automatic refreshes and disruptive popups or provide a persistent
+    control to postpone or suppress them before they interrupt the user.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/interruptions
+  source_url: https://www.w3.org/TR/WCAG22/#interruptions
+- id: 2.2.5
+  title: Re-authenticating
+  level: AAA
+  principle: Operable
+  guideline: 2.2 Enough Time
+  requires: After an authenticated session expires, re-authentication allows the user
+    to continue without losing data.
+  applies_to:
+  - Authenticated workflows with expiring sessions.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - cognitive
+  - motor
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Enter representative data, let the session expire, re-authenticate and check that
+    the task and data are retained.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Preserve in-progress state securely across session expiry and restore
+    it after successful re-authentication; test forms and multi-step tasks.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/re-authenticating
+  source_url: https://www.w3.org/TR/WCAG22/#re-authenticating
+- id: 2.2.6
+  title: Timeouts
+  level: AAA
+  principle: Operable
+  guideline: 2.2 Enough Time
+  requires: Warn users about inactivity durations that can cause data loss unless
+    the data is preserved for more than 20 hours of inactivity.
+  applies_to:
+  - Workflows where inactivity can discard user data.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - cognitive
+  - motor
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Identify inactivity timers, verify the warning states the duration, and test whether
+    data remains available beyond 20 hours when that exception is used.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Show a clear inactivity-duration warning before users start entering
+    data, or retain their work for more than 20 hours and make safe recovery available.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/timeouts
+  source_url: https://www.w3.org/TR/WCAG22/#timeouts
+- id: 2.3.2
+  title: Three Flashes
+  level: AAA
+  principle: Operable
+  guideline: 2.3 Seizures and Physical Reactions
+  requires: No page content flashes more than three times in any one-second period.
+  applies_to:
+  - Animations, video and other changing visual content.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - photosensitive
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Analyze all flashing content over time using appropriate flash-analysis tools;
+    do not infer safety from a static screenshot.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Remove rapid flashing or reduce it to at most three flashes in every
+    one-second window; verify edited media and interactive states with temporal analysis.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/three-flashes
+  source_url: https://www.w3.org/TR/WCAG22/#three-flashes
+- id: 2.3.3
+  title: Animation from Interactions
+  level: AAA
+  principle: Operable
+  guideline: 2.3 Seizures and Physical Reactions
+  requires: Users can disable motion animation triggered by interaction unless the
+    motion is essential.
+  applies_to:
+  - Scrolling, clicking and other interactions that trigger motion animation.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - vestibular
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Enable reduced-motion preferences and test each interaction for a working way
+    to disable nonessential motion.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Honor prefers-reduced-motion and provide an appropriate motion setting;
+    remove nonessential parallax, zoom and movement from the reduced-motion experience.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions
+  source_url: https://www.w3.org/TR/WCAG22/#animation-from-interactions
+- id: 2.4.8
+  title: Location
+  level: AAA
+  principle: Operable
+  guideline: 2.4 Navigable
+  requires: Provide information identifying the user's location within a set of pages.
+  applies_to:
+  - Pages forming part of a navigable set.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - blind
+  - cognitive
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Check that location information remains available and understandable across representative
+    navigation paths.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Provide meaningful breadcrumbs, a clearly indicated current navigation
+    item, or an equivalent location mechanism that assistive technology can understand.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/location
+  source_url: https://www.w3.org/TR/WCAG22/#location
+- id: 2.4.9
+  title: Link Purpose (Link Only)
+  level: AAA
+  principle: Operable
+  guideline: 2.4 Navigable
+  requires: A mechanism makes each link's purpose understandable from its link text
+    alone, except purposes ambiguous to users generally.
+  applies_to:
+  - Links, including repeated generic links and image links.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - blind
+  - cognitive
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules:
+  - identical-links-same-purpose
+  - link-purpose-only
+  automation_limits: Automated checks cover only observed rendered content and selected
+    signals. Review dynamic states, applicable exceptions and equivalent alternatives
+    manually.
+  manual_checks:
+  - Read links out of surrounding context and test any mechanism that exposes a descriptive
+    link-only version.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Give each link a specific destination or action in its accessible name,
+    such as 'Download annual report 2026', or provide a discoverable mechanism that
+    makes link-only descriptions available.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-link-only
+  source_url: https://www.w3.org/TR/WCAG22/#link-purpose-link-only
+- id: 2.4.10
+  title: Section Headings
+  level: AAA
+  principle: Operable
+  guideline: 2.4 Navigable
+  requires: Use section headings to organize written content.
+  applies_to:
+  - Written content divided into sections, rather than interface controls.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - blind
+  - cognitive
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Review the writing structure and verify that meaningful sections have descriptive
+    headings.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Divide longer writing into coherent sections and add concise headings
+    that describe each section; represent those headings in an appropriate hierarchy.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/section-headings
+  source_url: https://www.w3.org/TR/WCAG22/#section-headings
+- id: 2.4.12
+  title: Focus Not Obscured (Enhanced)
+  level: AAA
+  principle: Operable
+  guideline: 2.4 Navigable
+  requires: When a component receives keyboard focus, no part is hidden by author-created
+    content.
+  applies_to:
+  - Keyboard-focusable components, including those near sticky headers, footers and
+    overlays.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - motor
+  - low_vision
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Tab through all states and viewports and check the entire focused component, including
+    partial obstruction.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Adjust sticky layers, scroll padding or focus scrolling so every focused
+    component is fully visible; verify opened overlays and responsive layouts.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced
+  source_url: https://www.w3.org/TR/WCAG22/#focus-not-obscured-enhanced
+- id: 2.4.13
+  title: Focus Appearance
+  level: AAA
+  principle: Operable
+  guideline: 2.4 Navigable
+  requires: A visible focus indicator has at least the area of a 2 CSS-pixel perimeter
+    and at least 3:1 contrast between the same pixels in focused and unfocused states,
+    subject to user-agent exceptions.
+  applies_to:
+  - Keyboard focus indicators controlled by the author.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - motor
+  - low_vision
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Compare focused and unfocused pixels, measure indicator area, and review the unchanged
+    user-agent indicator exceptions.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Provide an indicator such as a 2px outline whose changed pixels have
+    at least 3:1 focused/unfocused contrast; verify its area around each component
+    and its visibility in all states.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance
+  source_url: https://www.w3.org/TR/WCAG22/#focus-appearance
+- id: 2.5.5
+  title: Target Size (Enhanced)
+  level: AAA
+  principle: Operable
+  guideline: 2.5 Input Modalities
+  requires: Pointer targets are at least 44 by 44 CSS pixels unless an equivalent,
+    inline, unmodified user-agent or essential-presentation exception applies.
+  applies_to:
+  - Pointer targets such as links, buttons, form controls and custom widgets.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - motor
+  - low_vision
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules:
+  - target-size-enhanced
+  automation_limits: Automated checks cover only observed rendered content and selected
+    signals. Review dynamic states, applicable exceptions and equivalent alternatives
+    manually.
+  manual_checks:
+  - Measure targets in representative viewports and examine all four exceptions; spacing
+    alone is not an AAA exception.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Increase the actual clickable area to at least 44px in both dimensions,
+    or provide an equivalent 44px target on the same page; document any valid inline,
+    user-agent or essential exception.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced
+  source_url: https://www.w3.org/TR/WCAG22/#target-size-enhanced
+- id: 2.5.6
+  title: Concurrent Input Mechanisms
+  level: AAA
+  principle: Operable
+  guideline: 2.5 Input Modalities
+  requires: Do not restrict available input modalities unless essential, necessary
+    for security or needed to respect user settings.
+  applies_to:
+  - Interfaces supporting keyboard, pointer, touch, voice or other available input
+    methods.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - motor
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Switch and combine available input methods during tasks and investigate any author-imposed
+    restrictions.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Remove device-based input lockouts and allow users to switch between
+    supported modalities during the same task; retain only justified essential, security
+    or user-setting restrictions.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/concurrent-input-mechanisms
+  source_url: https://www.w3.org/TR/WCAG22/#concurrent-input-mechanisms
+- id: 3.1.3
+  title: Unusual Words
+  level: AAA
+  principle: Understandable
+  guideline: 3.1 Readable
+  requires: Make definitions available for words or phrases used unusually or restrictively,
+    including jargon and idioms.
+  applies_to:
+  - Specialist terminology, idioms and unusually used words.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - cognitive
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Review content for unusual meanings and verify that users can find definitions
+    in context or through a clear mechanism.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Explain unusual terms at first use or provide a clearly linked glossary
+    with the relevant meaning; check the mechanism using keyboard and assistive technology.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/unusual-words
+  source_url: https://www.w3.org/TR/WCAG22/#unusual-words
+- id: 3.1.4
+  title: Abbreviations
+  level: AAA
+  principle: Understandable
+  guideline: 3.1 Readable
+  requires: Make the expanded form or meaning of abbreviations available.
+  applies_to:
+  - Abbreviations and acronyms in content.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - cognitive
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Locate abbreviations and check that an accessible expansion or explanation is
+    available.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Expand abbreviations when first introduced, provide an accessible glossary,
+    or use another discoverable explanation mechanism that also works without hover.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/abbreviations
+  source_url: https://www.w3.org/TR/WCAG22/#abbreviations
+- id: 3.1.5
+  title: Reading Level
+  level: AAA
+  principle: Understandable
+  guideline: 3.1 Readable
+  requires: Provide supplemental content or an easier version when text needs reading
+    ability beyond lower secondary education, after removing proper names and titles.
+  applies_to:
+  - Text whose complexity exceeds lower secondary reading ability.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - cognitive
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Have a qualified reviewer assess content complexity in its language and evaluate
+    any simpler equivalent or supporting content.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Write a plain-language equivalent or add effective explanations, illustrations
+    or summaries while preserving the original meaning; validate it with intended
+    readers.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/reading-level
+  source_url: https://www.w3.org/TR/WCAG22/#reading-level
+- id: 3.1.6
+  title: Pronunciation
+  level: AAA
+  principle: Understandable
+  guideline: 3.1 Readable
+  requires: Make pronunciation information available when a word's meaning is ambiguous
+    without knowing its pronunciation.
+  applies_to:
+  - Words whose meaning depends on pronunciation.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - blind
+  - cognitive
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Review ambiguous words in the content language and verify an accessible pronunciation
+    aid is available where needed.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Add pronunciation guidance, an accessible audio example, phonetic annotation
+    or another suitable aid at the point where the ambiguity occurs.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/pronunciation
+  source_url: https://www.w3.org/TR/WCAG22/#pronunciation
+- id: 3.2.5
+  title: Change on Request
+  level: AAA
+  principle: Understandable
+  guideline: 3.2 Predictable
+  requires: Changes of context happen only on user request, or users can turn them
+    off.
+  applies_to:
+  - Automatic navigation, refreshes, window changes and other context changes.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - blind
+  - cognitive
+  - motor
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules:
+  - meta-refresh-no-exceptions
+  automation_limits: Automated checks cover only observed rendered content and selected
+    signals. Review dynamic states, applicable exceptions and equivalent alternatives
+    manually.
+  manual_checks:
+  - Exercise controls and wait for timed changes; confirm each context change is requested
+    or can be disabled.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Move navigation and context-changing behavior behind explicit user
+    actions, or provide a control that disables automatic changes before they occur.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/change-on-request
+  source_url: https://www.w3.org/TR/WCAG22/#change-on-request
+- id: 3.3.5
+  title: Help
+  level: AAA
+  principle: Understandable
+  guideline: 3.3 Input Assistance
+  requires: Make context-sensitive help available.
+  applies_to:
+  - Forms, tasks and other interactions where users may need help.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - cognitive
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Complete representative tasks and verify that help specific to the current input
+    or task is available and accessible.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Provide clear field instructions, relevant examples and task-specific
+    help links or assistance; ensure help can be reached and used with keyboard and
+    assistive technology.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/help
+  source_url: https://www.w3.org/TR/WCAG22/#help
+- id: 3.3.6
+  title: Error Prevention (All)
+  level: AAA
+  principle: Understandable
+  guideline: 3.3 Input Assistance
+  requires: For submissions, provide reversibility, checked input with correction,
+    or review and confirmation before finalizing.
+  applies_to:
+  - Pages requiring users to submit information, beyond legal and financial transactions.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - cognitive
+  - motor
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Submit representative data and verify at least one of reversal, checked input
+    with correction, or pre-submission review and confirmation.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Add a review-and-confirm step with editable values, a reliable undo
+    mechanism, or validation that identifies errors and permits correction before
+    submission.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-all
+  source_url: https://www.w3.org/TR/WCAG22/#error-prevention-all
+- id: 3.3.9
+  title: Accessible Authentication (Enhanced)
+  level: AAA
+  principle: Understandable
+  guideline: 3.3 Input Assistance
+  requires: Authentication does not require a cognitive test unless an alternative
+    method or an assistance mechanism is available; object recognition and personal-content
+    exceptions from AA do not apply.
+  applies_to:
+  - Every authentication step, including passwords, recovery and CAPTCHAs.
+  not_applicable_when: A qualified assessment confirms the described content or function
+    is absent; absence is not assumed from a limited scan.
+  users_affected:
+  - cognitive
+  - motor
+  impact: People who depend on this requirement may lose information or be unable
+    to complete the affected task.
+  automated_rules: []
+  automation_limits: No implemented automated assessment for this criterion. It remains
+    NOT_TESTED until appropriate evidence is recorded; a qualified reviewer must perform
+    the checks below.
+  manual_checks:
+  - Test the complete sign-in and recovery process, password managers and paste, and
+    alternatives to puzzles or object recognition.
+  - Record the page or document, tested state, evidence and applicable exception before
+    confirming the outcome.
+  fix_pattern: Allow password managers and paste, provide an authentication method
+    that avoids cognitive tests, or supply an effective assistance mechanism; do not
+    rely solely on object-recognition or personal-content challenges.
+  understanding_url: https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-enhanced
+  source_url: https://www.w3.org/TR/WCAG22/#accessible-authentication-enhanced

@@ -18,6 +18,16 @@ from ..db import repo
 from .screenshot_ledger import record_capture
 
 LOGGER = logging.getLogger(__name__)
+_REDACTION_SCOPES: dict[int, tuple[Any, Any]] = {}
+_REDACTION_CSS = """
+    input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]),
+    textarea, [contenteditable="true"] {
+        color: transparent !important;
+        text-shadow: 0 0 8px rgba(0,0,0,0.95) !important;
+        filter: blur(5px) !important;
+        background-color: #222222 !important;
+    }
+"""
 
 
 class TargetCaptureUnavailable(RuntimeError):
@@ -85,21 +95,17 @@ def assess_target_capture(locator: Any) -> dict[str, Any]:
                     r.bottom > innerHeight + 1) {
                     return {...result, reason:'Target bounds are clipped or outside the viewport'};
                 }
-                let blocked = 0;
-                const blockers = new Set();
-                for (const fy of [0.2, 0.5, 0.8]) {
-                    for (const fx of [0.2, 0.5, 0.8]) {
-                        const top = document.elementFromPoint(r.left+r.width*fx, r.top+r.height*fy);
-                        if (!top || (top !== el && !el.contains(top))) {
-                            blocked++;
-                            if (top) blockers.add(top.tagName.toLowerCase());
-                        }
-                    }
-                }
-                return {...result, usable:blocked===0, samples:9, blocked_samples:blocked,
-                    blockers:[...blockers], reason:blocked ?
+                const hit = sampleTargetClientRects(el);
+                return {...result, usable:!hit.limitation && hit.sampled > 0 &&
+                    hit.blocked===0 && hit.outside_viewport===0,
+                    geometry:hit.geometry, client_rect_count:hit.client_rect_count,
+                    samples_per_rect:hit.samples_per_rect,
+                    geometry_limitation:hit.limitation, samples:hit.sampled,
+                    blocked_samples:hit.blocked, outside_viewport:hit.outside_viewport,
+                    blockers:hit.blockers, reason:hit.limitation ||
+                    (hit.blocked || hit.outside_viewport ?
                     'Target is obstructed or cannot be attributed by sampled hit-testing' :
-                    'Target is visible at all sampled hit-test points'};
+                    'Target is visible at all sampled hit-test points')};
             }"""
         )
         if isinstance(assessment, dict) and isinstance(assessment.get("usable"), bool):
@@ -122,7 +128,7 @@ def guard_target_capture(locator: Any, *, compare_markup: bool = True):
     """Bind one capture to the same connected DOM object before and after it."""
     from playwright.sync_api import ElementHandle
 
-    handle = locator.element_handle(timeout=1000)
+    handle = locator.element_handle(timeout=5000)
     if not isinstance(handle, ElementHandle):
         # Lightweight test doubles cannot supply browser object identity.
         if handle is None:
@@ -160,6 +166,13 @@ def _is_valid_nonblank_png(path: Path) -> bool:
         return True
     except Exception:
         return False
+
+
+def _attempt_path(target: Path) -> Path:
+    """Keep each immutable attempt distinct without repeating the target UUID."""
+    # The ledger binds the attempt to its page, selector, purpose and finding.
+    # Appending another UUID to the target stem can exceed Windows path limits.
+    return target.with_name(f"attempt-{uuid4().hex}.png")
 
 
 def _write_artifact(path: Path, data: bytes) -> str:
@@ -224,6 +237,174 @@ def apply_evidence_redaction(page: Any, redact: bool = True) -> None:
         )
 
 
+@contextlib.contextmanager
+def temporary_evidence_redaction(page: Any, redact: bool = True):
+    """Redact captured pixels without changing styles used by later checks.
+
+    Nested helpers share the outer owner's stylesheet. The browser handle keeps
+    the original flag descriptor (including object/getter references) intact;
+    cleanup removes only the stylesheet created by this scope.
+    """
+    if not redact:
+        yield
+        return
+    key = id(page)
+    existing = _REDACTION_SCOPES.get(key)
+    if existing is not None and existing[0] is page:
+        yield
+        return
+    state = page.evaluate_handle(
+        """({css, id}) => {
+            const flag = '__a11y_evidence_redacted';
+            const original = Object.getOwnPropertyDescriptor(window, flag);
+            const style = document.createElement('style');
+            style.id = id;
+            style.textContent = css;
+            (document.head || document.documentElement).appendChild(style);
+            try {
+                Object.defineProperty(window, flag, {
+                    value:true, writable:true,
+                    configurable:original ? original.configurable : true,
+                    enumerable:original ? original.enumerable : true
+                });
+            } catch (_) { /* A nonconfigurable page flag does not prevent CSS redaction. */ }
+            return {style, original, flag};
+        }""",
+        {"css": _REDACTION_CSS, "id": f"a11y-evidence-redaction-{uuid4().hex}"},
+    )
+    _REDACTION_SCOPES[key] = (page, state)
+    try:
+        yield
+    finally:
+        _REDACTION_SCOPES.pop(key, None)
+        try:
+            state.evaluate("""state => {
+                state.style.remove();
+                if (state.original) {
+                    Object.defineProperty(window, state.flag, state.original);
+                } else {
+                    delete window[state.flag];
+                }
+            }""")
+        finally:
+            with contextlib.suppress(Exception):
+                state.dispose()
+
+
+def _capture_targets(
+    conn: sqlite3.Connection, page_id: int, supplied: list[dict[str, Any]], *, page: Any = None,
+) -> list[dict[str, Any]]:
+    """Expand measured same-page targets, never copying an aggregate's first HTML."""
+    from ..decision.occurrences import scope_occurrence_facts
+
+    targets: list[dict[str, Any]] = []
+    # A snippet is persisted once the target capture begins, including hidden,
+    # unsupported and failed targets. Bound the whole page across axe and custom
+    # checks rather than silently spending another budget on each caller.
+    seen: set[tuple[Any, str]] = {
+        (row["finding_id"], str(row["content"] or ""))
+        for row in conn.execute(
+            "SELECT finding_id,content FROM evidence WHERE page_id=? "
+            "AND evidence_type='element_snippet'", (page_id,),
+        )
+    }
+    previous_count = len(seen)
+    omitted = 0
+
+    def add(item: dict[str, Any]) -> None:
+        nonlocal omitted
+        key = (item.get("finding_id"), str(item.get("selector") or item.get("target") or ""))
+        if key in seen:
+            return
+        seen.add(key)
+        if previous_count + len(targets) >= 256:
+            omitted += 1
+        else:
+            targets.append(item)
+
+    for item in supplied:
+        add(item)
+        if item.get("finding_id") is None:
+            continue
+        try:
+            occurrences = conn.execute(
+                "SELECT * FROM finding_occurrences WHERE finding_id=? AND page_id=? ORDER BY id",
+                (item["finding_id"], page_id),
+            ).fetchall()
+        except sqlite3.OperationalError:
+            continue  # Minimal historical schemas still retain the supplied target.
+        for row in occurrences:
+            scoped = scope_occurrence_facts(dict(row))
+            detail = scoped.get("detail") or {}
+            detail = detail if isinstance(detail, dict) else {}
+            selector = str(scoped.get("selector") or "")
+            if (not selector or scoped.get("node_facts_available") is False
+                    or detail.get("selector_supported") is False):
+                continue
+            add({
+                "finding_id": item["finding_id"], "selector": selector,
+                "html": scoped.get("html") or detail.get("html") or "",
+                "selector_supported": detail.get("selector_supported", True),
+            })
+    if omitted:
+        record_capture(
+            conn, page_id, page=page, purpose="target_inventory", status="SKIPPED", attempted=False,
+            reason=f"Per-page screenshot limit 256 reached; {omitted} further targets not captured",
+        )
+    return targets
+
+
+def capture_missing_finding_targets(
+    page: Any,
+    output_dir: str | Path,
+    scan_id: int | str,
+    page_id: int,
+    conn: sqlite3.Connection,
+    *,
+    stage_timings: Any = None,
+    redact_evidence: bool = True,
+) -> None:
+    """Locate visible custom-check targets not already attempted by axe capture.
+
+    Each candidate comes from its own recorded occurrence. Page-level facts do
+    not assert an element box, and unsupported or unscoped targets stay explicit
+    evidence gaps. ``capture_page`` applies the shared identity/geometry guards
+    and the single per-page target budget.
+    """
+    from ..decision.occurrences import scope_occurrence_facts
+
+    targets = []
+    for row in conn.execute(
+        "SELECT fo.* FROM finding_occurrences fo JOIN findings f ON f.id=fo.finding_id "
+        "WHERE fo.page_id=? ORDER BY fo.finding_id,fo.id", (page_id,),
+    ):
+        scoped = scope_occurrence_facts(dict(row))
+        detail = scoped.get("detail") or {}
+        if not isinstance(detail, dict):
+            try:
+                detail = json.loads(detail)
+            except (TypeError, ValueError):
+                detail = {}
+        detail = detail if isinstance(detail, dict) else {}
+        selector = str(scoped.get("selector") or "").strip()
+        if (not selector or selector in {"html", "body", ":root"}
+                or scoped.get("node_facts_available") is False
+                or detail.get("selector_supported") is False):
+            continue
+        targets.append({
+            "finding_id": scoped["finding_id"], "selector": selector,
+            "html": scoped.get("html") or detail.get("html") or "",
+            "selector_supported": detail.get("selector_supported", True),
+        })
+    started = perf_counter()
+    capture_page(
+        page, output_dir, scan_id, page_id, conn, flagged_elements=targets,
+        include_page_artifacts=False, redact_evidence=redact_evidence,
+    )
+    if stage_timings is not None:
+        stage_timings.screenshot_seconds += perf_counter() - started
+
+
 def capture_page(
     page: Any,
     output_dir: str | Path,
@@ -236,8 +417,24 @@ def capture_page(
     redact_evidence: bool = True,
 ) -> dict[str, Path]:
     """Capture page-level and flagged-element evidence and persist its metadata."""
-    if redact_evidence:
-        apply_evidence_redaction(page, redact=True)
+    with temporary_evidence_redaction(page, redact=redact_evidence):
+        return _capture_page(
+            page, output_dir, scan_id, page_id, conn, flagged_elements,
+            include_page_artifacts, stage_timings,
+        )
+
+
+def _capture_page(
+    page: Any,
+    output_dir: str | Path,
+    scan_id: int | str,
+    page_id: int,
+    conn: sqlite3.Connection,
+    flagged_elements: list[dict[str, Any]] | None,
+    include_page_artifacts: bool,
+    stage_timings: Any,
+) -> dict[str, Path]:
+    """Capture within the caller's temporary privacy scope."""
 
     root = Path(output_dir) / str(scan_id)
     html_path = root / f"page-{page_id}.html"
@@ -259,7 +456,7 @@ def capture_page(
 
             if association_error := capture_association_error(conn, page_id, page):
                 raise ValueError(association_error)
-            immutable_path = path.with_name(f'{path.stem}-attempt-{uuid4().hex}.png')
+            immutable_path = _attempt_path(path)
             _write_artifact(immutable_path, data)
             _write_artifact(path, data)
             valid = _is_valid_nonblank_png(immutable_path)
@@ -284,7 +481,8 @@ def capture_page(
 
         screenshot_started = perf_counter()
         try:
-            screenshot_data = attempt('full_page', lambda: page.screenshot(full_page=True),
+            screenshot_data = attempt('full_page', lambda: page.screenshot(
+                full_page=True, caret='initial'),
                                       screenshot_path)
         except Exception as exc:
             LOGGER.warning('Full-page capture unavailable page_id=%s: %s', page_id, exc)
@@ -298,16 +496,20 @@ def capture_page(
         _write_artifact(tree_path, tree_bytes)
         _record_file(conn, page_id, "accessibility_tree", tree_path)
 
-    for index, element in enumerate(flagged_elements or []):
+    targets = _capture_targets(conn, page_id, flagged_elements or [], page=page)
+    for element in targets:
         selector = str(element.get("selector") or element.get("target") or "")
         snippet = str(element.get("html") or "")
         capture_key = uuid4().hex
-        prefix = root / f"page-{page_id}-element-{index}-{capture_key}"
+        # Reuse the UUID for all files of this target. Page, finding and selector
+        # identities live in the evidence ledger, independent of the filename.
+        prefix = root / capture_key
         finding_id = element.get("finding_id")
         snippet_path = prefix.with_suffix(".html")
         screenshot_element_path = prefix.with_suffix(".png")
-        screenshot_highlight_path = root / (
-            f"page-{page_id}-element-{index}-{capture_key}-viewport.png")
+        screenshot_highlight_path = root / f"{capture_key}-viewport.png"
+        screenshot_context_path = root / f"{capture_key}-context.png"
+        captured_artifacts: list[dict[str, Any]] = []
 
         from .packet import strip_tool_attributes
 
@@ -335,143 +537,231 @@ def capture_page(
                 # redirect the screenshot to whichever node happens to be first.
                 require_unique_target(locator)
                 if locator.is_visible(timeout=1000):
-                    # 1. Scrolled into view
-                    with contextlib.suppress(Exception):
-                        locator.scroll_into_view_if_needed(timeout=2000)
+                    with guard_target_capture(locator):
+                        # 1. Scrolled into view
+                        with contextlib.suppress(Exception):
+                            locator.scroll_into_view_if_needed(timeout=2000)
 
-                    # Assert element's bounding box is inside the page
-                    box = locator.bounding_box()
-                    if box is None or box["width"] <= 0 or box["height"] <= 0:
-                        raise TargetCaptureUnavailable({'reason': 'Target has no rendered bounds'})
+                        # Assert element's bounding box is inside the page
+                        box = locator.bounding_box()
+                        if box is None or box["width"] <= 0 or box["height"] <= 0:
+                            raise TargetCaptureUnavailable({
+                                'reason': 'Target has no rendered bounds',
+                            })
 
-                    # 2. Check if wider than viewport
-                    dim_info: dict[str, Any] = {}
-                    with contextlib.suppress(Exception):
-                        dim_info = locator.evaluate(
-                            """(el) => {
-                                const rect = el.getBoundingClientRect();
-                                return {
-                                    width: rect.width,
-                                    height: rect.height,
-                                    isWider: rect.width > window.innerWidth,
-                                    vpWidth: window.innerWidth
-                                };
-                            }"""
-                        )
-                    wider_note = ""
-                    if dim_info.get("isWider"):
-                        wider_note = (
-                            f" (Element width {round(dim_info['width'])}px wider than "
-                            f"viewport {dim_info.get('vpWidth', 1280)}px; clipped to viewport)"
-                        )
-
-                    # Use the same identity-qualified crop/retry/context policy as packets.
-                    from .packet import capture_padded_screenshot_b64
-
-                    capture_metadata: dict[str, Any] = {}
-
-                    def observe_element(method: str, status: str, attempted: bool,
-                                        reason: str, data: bytes | None,
-                                        screenshot_element_path: Path = screenshot_element_path,
-                                        selector: str = selector,
-                                        finding_id: int | None = finding_id) -> None:
-                        artifact_path = None
-                        if data:
-                            artifact = screenshot_element_path.with_name(
-                                f"{screenshot_element_path.stem}-{uuid4().hex}.png")
-                            _write_artifact(artifact, data)
-                            artifact_path = str(artifact)
-                        record_capture(conn, page_id, page=page, purpose=f"element:{method}",
-                                       status=status, attempted=attempted, reason=reason,
-                                       selector=selector, finding_id=finding_id, data=data,
-                                       path=artifact_path)
-
-                    crop = capture_padded_screenshot_b64(
-                        page, selector, padding=8, capture_metadata=capture_metadata,
-                        capture_observer=observe_element)
-                    if not crop:
-                        raise TargetCaptureUnavailable(capture_metadata)
-                    repo.add_evidence(conn, evidence_type="element_capture_metadata",
-                                      finding_id=finding_id, page_id=page_id,
-                                      content=json.dumps(capture_metadata))
-                    _write_artifact(screenshot_element_path, base64.b64decode(crop))
-
-                    if _is_valid_nonblank_png(screenshot_element_path):
-                        b64 = base64.b64encode(screenshot_element_path.read_bytes()).decode("ascii")
-                        img_content = f"data:image/png;base64,{b64}"
-                        if wider_note:
-                            img_content = f"{img_content} - {wider_note}"
-                        _record_file(
-                            conn,
-                            page_id,
-                            "element_screenshot",
-                            screenshot_element_path,
-                            content=img_content,
-                            finding_id=finding_id,
-                        )
-                    else:
-                        _record_file(
-                            conn,
-                            page_id,
-                            "element_screenshot_blank",
-                            screenshot_element_path,
-                            content="Screenshot unavailable (blank render)" + wider_note,
-                            finding_id=finding_id,
-                        )
-
-                    # 5. Highlight box drawn on a full-viewport screenshot as second image
-                    def _capture_viewport_highlight(target_loc: Any = locator) -> bytes:
-                        target_loc.evaluate(
-                            """(el) => {
-                                const prev = document.getElementById('__a11y_highlight__');
-                                if (prev) prev.remove();
-                                const rect = el.getBoundingClientRect();
-                                const h = document.createElement('div');
-                                h.id = '__a11y_highlight__';
-                                h.style.position = 'fixed';
-                                h.style.left = Math.max(0, rect.left - 4) + 'px';
-                                h.style.top = Math.max(0, rect.top - 4) + 'px';
-                                h.style.width = Math.min(
-                                    window.innerWidth - Math.max(0, rect.left - 4),
-                                    rect.width + 8
-                                ) + 'px';
-                                h.style.height = (rect.height + 8) + 'px';
-                                h.style.border = '3px solid #e11d48';
-                                h.style.backgroundColor = 'rgba(225, 29, 72, 0.15)';
-                                h.style.pointerEvents = 'none';
-                                h.style.zIndex = '2147483647';
-                                document.body.appendChild(h);
-                            }"""
-                        )
-                        try:
-                            return page.screenshot(full_page=False)
-                        finally:
-                            page.evaluate(
-                                """() => {
-                                    const h = document.getElementById('__a11y_highlight__');
-                                    if (h) h.remove();
+                        # 2. Check if wider than viewport
+                        dim_info: dict[str, Any] = {}
+                        with contextlib.suppress(Exception):
+                            dim_info = locator.evaluate(
+                                """(el) => {
+                                    const rect = el.getBoundingClientRect();
+                                    return {
+                                        width: rect.width,
+                                        height: rect.height,
+                                        isWider: rect.width > window.innerWidth,
+                                        vpWidth: window.innerWidth
+                                    };
                                 }"""
                             )
+                        wider_note = ""
+                        if dim_info.get("isWider"):
+                            wider_note = (
+                                f" (Element width {round(dim_info['width'])}px wider than "
+                                f"viewport {dim_info.get('vpWidth', 1280)}px; clipped to viewport)"
+                            )
 
-                    hl_data = attempt('viewport_highlight', _capture_viewport_highlight,
-                                      screenshot_highlight_path, selector, finding_id)
-                    _write_artifact(screenshot_highlight_path, hl_data)
-                    if not _is_valid_nonblank_png(screenshot_highlight_path):
-                        hl_data = attempt('viewport_highlight_retry', _capture_viewport_highlight,
+                        # Use the same identity-qualified crop/retry/context policy as packets.
+                        from .packet import capture_padded_screenshot_b64
+
+                        capture_metadata: dict[str, Any] = {}
+
+                        def observe_element(method: str, status: str, attempted: bool,
+                                            reason: str, data: bytes | None,
+                                            screenshot_element_path: Path = screenshot_element_path,
+                                            selector: str = selector,
+                                            finding_id: int | None = finding_id) -> None:
+                            artifact_path = None
+                            if data:
+                                artifact = _attempt_path(screenshot_element_path)
+                                _write_artifact(artifact, data)
+                                artifact_path = str(artifact)
+                            record_capture(conn, page_id, page=page, purpose=f"element:{method}",
+                                           status=status, attempted=attempted, reason=reason,
+                                           selector=selector, finding_id=finding_id, data=data,
+                                           path=artifact_path)
+
+                        crop = capture_padded_screenshot_b64(
+                            page, selector, padding=8, capture_metadata=capture_metadata,
+                            capture_observer=observe_element)
+                        if not crop:
+                            raise TargetCaptureUnavailable(capture_metadata)
+                        repo.add_evidence(conn, evidence_type="element_capture_metadata",
+                                          finding_id=finding_id, page_id=page_id,
+                                          content=json.dumps(capture_metadata))
+                        _write_artifact(screenshot_element_path, base64.b64decode(crop))
+
+                        if _is_valid_nonblank_png(screenshot_element_path):
+                            b64 = base64.b64encode(
+                                screenshot_element_path.read_bytes()
+                            ).decode("ascii")
+                            img_content = f"data:image/png;base64,{b64}"
+                            captured_artifacts.append({
+                                "kind": "element_screenshot", "path": screenshot_element_path,
+                                "content": img_content,
+                            })
+                        else:
+                            _record_file(
+                                conn,
+                                page_id,
+                                "element_screenshot_blank",
+                                screenshot_element_path,
+                                content="Screenshot unavailable (blank render)" + wider_note,
+                                finding_id=finding_id,
+                            )
+
+                        # Keep an unannotated viewport alongside the locator image.
+                        # The border locates a target; it is never a colour measurement.
+                        viewport_snapshot_script = """(el) => {
+                                const r = el.getBoundingClientRect();
+                                return {
+                                    target_bounds: {x:r.x,y:r.y,width:r.width,height:r.height},
+                                    viewport: {width:window.innerWidth,height:window.innerHeight},
+                                    scroll: {x:window.scrollX,y:window.scrollY},
+                                    device_pixel_ratio: window.devicePixelRatio,
+                                    coordinate_space: 'viewport CSS pixels'
+                                };
+                            }"""
+                        viewport_metadata = locator.evaluate(viewport_snapshot_script)
+
+                        def require_stable_viewport(
+                            target_loc: Any = locator,
+                            script: str = viewport_snapshot_script,
+                            measured: dict[str, Any] = viewport_metadata,
+                        ) -> None:
+                            if target_loc.evaluate(script) != measured:
+                                raise TargetCaptureUnavailable({
+                                    "usable": False, "status": "unavailable",
+                                    "reason_code": "target_geometry_changed",
+                                    "reason": (
+                                        "Target bounds, viewport or scroll changed "
+                                        "during context capture"
+                                    ),
+                                })
+                        raw_context = attempt(
+                            'viewport_context', lambda: page.screenshot(
+                                full_page=False, caret='initial'),
+                            screenshot_context_path, selector, finding_id,
+                        )
+                        _write_artifact(screenshot_context_path, raw_context)
+                        require_stable_viewport()
+                        if _is_valid_nonblank_png(screenshot_context_path):
+                            captured_artifacts.append({
+                                "kind": "viewport_screenshot", "path": screenshot_context_path,
+                            })
+
+                        # Separate annotated full-viewport screenshot. No tinted fill:
+                        # the original target's foreground/background pixels remain visible.
+                        def _capture_viewport_highlight(target_loc: Any = locator) -> bytes:
+                            target_loc.evaluate(
+                                """(el) => {
+                                    const prev = document.getElementById('__a11y_highlight__');
+                                    if (prev) prev.remove();
+                                    const rect = el.getBoundingClientRect();
+                                    const h = document.createElement('div');
+                                    h.id = '__a11y_highlight__';
+                                    h.style.position = 'fixed';
+                                    h.style.left = Math.max(0, rect.left - 4) + 'px';
+                                    h.style.top = Math.max(0, rect.top - 4) + 'px';
+                                    h.style.width = Math.min(
+                                        window.innerWidth - Math.max(0, rect.left - 4),
+                                        rect.width + 8
+                                    ) + 'px';
+                                    h.style.height = (rect.height + 8) + 'px';
+                                    h.style.border = '3px solid #e11d48';
+                                    h.style.backgroundColor = 'transparent';
+                                    h.style.pointerEvents = 'none';
+                                    h.style.zIndex = '2147483647';
+                                    document.body.appendChild(h);
+                                }"""
+                            )
+                            try:
+                                # Hiding carets reserializes input inline styles in
+                                # Chromium, which correctly fails the DOM guard.
+                                return page.screenshot(full_page=False, caret='initial')
+                            finally:
+                                page.evaluate(
+                                    """() => {
+                                        const h = document.getElementById('__a11y_highlight__');
+                                        if (h) h.remove();
+                                    }"""
+                                )
+
+                        hl_data = attempt('viewport_highlight', _capture_viewport_highlight,
                                           screenshot_highlight_path, selector, finding_id)
                         _write_artifact(screenshot_highlight_path, hl_data)
+                        if not _is_valid_nonblank_png(screenshot_highlight_path):
+                            hl_data = attempt(
+                                'viewport_highlight_retry', _capture_viewport_highlight,
+                                screenshot_highlight_path, selector, finding_id,
+                            )
+                            _write_artifact(screenshot_highlight_path, hl_data)
 
-                    if _is_valid_nonblank_png(screenshot_highlight_path):
-                        hl_bytes = screenshot_highlight_path.read_bytes()
-                        b64_hl = base64.b64encode(hl_bytes).decode("ascii")
-                        _record_file(
-                            conn,
-                            page_id,
-                            "viewport_highlight_screenshot",
-                            screenshot_highlight_path,
-                            content=f"data:image/png;base64,{b64_hl}",
-                            finding_id=finding_id,
+                        require_stable_viewport()
+                        if _is_valid_nonblank_png(screenshot_highlight_path):
+                            hl_bytes = screenshot_highlight_path.read_bytes()
+                            b64_hl = base64.b64encode(hl_bytes).decode("ascii")
+                            captured_artifacts.append({
+                                "kind": "viewport_highlight_screenshot",
+                                "path": screenshot_highlight_path,
+                                "content": f"data:image/png;base64,{b64_hl}",
+                            })
+                    captured_images = []
+                    for artifact in captured_artifacts:
+                        image_id = _record_file(
+                            conn, page_id, artifact["kind"], artifact["path"],
+                            content=artifact.get("content"), finding_id=finding_id,
                         )
+                        captured_images.append({"evidence_id": image_id, "kind": artifact["kind"]})
+                    from ..crawler.execution import url_identity
+
+                    metadata_id = repo.add_evidence(
+                        conn, evidence_type="screenshot_target_metadata", finding_id=finding_id,
+                        page_id=page_id, content=json.dumps({
+                            **(viewport_metadata if isinstance(viewport_metadata, dict) else {}),
+                            "selector": selector, "page_url": str(page.url),
+                            "page_url_key": url_identity(str(page.url)),
+                            "images": captured_images, "capture": capture_metadata,
+                            "annotation": (
+                                "Locator border only; not a measurement or repair preview"
+                            ),
+                            "limitation": wider_note.strip(),
+                        }),
+                    )
+                    if finding_id is not None:
+                        matched = conn.execute(
+                            "SELECT * FROM finding_occurrences "
+                            "WHERE finding_id=? AND page_id=? AND selector=?",
+                            (finding_id, page_id, selector),
+                        ).fetchall()
+                        from ..decision.occurrences import occurrence_identity
+
+                        identities = {occurrence_identity(dict(row)) for row in matched}
+                        # Duplicate rule executions can prove the same node.
+                        # An ambiguous locator's separate observations cannot.
+                        same_proven_node = (
+                            len(identities) == 1 and next(iter(identities))[2] == "node"
+                        )
+                        if len(matched) == 1 or same_proven_node:
+                            ids = {metadata_id} | {
+                                entry["evidence_id"] for entry in captured_images
+                            }
+                            for occurrence in matched:
+                                known = json.loads(occurrence["evidence_ids"] or "[]")
+                                conn.execute(
+                                    "UPDATE finding_occurrences SET evidence_ids=? WHERE id=?",
+                                    (json.dumps(sorted(set(known) | ids)), occurrence["id"]),
+                                )
+                            conn.commit()
                 else:
                     record_capture(conn, page_id, page=page, purpose='element_and_highlight',
                                    status='SKIPPED', attempted=False, selector=selector,

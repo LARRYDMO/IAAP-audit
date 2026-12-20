@@ -1,12 +1,15 @@
 """Unattended CLI behavior and truthful process exit codes."""
 
 import sys
+from contextlib import closing
 
 import pytest
 from typer.testing import CliRunner
 
 from a11y_audit.cli import app
 from a11y_audit.config import AppConfig
+from a11y_audit.db import repo
+from a11y_audit.db.models import init_db
 from a11y_audit.scan import ScanResult
 from a11y_audit.url_utils import sanitize_url
 
@@ -22,7 +25,9 @@ def cli_scan(monkeypatch, tmp_path):
 
     def run_scan(urls, config, **kwargs):
         calls.append((urls, kwargs))
-        return ScanResult(1, None)
+        with closing(init_db(config.database_path)) as conn:
+            scan_id = repo.create_scan(conn, urls, config.model_dump(), str(tmp_path))
+        return ScanResult(scan_id, None)
 
     monkeypatch.setattr("a11y_audit.cli.cfg.load_config", load_config)
     monkeypatch.setattr("a11y_audit.cli.load_authorized_domains", lambda: {"example.test"})

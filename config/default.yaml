@@ -1,5 +1,8 @@
 # Default configuration for a11y-audit
 
+# AA preserves the original 55 criteria. AAA adds all 31 AAA criteria (86 total).
+wcag_level: "AA"
+
 # Ollama model settings
 ollama_url: "http://localhost:11434"
 model: "qwen3-vl:8b-instruct"
@@ -25,7 +28,7 @@ ai_escalation_model: null
 ollama_seed: 42
 
 # Crawler settings
-max_concurrent_pages: 4
+max_concurrent_pages: 2
 page_delay_seconds: 1.0
 max_pages_per_site: 50
 max_depth: 3

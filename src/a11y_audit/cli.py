@@ -1,5 +1,6 @@
 """Typer CLI entrypoint for a11y-audit."""
 
+import sqlite3
 from contextlib import closing
 from pathlib import Path
 from typing import Annotated
@@ -83,9 +84,16 @@ def scan(
         "--config", exists=True, dir_okay=False, readable=True,
         help="Load a YAML configuration profile, including explicit document hosts and AI rules.",
     )] = None,
+    wcag_level: Annotated[str | None, typer.Option(
+        "--wcag-level", help="WCAG 2.2 target: AA (55 criteria) or AAA (86 criteria).",
+    )] = None,
 ) -> None:
     """Run an accessibility pre-audit on a URL or the URLs listed in URLS_FILE."""
     config = cfg.load_config(config_file) if config_file is not None else cfg.load_config()
+    if wcag_level is not None:
+        if wcag_level.upper() not in {"AA", "AAA"}:
+            raise typer.BadParameter("Choose AA or AAA.", param_hint="--wcag-level")
+        config.wcag_level = wcag_level.upper()
     config.redact_evidence = redact_evidence
     if max_pages is not None:
         config.max_pages_per_site = max_pages
@@ -99,6 +107,7 @@ def scan(
 
     mode_label = "Deterministic Engine (AI disabled)" if skip_ai else f"Full (AI: {config.model})"
     typer.echo(f"Loaded config: mode={mode_label}")
+    typer.echo(f"WCAG 2.2 target: {config.wcag_level}")
     typer.echo(f"Output directory: {output_dir}")
 
     target_str = urls_file.strip()
@@ -179,10 +188,11 @@ def scan(
                 f"Report: {t.get('report_generation_seconds', 0.0):.1f}s)"
             )
         # Display Rule Priority Rubric Table for all detected findings
-        from .db.models import init_db
         from .decision.severity_rubric import format_rule_priority_table
 
-        with closing(init_db(config.database_path)) as conn:
+        # Presentation must not create or migrate the completed scan database.
+        database_uri = Path(config.database_path).resolve().as_uri() + "?mode=ro"
+        with closing(sqlite3.connect(database_uri, uri=True)) as conn:
             rules_in_scan = [
                 r[0]
                 for r in conn.execute(

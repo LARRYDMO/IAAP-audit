@@ -12,6 +12,7 @@ export interface ScanSummary {
   review_count: number;
   open_root_causes: number;
   model_used: string;
+  wcag_level?: 'AA' | 'AAA';
   runtime_seconds?: number | null;
 }
 
@@ -67,6 +68,7 @@ export interface ScanOverviewResponse {
     } | null;
     compliance_profile?: Record<string, unknown> | null;
     model_used: string;
+    wcag_level?: 'AA' | 'AAA';
   };
   kpis: {
     open_fail_root_causes: number;
@@ -99,6 +101,62 @@ export interface FindingOccurrence {
   page_title?: string;
 }
 
+export interface ActionMeasurement {
+  label: string;
+  current?: string | number | null;
+  required?: string | number | null;
+  recommended?: string | number | null;
+  unit?: string;
+  provenance?: string;
+}
+
+export interface ContrastRecommendation {
+  foreground?: string;
+  background?: string;
+  recommended_foreground?: string;
+  recommended_background?: string;
+  observed_ratio?: number | string | null;
+  required_ratio?: number | string | null;
+  recommended_ratio?: number | string | null;
+  threshold_basis?: string;
+}
+
+export interface ActionLocation {
+  url?: string;
+  selector?: string;
+  screenshot_url?: string;
+  screenshot_kind?: string;
+  images?: Array<{ url: string; kind?: string; caption?: string; view_label?: string; capture?: { evidence_scope?: string; capture?: { evidence_scope?: string } } }>;
+  viewport?: { width: number; height: number };
+  bounds?: { x: number; y: number; width: number; height: number };
+  coordinate_space?: string;
+  scroll?: { x?: number; y?: number };
+  device_pixel_ratio?: number;
+  unavailable_reason?: string;
+  observation?: string;
+  measurements?: ActionMeasurement[];
+  contrast?: ContrastRecommendation;
+  source_change?: string;
+  source_html?: string;
+  repair_steps?: string[];
+  verification_steps?: string[];
+  limitations?: string[];
+}
+
+export interface FindingActionGuide {
+  requirement?: string;
+  observed?: string;
+  repair_steps?: string[];
+  verification_steps?: string[];
+  source_change?: string;
+  measurements?: ActionMeasurement[];
+  contrast?: ContrastRecommendation;
+  locations?: ActionLocation[];
+  limitations?: string[];
+  source_applied?: false;
+  verification_status?: 'UNVERIFIED';
+}
+
 export interface AuditFinding {
   id?: number | string;
   root_cause_id: string;
@@ -117,6 +175,10 @@ export interface AuditFinding {
   display_selector?: string;
   display_title?: string;
   description?: string;
+  wcag_requirement?: string;
+  wcag_title?: string;
+  wcag_understanding_url?: string;
+  wcag_level?: string;
   barrier_summary?: string;
   expected_result?: string;
   expected_behavior?: string;
@@ -148,6 +210,7 @@ export interface AuditFinding {
   flags?: string[];
   screenshot_url?: string;
   finding_status?: string;
+  action_guide?: FindingActionGuide;
   auditor_decision?: {
     decision?: string;
     auditor_name?: string;

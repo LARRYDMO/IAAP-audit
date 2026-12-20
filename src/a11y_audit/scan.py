@@ -299,6 +299,7 @@ def _run_deterministic(
     authorized: set[str] | None = None,
     execution: dict[str, Any] | None = None,
     allowed_document_hosts: list[str] | None = None,
+    wcag_level: str = "AA",
 ) -> dict[str, list[dict[str, Any]]]:
     """Capture evidence and run all deterministic page checks."""
     from .checks.axe_runner import run_axe
@@ -390,6 +391,7 @@ def _run_deterministic(
         conn,
         page_id,
         incomplete_cap=axe_incomplete_cap,
+        **({"wcag_level": wcag_level} if wcag_level == "AAA" else {}),
         page_url=str(getattr(page, "url", "")),
     )
     if timings is not None:
@@ -427,6 +429,13 @@ def _run_deterministic(
             page_url=page_url,
         )
         return {}
+    if wcag_level == "AAA":
+        from .checks.aaa import check_aaa
+
+        inspected_operation(
+            timings, "custom_heuristic", "check_aaa", check_aaa,
+            page, conn, page_id, page_url=page_url,
+        )
     custom_checks = (
         ("check_target_size", check_target_size),
         ("check_keyboard", check_keyboard),
@@ -1234,6 +1243,13 @@ def run_scan(
                         authorized=authorized,
                         execution=execution,
                         allowed_document_hosts=config.allowed_document_hosts,
+                        wcag_level=config.wcag_level,
+                    )
+                    from .evidence.capture import capture_missing_finding_targets
+
+                    capture_missing_finding_targets(
+                        page, output, scan_id, page_id, conn, stage_timings=timings,
+                        redact_evidence=getattr(config, "redact_evidence", True),
                     )
                     from .evidence.inventory import record_page_image_inventory
 
@@ -1757,6 +1773,7 @@ def run_scan(
                 timings=timings.to_dict(),
                 timing_sink=timings,
                 scope_profile=scope_profile,
+                finalizing_scan=True,
             )
             timings.report_generation_seconds = perf_counter() - t_rep
             _emit(

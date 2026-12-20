@@ -1,24 +1,121 @@
-# WCAG 2.2 AA Automated Pre-Audit Tool
+# WCAG 2.2 AA / AAA Automated Pre-Audit Tool
 
-A command-line tool and local audit engine that evaluates websites against **WCAG 2.2 Level A & AA** and produces a polished PDF/HTML report, Jira-ready CSV export, and stable JSON finding inventory.
+A local audit engine with a command line and browser dashboard. Select **WCAG 2.2 AA (55 criteria)** or **AAA (86 criteria)** and generate a readable PDF/HTML report, Jira-ready CSV and a structured JSON inventory. Automated checks cover parts of these criteria; the inventory does not imply complete automated detection.
 
 Designed to run **100% locally** on a laptop without external cloud dependencies.
 
-The current remediation request, `PREAUDIT_TOOL_CHANGES.md`, is tracked in
-[the pre-audit remediation report](docs/PREAUDIT_REMEDIATION_2026-11-15.md) and
+## Current verification · 20 December 2026
+
+The application now retains per-target evidence, avoids inferred image names,
+and distinguishes a saved export from the completion of a new scan. The frontend
+build, nine detection checks and eleven pipeline checks passed. The first full
+test run was interrupted. Three report cases were corrected to require a
+scope disclosure and test escaping on markup that survives report regeneration.
+The earlier v15 and v16 results are historical.
+
+See the [verification record](docs/LIVE_WEBSITE_REVIEW_2026-12-19.md) and
+[issue log](ISSUE_FIX_LOG.md) for run limits and remaining manual work.
+
+Historical v9 update (2026-12-19): each recorded occurrence keeps its own evidence,
+WCAG requirement, observed barrier, supported repair guidance and verification
+steps. Screenshots, CSS-pixel locations and exact repair values are included
+only where recorded and qualified; unavailable captures or measurements remain
+explicit. The [current source freeze](output/evidence-ui-2026-12-18/source-freeze-v9.json)
+records source aggregate `bc85d06b10847e321ff69f8474d867f78790c1c3f50b302d5fd66c2ce6df39c6`. The actual stable frontend build passed with the complete
+current source and compiled assets unchanged before and after.
+
+The earlier capture repairs retain bounded five-second operations, strict
+target identity and truthful unavailable metadata. The original regression
+failed on old code and passed after repair; its failed JUnit is retained.
+The drawer now announces clipboard results within the active dialog and clears
+stale copied state on failure. Benchmark repairs preserve expected targets,
+fixtures and assertion inventories while measuring canonical target identities
+and the fixtures' actual partial/failed execution states.
+
+The controlled current v9 pipeline proof uses local fixtures with AI disabled.
+Assistant visual inspection covered all 27 rendered PDF pages and 15 UI
+captures saved by the proof, separate from the
+tool's Ollama path. Local Ollama vision remains unverified after two bounded
+timeouts. PDF extraction does not perform OCR; unreadable or image-only content
+can retain untested content checks. These checks and image review do not
+establish PDF/UA or complete WCAG conformance.
+
+**Historical v9 automated validation: PASS.** That suite recorded **1,440 passed, 0 failed, 0 errors and 7 historical optional-artifact skips** across 1,447 collected/finished/JUnit cases. Counts are derived from actual shard events/JUnit and match the independent review; they are not the latest source's acceptance result.
+
+All eight exact selections passed within the complete current v9 suite: ui-build-v3 9/9, api-qualification 50/50, precise-colour 73/73, report-presentation 17/17, aaa-privacy 33/33, review-verdict-integrity 30/30, v5-regression-contracts 11/11, capture-diagnostics 22/22. Scopes overlap and are not summed.
+
+The fresh controlled pipeline and automatic PDF/UI checks passed. Assistant visual inspection of saved images covered 27 actual PDF pages and 15 UI captures. The receipt reviewer_kind is model and human_review_performed is false. This inspection is separate from the tool's Ollama vision path, which remains unverified after two bounded timeouts.
+
+Fresh standalone benchmarks passed 9/9 detection and 11/11 pipeline assertions on current9. These controlled fixtures do not establish production accuracy or performance gains.
+
+Final acceptance is recorded separately by the pinned read-only collector after publication of these documents. Automated results do not establish complete WCAG or PDF conformance.
+
+The preserved [v5 suite review](output/evidence-ui-2026-12-18/full-suite-final-v5.review.json)
+is **FAIL**: 1,435 passed, four failed, zero errors and seven optional-artifact
+skips across 1,446 cases. Its PDF/UI proof is historical. The retained v8
+standalone run is also **FAIL** (detection9/9, pipeline10/11) because canonical
+string page IDs were compared directly with integer execution IDs. Neither
+failed run is relabelled as a pass. The original small-link capture failure was not reproduced in its unchanged
+isolated check; its historical cause remains unresolved. Original evaluation
+inputs and the current default database are checked against actual retained byte backups; the disclosed
+earlier database-initialization incident is not reversed or concealed.
+
+
+Previous update validation (2026-12-18): **1,239 passed, eight unavailable-artifact checks
+skipped, zero failures/errors** across all 1,247 collected cases; Ruff passed.
+The [previous engineering record](docs/AAA_UI_REPORT_UPDATE_2026-12-17.md)
+includes the GitHub fast-forward to `f7124a6`, reviewed sample PDF, frontend evidence,
+partial automation limits and the diagnostic database-initialization incident.
+
+Start the refreshed dashboard from the repository folder:
+
+```powershell
+pip install -e ".[dev,web]"
+playwright install chromium
+python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000/`. Create a first scan or choose an existing scan;
+select AA or AAA before starting. Authorized-domain rules still apply. Compiled
+assets are included in this checkout. After UI edits, run `npm ci` and
+`npm run build` inside `frontend` using Node.js 22 or newer.
+
+For an AAA command-line scan:
+
+```powershell
+python -m tool scan https://example.com/ --wcag-level AAA --no-ai --max-pages 5
+```
+
+The default report groups findings by Level A, AA and AAA. Affected criteria
+explain the requirement, location, observed barrier, repair and verification.
+A compact appendix retains all selected criteria; detailed evidence remains
+in HTML and JSON. Passing a temporary preview does not modify the website or
+resolve its finding.
+
+PDF parsing uses bounded temporary downloads with cleanup. Supported viewer
+links, extensionless attachments and signed URLs are handled. Passwords,
+corruption and extraction errors are explicit; OCR is not performed. The live
+check on 2026-12-17 read all four Neo sample PDFs using the authorized `www` fallback
+(apex URLs returned 404). This establishes retrieval, not accessibility.
+Validation counts and external-link observations below are historical snapshots.
+
+The November remediation history is retained in
 [the separate issue/fix log](ISSUE_FIX_LOG.md). It covers error-page accounting,
 conservative visual measurements and fix selectors, shared media/form inventories,
-report reconciliation, content-based journeys and bounded optional AI.
+report reconciliation, content-based journeys and bounded optional AI. The original
+November instruction attachment and standalone dossier are absent from this
+checkout; use the [current project guide](PROJECT_GUIDE.md) for operation.
 
 `--config config/neo_preaudit.yaml` loads the explicit Neo document-host/model
-profile. Its published regulatory PDF links currently return HTTP 404; transport
-failures remain NOT_TESTED coverage gaps. The profile does not expand HTML crawl
+profile. Its apex regulatory PDF links returned HTTP 404 in November; the December
+reading result is recorded above. Transport failures remain NOT_TESTED coverage gaps.
+The profile does not expand HTML crawl
 authorization. AI remains opt-in; `ai_enabled_rules` chooses eligible rules,
 `ai_wall_budget_fraction` defaults to 0.2 of preceding deterministic runtime,
 and `ai_budget_seconds` supplies an absolute cap. Set the fraction to `null`
 explicitly when a bounded local-model test needs an independent absolute budget.
 
-Current remediation validation (2026-11-15): **1116 passed, 8 skipped, zero failures/errors**. Real local Qwen/Gemma and all four export formats passed; four unavailable live PDFs remain NOT_TESTED. See the current remediation dossier and receipt paths.
+Historical remediation validation (2026-11-15): **1116 passed, 8 skipped, zero failures/errors**. Real local Qwen/Gemma and all four export formats passed; four unavailable live PDFs remain NOT_TESTED. See the current remediation dossier and receipt paths.
 
 The detection investigation requested in `iaap_audit_master_engineering_prompt (1).md`
 is recorded in [the earlier engineering dossier](docs/DETECTION_ENGINEERING_2026-11-12.md).
@@ -56,9 +153,9 @@ The URL ledger distinguishes inspection, skips, failures, redirects, blocked
 targets and duplicates. Downloading a PDF does not establish that it was parsed
 or that accessibility checks completed.
 
-- **Standard WCAG 2.2 Level A & AA Coverage**: Automated & heuristic checks covering 55 success criteria (including 2.5.8 Target Size with 24px circle rule, 2.4.11 Focus Not Obscured, 1.3.4 Orientation, 2.4.3 Focus Order, 1.3.2 Meaningful Sequence, and 1.3.3 Sensory Characteristics).
-- **Server-Side PDF Auditing**: Automatic extraction and evaluation of linked and embedded PDF documents (tagged PDF, XMP title, document language, OCR/image-only check, bookmarks, and accessibility permissions).
-- **Executive Summary & Confidence Box**: Reconciled accounting derived strictly from findings and the 55-criterion matrix, reporting discovered vs sampled coverage, opaque renders, untested criteria, and AI status.
+- **Selectable WCAG 2.2 AA / AAA inventory**: 55 or 86 criteria, with measured checks, contextual review and explicit untested criteria. AAA adds enhanced contrast, 44px target measurement, link-purpose review and stricter refresh probes.
+- **Server-Side PDF Auditing**: Automatic extraction and evaluation of linked and embedded PDF documents (tagged PDF, document Info/Title, document language, text-extraction/image-only checks, bookmarks, and accessibility permissions).
+- **Readable reports**: Findings grouped by level and criterion, showing the requirement, location, observation, fix and verification. The compact coverage appendix and JSON preserve complete accounting for the selected target.
 - **Deduplicated Manual Review Queue**: Replaces boilerplate checklists with a risk-sorted review queue showing the exact reason why the tool could not decide.
 - **Remediation & Jira Export**: Source-preserving suggestions when the recorded evidence supports a complete change, and explicit manual guidance when it does not. Jira CSV fields include `id, criterion, priority, URL(sanitized), selector, fix, verification`.
 - **Stable Finding IDs & Scan Diffing**: Finding IDs (`A11Y-...`) retain compatible root-cause identity across scans, with exact occurrence evidence and query-distinct resource identity stored separately from redacted URLs.
@@ -173,7 +270,8 @@ These files are generated even without `--report` and remain available with
 [`ISSUE_FIX_LOG.md`](ISSUE_FIX_LOG.md).
 
 When `--report` is provided, the scan also produces:
-1. `report.pdf`: Polished executive PDF report with cover, metrics, findings, manual review queue, and coverage matrix.
+
+1. `report.pdf`: Readable summary and criterion cards separating requirements, affected targets, observations, repairs and verification, followed by review tasks and a compact coverage appendix.
 2. `report.html`: Standalone accessible HTML report.
 3. `report.json`: Canonical JSON export containing stable finding IDs and accounting data.
 4. `jira_export.csv`: CSV export formatted for direct Jira import (`id, criterion, priority, URL(sanitized), selector, fix, verification`).

@@ -352,13 +352,52 @@ def get_connection(db_path: str | Path) -> sqlite3.Connection:
     return conn
 
 
+def _legacy_check_tables(conn: sqlite3.Connection) -> set[str]:
+    """Identify result tables that need their old CHECK constraint replaced."""
+    rows = conn.execute(
+        "SELECT name, sql FROM sqlite_master WHERE type='table' "
+        "AND name IN ('check_results', 'scan_check_results')"
+    )
+    return {row["name"] for row in rows if "NEEDS_REVIEW" not in row["sql"]}
+
+
 def init_db(db_path: str | Path) -> sqlite3.Connection:
-    """Initialize the database: create parent dirs, apply schema, return connection."""
+    """Create or migrate the schema atomically and return a ready connection."""
     path = Path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = get_connection(path)
-    conn.executescript(SCHEMA)
-    conn.execute("PRAGMA foreign_keys = ON")
+    try:
+        # Only replacement of legacy parent tables requires suppressing ON DELETE
+        # actions. SQLite ignores foreign_keys changes inside a transaction.
+        rebuilding = bool(_legacy_check_tables(conn))
+        if rebuilding:
+            conn.execute("PRAGMA foreign_keys = OFF")
+
+        # executescript commits a pending transaction first. Start inside the
+        # script so every CREATE, migration and index shares one durable commit.
+        conn.executescript("BEGIN IMMEDIATE;\n" + SCHEMA)
+        legacy = _legacy_check_tables(conn)
+        if legacy and conn.execute("PRAGMA foreign_keys").fetchone()[0]:
+            raise sqlite3.OperationalError("Cannot safely replace legacy check tables")
+        _migrate_schema(conn, legacy)
+        if rebuilding and conn.execute("PRAGMA foreign_key_check").fetchone() is not None:
+            raise sqlite3.IntegrityError("Invalid foreign key after check table migration")
+        conn.commit()
+        if rebuilding:
+            conn.execute("PRAGMA foreign_keys = ON")
+        if conn.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
+            raise sqlite3.OperationalError("Foreign key enforcement is unavailable")
+        return conn
+    except BaseException:
+        try:
+            conn.rollback()
+        finally:
+            conn.close()
+        raise
+
+
+def _migrate_schema(conn: sqlite3.Connection, legacy: set[str]) -> None:
+    """Apply additive changes, rebuild legacy tables and create indexes."""
     page_columns = {row[1] for row in conn.execute("PRAGMA table_info(pages)")}
     if "render_quality" not in page_columns:
         conn.execute("ALTER TABLE pages ADD COLUMN render_quality TEXT")
@@ -491,18 +530,10 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
         conn.execute("ALTER TABLE ai_decision_cache ADD COLUMN model_name TEXT")
 
     # Migrate older check_results / scan_check_results CHECK constraints
-    cr_sql = conn.execute(
-        "SELECT sql FROM sqlite_master WHERE type='table' AND name='check_results'"
-    ).fetchone()
-    if cr_sql and "NEEDS_REVIEW" not in cr_sql[0]:
-        # SQLite ignores foreign_keys changes within a transaction. Commit the
-        # additive changes before disabling it, so dropping an old check table
-        # cannot delete evidence or null out historical finding references.
-        conn.commit()
-        conn.execute("PRAGMA foreign_keys = OFF")
+    if "check_results" in legacy:
         conn.execute(
             """
-            CREATE TABLE IF NOT EXISTS check_results_migrated (
+            CREATE TABLE check_results_migrated (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 page_id INTEGER NOT NULL REFERENCES pages(id) ON DELETE CASCADE,
                 rule_id TEXT NOT NULL,
@@ -527,17 +558,11 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
         )
         conn.execute("DROP TABLE check_results")
         conn.execute("ALTER TABLE check_results_migrated RENAME TO check_results")
-        conn.execute("PRAGMA foreign_keys = ON")
 
-    scr_sql = conn.execute(
-        "SELECT sql FROM sqlite_master WHERE type='table' AND name='scan_check_results'"
-    ).fetchone()
-    if scr_sql and "NEEDS_REVIEW" not in scr_sql[0]:
-        conn.commit()
-        conn.execute("PRAGMA foreign_keys = OFF")
+    if "scan_check_results" in legacy:
         conn.execute(
             """
-            CREATE TABLE IF NOT EXISTS scan_check_results_migrated (
+            CREATE TABLE scan_check_results_migrated (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 scan_id INTEGER NOT NULL REFERENCES scans(id) ON DELETE CASCADE,
                 rule_id TEXT NOT NULL,
@@ -570,13 +595,12 @@ def init_db(db_path: str | Path) -> sqlite3.Connection:
         "CREATE INDEX IF NOT EXISTS idx_findings_scr_id ON findings(scan_check_result_id)",
         "CREATE INDEX IF NOT EXISTS idx_evidence_finding_id ON evidence(finding_id)",
         "CREATE INDEX IF NOT EXISTS idx_evidence_page_id ON evidence(page_id)",
+        # The capture ledger repeatedly reads the latest execution for one
+        # page. Skip the intervening screenshots and scan rowids in reverse.
+        "CREATE INDEX IF NOT EXISTS idx_evidence_page_type ON evidence(page_id, evidence_type)",
         "CREATE INDEX IF NOT EXISTS idx_fo_finding_id ON finding_occurrences(finding_id)",
         "CREATE INDEX IF NOT EXISTS idx_doc_audits_scan_id ON document_audits(scan_id)",
         "CREATE INDEX IF NOT EXISTS idx_review_dec_scan_id ON review_decisions(scan_id)",
         "CREATE INDEX IF NOT EXISTS idx_ai_runs_scan_id ON ai_runs(scan_id)",
     ):
         conn.execute(index_sql)
-
-    conn.commit()
-    conn.execute("PRAGMA foreign_keys = ON")
-    return conn

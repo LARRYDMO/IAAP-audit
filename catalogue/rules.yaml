@@ -1,5 +1,55 @@
 version: 1
 rules:
+  - id: color-contrast-enhanced
+    source: axe
+    maps_to: ["1.4.6"]
+    checks: "Text contrast at the AAA threshold: 7:1 for normal text, 4.5:1 for large text."
+    pass_means: "No eligible text inspected by axe failed the enhanced threshold; other states and backgrounds require review."
+    fail_means: "Measured eligible text is below 7:1 (or 4.5:1 for large text)."
+    review_means: "Axe could not reliably measure or classify the observed contrast."
+    fix_template: null
+    done_when: "Every affected state reaches the actual 7:1 normal-text or 4.5:1 large-text threshold, with applicable exceptions reviewed."
+
+  - id: identical-links-same-purpose
+    source: axe
+    maps_to: ["2.4.9"]
+    checks: "Links with the same accessible name resolve to a consistent purpose."
+    pass_means: "The inspected same-name link group passed this consistency check; link-only purpose still needs content review."
+    fail_means: "Same-name links have inconsistent destinations or purposes in the engine's inspected scope."
+    review_means: "Same-name links require a reviewer to confirm whether their purpose is equivalent."
+    fix_template: null
+    done_when: "Links to different purposes have distinct, descriptive accessible names."
+
+  - id: meta-refresh-no-exceptions
+    source: axe
+    maps_to: ["2.2.4", "3.2.5"]
+    checks: "Automatic refresh or redirect metadata is absent in the inspected document."
+    pass_means: "No refresh metadata failed the engine check; script-driven interruptions are outside this probe."
+    fail_means: "Automatic refresh metadata can interrupt or change context without a user request."
+    review_means: null
+    fix_template: null
+    done_when: "Remove refresh metadata and provide user-controlled refresh or navigation."
+
+  - id: target-size-enhanced
+    source: custom
+    maps_to: ["2.5.5"]
+    checks: "Visible enabled top-document pointer target dimensions against 44 by 44 CSS pixels."
+    pass_means: "The particular measured target is at least 44px in both dimensions; this is not full-criterion verification."
+    fail_means: null
+    review_means: "The measured target is undersized; a reviewer must assess equivalent, inline, user-agent and essential exceptions."
+    fix_template: null
+    done_when: "Increase each affected clickable area to 44px in both dimensions or verify a valid AAA exception."
+
+  - id: link-purpose-only
+    source: custom
+    maps_to: ["2.4.9"]
+    checks: "Observed accessible link names for empty or generic link-only descriptions."
+    pass_means: null
+    fail_means: null
+    review_means: "The link has an empty or generic name; check any descriptive-name mechanism and the generally-ambiguous exception."
+    fix_template: null
+    done_when: "Users can determine the destination or action from the link-only description through an available mechanism."
+
   - id: color-contrast
     source: axe
     maps_to: ["1.4.3"]

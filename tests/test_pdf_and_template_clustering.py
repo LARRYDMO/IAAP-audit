@@ -319,8 +319,10 @@ def test_multi_viewer_scan_reports_one_template_finding_with_16_urls(
     ).fetchone()
     assert cov_row is not None
     assert cov_row["discovered_count"] >= 16
-    assert cov_row["sampled_count"] <= 4
-    assert cov_row["skipped_template_count"] >= 13
+    # Each viewer has an iframe: upstream deliberately inspects every interactive
+    # page, even when its template matches. Document identity still deduplicates.
+    assert cov_row["sampled_count"] == cov_row["discovered_count"] == 17
+    assert cov_row["skipped_template_count"] == 0
 
     # 2. Verify Template Cluster recorded
     t_rows = conn.execute(
@@ -329,7 +331,7 @@ def test_multi_viewer_scan_reports_one_template_finding_with_16_urls(
     assert len(t_rows) >= 1
     main_cluster = t_rows[0]
     assert main_cluster["cluster_size"] == 16
-    assert main_cluster["sampled_count"] <= 3
+    assert main_cluster["sampled_count"] == 16
 
     # 3. Count measured page references independently of redacted display URLs.
     f_rows = conn.execute(
@@ -371,9 +373,9 @@ def test_multi_viewer_scan_reports_one_template_finding_with_16_urls(
 
     # 5. Render HTML report and verify coverage and template banners
     html = render_report_html(conn, result.scan_id)
-    assert "Loaded for discovery / sampled for checks:" in html
-    assert f"{cov_row['discovered_count']} / {cov_row['sampled_count']} pages;" in html
-    assert "URL candidate dispositions appear in the ledger below" in html
+    assert "Discovery / inspection:" in html
+    assert f"{cov_row['discovered_count']} discovered; {cov_row['sampled_count']} sampled" in html
+    assert "JSON URL inventory retains every candidate disposition" in html
     assert "16 host references" in html
     assert "Document accessibility" in html
     assert "PDF Document Viewer" in html or "policy.pdf" in html or "sample.pdf" in html

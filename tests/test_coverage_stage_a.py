@@ -135,13 +135,13 @@ def test_loader_default_status_and_vision_counts_are_reportable() -> None:
 
 def test_non_axe_check_ids_match_emitted_rule_registry() -> None:
 
-    """Configured non-axe checks exactly match the implementation registry."""
+    """Checks across the selected AAA superset match the implementation registry."""
 
     configured = {
 
         check_id
 
-        for item in load_criteria()
+        for item in load_criteria(wcag_level="AAA")
 
         for check_id in item.get("checks", [])
 

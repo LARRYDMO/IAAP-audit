@@ -8,7 +8,7 @@ from a11y_audit.remediation.selectors import (
     qualify_visual_selector,
 )
 from a11y_audit.remediation.templates import generate_rule_fix, validate_rule_fix_in_playwright
-from a11y_audit.report.privacy import public_report_data
+from a11y_audit.report.privacy import public_check_data, public_report_data
 from a11y_audit.url_utils import sanitize_html_snippet, sanitize_text, sanitize_url
 
 
@@ -73,3 +73,126 @@ def test_saved_snapshot_preview_matches_sanitized_opaque_link(tmp_path, href):
         finally:
             browser.close()
     assert saved.read_text(encoding="utf-8") == snapshot
+
+
+
+def _normal_script_report(source):
+    """Raw script fixtures cross check redaction before the report boundary."""
+    raw = {"target_html": source}
+    before = raw.copy()
+    checked = public_check_data(raw)
+    reported = public_report_data(checked)
+    assert raw == before
+    assert reported == checked
+    assert public_report_data(reported) == reported
+    result = reported["target_html"]
+    assert all(token not in result for token in (
+        "private", "member", "user:pass", "sessionid", "?", "#",
+    ))
+    return result
+
+
+def test_quoted_script_source_retains_scheme_without_changing_active_url_policy():
+    source = '<a href="javascript:location.href=\'home.html\';" onfocus="blur();">Home</a>'
+    assert sanitize_html_snippet(source) == source
+    assert _normal_script_report(source) == source
+    assert not sanitize_url("javascript:alert(1)").startswith("javascript:")
+    assert not sanitize_url("data:text/html,payload").startswith("data:")
+
+
+def test_quoted_script_source_still_redacts_nested_url_credentials_and_queries():
+    source = (
+        '<a href="javascript:location.href=\'https://user:pass@example.test/'
+        'home?token=private-token#private-fragment\';">Home</a>'
+    )
+    expected = '<a href="javascript:location.href=\'https://example.test/home\';">Home</a>'
+    assert sanitize_html_snippet(source) == expected
+    assert _normal_script_report(source) == expected
+    assert "private-" not in expected and "user:pass" not in expected
+
+
+@pytest.mark.parametrize("script,expected_attribute", [
+    (
+        "javascript:location.href='home.html?email=private@example.test#member';",
+        "location.href='home.html",
+    ),
+    (
+        "javascript:location.href='/home?sessionid=private-session#member';",
+        "location.href='/home",
+    ),
+    (
+        "javascript:location.href='home.html#private-fragment';",
+        "location.href='home.html",
+    ),
+    ("javascript:ready?openMenu():closeMenu()", "ready"),
+    (
+        "javascript:document.querySelector('#private-panel').focus()",
+        "document.querySelector('",
+    ),
+])
+def test_script_source_with_unparsed_query_or_fragment_keeps_conservative_redaction(
+    script, expected_attribute,
+):
+    source = f'<a href="{script}">Home</a>'
+    expected = f'<a href="{expected_attribute}">Home</a>'
+    assert sanitize_html_snippet(source) == expected
+    assert _normal_script_report(source) == expected
+    assert "private" not in expected and "member" not in expected
+    assert source == f'<a href="{script}">Home</a>'
+
+
+@pytest.mark.parametrize("script", [
+    "JaVaScRiPt:location.href='home.html';",
+    " javascript:location.href='home.html';",
+])
+def test_query_free_script_source_keeps_exact_recorded_scheme_case_and_whitespace(script):
+    source = f'<a href="{script}">Home</a>'
+    assert sanitize_html_snippet(source) == source
+    assert _normal_script_report(source) == source
+
+
+@pytest.mark.parametrize("suffix,expected_suffix", [
+    ("ready?openMenu():closeMenu()", "ready"),
+    ("document.querySelector('#private-panel').focus()", "document.querySelector('"),
+])
+def test_script_fallback_retains_redaction_of_an_earlier_absolute_url(suffix, expected_suffix):
+    script = (
+        "javascript:location.href='https://user:pass@example.test/home"
+        "?token=private-token#private-fragment'; " + suffix
+    )
+    source = f'<a href="{script}">Home</a>'
+    expected_script = "location.href='https://example.test/home'; " + expected_suffix
+    expected = f'<a href="{expected_script}">Home</a>'
+    observed = sanitize_html_snippet(source)
+    assert observed == expected
+    assert _normal_script_report(source) == expected
+    assert "user:pass" not in observed and "private" not in observed
+
+
+def test_script_normal_path_preserves_stronger_local_path_and_secret_redaction():
+    source = (
+        '<a href="javascript:location.href=\'/home/private-user/report.html'
+        '?sessionid=private-session#member\';">Home</a>'
+    )
+    assert sanitize_html_snippet(source) == (
+        '<a href="location.href=\'/home/private-user/report.html">Home</a>'
+    )
+    raw = {
+        "target_html": source,
+        "file_path": "/home/private-user/report.html",
+        "api_key": "private-key",
+    }
+    before = raw.copy()
+    checked = public_check_data(raw)
+    reported = public_report_data(checked)
+    assert raw == before
+    assert reported == checked
+    assert public_report_data(reported) == reported
+    assert reported["target_html"] == (
+        '<a href="javascript:location.href=\'[local path omitted]\';">Home</a>'
+    )
+    assert reported["file_path"] == "[local path omitted]"
+    assert reported["api_key"] == "[redacted]"
+    assert all(token not in repr(reported) for token in (
+        "private-user", "private-session", "private-key", "member", "sessionid",
+    ))

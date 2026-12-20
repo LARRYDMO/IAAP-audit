@@ -36,6 +36,8 @@ export function TriageWorkbenchView({
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [recalculating, setRecalculating] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [reportReady, setReportReady] = useState(false);
 
   const items = useMemo(() => {
     const raw = queueData?.items || [];
@@ -67,6 +69,7 @@ export function TriageWorkbenchView({
   const handleSave = useCallback(async () => {
     if (!currentItem || saving) return;
     setSaving(true);
+    setErrorMessage('');
     try {
       localStorage.setItem('a11y_auditor_name', auditorName);
       localStorage.setItem('a11y_iaap_id', iaapId);
@@ -84,6 +87,7 @@ export function TriageWorkbenchView({
         setSelectedIndex((i) => i + 1);
       }
     } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : String(err));
       onAnnounce(`Save error: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setSaving(false);
@@ -104,11 +108,15 @@ export function TriageWorkbenchView({
 
   const handleRecalculateExport = async () => {
     setRecalculating(true);
+    setErrorMessage('');
+    setReportReady(false);
     try {
       await api.recalculateScan(scanId);
       await onRefresh();
-      onAnnounce('Verdicts recalculated. Opening updated PDF report.');
-      window.open(`/api/scans/${scanId}/export/full-pdf`, '_blank', 'noopener,noreferrer');
+      onAnnounce('Review decisions saved. The updated PDF report is ready to download.');
+      setReportReady(true);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : String(err));
     } finally {
       setRecalculating(false);
     }
@@ -123,11 +131,12 @@ export function TriageWorkbenchView({
       }
       const tag = (document.activeElement?.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (!e.altKey) return;
 
-      if (e.key === 'j' || e.key === 'J') {
+      if (e.key === 'ArrowDown') {
         e.preventDefault();
         setSelectedIndex((i) => Math.min(Math.max(items.length - 1, 0), i + 1));
-      } else if (e.key === 'k' || e.key === 'K') {
+      } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         setSelectedIndex((i) => Math.max(0, i - 1));
       } else if (e.key === '1') {
@@ -155,13 +164,13 @@ export function TriageWorkbenchView({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            HITL Auditor Triage Workbench
+            Review queue
           </h1>
           <p className="text-sm mt-1 flex flex-wrap items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
-            <span>Verify AI advisories &amp; manual checks with persistent SQLite recalculation.</span>
+            <span>Inspect uncertain observations and record an evidence-based review decision.</span>
             <span className="inline-flex items-center gap-1 text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
               <Keyboard className="w-3.5 h-3.5" aria-hidden="true" />
-              J/K Next/Prev &bull; 1-4 Decision &bull; Ctrl+Enter Save
+              Alt+Up/Down navigate &bull; Alt+1-4 choose &bull; Ctrl+Enter save
             </span>
           </p>
         </div>
@@ -177,15 +186,18 @@ export function TriageWorkbenchView({
           ) : (
             <Download className="w-4 h-4" aria-hidden="true" />
           )}
-          <span>Recalculate &amp; Re-Export Final Report</span>
+          <span>Update report</span>
         </button>
       </div>
+
+      {errorMessage && <div role="alert" className="notice notice-error">The action could not be completed: {errorMessage}</div>}
+      {reportReady && <div className="notice" role="status"><span>The report reflects the latest recorded review decisions.</span><a className="btn-primary" href={`/api/scans/${scanId}/export/full-pdf`} target="_blank" rel="noreferrer">Download updated PDF</a></div>}
 
       {/* Progress Strip */}
       <section aria-label="Triage progress" className="card-surface p-4 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <span>
-            Resolved <strong>{resolvedCount}</strong> / <strong>{total}</strong> items ({pct}%)
+            Reviewed <strong>{resolvedCount}</strong> / <strong>{total}</strong> items ({pct}%)
           </span>
           <div className="flex items-center gap-2">
             <label htmlFor="triage-status-filter" className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
@@ -199,7 +211,7 @@ export function TriageWorkbenchView({
             >
               <option value="ALL">All ({total})</option>
               <option value="PENDING">Pending ({pendingCount})</option>
-              <option value="RESOLVED">Resolved ({resolvedCount})</option>
+              <option value="RESOLVED">Reviewed ({resolvedCount})</option>
             </select>
           </div>
         </div>
@@ -356,7 +368,7 @@ export function TriageWorkbenchView({
                           color: active ? 'var(--accent-btn-text)' : 'var(--text-primary)',
                         }}
                       >
-                        <span className="font-mono">[{d.key}]</span>
+                        <span className="font-mono">[Alt+{d.key}]</span>
                         <span>{d.label}</span>
                       </button>
                     );
@@ -414,7 +426,7 @@ export function TriageWorkbenchView({
                       onClick={() => setSelectedIndex((i) => Math.max(0, i - 1))}
                       className="btn-secondary text-xs"
                     >
-                      Previous (K)
+                      Previous
                     </button>
                     <button
                       type="button"
@@ -422,7 +434,7 @@ export function TriageWorkbenchView({
                       onClick={() => setSelectedIndex((i) => Math.min(items.length - 1, i + 1))}
                       className="btn-secondary text-xs"
                     >
-                      Next (J)
+                      Next
                     </button>
                   </div>
 

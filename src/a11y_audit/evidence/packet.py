@@ -418,6 +418,24 @@ def capture_padded_screenshot_b64(
     capture_metadata: dict[str, Any] | None = None,
     capture_observer: Any = None,
 ) -> str | None:
+    """Capture privately, restoring the page before subsequent measurements."""
+    from .capture import temporary_evidence_redaction
+
+    with temporary_evidence_redaction(page):
+        return _capture_padded_screenshot_b64(
+            page, selector, padding, capture_metadata=capture_metadata,
+            capture_observer=capture_observer,
+        )
+
+
+def _capture_padded_screenshot_b64(
+    page: Page,
+    selector: str,
+    padding: int = 40,
+    *,
+    capture_metadata: dict[str, Any] | None = None,
+    capture_observer: Any = None,
+) -> str | None:
     """Capture a screenshot crop of a targeted element expanded by padding pixels.
 
     For targeted findings, capture evidence by:
@@ -432,20 +450,59 @@ def capture_padded_screenshot_b64(
     A page crop would misleadingly suggest that the entire page is the affected area.
     """
     metadata = capture_metadata if capture_metadata is not None else {}
-    metadata.update(status="unavailable", reason="No qualified target crop captured")
+    metadata.update(status="unavailable", usable=False,
+                    reason="No qualified target crop captured")
+    metadata.pop("capture_failures", None)
     sel = (selector or "").strip()
     if not sel or sel in {"element", "none", "None", "body", "html", ":root", "*"}:
         return None
 
     from .capture import (
         TargetCaptureUnavailable,
-        apply_evidence_redaction,
         guard_target_capture,
         require_target_capture,
         require_unique_target,
     )
 
-    apply_evidence_redaction(page)
+    operation_timeout_ms = 5000
+    capture_failures: list[dict[str, str]] = []
+    captured_errors: list[Exception] = []
+    strategy_labels = {
+        "padded_viewport_clip": "Padded target screenshot",
+        "locator_screenshot": "Target screenshot",
+        "target_after_hover_retry": "Target screenshot after hover",
+        "ancestor_context_highlight": "Ancestor context screenshot",
+        "target_preparation": "Target preparation",
+    }
+
+    def remember_failure(strategy: str, exc: Exception) -> None:
+        # A failed shot is re-raised through its enclosing strategy. Keep its
+        # original operation label and full details, rather than duplicating it.
+        if any(previous is exc for previous in captured_errors):
+            return
+        captured_errors.append(exc)
+        capture_failures.append({
+            "strategy": strategy, "exception_type": type(exc).__name__, "reason": str(exc),
+        })
+
+    def concise_reason(value: str) -> str:
+        first_line = next((line.strip() for line in value.splitlines() if line.strip()), "")
+        return first_line if len(first_line) <= 240 else first_line[:237] + "..."
+
+    def unavailable(reason: str | None = None) -> None:
+        metadata["capture_failures"] = list(capture_failures)
+        if reason is None:
+            reason = "; ".join(
+                concise_reason(
+                    f"{strategy_labels.get(failure['strategy'], failure['strategy'])}: "
+                    f"{failure['exception_type']}: {failure['reason']}"
+                )
+                for failure in capture_failures
+            ) or "No qualified target crop captured"
+        else:
+            reason = concise_reason(reason)
+        metadata.update(status="unavailable", usable=False, reason=reason)
+        return None
 
     def contextual_fallback(data: bytes, method: str = "padded_viewport_clip") -> tuple[bytes, str]:
         """Retry a suspicious interactive crop once, then label ancestor context."""
@@ -460,7 +517,7 @@ def capture_padded_screenshot_b64(
             colours = rgb.getcolors(rgb.width * rgb.height) or []
             uniform = max((count for count, _ in colours), default=0) >= (
                 .95 * rgb.width * rgb.height)
-        box = locator.bounding_box(timeout=500) or {}
+        box = locator.bounding_box(timeout=operation_timeout_ms) or {}
         small = float(box.get("width", 0)) * float(box.get("height", 0)) < 400
         interactive_or_image = locator.evaluate(
             "el => el.matches('a,button,img,svg,[role=img],[role=link],[role=button]')")
@@ -470,12 +527,12 @@ def capture_padded_screenshot_b64(
         metadata["fallback_reason"] = "small_or_uniform_target_crop"
         metadata["target_selector"] = sel
         with guard_target_capture(locator):
-            locator.scroll_into_view_if_needed(timeout=500)
-            locator.hover(timeout=700)
+            locator.scroll_into_view_if_needed(timeout=operation_timeout_ms)
+            locator.hover(timeout=operation_timeout_ms)
         require_target_capture(locator)
-        retry = shot(lambda: locator.screenshot(timeout=700, caret="initial"),
+        retry = shot(lambda: locator.screenshot(timeout=operation_timeout_ms, caret="initial"),
                      "target_after_hover_retry")
-        retry_box = locator.bounding_box(timeout=500) or {}
+        retry_box = locator.bounding_box(timeout=operation_timeout_ms) or {}
         small = float(retry_box.get("width", 0)) * float(retry_box.get("height", 0)) < 400
         with Image.open(io.BytesIO(retry)) as image:
             rgb = image.convert("RGB")
@@ -505,15 +562,21 @@ def capture_padded_screenshot_b64(
         clip = {key: context[key] for key in ("x", "y", "width", "height")}
         context_data = shot(lambda: page.screenshot(clip=clip, caret="initial"),
                             "ancestor_context_highlight")
-        target_box = locator.bounding_box(timeout=500)
+        target_box = locator.bounding_box(timeout=operation_timeout_ms)
         if not target_box:
             raise ValueError("Target bounds disappeared during context capture")
         with Image.open(io.BytesIO(context_data)) as image:
             output = image.convert("RGB")
             draw = ImageDraw.Draw(output)
-            left, top = target_box["x"] - clip["x"], target_box["y"] - clip["y"]
-            draw.rectangle((left, top, left + target_box["width"], top + target_box["height"]),
-                           outline="#e11d48", width=3)
+            # Browser screenshots use device pixels; bounds and clip are CSS pixels.
+            scale_x, scale_y = output.width / clip["width"], output.height / clip["height"]
+            left = (target_box["x"] - clip["x"]) * scale_x
+            top = (target_box["y"] - clip["y"]) * scale_y
+            draw.rectangle(
+                (left, top, left + target_box["width"] * scale_x,
+                 top + target_box["height"] * scale_y),
+                outline="#e11d48", width=max(1, round(3 * min(scale_x, scale_y))),
+            )
             buffer = io.BytesIO()
             output.save(buffer, format="PNG")
         metadata.update(context_selector=context["selector"], evidence_scope="ancestor_context",
@@ -538,6 +601,7 @@ def capture_padded_screenshot_b64(
                 capture_observer(method, 'CAPTURED', True, '', data)
             return data
         except Exception as exc:
+            remember_failure(method, exc)
             if capture_observer:
                 capture_observer(method, 'FAILED', True, f'{type(exc).__name__}: {exc}', None)
             raise
@@ -551,10 +615,10 @@ def capture_padded_screenshot_b64(
 
         if locator.is_visible():
             with contextlib.suppress(Exception):
-                locator.scroll_into_view_if_needed(timeout=500)
+                locator.scroll_into_view_if_needed(timeout=operation_timeout_ms)
             metadata.update(require_target_capture(locator))
             try:
-                box = locator.bounding_box(timeout=500)
+                box = locator.bounding_box(timeout=operation_timeout_ms)
                 if box and box["width"] > 0 and box["height"] > 0:
                     viewport = page.viewport_size or {"width": 1280, "height": 720}
                     clip_x = max(0.0, box["x"] - padding)
@@ -588,12 +652,14 @@ def capture_padded_screenshot_b64(
                             return b64_crop
             except TargetCaptureUnavailable:
                 raise
-            except Exception:
-                pass
+            except Exception as exc:
+                remember_failure("padded_viewport_clip", exc)
 
             try:
-                png_bytes = shot(lambda: locator.screenshot(timeout=500, caret='initial'),
-                                 'locator_screenshot')
+                png_bytes = shot(
+                    lambda: locator.screenshot(timeout=operation_timeout_ms, caret='initial'),
+                    'locator_screenshot',
+                )
                 png_bytes, capture_method = contextual_fallback(png_bytes, "locator.screenshot")
                 metadata.update(require_target_capture(locator))
                 if png_bytes and len(png_bytes) > 0:
@@ -602,17 +668,18 @@ def capture_padded_screenshot_b64(
                     return b64_crop
             except TargetCaptureUnavailable:
                 raise
-            except Exception:
-                pass
+            except Exception as exc:
+                remember_failure("locator_screenshot", exc)
 
-        return None
+        return unavailable()
 
     except TargetCaptureUnavailable as exc:
         metadata.update(exc.assessment, status="unavailable")
-        return None
+        return unavailable(str(exc.assessment.get("reason") or str(exc)))
     except Exception as exc:
         LOGGER.debug("Padded screenshot capture failed for %s: %s", selector, exc)
-        return None
+        remember_failure("target_preparation", exc)
+        return unavailable()
 
 
 def build_evidence_packet(
@@ -722,32 +789,215 @@ def build_evidence_packet(
     )
 
 
+def _font_fact(value: Any, *, size: bool) -> float | None:
+    """Normalize recorded CSS/axe font facts for direct comparison."""
+    text = str(value if value is not None else "").strip().lower()
+    if not size and text in {"normal", "bold"}:
+        return 400.0 if text == "normal" else 700.0
+    if size:
+        axe = re.fullmatch(r"[0-9]+(?:\.[0-9]+)?pt\s*\(([0-9]+(?:\.[0-9]+)?)px\)", text)
+        css = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)\s*(px|pt)?", text)
+        if axe:
+            number = float(axe[1])
+        elif css:
+            number = float(css[1]) * (4 / 3 if css[2] == "pt" else 1)
+        else:
+            return None
+    elif re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", text):
+        number = float(text)
+    else:
+        return None
+    return number if math.isfinite(number) and number > 0 else None
+
+
+def _contrast_rendering_changes(detail: dict[str, Any], measured: dict[str, Any]) -> list[str]:
+    from ..remediation.colors import parse_color
+
+    changed = []
+    for key, label in (("fg_color", "foreground color"), ("bg_color", "background color")):
+        recorded, current = parse_color(detail.get(key)), parse_color(measured.get(key))
+        if recorded is not None and current is not None and recorded != current:
+            changed.append(label)
+    fonts = {}
+    for key, alias, label, size in (("font_size", "fontSize", "font size", True),
+                                    ("font_weight", "fontWeight", "font weight", False)):
+        recorded = _font_fact(detail.get(key) or detail.get(alias), size=size)
+        current = _font_fact(measured.get(key) or measured.get(alias), size=size)
+        fonts[key] = (recorded, current)
+        if recorded is not None and current is not None and not math.isclose(
+            recorded, current, rel_tol=0, abs_tol=0.0001,
+        ):
+            changed.append(label)
+    current_size, current_weight = fonts["font_size"][1], fonts["font_weight"][1]
+    classification = str(detail.get("text_classification") or "").lower()
+    recorded_large = (
+        classification == "large text" if classification in {"normal text", "large text"}
+        else detail.get("is_large_text")
+    )
+    recorded_size, recorded_weight = fonts["font_size"][0], fonts["font_weight"][0]
+    if (not isinstance(recorded_large, bool) and recorded_size is not None
+            and recorded_weight is not None):
+        recorded_large = recorded_size >= 24 or (recorded_size >= 56 / 3 and recorded_weight >= 700)
+    if isinstance(recorded_large, bool) and current_size is not None and current_weight is not None:
+        current_large = current_size >= 24 or (current_size >= 56 / 3 and current_weight >= 700)
+        if recorded_large != current_large:
+            changed.append("text size classification")
+    return changed
+
+
+def _evidence_fact_binding_error(
+    detail: dict[str, Any], rule_id: str, page_url: str,
+) -> str:
+    from ..crawler.execution import url_identity
+
+    if detail.get("rule_id") and detail["rule_id"] != rule_id:
+        return "Recorded target rule contradicts its own check result"
+    recorded_url = detail.get("page_url")
+    if recorded_url and (not isinstance(recorded_url, str)
+                         or url_identity(recorded_url) != url_identity(page_url)):
+        return "Recorded target page URL contradicts its own check result"
+    return ""
+
+
+def _page_evidence_targets(conn: sqlite3.Connection, page_id: int) -> list[dict[str, Any]]:
+    """Keep each recorded check/selector separate after finding deduplication."""
+    from ..decision.occurrences import scope_occurrence_facts
+
+    cursor = conn.execute(
+        """
+        SELECT f.id, f.public_id, cr.rule_id,
+               COALESCE(cr.criterion, f.wcag_criterion) AS wcag_criterion, f.selector,
+               f.dom_snippet, f.check_result_id, cr.detail, p.url AS page_url
+        FROM findings f JOIN check_results cr ON cr.id = f.check_result_id
+        JOIN pages p ON p.id = cr.page_id WHERE cr.page_id = ?
+        """, (page_id,),
+    )
+    columns = [column[0] for column in cursor.description]
+    targets = {}
+    for row in cursor.fetchall():
+        item = dict(zip(columns, row, strict=True))
+        try:
+            detail = json.loads(item["detail"] or "{}")
+        except (TypeError, ValueError):
+            detail = {}
+        if not isinstance(detail, dict):
+            detail = {}
+        scoped = scope_occurrence_facts({
+            "selector": item["selector"], "page_url": item["page_url"],
+            "html": item["dom_snippet"], "detail": detail,
+            "fact_source_selector": item["selector"],
+        })
+        item.update(detail=json.dumps(scoped.get("detail") or {}),
+                    dom_snippet=scoped.get("html") or "",
+                    node_facts_available=scoped.get("node_facts_available"),
+                    fact_binding_error=_evidence_fact_binding_error(
+                        detail, item["rule_id"], item["page_url"],
+                    ))
+        key = (item["id"], item["check_result_id"], item["selector"] or "")
+        item.update(occurrence_ids=[], update_check=True, representative=True)
+        targets[key] = item
+    cursor = conn.execute(
+        """
+        SELECT f.id, f.public_id, cr.rule_id,
+               COALESCE(cr.criterion, f.wcag_criterion) AS wcag_criterion,
+               f.selector AS finding_selector, f.check_result_id AS finding_check_result_id,
+               fo.id AS occurrence_id, fo.selector, fo.html AS dom_snippet,
+               fo.check_result_id, fo.page_url, fo.detail AS occurrence_detail,
+               cr.detail, p.url AS actual_page_url
+        FROM finding_occurrences fo JOIN findings f ON f.id = fo.finding_id
+        JOIN check_results cr ON cr.id = fo.check_result_id
+        JOIN pages p ON p.id = cr.page_id
+        WHERE fo.page_id = ? AND cr.page_id = ? ORDER BY fo.created_at, fo.id
+        """, (page_id, page_id),
+    )
+    columns = [column[0] for column in cursor.description]
+    for row in cursor.fetchall():
+        item = dict(zip(columns, row, strict=True))
+        key = (item["id"], item["check_result_id"], item["selector"] or "")
+        try:
+            source = json.loads(item["detail"] or "{}")
+            occurrence_detail = json.loads(item["occurrence_detail"] or "{}")
+        except (TypeError, ValueError):
+            source = {}
+            occurrence_detail = {}
+        if not isinstance(source, dict):
+            source = {}
+        if not isinstance(occurrence_detail, dict):
+            occurrence_detail = {}
+        binding_error = _evidence_fact_binding_error(
+            source, item["rule_id"], item["actual_page_url"],
+        ) or _evidence_fact_binding_error(
+            occurrence_detail, item["rule_id"], item["actual_page_url"],
+        )
+        if item["page_url"]:
+            from ..crawler.execution import url_identity
+            from ..url_utils import sanitize_url
+
+            valid_urls = {url_identity(item["actual_page_url"]),
+                          url_identity(sanitize_url(item["actual_page_url"]))}
+            if url_identity(item["page_url"]) not in valid_urls:
+                binding_error = "Occurrence page URL contradicts its own check result"
+        item["page_url"] = item["actual_page_url"]
+        if key in targets:
+            targets[key]["occurrence_ids"].append(item["occurrence_id"])
+            if binding_error:
+                targets[key]["fact_binding_error"] = binding_error
+            continue
+        representative = item["check_result_id"] == item["finding_check_result_id"]
+        source_selector = source.get("selector") or source.get("stable_locator") or (
+            item["finding_selector"] if representative else ""
+        )
+        scoped = scope_occurrence_facts({
+            "selector": item["selector"], "page_url": item["page_url"],
+            "html": item["dom_snippet"], "detail": source,
+            "fact_source_selector": source_selector,
+        })
+        item.update(
+            detail=json.dumps(scoped.get("detail") or source),
+            dom_snippet=scoped.get("html") or "",
+            node_facts_available=scoped.get("node_facts_available"),
+            fact_binding_error=binding_error,
+            occurrence_ids=[item["occurrence_id"]],
+            update_check=not source_selector or source_selector == item["selector"],
+            representative=representative and item["selector"] == item["finding_selector"],
+        )
+        targets[key] = item
+    # A check with multiple expanded targets and no recorded representative
+    # cannot safely store any one target's measurements as its aggregate detail.
+    selectors_by_check: dict[int, set[str]] = {}
+    for item in targets.values():
+        selectors_by_check.setdefault(item["check_result_id"], set()).add(item["selector"] or "")
+    for item in targets.values():
+        try:
+            detail = json.loads(item["detail"] or "{}")
+        except (TypeError, ValueError):
+            detail = {}
+        if (len(selectors_by_check[item["check_result_id"]]) > 1
+                and not item["representative"]
+                and not (detail.get("selector") or detail.get("stable_locator"))):
+            item["update_check"] = False
+    return list(targets.values())
+
+
 def enrich_page_findings_evidence(
     page: Page,
     conn: sqlite3.Connection,
     page_id: int,
     stage_timings: Any = None,
 ) -> int:
-    """Enrich newly created findings on the live Playwright page with full evidence packets."""
-    findings = conn.execute(
-        """
-        SELECT f.id, f.public_id, f.rule_id, f.wcag_criterion, f.selector, f.dom_snippet, cr.detail
-        FROM findings f
-        JOIN check_results cr ON cr.id = f.check_result_id
-        WHERE cr.page_id = ?
-        """,
-        (page_id,),
-    ).fetchall()
+    """Enrich exact page targets, including children of deduplicated findings.
+
+    At most 256 distinct targets receive browser work per page. The return value
+    counts enriched targets rather than canonical finding groups.
+    """
+    findings = _page_evidence_targets(conn, page_id)
 
     enriched_count = 0
+    attempted_targets = 0
     for row in findings:
-        f_id = row[0] if isinstance(row, tuple) else row["id"]
-        f_pub = row[1] if isinstance(row, tuple) else row["public_id"]
-        f_rule = row[2] if isinstance(row, tuple) else row["rule_id"]
-        f_wcag = row[3] if isinstance(row, tuple) else row["wcag_criterion"]
-        f_sel = row[4] if isinstance(row, tuple) else row["selector"]
-        f_dom = row[5] if isinstance(row, tuple) else row["dom_snippet"]
-        f_det_raw = row[6] if isinstance(row, tuple) else row["detail"]
+        f_id, f_pub = row["id"], row["public_id"]
+        f_rule, f_wcag = row["rule_id"], row["wcag_criterion"]
+        f_sel, f_dom, f_det_raw = row["selector"], row["dom_snippet"], row["detail"]
 
         selector = (f_sel or "").strip()
         try:
@@ -763,6 +1013,20 @@ def enrich_page_findings_evidence(
             continue
         if not selector:
             continue
+        if (row.get("fact_binding_error") or row.get("node_facts_available") is False
+                or attempted_targets >= 256):
+            from .screenshot_ledger import record_capture
+
+            reason = row.get("fact_binding_error") or (
+                "Location-specific node facts unavailable"
+                if row.get("node_facts_available") is False
+                else "Evidence packet page target limit (256) reached"
+            )
+            record_capture(conn, page_id, page=page, purpose='evidence_packet_crop',
+                           status='SKIPPED', attempted=False, selector=selector,
+                           finding_id=f_id, reason=reason)
+            continue
+        attempted_targets += 1
         try:
             from time import perf_counter
 
@@ -808,7 +1072,10 @@ def enrich_page_findings_evidence(
                 from ..remediation.selectors import qualify_visual_selector
 
                 detail.update(qualify_visual_selector(page, selector))
-            if f_rule in {"color-contrast", "contextual-contrast", "non-text-contrast"}:
+            if f_rule in {
+                "color-contrast", "color-contrast-enhanced", "contextual-contrast",
+                "non-text-contrast",
+            }:
                 from ..checks.contrast import qualify_contrast_target
 
                 measured = qualify_contrast_target(page, selector)
@@ -817,8 +1084,32 @@ def enrich_page_findings_evidence(
                     if key in measured:
                         detail[key] = measured[key]
                 detail["remediation_measurement"] = measured
-                detail["fix_eligible"] = (measured["fix_eligible"]
-                                          and packet.screenshot_capture.get("usable") is True)
+                import base64
+
+                try:
+                    crop_bytes = base64.b64decode(packet.screenshot_crop_b64 or "", validate=True)
+                except (ValueError, TypeError):
+                    crop_bytes = b""
+                has_png = len(crop_bytes) > 24 and crop_bytes.startswith(b"\x89PNG\r\n\x1a\n")
+                changes = _contrast_rendering_changes(detail, measured)
+                limitations = [detail.get("measurement_limitation")]
+                if changes:
+                    limitations.append(
+                        "Target rendering changed after the recorded failure ("
+                        + ", ".join(changes) + "). Original detector measurements were retained; "
+                        "run a fresh audit before proposing an exact color."
+                    )
+                if not has_png:
+                    limitations.append(
+                        "An actual target PNG capture is unavailable for exact color verification."
+                    )
+                if any(limitations):
+                    detail["measurement_limitation"] = "; ".join(str(item) for item in limitations
+                                                                if item)
+                detail["fix_eligible"] = (
+                    measured["fix_eligible"] and packet.screenshot_capture.get("usable") is True
+                    and has_png and not changes and not detail.get("measurement_limitation")
+                )
             if packet.screenshot_crop_b64:
                 import base64
 
@@ -845,12 +1136,14 @@ def enrich_page_findings_evidence(
                     evidence_type="target_capture_unavailable",
                     content=json.dumps(packet.screenshot_capture),
                 )
-            conn.execute(
-                "UPDATE check_results SET detail = ? "
-                "WHERE id = (SELECT check_result_id FROM findings WHERE id = ?)",
-                (json.dumps(detail), f_id),
-            )
-            if packet.target_html and (not f_dom or f_dom == "None"):
+            if row["update_check"]:
+                conn.execute("UPDATE check_results SET detail = ? WHERE id = ?",
+                             (json.dumps(detail), row["check_result_id"]))
+            if packet.screenshot_capture.get("usable") is True:
+                for occurrence_id in row["occurrence_ids"]:
+                    conn.execute("UPDATE finding_occurrences SET detail = ? WHERE id = ?",
+                                 (json.dumps(detail), occurrence_id))
+            if row["representative"] and packet.target_html and (not f_dom or f_dom == "None"):
                 conn.execute(
                     "UPDATE findings SET dom_snippet = ? WHERE id = ?",
                     (packet.target_html, f_id),

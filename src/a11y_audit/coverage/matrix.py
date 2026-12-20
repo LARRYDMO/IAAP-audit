@@ -19,13 +19,24 @@ _STATES = {"PASS", "FAIL", "INCONCLUSIVE", "NEEDS_REVIEW"}
 AUTOMATED_ALLOWLIST: set[str] = set()
 
 
-def load_criteria(path: str | Path = "config/wcag22_criteria.yaml") -> list[dict[str, Any]]:
-    """Load and validate the WCAG A/AA inventory."""
+def load_criteria(
+    path: str | Path = "config/wcag22_criteria.yaml", *, wcag_level: str = "AA",
+) -> list[dict[str, Any]]:
+    """Load the selected inventory, retaining A/AA as the default profile."""
+    if wcag_level not in {"AA", "AAA"}:
+        raise ValueError("wcag_level must be AA or AAA.")
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     meta = data.get("meta", {})
     if meta.get("human_verified") is not False:
         raise ValueError("WCAG criteria inventory must declare meta.human_verified: false.")
     criteria = list(data.get("criteria", []))
+    if wcag_level == "AAA":
+        aaa_path = Path(path).with_name("wcag22_aaa_criteria.yaml")
+        aaa_data = yaml.safe_load(aaa_path.read_text(encoding="utf-8")) or {}
+        if aaa_data.get("meta", {}).get("human_verified") is not False:
+            raise ValueError("AAA inventory must declare meta.human_verified: false.")
+        criteria.extend(aaa_data.get("criteria", []))
+        criteria.sort(key=lambda item: tuple(int(n) for n in str(item["id"]).split(".")))
     if len({item.get("id") for item in criteria}) != len(criteria):
         raise ValueError("WCAG criteria inventory contains duplicate IDs.")
     if any(item.get("id") == "4.1.1" for item in criteria):
@@ -41,17 +52,37 @@ def load_criteria(path: str | Path = "config/wcag22_criteria.yaml") -> list[dict
     return criteria
 
 
+def wcag_level_for_scan(conn: sqlite3.Connection, scan_id: int) -> str:
+    """Read the selected target; historical scans retain their original AA scope."""
+    row = repo.get_scan(conn, scan_id)
+    if row is None:
+        return "AA"
+    try:
+        configuration = json.loads(row["config_json"] or "{}")
+    except (ValueError, TypeError):
+        return "AA"
+    return (
+        "AAA" if isinstance(configuration, dict) and configuration.get("wcag_level") == "AAA"
+        else "AA"
+    )
+
+
 def build_matrix(
     conn: sqlite3.Connection,
     scan_id: int,
     criteria_path: str | Path = "config/wcag22_criteria.yaml",
     page_set: Any | None = None,
+    wcag_level: str | None = None,
+    *,
+    persist: bool = True,
 ) -> list[dict[str, Any]]:
-    """Compute one honest status for every criterion in the inventory."""
+    """Compute coverage, optionally refreshing the scan cache outside read-only reports."""
     from ..crawler.execution import load_page_execution
     from ..pageset import PageSet
 
-    criteria = load_criteria(criteria_path)
+    criteria = load_criteria(
+        criteria_path, wcag_level=wcag_level or wcag_level_for_scan(conn, scan_id),
+    )
 
     if page_set is None:
         try:
@@ -686,7 +717,8 @@ def build_matrix(
                 "sample_note": sample_note,
             }
         )
-    repo.replace_criterion_coverage(conn, scan_id, matrix)
+    if persist:
+        repo.replace_criterion_coverage(conn, scan_id, matrix)
     return matrix
 
 

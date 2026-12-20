@@ -55,6 +55,7 @@ def record_capture(
     path: str | None = None,
     state: dict | None = None,
     started_at: str | None = None,
+    retain_inline: bool = True,
 ) -> int:
     """Record one real attempt or explicit skip with its page/state association."""
     if status not in {"CAPTURED", "FAILED", "SKIPPED", "UNSUPPORTED", "TIMED_OUT"}:
@@ -102,7 +103,13 @@ def record_capture(
         "started_at": started_at or now,
         "finished_at": now,
     }
-    if status == "CAPTURED" and data and path is None:
+    if status == "CAPTURED" and data and path is None and not retain_inline:
+        value["retention"] = "MEMORY_ONLY"
+        value["retention_reason"] = (
+            "Original measurement pixels were sampled in memory and not retained "
+            "to protect form and editable content."
+        )
+    if status == "CAPTURED" and data and path is None and retain_inline:
         value["inline_evidence_id"] = repo.add_evidence(
             conn,
             "screenshot_frame",

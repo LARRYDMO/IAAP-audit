@@ -6,7 +6,7 @@ Bans wrong advice:
   scope to the exact selector (never `a:nth-of-type(1)`).
 - `focus-not-obscured` fixes must use `scroll-margin` or `sticky-offset`.
 - Contrast fixes must use a computed passing color and display the new contrast ratio.
-- Alt-text fixes must name specific purpose (e.g., 'Neo Group home'), not 'Company Logo'.
+- Propose image alternatives only from a recorded control or action.
 """
 
 from __future__ import annotations
@@ -17,24 +17,25 @@ import logging
 import math
 import re
 from collections.abc import Mapping
+from html import escape, unescape
 from html.parser import HTMLParser
 from typing import Any
 
 from .colors import (
+    contrast_color_proposal,
     contrast_ratio,
+    contrast_requirement,
     find_focus_outline_color,
-    is_gradient_or_image,
+    format_contrast_ratio,
+    hit_test_samples_complete,
     parse_color,
-    relative_luminance,
     solve_hue_preserving_contrast,
 )
 from .guidance import CSS_RULES, STRUCTURAL_ADVICE
 from .icon_inference import infer_icon_button_name
+from .image_purpose import ImageContext
 from .selectors import generate_most_specific_selector
 from .suggest import RemediationSuggestion
-from .validated_fix import (
-    passing_colors,
-)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -56,7 +57,56 @@ BANNED_ADVICE_PATTERNS: dict[str, list[re.Pattern]] = {
 }
 
 
-def clean_fix_text(text: str) -> str:
+def normalize_wcag_references(text: str, *, protected: tuple[str, ...] = ()) -> str:
+    """Upgrade version prose without changing criteria or recorded markup."""
+    line_offsets = [0]
+    for match in re.finditer("\n", text):
+        line_offsets.append(match.end())
+    edits: list[tuple[int, int, str]] = []
+    identities = tuple(value for value in protected if value)
+
+    def normalize(prose: str) -> str:
+        # A three-part 2.1.x token identifies a criterion, not version 2.1.
+        prose = re.sub(
+            r"\bWCAG\s+(2\.1\.\d+)\b",
+            lambda match: f"WCAG 2.2 SC {match.group(1)}", prose,
+        )
+        return re.sub(r"\bWCAG\s+2\.1\b(?!\.\d)", "WCAG 2.2", prose)
+
+    class Prose(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=False)
+            self.excluded = 0
+
+        def handle_starttag(self, tag, attrs):
+            if tag in {"pre", "code", "script", "style"}:
+                self.excluded += 1
+
+        def handle_endtag(self, tag):
+            if tag in {"pre", "code", "script", "style"}:
+                self.excluded = max(0, self.excluded - 1)
+
+        def handle_data(self, data):
+            if self.excluded:
+                return
+            pieces = re.split(
+                "(" + "|".join(re.escape(value) for value in identities) + ")", data,
+            ) if identities else [data]
+            result = "".join(part if part in identities else normalize(part) for part in pieces)
+            if result != data:
+                line, column = self.getpos()
+                start = line_offsets[line - 1] + column
+                edits.append((start, start + len(data), result))
+
+    parser = Prose()
+    parser.feed(text)
+    parser.close()
+    for start, end, replacement in reversed(edits):
+        text = text[:start] + replacement + text[end:]
+    return text
+
+
+def clean_fix_text(text: str, *, protected: tuple[str, ...] = ()) -> str:
     """Strip all forbidden strings and ensure WCAG 2.2 references."""
     if not text:
         return ""
@@ -68,7 +118,7 @@ def clean_fix_text(text: str) -> str:
         .replace("```", "")
     )
     # Ensure WCAG 2.2 references (replace WCAG 2.1 with WCAG 2.2)
-    text = re.sub(r"\bWCAG\s+2\.1\b", "WCAG 2.2", text)
+    text = normalize_wcag_references(text, protected=protected)
     # Strip HTML comments
     text = re.sub(r"<!--[\s\S]*?-->", "", text)
     text = text.replace("<!--", "").replace("-->", "")
@@ -111,149 +161,63 @@ def resolve_scoped_selector(selector: str, dom_snippet: str) -> str:
     return scoped
 
 
+class _ControlAttributes(HTMLParser):
+    """Read only the recorded opening tag, including quotes nested in an attribute."""
+
+    def __init__(self, markup: str, tag: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.tag = tag
+        self.attributes: dict[str, str] = {}
+        self.found = False
+        try:
+            self.feed(markup)
+        except (AssertionError, ValueError):
+            self.attributes = {}
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag == self.tag and not self.found:
+            self.found = True
+            for key, value in attrs:
+                self.attributes.setdefault(key, value or "")
+
+
+def _script_destination(href: str) -> bool:
+    """Exclude active schemes and script fragments left after source redaction."""
+    value = re.sub(r"[\x00-\x20]", "", href).lower()
+    scheme = re.match(r"^([a-z][a-z0-9+.-]*):", value)
+    if scheme:
+        return scheme[1] not in {"http", "https", "mailto", "tel"}
+    # Older recorded snippets may omit the leading scheme. A statement, including
+    # a truncated location.href assignment, is not a descriptive URL slug.
+    return bool(re.match(r"^(?:return)?[a-z_$][\w$.\[\]'\"]*(?:=|\()", value))
+
+
+def _forced_blur(attrs: dict[str, str]) -> bool:
+    return bool(re.search(r"\bblur\s*\(", attrs.get("onfocus", ""), re.I))
+
+
 def compute_contrast_fix(
     bg_color: str,
     fg_color: str,
     is_large: bool = False,
-) -> tuple[str, float]:
-    """Compute passing color candidate and new contrast ratio (with 0.1 margin)."""
+) -> tuple[str, float] | None:
+    """Compute a passing opaque color, returning no proposal for unknown pairs."""
     min_ratio = 3.0 if is_large else 4.5
-    solved = solve_hue_preserving_contrast(fg_color, bg_color, min_ratio=min_ratio)
-    if solved:
-        return solved
-
-    # Fallback to pure black/white if hue-preservation cannot reach ratio
-    bg_rgb = parse_color(bg_color) or (0, 6, 20)
-    palette = [
-        "#ffffff",
-        "#000000",
-    ]
-    candidates = passing_colors(bg_rgb, min_ratio=min_ratio, candidate_palette=palette)
-    best_color = (
-        candidates[0]
-        if candidates
-        else ("#ffffff" if relative_luminance(bg_rgb) < 0.5 else "#000000")
-    )
-    new_ratio = contrast_ratio(best_color, bg_rgb)
-    return best_color, new_ratio
+    return solve_hue_preserving_contrast(fg_color, bg_color, min_ratio=min_ratio)
 
 
 def check_enclosing_control_accessible_name(dom_snippet: str) -> tuple[bool, str]:
-    """Check if an enclosing control (<a ...> or <button ...>) already has an accessible name.
-
-    Returns (has_name, name_text).
-    """
-    if not dom_snippet:
-        return False, ""
-
-    # Check for aria-label on <a ...> or <button ...>
-    aria_match = re.search(
-        r'<(?:a|button)\b[^>]*\baria-label=["\']([^"\']+)["\']', dom_snippet, re.IGNORECASE
-    )
-    if aria_match and aria_match.group(1).strip():
-        return True, aria_match.group(1).strip()
-
-    # Check for title on <a ...> or <button ...>
-    title_match = re.search(
-        r'<(?:a|button)\b[^>]*\btitle=["\']([^"\']+)["\']', dom_snippet, re.IGNORECASE
-    )
-    if title_match and title_match.group(1).strip():
-        return True, title_match.group(1).strip()
-
-    # Check for visible text outside <img> and <svg> inside <a> or <button>
-    if re.search(r"<(?:a|button)\b", dom_snippet, re.IGNORECASE):
-        without_images = re.sub(r"<img[^>]*>", "", dom_snippet, flags=re.IGNORECASE)
-        without_svgs = re.sub(
-            r"<svg[^>]*>.*?</svg>", "", without_images, flags=re.IGNORECASE | re.DOTALL
-        )
-        visible_text = re.sub(r"<[^>]+>", " ", without_svgs).strip()
-        visible_clean = " ".join(visible_text.split())
-        if visible_clean and len(visible_clean) >= 2:
-            return True, visible_clean
-
-    return False, ""
+    """Return independent naming evidence for this image's enclosing control."""
+    name = ImageContext(dom_snippet).control_name
+    return bool(name), name
 
 
 def derive_image_purpose_with_reliability(
     dom_snippet: str, selector: str, page_url: str = ""
 ) -> tuple[str, bool]:
-    """Derive accurate purpose and reliability for image accessible name."""
-    lower_snip = dom_snippet.lower()
-    lower_sel = selector.lower()
-
-    # Check href if present
-    href_match = re.search(r'href=["\']([^"\']+)["\']', dom_snippet)
-    href_val = href_match.group(1).strip() if href_match else ""
-    href_lower = href_val.lower()
-
-    # 1. Social destinations
-    if "linkedin.com" in href_lower or "linkedin" in lower_snip or "linkedin" in lower_sel:
-        return "LinkedIn company profile", True
-    if (
-        "twitter.com" in href_lower
-        or "x.com" in href_lower
-        or "twitter" in lower_snip
-        or "twitter" in lower_sel
-    ):
-        return "Visit our X profile", True
-    if "youtube.com" in href_lower or "youtube" in lower_snip or "youtube" in lower_sel:
-        return "Visit our YouTube channel", True
-    if "facebook.com" in href_lower or "facebook" in lower_snip or "facebook" in lower_sel:
-        return "Visit our Facebook page", True
-    if "instagram.com" in href_lower or "instagram" in lower_snip or "instagram" in lower_sel:
-        return "Visit our Instagram profile", True
-    if "github.com" in href_lower or "github" in lower_snip or "github" in lower_sel:
-        return "Visit our GitHub repository", True
-
-    # 2. Email and Phone
-    if href_lower.startswith("mailto:") or "mailto:" in lower_snip:
-        addr = href_val.replace("mailto:", "").split("?")[0].strip() if href_val else ""
-        return (f"Email {addr}" if addr else "Send email"), True
-    if href_lower.startswith("tel:") or "tel:" in lower_snip:
-        num = href_val.replace("tel:", "").strip() if href_val else ""
-        return (f"Call {num}" if num else "Call phone number"), True
-
-    # 3. Interactive UI Controls
-    if "navbar" in lower_snip or "menu" in lower_snip or "menu" in lower_sel:
-        return "Open navigation menu", True
-    if "search" in lower_snip or "search" in lower_sel:
-        return "Search site", True
-    if "close" in lower_snip or "dismiss" in lower_snip:
-        return "Close dialog", True
-    if "play" in lower_snip or "pause" in lower_snip:
-        return "Play or pause media", True
-
-    # 4. Brand and Logo
-    if (
-        "logo" in lower_snip
-        or "logo" in lower_sel
-        or "brand" in lower_snip
-        or "brand" in lower_sel
-        or href_val in {"/", "#home"}
-    ):
-        org_name = ""
-        if page_url:
-            import urllib.parse
-
-            parsed_u = urllib.parse.urlparse(page_url)
-            host = (parsed_u.netloc or "").split(":")[0]
-            parts = [
-                p.replace("-", " ").replace("_", " ").title()
-                for p in host.split(".")
-                if p.lower() not in {"www", "com", "org", "net", "io", "gov", "edu", "co", "uk"}
-            ]
-            if parts:
-                org_name = " ".join(parts)
-        return (f"{org_name} home" if org_name else "Home"), True
-
-    # 5. Link purpose from link name derivative
-    if href_val and href_val not in {"#", "/", "javascript:void(0)", "javascript:;"}:
-        link_name, is_rel = derive_accessible_link_name(dom_snippet, selector, page_url)
-        if is_rel and link_name:
-            return link_name, True
-
-    # 6. Ambiguous / unknown destination
-    return "", False
+    """Return only the action supported by this image's own enclosing link."""
+    purpose = ImageContext(dom_snippet).action
+    return purpose, bool(purpose)
 
 
 def determine_image_purpose(dom_snippet: str, selector: str, page_url: str = "") -> str:
@@ -297,6 +261,10 @@ def derive_accessible_link_name(
         "send",
     }
 
+    href_val = _ControlAttributes(dom_snippet, "a").attributes.get("href", "").strip()
+    if _script_destination(href_val):
+        return "", False
+
     # 1. Check for meaningful visible inner text
     inner_text = re.sub(r"<[^>]+>", " ", dom_snippet).strip()
     # Normalize multiple whitespace
@@ -305,9 +273,6 @@ def derive_accessible_link_name(
         return inner_clean[:60], True
 
     # 2. Inspect href attribute
-    href_match = re.search(r'href=["\']([^"\']+)["\']', dom_snippet)
-    href_val = href_match.group(1).strip() if href_match else ""
-
     if href_val:
         href_lower = href_val.lower()
 
@@ -401,6 +366,12 @@ def get_rule_specific_manual_sentence(
     det = detail or {}
     rule_label = det.get("title") or rule_id or "WCAG criteria"
 
+    from .aaa import aaa_remediation
+
+    aaa = aaa_remediation(clean_rule, target, det)
+    if aaa:
+        return str(aaa["specific"])
+
     if clean_rule in {"frame-title", "iframe"}:
         return (
             f"Add a concise, descriptive title attribute to '{target}' "
@@ -477,7 +448,7 @@ def get_rule_specific_manual_sentence(
         return (
             f"Provide a visible, descriptive <label> associated with '{target}' and any "
             "instructions needed to complete the field. An aria-label alone does not "
-            "provide visible labels or instructions."
+            "provide visible labels or instructions"
         )
     if clean_rule in {"status-messages"}:
         return (
@@ -560,6 +531,84 @@ def get_rule_specific_manual_sentence(
     return f"Update '{target}' to satisfy requirements for {rule_label}{crit_part}"
 
 
+def _recorded_contrast_fix(
+    rule_id: str, selector: str, snippet: str, detail: dict[str, Any], framework: str,
+) -> RemediationSuggestion:
+    """Use qualified recorded colors, never an inferred selector or model color."""
+    required = contrast_requirement(rule_id, detail)
+    enhanced = rule_id == "color-contrast-enhanced"
+    criterion = "1.4.6 Contrast (Enhanced)" if enhanced else "1.4.3 Contrast (Minimum)"
+    proposal = contrast_color_proposal(rule_id, selector, detail)
+    if proposal is None:
+        return RemediationSuggestion(
+            root_cause="The recorded text/background pair needs a qualified rendered measurement.",
+            recommended_change=(
+                f"Rendered contrast needs measurement before changing CSS at "
+                f"'{selector or 'the recorded target'}'. Require at least {required:g}:1 "
+                f"for WCAG {criterion}."
+            ),
+            before_code=snippet, after_code="",
+            implementation_instructions=(
+                "Resolve the recorded target uniquely and capture its unobstructed visible "
+                "state. Measure its opaque foreground and effective solid background; "
+                "review gradients, images, transparency and applicable exceptions in context. "
+                "A foreground-only change may be unable to meet this threshold; assess the "
+                "background with the designer instead of guessing replacement colors."
+                + (" AAA normal text requires 7:1; large text requires 4.5:1."
+                   if enhanced else "")
+            ),
+            validation_criteria=[
+                "Confirm one visible target, a solid measured pair and clear "
+                "hit-tests at all recorded fragment points.",
+                f"Re-run {rule_id} on that target and measure at least {required:g}:1; "
+                "check relevant interaction and responsive states.",
+            ],
+        )
+    target, foreground, background, replacement = (
+        proposal["selector"], proposal["current_foreground"], proposal["current_background"],
+        proposal["proposed_foreground"],
+    )
+    achieved_display = format_contrast_ratio(proposal["achieved_ratio"])
+    observed_display = format_contrast_ratio(proposal["observed_ratio"])
+    margin_note = (
+        " The requested extra contrast margin is unavailable against this unchanged "
+        "background; the actual WCAG threshold is met."
+        if not proposal["safety_margin_met"] else ""
+    )
+    return RemediationSuggestion(
+        root_cause=(
+            f"Recorded foreground {foreground} against background {background} has "
+            f"contrast ratio {observed_display}, below {required:g}:1."
+        ),
+        recommended_change=(
+            f"For '{target}', change CSS color from {foreground} to {replacement}; "
+            f"keep background {background}. The calculated contrast ratio is "
+            f"{achieved_display}, meeting at least {required:g}:1 for WCAG {criterion}. "
+            "This source suggestion is unverified; preserve the text and brand intent."
+            + margin_note
+        ),
+        before_code=snippet,
+        after_code=(
+            f"/* CSS: Calculated contrast ratio >= {required:g}:1 */\n"
+            f"{target} {{\n  color: {replacement}; "
+            f"/* {achieved_display} against {background} */\n}}"
+        ),
+        implementation_instructions=(
+            f"In the {framework} component owning '{target}', set color: {replacement} "
+            f"and retain the measured background {background}. Check theme token reuse "
+            "before editing it globally. The ratio was calculated after 8-bit quantization; "
+            "it does not verify the deployed page or unmeasured states."
+        ),
+        validation_criteria=[
+            f"Inspect '{target}' computed color and effective background; confirm "
+            f"{replacement} against {background}.",
+            f"Re-run {rule_id}; measure at least {required:g}:1 using unrounded luminance.",
+            "Check hover, focus, disabled and responsive states plus actual text size/weight; "
+            "retain a new screenshot and re-audit result after applying the source change.",
+        ],
+    )
+
+
 def generate_rule_fix(
     rule_id: str,
     selector: str,
@@ -573,6 +622,19 @@ def generate_rule_fix(
     det = detail or {}
     if det.get("selector_match_count") == 1 and det.get("remediation_selector"):
         selector = str(det["remediation_selector"])
+    if clean_rule in {"color-contrast", "contextual-contrast", "color-contrast-enhanced"}:
+        return _recorded_contrast_fix(clean_rule, selector, dom_snippet, det, framework_name)
+    from .aaa import aaa_remediation
+
+    aaa = aaa_remediation(clean_rule, selector, det)
+    if aaa:
+        return RemediationSuggestion(
+            root_cause=str(det.get("title") or "The recorded AAA requirement needs attention."),
+            recommended_change=aaa["specific"], before_code=dom_snippet,
+            after_code=aaa.get("after", ""),
+            implementation_instructions=aaa["instructions"],
+            validation_criteria=aaa["verification"],
+        )
     if det.get('selector_supported') is False:
         return RemediationSuggestion(
             root_cause='The detector recorded a frame or shadow target path.',
@@ -582,6 +644,41 @@ def generate_rule_fix(
                                         'or previewing a source change.',
             validation_criteria=['Confirm the original frame/shadow target and unique match.',
                                  'Repeat the original rule in that document context.'],
+        )
+
+    if clean_rule == "consistent-help":
+        return RemediationSuggestion(
+            root_cause="Repeated help mechanisms need a cross-page comparison.",
+            recommended_change=(
+                "Compare the order of recurring help mechanisms relative to other page "
+                "content. Check whether the user initiated any change in order."
+            ),
+            before_code="", after_code="",
+            implementation_instructions=(
+                "Record the relevant landmark and the position of each repeated help option."
+            ),
+            validation_criteria=[
+                "Record the pages compared and the review decision for each recurring option."
+            ],
+        )
+
+    if clean_rule == "form-field-multiple-labels" and (
+        det.get("root_cause_mechanism") == "missing_control_name"
+    ):
+        return RemediationSuggestion(
+            root_cause="The recorded form control has no accessible name.",
+            recommended_change=(
+                "Provide a persistent, descriptive visible <label>. Match its for attribute "
+                "to the control's unique id. Keep the existing choices and behaviour."
+            ),
+            before_code=dom_snippet, after_code="",
+            implementation_instructions=(
+                "Keep the label visible after a value is chosen. Include required instructions."
+            ),
+            validation_criteria=[
+                "Confirm the label remains visible after selecting a value.",
+                "Check that the browser accessibility tree reports the label as the name.",
+            ],
         )
 
     if clean_rule in STRUCTURAL_ADVICE:
@@ -597,9 +694,15 @@ def generate_rule_fix(
 
     if clean_rule in CSS_RULES and (det.get("selector_match_count") != 1
                                    or det.get("visible") is not True):
+        action = get_rule_specific_manual_sentence(clean_rule, "the recorded target")
+        if clean_rule == "color-alone" and re.match(r"\s*<a\b", dom_snippet, re.I):
+            action = (
+                "Underline this inline link in the component stylesheet. Keep the underline "
+                "visible before hover and keyboard focus."
+            )
         return RemediationSuggestion(
             root_cause="A unique visible source selector has not been measured.",
-            recommended_change=get_rule_specific_manual_sentence(clean_rule, "the recorded target"),
+            recommended_change=action,
             before_code=dom_snippet, after_code="",
             implementation_instructions="Resolve the recorded DOM path uniquely, then scope "
             "the rule to the component's own class in source. Live match count is unmeasured.",
@@ -607,144 +710,29 @@ def generate_rule_fix(
                                  "Re-run the original rule after the source change."],
         )
 
-    # 1. Color Contrast
-    if clean_rule in {"color-contrast", "contextual-contrast", "non-text-contrast"}:
-        hit = det.get("hit_test") or {}
-        capture = det.get("screenshot_capture") or {}
-        if (det.get("fix_eligible") is not True or det.get("visible") is not True
-                or det.get("background_kind") != "SOLID"
-                or det.get("selector_match_count") != 1 or hit.get("sampled") != 9
-                or hit.get("blocked", 0) > 0 or hit.get("outside_viewport", 0) > 0
-                or capture.get("blocked_samples", 0) > 0
-                or det.get("measurement_limitation")):
-            return RemediationSuggestion(
-                root_cause="Rendered background or target visibility requires review.",
-                recommended_change="Rendered contrast needs measurement before changing CSS.",
-                before_code=dom_snippet, after_code="",
-                implementation_instructions="Capture an unobstructed visible target and its "
-                "effective background. Scope a reviewed change to the component's own class "
-                "in source.",
-                validation_criteria=[
-                    "Confirm a solid background and nine clear hit-test points.",
-                    "Repeat the same contrast calculation after the source change.",
-                ],
-            )
-        bg = None
-        fg = None
-        is_large = False
-        nodes = det.get("nodes") or []
-        if nodes and isinstance(nodes, list):
-            first_node = nodes[0]
-            any_checks = first_node.get("any") or first_node.get("none") or []
-            if any_checks and isinstance(any_checks, list):
-                d = any_checks[0].get("data") or {}
-                bg = d.get("bgColor") or det.get("bg_color") or bg
-                fg = d.get("fgColor") or det.get("fg_color") or fg
-                exp = str(d.get("expectedContrastRatio") or "")
-                is_large = "3:1" in exp or "3.0" in exp
-        else:
-            bg = det.get("bg_color") or bg
-            fg = det.get("fg_color") or fg
-            if det.get("required_ratio") == 3.0 or det.get("text_classification") == "large text":
-                is_large = True
-
-        scoped_sel, match_count = generate_most_specific_selector(
-            dom_snippet=dom_snippet, selector_hint=selector
+    if clean_rule == "non-text-contrast":
+        return RemediationSuggestion(
+            root_cause="The recorded visual component needs adjacent-color contrast review.",
+            recommended_change=(
+                f"At '{selector or 'the recorded target'}', identify the boundary, icon, "
+                "fill or state indicator that conveys the control's meaning. Adjust its "
+                "actual responsible CSS property or adjacent background to reach at least "
+                "3:1; preserve information and applicable non-text contrast exceptions."
+            ),
+            before_code=dom_snippet, after_code="",
+            implementation_instructions=(
+                "Inspect the recorded screenshot and computed styles; identify the responsible "
+                "visual property. Measure the required "
+                "visual information against each adjacent color in the affected state. "
+                "The observation does not identify a safe replacement property or opaque "
+                "pair, so a text-color declaration would be unsupported."
+            ),
+            validation_criteria=[
+                "Record the responsible border/fill/stroke/outline property and adjacent colors.",
+                "Measure at least 3:1 for the required visual information, review exceptions, "
+                "and repeat non-text-contrast across relevant interaction states.",
+            ],
         )
-        match_count = int(det.get("selector_match_count") or match_count)
-        if det.get("remediation_selector"):
-            scoped_sel = str(det["remediation_selector"])
-        if match_count == 1 and selector and "data-a11y-" not in selector:
-            scoped_sel = str(det.get("remediation_selector") or selector)
-        match_info = (
-            f" (matches {match_count} element on page)"
-            if match_count == 1
-            else " (live uniqueness not measured; scope to the component class in source)"
-        )
-
-        if clean_rule == "non-text-contrast" or "1.4.11" in str(det.get("criterion") or ""):
-            req_ratio = 3.0
-            ratio_label = "WCAG 1.4.11 Non-text Contrast"
-        else:
-            req_ratio = 3.0 if is_large else 4.5
-            ratio_label = "WCAG 1.4.3 Contrast (Minimum)"
-
-        if is_gradient_or_image(bg) or parse_color(bg) is None or parse_color(fg) is None:
-            return RemediationSuggestion(
-                root_cause=(
-                    "Background/foreground is unknown or translucent, or contains an image "
-                    f"measurement for '{scoped_sel}'."
-                ),
-                recommended_change=(
-                    f"Manual fix required: Colors need measurement for '{scoped_sel}'{match_info}. "
-                    f"Review contrast manually with design team against {ratio_label} "
-                    f"({req_ratio}:1)."
-                ),
-                before_code=dom_snippet or f"{scoped_sel} {{ }}",
-                after_code="",
-                implementation_instructions=(
-                    f"Inspect background styling in {framework_name} and ensure text maintains "
-                    f"at least {req_ratio}:1 contrast across all rendered areas."
-                ),
-                validation_criteria=[
-                    "Sample minimum contrast points across image/gradient background.",
-                    f"Confirm contrast meets {req_ratio}:1 across all variations.",
-                ],
-            )
-
-        target_ratio = req_ratio + max(0.0, float(det.get("contrast_safety_margin", 0.5)))
-        solved = solve_hue_preserving_contrast(fg, bg, min_ratio=target_ratio)
-        if solved:
-            passing_color, new_ratio = solved
-            rec = (
-                f"Update the text color of '{scoped_sel}'{match_info} from {fg} to {passing_color} "
-                f"(achieved contrast ratio: {new_ratio:.2f}:1 vs background {bg}, "
-                f"meets or exceeds {req_ratio}:1 requirement for {ratio_label}). "
-                f"Original color: {fg}."
-            )
-            after = (
-                f"/* CSS: Passing contrast ratio >= {req_ratio}:1 */\n"
-                f"{scoped_sel} {{\n"
-                f"  color: {passing_color}; /* Ratio: {new_ratio:.2f}:1 vs {bg} */\n"
-                f"}}"
-            )
-            instr = (
-                f"In {framework_name} stylesheet, set 'color: {passing_color}' on '{scoped_sel}'."
-            )
-            verif = [
-                f"Inspect '{scoped_sel}' computed style; confirm color is {passing_color}.",
-                f"Confirm contrast ratio against {bg} reaches {new_ratio:.2f}:1.",
-                "Re-run color-contrast check to confirm pass.",
-            ]
-            return RemediationSuggestion(
-                root_cause=f"Foreground text ({fg}) has low contrast vs background ({bg}).",
-                recommended_change=rec,
-                before_code=dom_snippet or f"{scoped_sel} {{ color: {fg}; }}",
-                after_code=after,
-                implementation_instructions=instr,
-                validation_criteria=verif,
-            )
-        else:
-            rec = (
-                f"Manual fix required: Adjust foreground color {fg} on '{scoped_sel}'{match_info} "
-                f"to achieve at least {req_ratio}:1 contrast against {bg} ({ratio_label}). "
-                f"Original color: {fg}."
-            )
-            return RemediationSuggestion(
-                root_cause=(
-                    f"Foreground text ({fg}) cannot automatically achieve {req_ratio}:1 "
-                    f"contrast against {bg}."
-                ),
-                recommended_change=rec,
-                before_code=dom_snippet or f"{scoped_sel} {{ color: {fg}; }}",
-                after_code="",
-                implementation_instructions=(
-                    f"Consult designer to pick a compliant brand color for '{scoped_sel}'."
-                ),
-                validation_criteria=[
-                    f"Verify contrast ratio against {bg} is at least {req_ratio}:1."
-                ],
-            )
 
     # 2. Focus Visible
     if clean_rule in {"focus-visible"}:
@@ -895,85 +883,66 @@ def generate_rule_fix(
     # 4. Alt Text Quality
     if clean_rule in {"alt-text-quality", "image-alt"}:
         scoped_sel = resolve_scoped_selector(selector, dom_snippet)
-        has_enclosing_name, enc_name = check_enclosing_control_accessible_name(dom_snippet)
-        if has_enclosing_name:
+        image = ImageContext(dom_snippet)
+        purpose = image.action
+        if image.control_name:
             rec = (
-                f'The enclosing control already provides an accessible name ("{enc_name}"). '
-                'Mark this inner image as decorative with alt="" and aria-hidden="true" to prevent '
-                "redundant announcements by screen readers."
+                f'The enclosing control already provides an accessible name '
+                f'("{image.control_name}"). Confirm the image repeats it or is decorative '
+                'before using alt="". If it adds information, provide an equivalent instead.'
             )
-            after = (
-                re.sub(r"<img\b([^>]*)>", r'<img\1 alt="" aria-hidden="true">', dom_snippet)
-                if "<img" in dom_snippet
-                else '<img src="..." alt="" aria-hidden="true">'
-            )
-            after = re.sub(r'alt=["\'][^"\']*["\']\s*', "", after)
-            after = re.sub(r"<img\b", '<img alt="" aria-hidden="true"', after)
+            after = image.proposal("")
             instr = (
-                f"In {framework_name} template for '{scoped_sel}', set alt=\"\" and "
-                'aria-hidden="true" on the image. Do not alter the control\'s accessible name.'
+                f"Check the image within '{scoped_sel}' against the existing control name. "
+                "Preserve that name and any additional information conveyed by the image."
             )
             verif = [
-                f'Inspect \'{scoped_sel}\' in DOM; verify alt="" and aria-hidden="true".',
-                "Verify screen reader announces the control name once without repetition.",
-                "Re-run check to confirm pass.",
+                "Confirm the screen reader announces the control name once.",
+                "Check that no information is lost and the action remains clear.",
+                "Repeat the image alternative check.",
             ]
-            return RemediationSuggestion(
-                root_cause="Inner image inside an already-named control should be decorative.",
-                recommended_change=rec,
-                before_code=dom_snippet or '<img src="..." alt="">',
-                after_code=after,
-                implementation_instructions=instr,
-                validation_criteria=verif,
-            )
-
-        purpose, is_reliable = derive_image_purpose_with_reliability(
-            dom_snippet, scoped_sel, page_url
-        )
-        if is_reliable and purpose:
+            root_cause = "Check whether the image is decorative or adds independent information."
+        elif purpose:
             rec = (
-                f"Provide purposeful alt text describing the control's destination or function "
-                f'(e.g., alt="{purpose}").'
+                f'The recorded link supports the action or destination "{purpose}". '
+                "If the image alone names this action, use an equivalent text alternative."
             )
-            after = (
-                dom_snippet.replace('alt=""', f'alt="{purpose}"')
-                if 'alt=""' in dom_snippet
-                else f'<img src="..." alt="{purpose}">'
+            after = image.proposal(purpose)
+            instr = (
+                f"Confirm the destination and visible content for '{scoped_sel}' before editing "
+                "the image alternative. Keep the link target and existing information intact."
             )
-            instr = f"In {framework_name} for '{scoped_sel}', set 'alt' attribute to '{purpose}'."
             verif = [
-                f"Inspect '{scoped_sel}' in DOM; verify alt attribute equals '{purpose}'.",
-                "Verify screen reader announces the destination or action accurately.",
-                "Re-run check to confirm pass.",
+                "Confirm that the link name describes the actual action or destination.",
+                "Check the screen-reader announcement and repeat the image alternative check.",
             ]
-            root_cause = "Image is sole interactive content but lacks descriptive alt text."
+            root_cause = "The image alternative must convey the link's actual purpose."
         else:
             rec = (
-                f"Provide a descriptive accessible name for '{scoped_sel}' (WCAG 1.1.1 / 2.4.4). "
-                "Because destination or action cannot be reliably determined from markup alone, "
-                "conduct manual review rather than using a generic placeholder label."
+                f"Establish the purpose of the image at '{scoped_sel}' (WCAG 1.1.1). "
+                "For an informative image, add alt text conveying equivalent information. "
+                "For a functional image, describe its action or destination. Use alt=\"\" "
+                "only for a decorative image or one that repeats an adjacent text equivalent. "
+                "The recorded markup does not establish this image's purpose, so no exact "
+                "alternative text is proposed."
             )
-            after = (
-                dom_snippet
-                or '<img src="..." alt="[Specify accessible name after reviewing target]">'
-            )
+            after = ""
             instr = (
-                f"In {framework_name}, inspect target of '{scoped_sel}' and provide "
-                "a descriptive alt or aria-label based on human review."
+                f"Inspect the screenshot and surrounding content for '{scoped_sel}', "
+                "then add an alt attribute matching its established purpose in the source."
             )
             verif = [
-                f"Verify '{scoped_sel}' has a descriptive label reflecting its true user action.",
-                "Verify screen reader announces the destination accurately.",
-                "Re-run check to confirm pass.",
+                f"Verify '{scoped_sel}' has an alt attribute appropriate to its purpose.",
+                "Check that informative or functional images expose an equivalent text "
+                "alternative; decorative images should not add a redundant announcement.",
+                "Re-run the image alternative check and inspect the accessibility tree.",
             ]
-            root_cause = (
-                "Interactive image lacks accessible name and target destination is ambiguous."
-            )
+            root_cause = "The image's purpose and equivalent alternative are not established."
 
         return RemediationSuggestion(
             root_cause=root_cause,
             recommended_change=rec,
-            before_code=dom_snippet or '<img src="..." alt="">',
+            before_code=dom_snippet,
             after_code=after,
             implementation_instructions=instr,
             validation_criteria=verif,
@@ -1014,37 +983,45 @@ def generate_rule_fix(
     # 6. Select Name (WCAG 4.1.2) - Real <label>
     if clean_rule in {"select-name"}:
         scoped_sel = resolve_scoped_selector(selector, dom_snippet)
-        id_match = re.search(r'id=["\']([^"\']+)["\']', dom_snippet)
-        name_match = re.search(r'name=["\']([^"\']+)["\']', dom_snippet)
-        if id_match:
-            select_id = id_match.group(1)
-        elif name_match:
-            select_id = name_match.group(1)
-        else:
-            select_id = "serviceSelection"
+        attrs = _ControlAttributes(dom_snippet, "select").attributes
+        select_id = attrs.get("id", "")
+        if not select_id or re.search(r"\s", select_id):
+            return RemediationSuggestion(
+                root_cause="The select has no usable id for an explicit label.",
+                recommended_change=(
+                    f"Manual fix required: Assign a unique id to the select at '{scoped_sel}'. "
+                    "Add a visible, descriptive <label> whose for attribute exactly matches "
+                    "that id. A name attribute alone does not create the association."
+                ),
+                before_code=dom_snippet, after_code="",
+                implementation_instructions=(
+                    "Preserve the existing options and behavior. Verify the id is unique "
+                    "in the document. An incomplete source excerpt is not replacement markup."
+                ),
+                validation_criteria=[
+                    "Confirm the label's for value matches the select's unique id.",
+                    "Click the label to focus the select and check its announced name.",
+                    "Re-run select-name on the same control.",
+                ],
+            )
+        select_id = escape(select_id, quote=True)
 
         raw_name = (
-            (name_match.group(1) if name_match else "option")
+            (attrs.get("name") or "option")
             .replace("Selection", "")
             .replace("-", " ")
             .replace("_", " ")
             .strip()
         )
-        label_text = f"Select {raw_name.title()}" if raw_name else "Choose an option"
+        label_text = f"Select {escape(raw_name.title())}" if raw_name else "Choose an option"
 
         rec = (
             f'Provide a programmatic and visible <label for="{select_id}"> element '
             f"associated with '{scoped_sel}' to satisfy WCAG 4.1.2 Name, Role, Value."
         )
-        modified_snippet = dom_snippet.strip()
-        has_id = f'id="{select_id}"' in modified_snippet or f"id='{select_id}'" in modified_snippet
-        if not has_id:
-            modified_snippet = re.sub(
-                r"<select\b", f'<select id="{select_id}"', modified_snippet, count=1
-            )
-
         after = (
-            f'<label for="{select_id}" class="form-label">{label_text}</label>\n{modified_snippet}'
+            f'<label for="{select_id}" class="form-label">{label_text}</label>\n'
+            f"{dom_snippet.strip()}"
         )
         if not re.search(r"<select\b[^>]*>.*?</select\s*>", dom_snippet, re.I | re.S):
             after = ""
@@ -1072,9 +1049,11 @@ def generate_rule_fix(
     # 7. Link Name (WCAG 2.4.4) - Accurate, derived from visible text or destination context
     if clean_rule in {"link-name"}:
         scoped_sel = resolve_scoped_selector(selector, dom_snippet)
+        anchor = _ControlAttributes(dom_snippet, "a").attributes
         label_text, is_reliable = derive_accessible_link_name(dom_snippet, scoped_sel, page_url)
+        label_text = unescape(label_text)
 
-        if is_reliable:
+        if is_reliable and label_text.strip():
             rec = (
                 f"Provide a unique accessible name derived from destination context "
                 f"(e.g., aria-label=\"{label_text}\") on '{scoped_sel}' "
@@ -1087,26 +1066,45 @@ def generate_rule_fix(
                 "Re-run link-name check in Playwright to confirm pass.",
             ]
         else:
+            target_label = f"'{scoped_sel}'" if scoped_sel else "the recorded link"
             rec = (
-                f"Provide an accessible name describing the destination for '{scoped_sel}' "
+                f"Provide an accessible name describing the destination for {target_label} "
                 "(WCAG 2.4.4). Because destination purpose is unclear from markup alone, "
                 "perform manual review of the target rather than using generic text."
             )
-            instr = f"In {framework_name}, inspect '{scoped_sel}' and supply descriptive text."
+            instr = f"In {framework_name}, inspect {target_label} and supply descriptive text."
             verif = [
-                f"Manually review '{scoped_sel}' destination in browser.",
+                f"Manually review the destination of {target_label} in the browser.",
                 "Verify accessible name accurately describes the target page or action.",
                 "Re-run link-name check to confirm pass.",
             ]
 
-        if "aria-label=" in dom_snippet:
+        if _script_destination(anchor.get("href", "")):
+            rec = (
+                "The script does not establish the destination. Confirm it by manual review. "
+                "Use a native link with its verified URL and descriptive text, or a button "
+                "for an action. Do not use script text as an accessible name."
+            )
+            instr = "Confirm the intended destination in the owning component before editing."
+        if _forced_blur(anchor):
+            rec += " Remove the onfocus handler's blur() call so keyboard focus stays on the link."
+            verif.append("Tab and Shift+Tab to the link and verify focus remains until moved.")
+
+        if (not is_reliable or not label_text.strip() or "<a" not in dom_snippet.lower()
+                or _forced_blur(anchor)):
+            after = ""
+        elif "aria-label=" in dom_snippet:
             after = re.sub(
-                r'aria-label=["\'][^"\']*["\']', f'aria-label="{label_text}"', dom_snippet
+                r'aria-label=["\'][^"\']*["\']',
+                lambda _match: f'aria-label="{escape(label_text, quote=True)}"', dom_snippet,
             )
         elif "<a" in dom_snippet:
-            after = re.sub(r"<a\b", f'<a aria-label="{label_text}"', dom_snippet, count=1)
+            after = re.sub(
+                r"<a\b", lambda _match: f'<a aria-label="{escape(label_text, quote=True)}"',
+                dom_snippet, count=1,
+            )
         else:
-            after = f'<a href="#" aria-label="{label_text}">Link</a>'
+            after = ""
 
         return RemediationSuggestion(
             root_cause=f"Link '{scoped_sel}' lacks a discernible, unique accessible name.",
@@ -1153,7 +1151,18 @@ def generate_rule_fix(
     if clean_rule in {"keyboard-reachable"}:
         scoped_sel = resolve_scoped_selector(selector, dom_snippet)
         lower_snip = (dom_snippet or "").lower()
-        if "<a" in lower_snip:
+        anchor = _ControlAttributes(dom_snippet, "a").attributes
+        if _forced_blur(anchor) or _script_destination(anchor.get("href", "")):
+            rec = "Manual fix required: "
+            if _forced_blur(anchor):
+                rec += "Remove the onfocus handler's blur() call that takes focus away. "
+            rec += (
+                "Confirm the intended destination and use a native link with a valid href. "
+                "Keep it in the tab order and preserve visible focus until the user moves it."
+            )
+            after = ""
+            instr = rec
+        elif "<a" in lower_snip:
             rec = (
                 f"Ensure anchor link '{scoped_sel}' has a valid 'href' attribute and no negative "
                 "tabindex so it is natively keyboard reachable via Tab (WCAG 2.2 SC 2.1.1)."
@@ -1184,7 +1193,7 @@ def generate_rule_fix(
             instr = f"In {framework_name}, replace '{scoped_sel}' with a native <button>."
 
         verif = [
-            f"Press Tab to verify focus reaches '{scoped_sel}'.",
+            f"Press Tab and Shift+Tab to verify focus reaches and stays on '{scoped_sel}'.",
             "Verify native keyboard activation (Enter for links, Enter/Space for buttons).",
             "Re-run keyboard-reachable check to confirm pass.",
         ]
@@ -1550,7 +1559,7 @@ def generate_rule_fix(
     )
     return RemediationSuggestion(
         root_cause=f"The element does not satisfy {clean_rule}.",
-        recommended_change=f"Manual fix required: {action_sentence}.",
+        recommended_change=f"Manual fix required: {action_sentence.rstrip('.')}.",
         before_code=dom_snippet or f"{scoped_sel} {{ }}",
         after_code="",
         implementation_instructions=(
@@ -1567,18 +1576,10 @@ def _select_replacement_preserves_source(original: str, replacement: str) -> boo
     if before is None or after is None or before.group(2).strip() != after.group(2).strip():
         return False
 
-    class SelectAttributes(HTMLParser):
-        def __init__(self, markup: str) -> None:
-            super().__init__(convert_charrefs=True)
-            self.attributes: dict[str, str | None] = {}
-            self.feed(markup)
-
-        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-            if tag == "select":
-                self.attributes = dict(attrs)
-
-    original_attributes = SelectAttributes(before.group(0)).attributes
-    replacement_attributes = SelectAttributes(after.group(0)).attributes
+    original_attributes = _ControlAttributes(before.group(0), "select").attributes
+    replacement_attributes = _ControlAttributes(after.group(0), "select").attributes
+    if not original_attributes or not replacement_attributes:
+        return False
     allowed_changes = {"aria-label", "aria-labelledby"}
     return all(
         key in allowed_changes
@@ -1599,6 +1600,10 @@ def is_advice_compliant(
     lower_text = full_text.lower()
 
     # Universal prohibited patterns check
+    if clean_rule in {"link-name", "link-button-clarity"} and re.search(
+        r'\baria-label\s*=\s*(["\'])\s*\1', suggestion.after_code, re.I,
+    ):
+        return False, "Link repair must not contain an empty accessible name."
     if 'aria-label="<rule-id>"' in full_text or f'aria-label="{clean_rule}"' in full_text:
         return False, "Banned advice: placeholder aria-label with rule-id."
     if "accessible-fix" in lower_text:
@@ -1681,14 +1686,45 @@ def sanitize_or_generate_fix(
     candidate_suggestion: RemediationSuggestion | None = None,
 ) -> RemediationSuggestion:
     """Enforce supported advice safeguards, replacing unsafe candidates with rule guidance."""
+    if rule_id.strip().lower() in {
+        "image-alt", "alt-text-quality",
+        "color-contrast", "contextual-contrast", "color-contrast-enhanced", "non-text-contrast",
+    }:
+        return generate_rule_fix(rule_id, selector, dom_snippet, detail, framework_name, page_url)
     if (detail or {}).get('selector_supported') is False:
         return generate_rule_fix(rule_id, selector, dom_snippet, detail, framework_name, page_url)
+    if rule_id.strip().lower() in {"link-name", "keyboard-reachable", "link-button-clarity"}:
+        anchor = _ControlAttributes(dom_snippet, "a").attributes
+        if _forced_blur(anchor) or _script_destination(anchor.get("href", "")):
+            return generate_rule_fix(
+                rule_id, selector, dom_snippet, detail, framework_name, page_url,
+            )
     scoped_sel = resolve_scoped_selector(selector, dom_snippet)
+    from .aaa import aaa_remediation
+
+    if aaa_remediation(rule_id, scoped_sel, detail):
+        return generate_rule_fix(rule_id, scoped_sel, dom_snippet, detail, framework_name, page_url)
     if candidate_suggestion is not None:
         ok, reason = is_advice_compliant(rule_id, candidate_suggestion, scoped_sel)
         if ok and rule_id.strip().lower() == "select-name" and candidate_suggestion.after_code:
             ok = _select_replacement_preserves_source(dom_snippet, candidate_suggestion.after_code)
             reason = "Select replacement does not preserve the authoritative source control"
+        if ok and rule_id.strip().lower() == "link-name" and candidate_suggestion.after_code:
+            grounded_name, reliable = derive_accessible_link_name(dom_snippet, scoped_sel, page_url)
+            original_href = re.search(r'\bhref\s*=\s*(["\'])(.*?)\1', dom_snippet, re.I | re.S)
+            changed_href = re.search(
+                r'\bhref\s*=\s*(["\'])(.*?)\1', candidate_suggestion.after_code, re.I | re.S,
+            )
+            changed_name = re.search(
+                r'\baria-label\s*=\s*(["\'])(.*?)\1',
+                candidate_suggestion.after_code, re.I | re.S,
+            )
+            ok = bool(
+                reliable and grounded_name.strip() and original_href and changed_href
+                and original_href.group(2) == changed_href.group(2)
+                and changed_name and unescape(changed_name.group(2)) == unescape(grounded_name)
+            )
+            reason = "Link replacement has an ungrounded name or changes the observed destination"
         if ok:
             return candidate_suggestion
         LOGGER.info("Rejecting non-compliant remediation suggestion: %s", reason)
@@ -1835,7 +1871,9 @@ def _validate_rule_fix_preview(
 
     # Contrast previews use the detector's exact background/visibility policy and
     # the shared unrounded Python ratio, rather than a second JS implementation.
-    if clean_rule in {"color-contrast", "contextual-contrast", "non-text-contrast"}:
+    if clean_rule in {
+        "color-contrast", "contextual-contrast", "non-text-contrast", "color-contrast-enhanced",
+    }:
         from ..checks.contrast import qualify_contrast_target
 
         hit = det.get("hit_test") or {}
@@ -1850,7 +1888,7 @@ def _validate_rule_fix_preview(
         if not measured or measured.get("background_kind") != "SOLID":
             return _unverified_preview(rule_id, scoped_sel, "No visible solid-background target.")
         live_hit = measured.get("hit_test") or {}
-        if (live_hit.get("sampled") != 9 or live_hit.get("blocked")
+        if (not hit_test_samples_complete(live_hit) or live_hit.get("blocked")
                 or live_hit.get("outside_viewport") or measured.get("measurement_limitation")):
             return _unverified_preview(rule_id, scoped_sel, "Target is obstructed or unmeasurable.")
         color_match = re.search(r"color:\s*(#[0-9a-fA-F]{3,8})", fix.after_code)
@@ -1870,13 +1908,15 @@ def _validate_rule_fix_preview(
                          scoped_sel, claimed, actual)
             return _unverified_preview(rule_id, scoped_sel,
                                        "Internal contrast ratio disagreement; fix suppressed.")
-        threshold = float(det.get("required_ratio") or measured.get("required_ratio") or 4.5)
+        threshold = contrast_requirement(clean_rule, det or measured)
         passed = actual >= threshold
         return {"status": "PASS" if passed else "FAIL",
                 "verification_status": "VERIFIED" if passed else "FAILED",
                 "verified_by_rescan": passed, "rule_id": rule_id, "selector": scoped_sel,
                 "applied_patch": patch, "claimed_ratio": claimed, "recheck_ratio": actual,
-                "details": f"Contrast ratio {actual:.2f}:1; required {threshold:.2f}:1."}
+                "details": (
+                    f"Contrast ratio {format_contrast_ratio(actual)}; required {threshold:.2f}:1."
+                )}
 
     # 3. Focus Visible
     if clean_rule in {"focus-visible"}:
@@ -1959,39 +1999,11 @@ def _validate_rule_fix_preview(
 
     # 5. Alt Text Quality
     if clean_rule in {"alt-text-quality", "image-alt"}:
-        purpose_match = re.search(r'alt=["\']([^"\']+)["\']', fix.after_code)
-        purpose = purpose_match.group(1) if purpose_match else "Descriptive purpose"
-        patch = (
-            f"(() => {{\n"
-            f"  const el = document.querySelector('{scoped_sel}');\n"
-            f"  if (el) {{ el.setAttribute('alt', '{purpose}'); }}\n"
-            f"}})()"
+        return _unverified_preview(
+            rule_id, scoped_sel,
+            "A browser preview cannot verify that an image alternative conveys the right "
+            "meaning. Review the content and accessible name in context.",
         )
-        page.evaluate(patch)
-        rescan_pass = page.evaluate(
-            f"(() => {{\n"
-            f"  const el = document.querySelector('{scoped_sel}');\n"
-            f"  if (!el) return false;\n"
-            f"  const alt = el.getAttribute('alt');\n"
-            f"  return Boolean(alt && alt !== 'Company Logo' && alt === '{purpose}');\n"
-            f"}})()"
-        )
-        return {
-            "status": "PASS" if rescan_pass else "FAIL",
-            "verification_status": "VERIFIED" if rescan_pass else "FAILED",
-            "verified_by_rescan": bool(rescan_pass),
-            "rule_id": rule_id,
-            "selector": scoped_sel,
-            "applied_patch": patch,
-            "details": (
-                (
-                    f"Before: FAIL, After: PASS. Alt text set to '{purpose}'. "
-                    "Re-scan verified purposeful accessible name."
-                )
-                if rescan_pass
-                else f"Before: FAIL, After: FAIL. Alt text on '{scoped_sel}' failed verification."
-            ),
-        }
 
     # 6. Color Alone
     if clean_rule in {"color-alone"}:
@@ -2296,6 +2308,7 @@ def regenerate_scan_remediations(
             prio = r_dict.get("priority") or "P4"
             sev = r_dict.get("severity") or "UNKNOWN"
             factors: dict[str, Any] = {}
+            contrast_proposal = None
             clean_rec = r_dict.get("recommendation") or "Manual review required."
             verification_info = _unverified_preview(
                 rule_id,
@@ -2312,6 +2325,7 @@ def regenerate_scan_remediations(
                 )
                 page_url = r_dict["url"] or ""
                 detail["contrast_safety_margin"] = scan_config.get("contrast_safety_margin", 0.5)
+                contrast_proposal = contrast_color_proposal(rule_id, scoped_sel, detail)
                 fix = generate_rule_fix(
                     rule_id=rule_id,
                     selector=scoped_sel,
@@ -2319,7 +2333,8 @@ def regenerate_scan_remediations(
                     detail=detail,
                     page_url=page_url,
                 )
-                clean_rec = clean_fix_text(fix.recommended_change)
+                clean_rec = clean_fix_text(fix.recommended_change,
+                                           protected=(scoped_sel, page_url))
 
                 if detail.get('selector_supported') is False:
                     verification_info = _unverified_preview(
@@ -2385,9 +2400,12 @@ def regenerate_scan_remediations(
                     finding_data=r_dict,
                 )
 
+                if contrast_proposal is not None:
+                    verification_info["contrast_proposal"] = contrast_proposal
                 verif_json = json.dumps(verification_info) if verification_info else None
 
-                clean_rationale = clean_fix_text(factors["rationale"])
+                clean_rationale = clean_fix_text(factors["rationale"],
+                                                 protected=(scoped_sel, page_url))
                 aff_urls_raw = r_dict.get("affected_urls")
                 occ_count = int(r_dict.get("occurrence_count") or 1)
                 num_urls = 0
@@ -2457,6 +2475,7 @@ def regenerate_scan_remediations(
                     "rubric_factors": factors,
                     "recommendation": clean_rec,
                     "remediation_verification": verification_info,
+                    "contrast_proposal": contrast_proposal,
                     "untruncated_html": dom_snippet,
                     "source_applied": False,
                 }

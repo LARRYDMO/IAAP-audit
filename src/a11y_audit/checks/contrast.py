@@ -6,7 +6,12 @@ from typing import Any
 
 from PIL import Image
 
-from ..remediation.colors import contrast_ratio, parse_color, relative_luminance
+from ..remediation.colors import (
+    contrast_ratio,
+    hit_test_samples_complete,
+    parse_color,
+    relative_luminance,
+)
 from ._common import persist_result
 from .rules import CONTEXTUAL_CONTRAST
 from .visual import VISUAL_HELPERS_JS
@@ -60,21 +65,12 @@ CONTEXT_SCRIPT = "(targetSelector = null) => {\n" + VISUAL_HELPERS_JS + r"""
       }
       if (ancestor === document.body) break;
     }
-    const hit = {sampled: 0, blocked: 0, outside_viewport: 0};
-    for (const x of [.2,.5,.8]) for (const y of [.2,.5,.8]) {
-      const px = rect.left + rect.width*x, py = rect.top + rect.height*y;
-      hit.sampled++;
-      if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) {
-        hit.outside_viewport++; continue;
-      }
-      const top = document.elementFromPoint(px,py);
-      if (!top || !(top === el || el.contains(top))) hit.blocked++;
-    }
+    const hit = sampleTargetClientRects(el);
     const target = stableTargetSelector(el);
     candidates.push({selector: target.selector, selector_match_count: target.match_count,
       html: cleanObservedHTML(el), text: text.slice(0,120), fg_color: style.color,
       bg_color: background, background_kind: kind, backgroundImage: image,
-      measurement_limitation: limitation, hit_test: hit,
+      measurement_limitation: limitation || hit.limitation, hit_test: hit,
       font_size: style.fontSize, font_weight: style.fontWeight,
       required_ratio: large ? 3 : 4.5, text_classification: large ? 'large text' : 'normal text',
       visible: true, state: 'default'});
@@ -107,6 +103,7 @@ def _pixel_range(page: Any, selector: str, foreground: str, *,
             conn, page_id, page=page, purpose="contrast_measurement", status=status,
             attempted=attempted, selector=selector, reason=reason, data=data,
             started_at=started,
+            retain_inline=False,
             state={"measurement": "background_luminance", "scope": "target_bounds",
                    "foreground": foreground},
         )
@@ -212,7 +209,8 @@ def qualify_contrast_target(page: Any, selector: str) -> dict[str, Any]:
         hit = candidate["hit_test"]
         return {**candidate, "remediation_selector": candidate["selector"],
                 "fix_eligible": candidate["background_kind"] == "SOLID"
-                and hit["sampled"] == 9 and not hit["blocked"] and not hit["outside_viewport"]
+                and hit_test_samples_complete(hit) and not hit["blocked"]
+                and not hit["outside_viewport"]
                 and not candidate["measurement_limitation"]
                 and parse_color(candidate["fg_color"]) is not None
                 and parse_color(candidate["bg_color"]) is not None}
@@ -234,7 +232,8 @@ def check_contextual_contrast(page: Any, conn: Any = None,
         kind = candidate.get("background_kind", "UNKNOWN")
         fg, bg = candidate.get("fg_color"), candidate.get("bg_color")
         limited = candidate.get("measurement_limitation", "")
-        if hit.get("blocked") or hit.get("outside_viewport"):
+        if (not hit_test_samples_complete(hit) or hit.get("blocked")
+                or hit.get("outside_viewport")):
             limited = "Sampled target points are obstructed or outside the viewport."
         if kind != "SOLID":
             limited = limited or "Image/gradient or unknown effective background."

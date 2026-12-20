@@ -453,7 +453,13 @@ def test_one_full_card_per_root_with_journey_references_and_failed_page_exclusio
     root = context["findings"][0]["root_cause_id"]
     assert rendered.count(f'aria-labelledby="finding-{root}"') == 1
     assert "Pages checked" in rendered and "Pages flagged" in rendered
-    assert "CPACC/WAS certified auditor" in rendered
+    assert "Scope of this pre-audit" in rendered
+    assert "This report is not a WCAG 2.2 conformance claim." in rendered
+    assert (
+        "A qualified accessibility professional should review the findings "
+        "and test the remaining requirements."
+    ) in rendered
+    assert "certified" not in rendered.casefold()
     assert "null" not in rendered.split("<main>", 1)[1].split("<script", 1)[0]
     conn.close()
 
@@ -570,7 +576,7 @@ def test_real_pdf_html_json_csv_share_canonical_root_counts(tmp_path):
     assert output.with_suffix(".jira.csv").is_file()
     text = "\n".join(page.extract_text() or "" for page in pypdf.PdfReader(output).pages)
     normalized = " ".join(text.split()).casefold()
-    assert "open fail root causes" in normalized
+    assert "open root-cause issues" in normalized
     assert "not a wcag 2.2 conformance claim" in normalized
     assert data["findings"][0]["root_cause_id"] in text
     conn.close()

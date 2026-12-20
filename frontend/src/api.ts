@@ -12,8 +12,14 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   if (!res.ok) {
     let msg = `${res.status} ${res.statusText}`;
     try {
-      const errBody = (await res.json()) as { detail?: string };
-      if (errBody.detail) msg = errBody.detail;
+      const errBody = (await res.json()) as { detail?: unknown };
+      if (typeof errBody.detail === 'string') msg = errBody.detail;
+      else if (Array.isArray(errBody.detail)) {
+        msg = errBody.detail.map((item) => {
+          const error = item as { loc?: string[]; msg?: string };
+          return `${error.loc?.filter((part) => part !== 'body').join('.') || 'Request'}: ${error.msg || 'Invalid value'}`;
+        }).join('; ');
+      }
     } catch {
       // ignore non-json body
     }
@@ -49,7 +55,9 @@ export const api = {
     if (filters.scope) params.set('scope', filters.scope);
     if (filters.search) params.set('search', filters.search);
     const qs = params.toString();
-    return fetchJson<FindingsResponse>(`/api/scans/${scanId}/findings${qs ? `?${qs}` : ''}`);
+    return fetchJson<FindingsResponse>(`/api/scans/${scanId}/findings${qs ? `?${qs}` : ''}`, {
+      headers: { 'X-Findings-View': 'dashboard' },
+    });
   },
 
   getDocuments: (scanId: number) => fetchJson<DocumentsResponse>(`/api/scans/${scanId}/documents`),
@@ -108,6 +116,7 @@ export const api = {
     max_pages: number;
     compliance_profile: string;
     enable_ai: boolean;
+    wcag_level: 'AA' | 'AAA';
   }) =>
     fetchJson<{ scan_id: number; status: string }>('/api/scans/start', {
       method: 'POST',

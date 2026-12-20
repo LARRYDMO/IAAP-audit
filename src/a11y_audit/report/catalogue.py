@@ -7,8 +7,11 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import yaml
+
+from ..url_utils import sanitize_url
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _CATALOGUE_DIR = _REPO_ROOT / "catalogue"
@@ -55,12 +58,20 @@ _VERDICT_BADGE_CLASS = {
 _HASHED_CLASS_RE = re.compile(r"\.(svelte-|css-|sc-|jsx-|a11y-)[A-Za-z0-9_-]+")
 
 
-@lru_cache(maxsize=1)
-def load_criteria_catalogue() -> list[dict[str, Any]]:
-    """Load the 55 WCAG 2.2 Level A/AA criteria from catalogue/wcag22_aa.yaml."""
+@lru_cache(maxsize=2)
+def load_criteria_catalogue(wcag_level: str = "AA") -> list[dict[str, Any]]:
+    """Load 55 A/AA criteria, adding all 31 AAA criteria when requested."""
+    if wcag_level not in {"AA", "AAA"}:
+        raise ValueError("wcag_level must be AA or AAA.")
     path = _CATALOGUE_DIR / "wcag22_aa.yaml"
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    return list(data.get("criteria") or [])
+    criteria = list(data.get("criteria") or [])
+    if wcag_level == "AAA":
+        aaa_path = _CATALOGUE_DIR / "wcag22_aaa.yaml"
+        aaa_data = yaml.safe_load(aaa_path.read_text(encoding="utf-8")) or {}
+        criteria.extend(aaa_data.get("criteria") or [])
+        criteria.sort(key=lambda item: tuple(int(n) for n in str(item["id"]).split(".")))
+    return criteria
 
 
 @lru_cache(maxsize=1)
@@ -258,6 +269,34 @@ def _safe_format(template: str, mapping: _SafeFormatDict) -> str:
         return out
 
 
+def _duplicate_link_guidance(detail: dict[str, Any], link_name: str) -> str:
+    """Use the detector's distinct destination list, never a repeated root href."""
+    raw = detail.get("destinations")
+    if not isinstance(raw, list):
+        raw = [detail.get("href_a"), detail.get("href_b")]
+    destinations: list[str] = []
+    for url in raw:
+        if not isinstance(url, str) or not url.strip():
+            continue
+        try:
+            parsed = urlsplit(url)
+        except ValueError:
+            continue
+        if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
+            continue
+        public = sanitize_url(url)
+        if public and public not in destinations:
+            destinations.append(public)
+    action = (
+        "Give each link descriptive text or visually hidden context that identifies "
+        "its intended destination."
+    )
+    if len(destinations) < 2:
+        return "Check the original links and confirm their distinct destinations. " + action
+    label = f'Links named "{link_name}"' if link_name else "These links"
+    return f"{label} lead to " + " and ".join(destinations[:2]) + ". " + action
+
+
 def resolve_finding_fix(finding: dict[str, Any]) -> dict[str, Any]:
     """Build structured fix object from catalogue/remediation.yaml (B6 & N12)."""
     rules = load_rules_catalogue()
@@ -339,89 +378,75 @@ def resolve_finding_fix(finding: dict[str, Any]) -> dict[str, Any]:
         else:
             component = display_sel
 
+    if rule_id in {"image-alt", "alt-text-quality"}:
+        from ..remediation.templates import generate_rule_fix
+
+        advice = generate_rule_fix(rule_id, str(finding.get("selector") or ""), snippet, detail)
+        return {
+            "template": "image_alternative", "title": "Check the image alternative",
+            "general": advice.implementation_instructions, "specific": advice.recommended_change,
+            "before": snippet, "after": advice.after_code, "effort": "S",
+            "done_when": " ".join(advice.validation_criteria), "component": component,
+        }
+
+    from ..remediation.aaa import aaa_remediation
+
+    aaa = aaa_remediation(rule_id, display_sel, detail)
+    if aaa:
+        return {
+            "template": "aaa_recorded_evidence",
+            "title": str(finding.get("title") or (
+                "Increase WCAG AAA enhanced text contrast"
+                if rule_id == "color-contrast-enhanced" else rule_id
+            )),
+            "general": aaa["instructions"], "specific": aaa["specific"],
+            "before": snippet, "after": aaa.get("after") or "", "effort": "S",
+            "done_when": aaa["done_when"], "component": component,
+        }
+    if rule_id == "link-button-clarity":
+        return {
+            "template": "recorded_link_purpose", "title": "Describe the link's actual purpose",
+            "general": (
+                "Inspect the actual destination and the component's source. Keep the visible "
+                "wording in its accessible name, and preserve the observed href and behavior."
+            ),
+            "specific": (
+                f"Replace generic wording at '{display_sel}' with a descriptive destination "
+                "or action, using the actual page or document title. Do not invent a name "
+                "from an ambiguous URL."
+            ),
+            "before": snippet, "after": "", "effort": "S",
+            "done_when": (
+                "Confirm the link's purpose is understandable from its name or permitted "
+                "programmatic context, test keyboard activation and screen-reader output, "
+                "and repeat link-button-clarity."
+            ),
+            "component": component,
+        }
+
     src_m = re.search(r'\bsrc=["\']([^"\']+)["\']', snippet, re.I)
     observed_src = detail.get("src") or (src_m.group(1) if src_m else "") or "/media/video.mp4"
-    href_matches = re.findall(r'\bhref=["\']([^"\']+)["\']', snippet, re.I)
-    observed_href_a = detail.get("href_a") or (href_matches[0] if href_matches else "#")
-    observed_href_b = detail.get("href_b") or (
-        href_matches[1] if len(href_matches) > 1 else observed_href_a
-    )
     text_m = re.sub(r"<[^>]+>", " ", snippet).strip()
     observed_link_name = (
-        detail.get("link_text") or (text_m[:60] if text_m else "") or "Link text"
+        detail.get("link_text") or text_m[:60] or detail.get("accessible_name") or ""
     )
     desc_text = str(finding.get("description") or finding.get("observed_condition") or "")
-    raw_req = detail.get("required_ratio")
-    if raw_req is None:
-        m_req = re.search(r"threshold\s+([0-9]+(?:\.[0-9]+)?):1", desc_text, re.I)
-        if m_req:
-            raw_req = float(m_req.group(1))
-    is_large = bool(detail.get("is_large_text")) or (
-        raw_req is not None and float(raw_req) <= 3.1
+    from ..remediation.colors import (
+        contrast_color_proposal,
+        contrast_requirement,
+        format_contrast_ratio,
     )
-    req_ratio_num = 3.0 if is_large else 4.5
+
+    req_ratio_num = (
+        3.0 if rule_id == "non-text-contrast"
+        else contrast_requirement(rule_id, detail)
+    )
     req_ratio = f"{req_ratio_num:.2f}"
 
-    raw_fg = str(detail.get("fg_color") or detail.get("old_color") or "").strip()
-    raw_bg = str(detail.get("bg_color") or "").strip()
-    if not raw_fg:
-        m_fg = re.search(r"text\s*\((#[0-9a-fA-F]{6})\)|fg:\s*(#[0-9a-fA-F]{6})", desc_text)
-        if m_fg:
-            raw_fg = m_fg.group(1) or m_fg.group(2)
-    if not raw_bg:
-        m_bg = re.search(r"background\s*\((#[0-9a-fA-F]{6})\)|bg:\s*(#[0-9a-fA-F]{6})", desc_text)
-        if m_bg:
-            raw_bg = m_bg.group(1) or m_bg.group(2)
-
+    raw_fg = str(detail.get("fg_color") or "").strip()
     old_color = raw_fg if _HEX6_RE.fullmatch(raw_fg) else "current foreground color"
-    raw_new = str(detail.get("suggested_fg") or detail.get("new_color") or "").strip()
-    new_color = raw_new if _HEX6_RE.fullmatch(raw_new) else ""
-    after_candidate = str(finding.get("after_code") or "")
-    if not new_color and after_candidate:
-        m_after_hex = re.search(r"color\s*:\s*(#[0-9a-fA-F]{6})\b", after_candidate)
-        if m_after_hex:
-            cand_hex = m_after_hex.group(1)
-            if _HEX6_RE.fullmatch(raw_bg):
-                from ..remediation.validated_fix import contrast_ratio as _cr_chk
-                from ..remediation.validated_fix import parse_color as _pc_chk
-
-                c_rgb = _pc_chk(cand_hex)
-                b_rgb = _pc_chk(raw_bg)
-                if (
-                    c_rgb is not None
-                    and b_rgb is not None
-                    and _cr_chk(c_rgb, b_rgb) >= req_ratio_num
-                ):
-                    new_color = cand_hex
-            else:
-                new_color = cand_hex
-    if not new_color and _HEX6_RE.fullmatch(raw_bg):
-        from ..remediation.validated_fix import contrast_ratio as _contrast_ratio
-        from ..remediation.validated_fix import parse_color, passing_colors, relative_luminance
-
-        bg_rgb = parse_color(raw_bg)
-        candidates = passing_colors(raw_bg, min_ratio=req_ratio_num)
-        bg_lum = relative_luminance(bg_rgb) if bg_rgb is not None else None
-        # Prefer clean neutral high-contrast tones appropriate for light vs dark backgrounds
-        preferred = (
-            ["#f8fafc", "#f1f5f9", "#e2e8f0", "#ffffff"]
-            if bg_lum is not None and bg_lum < 0.25
-            else ["#1f2937", "#374151", "#111827", "#000000"]
-        )
-        for cand in preferred:
-            cand_rgb = parse_color(cand)
-            if (
-                _HEX6_RE.fullmatch(cand)
-                and cand_rgb is not None
-                and bg_rgb is not None
-                and _contrast_ratio(cand_rgb, bg_rgb) >= req_ratio_num
-            ):
-                new_color = cand
-                break
-        if not new_color and candidates:
-            new_color = next((c for c in candidates if _HEX6_RE.fullmatch(c)), "#f8fafc")
-    if not _HEX6_RE.fullmatch(new_color):
-        new_color = "#1f2937"
+    color_proposal = contrast_color_proposal(rule_id, str(finding.get("selector") or ""), detail)
+    new_color = color_proposal["proposed_foreground"] if color_proposal else ""
 
     raw_ratio = detail.get("ratio") or detail.get("contrast_ratio")
     if raw_ratio is None:
@@ -429,7 +454,7 @@ def resolve_finding_fix(finding: dict[str, Any]) -> dict[str, Any]:
         if m_rat:
             raw_ratio = m_rat.group(1)
     old_ratio_display = (
-        f"{float(raw_ratio):.2f}:1" if isinstance(raw_ratio, (int, float))
+        format_contrast_ratio(float(raw_ratio)) if isinstance(raw_ratio, (int, float))
         else (f"{raw_ratio}:1" if raw_ratio and ":" not in str(raw_ratio)
               else (str(raw_ratio) if raw_ratio else "below threshold"))
     )
@@ -450,8 +475,6 @@ def resolve_finding_fix(finding: dict[str, Any]) -> dict[str, Any]:
         bg_max=detail.get("bg_max") or "background",
         threshold=req_ratio,
         name=observed_link_name,
-        href_a=observed_href_a,
-        href_b=observed_href_b,
         person=detail.get("person") or "team member",
         id=detail.get("field_id") or "field",
         suggested_label=detail.get("suggested_label") or "Field label",
@@ -463,23 +486,70 @@ def resolve_finding_fix(finding: dict[str, Any]) -> dict[str, Any]:
         lang=detail.get("lang") or "en",
     )
 
+    if rule_id in {"keyboard-reachable", "link-name", "select-name", "consistent-help"} or (
+        rule_id == "form-field-multiple-labels"
+        and detail.get("root_cause_mechanism") == "missing_control_name"
+    ):
+        from ..remediation.templates import generate_rule_fix
+
+        repair = generate_rule_fix(
+            rule_id, str(finding.get("selector") or ""), snippet, detail,
+            page_url=str(finding.get("url") or ""),
+        )
+        return {
+            "template": template_key or rule_id,
+            "title": (tpl or {}).get("title") or finding.get("title") or rule_id,
+            "general": (tpl or {}).get("general") or "",
+            "specific": repair.recommended_change,
+            "before": snippet, "after": repair.after_code, "effort": "S",
+            "done_when": " ".join(repair.validation_criteria), "component": component,
+        }
     if tpl:
         specific = _safe_format(str(tpl.get("specific") or ""), fmt)
-        if rule_id.startswith("pdf-"):
+        if template_key == "link_distinct_names":
+            specific = _duplicate_link_guidance(detail, observed_link_name)
+            before, after = snippet, ""
+        elif rule_id.startswith("pdf-"):
             before = _safe_format(str(tpl.get("before") or ""), fmt)
             after = _safe_format(str(tpl.get("after") or ""), fmt)
-        elif template_key == "contrast_solid" and _HEX6_RE.fullmatch(new_color):
-            before = finding.get("before_code") or _safe_format(str(tpl.get("before") or ""), fmt)
-            after_candidate = str(finding.get("after_code") or "")
-            # Replace malformed 7-digit hex or failing dark color on dark bg if present
-            if (
-                not after_candidate
-                or "#31f2937" in after_candidate
-                or ("4.5:1" in after_candidate and req_ratio == "3.00")
-            ):
-                after = _safe_format(str(tpl.get("after") or ""), fmt)
+        elif template_key == "contrast_solid":
+            before = finding.get("before_code") or snippet
+            if color_proposal:
+                specific = (
+                    f"At {color_proposal['selector']}, change the foreground from "
+                    f"{color_proposal['current_foreground']} to {new_color} against the recorded "
+                    f"{color_proposal['current_background']} background. "
+                    "Calculated contrast becomes "
+                    f"{format_contrast_ratio(color_proposal['achieved_ratio'])}; "
+                    "the requirement is "
+                    f"{color_proposal['required_ratio']:g}:1. This is an unverified proposal; "
+                    "recheck the actual source and every interactive state after applying it."
+                )
+                after = f"{color_proposal['selector']} {{ color: {new_color}; }}"
             else:
-                after = after_candidate
+                recorded_colors = (
+                    f"Recorded foreground: {raw_fg}. " if _HEX6_RE.fullmatch(raw_fg) else ""
+                )
+                specific = (
+                    recorded_colors
+                    + f"At {display_sel}, measure the actual foreground and background in the "
+                    f"affected state and meet the applicable {req_ratio_num:g}:1 threshold. "
+                    "An exact replacement colour cannot be calculated from the qualified evidence "
+                    "recorded for this target. Capture a unique visible target and its actual "
+                    "solid colour pair, or review the image, gradient, transparency "
+                    "and states manually."
+                )
+                after = ""
+        elif template_key == "contrast_over_image":
+            before = finding.get("before_code") or snippet
+            after = ""
+            specific = (
+                f"At {display_sel}, measure text against the least favorable part of the "
+                f"actual image or gradient and meet the applicable {req_ratio_num:g}:1 threshold "
+                "in every affected state. Choose a solid surface or a tested scrim using those "
+                "measurements. No exact overlay colour or opacity can be calculated from the "
+                "qualified evidence recorded here."
+            )
         else:
             before = finding.get("before_code") or _safe_format(str(tpl.get("before") or ""), fmt)
             after = finding.get("after_code") or _safe_format(str(tpl.get("after") or ""), fmt)
@@ -489,6 +559,13 @@ def resolve_finding_fix(finding: dict[str, Any]) -> dict[str, Any]:
         )
         general = str(tpl.get("general") or "")
         title = str(tpl.get("title") or "")
+        if rule_id == "non-text-contrast":
+            general = (
+                "Required visual information identifying controls, component states and graphical "
+                "objects needs at least 3:1 against adjacent colours, "
+                "subject to criterion exceptions."
+            )
+            title = "Improve non-text contrast against adjacent colours"
     else:
         # Fallback: never emit generic "Update '...' to satisfy requirements for ..."
         existing_fix = str(finding.get("remediation") or "").strip()
@@ -499,7 +576,7 @@ def resolve_finding_fix(finding: dict[str, Any]) -> dict[str, Any]:
             existing_fix = ""
         specific = (
             existing_fix
-            or "No element-specific fix generated; follow the general criterion fix pattern above."
+            or "Check each target against the criterion before choosing its repair."
         )
         before = finding.get("before_code") or ""
         after = finding.get("after_code") or ""
@@ -564,9 +641,10 @@ def build_criterion_results(
     reconciliation_rows: list[dict[str, Any]],
     coverage_matrix: list[dict[str, Any]] | None = None,
     exclude_suspected_test_content: bool = True,
+    wcag_level: str = "AA",
 ) -> list[dict[str, Any]]:
-    """Build all 55 CriterionResult objects in WCAG order by looping over wcag22_aa.yaml."""
-    criteria = load_criteria_catalogue()
+    """Build every criterion in the selected target without inventing untested outcomes."""
+    criteria = load_criteria_catalogue(wcag_level)
     valid_criteria = {str(entry["id"]) for entry in criteria}
     rules_cat = load_rules_catalogue()
     matrix_by_sc = {
@@ -778,6 +856,14 @@ def build_criterion_results(
             "elements_checked": elements_checked,
             "elements_failed": elements_failed,
             "elements_review": elements_review,
+            "failed_executions": [
+                {"kind": c["execution_kind"], "id": str(c["id"]),
+                 "rule_id": str(c.get("rule_id") or "")}
+                for c in sc_checks
+                if str(c.get("result") or "").upper() == "FAIL"
+                and c.get("execution_kind") in {"page", "scan"}
+                and c.get("id") is not None
+            ],
             "page_outcomes": page_outcomes,
             "findings": sc_findings,
             "root_cause_ids": [

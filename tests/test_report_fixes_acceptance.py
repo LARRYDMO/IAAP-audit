@@ -237,7 +237,7 @@ def test_alt_text_description_matches_observed_html():
         selector="img.banner",
         dom_snippet="<img src='banner.png' alt='Company Logo'>",
     )
-    assert "has non-descriptive alt text (alt='Company Logo')" in desc_generic
+    assert "has alt text (alt='Company Logo')" in desc_generic
 
 
 def test_distinct_link_failures_inside_one_component_are_not_merged():

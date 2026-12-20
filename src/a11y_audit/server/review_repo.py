@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from collections import Counter
 from typing import Any
@@ -25,6 +26,43 @@ VALID_DECISIONS = {
     "DEFERRED",
 }
 VALID_TARGET_TYPES = {"finding", "review_task", "criterion"}
+
+
+def _finding_execution_keys(finding: dict[str, Any]) -> set[tuple[str, str]]:
+    """Keep page and scan execution identities separate, including deduplicated occurrences."""
+    keys: set[tuple[str, str]] = set()
+    for item in [finding, *(finding.get("occurrences") or [])]:
+        for kind, field in (("page", "check_result_id"), ("scan", "scan_check_result_id")):
+            if item.get(field) is not None:
+                keys.add((kind, str(item[field])))
+    return keys
+
+
+def _finding_criteria(finding: dict[str, Any]) -> set[str]:
+    """Include related criterion references without moving the printed primary finding."""
+    refs = re.findall(r"\d+\.\d+\.\d+", str(finding.get("wcag_criterion") or ""))
+    refs.extend(str(value) for value in finding.get("sc") or [])
+    refs.extend(str(value) for value in finding.get("related_criteria") or [])
+    refs.append(str(finding.get("primary_criterion") or ""))
+    return set(refs) - {""}
+
+
+def _failed_executions_by_criterion(
+    conn: sqlite3.Connection, scan_id: int
+) -> dict[str, set[tuple[str, str]]]:
+    """Raw failures remain blockers unless an accepted decision owns that exact execution."""
+    rows = conn.execute(
+        "SELECT 'page' AS kind, cr.id, cr.criterion FROM check_results cr "
+        "JOIN pages p ON p.id=cr.page_id WHERE p.scan_id=? AND cr.result='FAIL' "
+        "UNION ALL SELECT 'scan', id, criterion FROM scan_check_results "
+        "WHERE scan_id=? AND result='FAIL'",
+        (scan_id, scan_id),
+    ).fetchall()
+    by_criterion: dict[str, set[tuple[str, str]]] = {}
+    for row in rows:
+        for sc in re.findall(r"\d+\.\d+\.\d+", str(row["criterion"] or "")):
+            by_criterion.setdefault(sc, set()).add((str(row["kind"]), str(row["id"])))
+    return by_criterion
 
 
 def _decode_decision(row: sqlite3.Row) -> dict[str, Any]:
@@ -144,7 +182,8 @@ def list_review_queue(
     else:
         findings_data, inconclusive, likely_fps, manual_reviews = _finding_data(conn, scan_id)
         ctx = _report_context(
-            conn, scan_id, findings_data, inconclusive, likely_fps, manual_reviews
+            conn, scan_id, findings_data, inconclusive, likely_fps, manual_reviews,
+            write_sidecars=False,
         )
         all_findings = list(ctx.get("findings") or [])
     decisions = {
@@ -274,10 +313,14 @@ def recalculate_scan_outcomes(
     """Merge deterministic scan results with HITL auditor overrides and compliance/branding."""
     findings_data, inconclusive, likely_fps, manual_reviews = _finding_data(conn, scan_id)
     ctx = _report_context(
-        conn, scan_id, findings_data, inconclusive, likely_fps, manual_reviews
+        conn, scan_id, findings_data, inconclusive, likely_fps, manual_reviews,
+        write_sidecars=False,
     )
     decisions = list_review_decisions(conn, scan_id)
     by_key = {(d["target_type"], d["target_id"]): d for d in decisions}
+    original_findings = list(ctx.get("findings") or [])
+    originally_failed = {id(f) for f in original_findings if f.get("outcome") == "FAIL"}
+    failed_executions = _failed_executions_by_criterion(conn, scan_id)
 
     # 1. Apply finding-level overrides (move FALSE_POSITIVE / PASS / N/A out of active FAILs)
     active_findings: list[dict[str, Any]] = []
@@ -329,20 +372,68 @@ def recalculate_scan_outcomes(
         else:
             # If all findings under this SC were dismissed as FALSE_POSITIVE/PASS
             # and all review tasks under this SC were resolved as PASS, promote verdict
+            # Include the complete recorded queue: a saved subset is not proof
+            # that the criterion's other review tasks have been accepted.
+            review_ids = {
+                str(item.get("review_id") or f"{sc}::{item.get('rule_id')}")
+                for item in ctx.get("manual_review_queue") or []
+                if str(item.get("criterion") or "") == sc
+            }
+            review_ids.update(
+                tid for tt, tid in by_key if tt == "review_task" and tid.startswith(f"{sc}::")
+            )
             sc_reviews = [
-                d
-                for (tt, _tid), d in by_key.items()
-                if tt == "review_task" and _tid.startswith(f"{sc}::")
+                by_key.get(("review_task", tid), {"decision": "PENDING"})
+                for tid in sorted(review_ids)
             ]
-            has_fail = any(f.get("outcome") == "FAIL" for f in cr["findings"])
-            if cr["verdict"] == "NOT_MET" and not has_fail:
-                if sc_reviews and all(d["decision"] == "PASS" for d in sc_reviews):
+            confirmed_review_fail = next(
+                (d for d in sc_reviews if d["decision"] == "CONFIRMED_FAIL"), None
+            )
+            raw_failures = (
+                {
+                    (execution["kind"], str(execution["id"]))
+                    for execution in cr.get("failed_executions") or []
+                    if execution.get("kind") in {"page", "scan"}
+                    and execution.get("id") is not None
+                }
+                if "failed_executions" in cr
+                else failed_executions.get(sc, set())
+            )
+            relevant = [
+                f for f in original_findings
+                if "SUSPECTED_TEST_CONTENT" not in (f.get("flags") or [])
+                and (sc in _finding_criteria(f) or raw_failures & _finding_execution_keys(f))
+            ]
+            dismissed = [
+                f for f in relevant
+                if id(f) in originally_failed
+                and (f.get("auditor_decision") or {}).get("decision")
+                in {"PASS", "FALSE_POSITIVE", "NOT_APPLICABLE"}
+            ]
+            dismissed_executions = {
+                key for f in dismissed for key in _finding_execution_keys(f)
+            }
+            has_fail = any(f.get("outcome") == "FAIL" for f in relevant)
+            if (
+                cr["verdict"] == "NOT_MET" and dismissed and not has_fail
+                and not (raw_failures - dismissed_executions)
+            ):
+                if confirmed_review_fail:
+                    override_payload = {"verdict": "NOT_MET", **confirmed_review_fail}
+                elif sc_reviews and all(d["decision"] == "PASS" for d in sc_reviews):
                     override_payload = {"verdict": "MET_CONFIRMED", **sc_reviews[0]}
+                elif (
+                    any(d["decision"] not in {"PASS", "NOT_APPLICABLE"} for d in sc_reviews)
+                    or (not sc_reviews and (
+                        cr.get("elements_review", 0) or cr.get("review_items_total", 0)
+                    ))
+                ):
+                    override_payload = {"verdict": "NEEDS_VERIFICATION"}
                 else:
                     override_payload = {"verdict": "NO_ISSUES_FOUND"}
             elif cr["verdict"] == "NEEDS_VERIFICATION" and sc_reviews:
-                if any(d["decision"] == "CONFIRMED_FAIL" for d in sc_reviews):
-                    override_payload = {"verdict": "NOT_MET", **sc_reviews[0]}
+                if confirmed_review_fail:
+                    override_payload = {"verdict": "NOT_MET", **confirmed_review_fail}
                 elif all(d["decision"] == "PASS" for d in sc_reviews):
                     override_payload = {"verdict": "MET_CONFIRMED", **sc_reviews[0]}
                 elif all(d["decision"] == "NOT_APPLICABLE" for d in sc_reviews):
@@ -384,6 +475,8 @@ def recalculate_scan_outcomes(
 
     # 4. Compliance Profile & Branding Profile
     comp_prof = resolve_compliance_profile(compliance_profile)
+    if ctx.get("wcag_level") == "AAA" and comp_prof["id"] == "wcag22_aa":
+        comp_prof["label"] = "WCAG 2.2 through Level AAA"
     resolved_decisions = [d for d in decisions if d["decision"] != "PENDING"]
     auditor_verified = bool(resolved_decisions)
     latest = resolved_decisions[0] if resolved_decisions else {}

@@ -13,7 +13,8 @@ def test_load_config_defaults():
     assert config.ai_budget_seconds == 3600.0
     assert config.ai_wall_budget_fraction is None
     assert config.ai_max_output_tokens == 1024
-    assert config.max_concurrent_pages == 4
+    assert config.max_concurrent_pages == 2
+    assert config.page_delay_seconds == 1.0
     assert config.confidence_threshold == 0.85
 
 
@@ -21,5 +22,7 @@ def test_load_config_from_file():
     """Config loads values from a YAML file."""
     config = load_config("config/default.yaml")
     assert isinstance(config, AppConfig)
+    assert config.max_concurrent_pages == 2
+    assert config.page_delay_seconds == 1.0
     assert config.ollama_url == "http://localhost:11434"
     assert config.max_pages_per_site == 50

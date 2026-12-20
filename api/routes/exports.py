@@ -11,13 +11,15 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
 
 from a11y_audit.report.builder import (
     _render_report_context,
     _sanitize_secrets_in_obj,
     export_jira_csv,
+    export_pdf,
 )
+from a11y_audit.report.json_projection import project_report_json
 from a11y_audit.server.review_repo import recalculate_scan_outcomes
 from a11y_audit.server.vpat_exporter import export_vpat_docx_bytes, export_vpat_html
 from api.state import cached_recalculate, require_api_key
@@ -28,19 +30,7 @@ def _render_pdf_bytes(html_str: str) -> bytes:
     with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp_pdf:
         pdf_path = Path(tmp_pdf.name)
     try:
-        from playwright.sync_api import sync_playwright
-
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch(headless=True)
-            page = browser.new_page()
-            page.set_content(html_str, wait_until="load")
-            page.pdf(
-                path=str(pdf_path),
-                format="A4",
-                print_background=True,
-                margin={"top": "14mm", "bottom": "14mm", "left": "12mm", "right": "12mm"},
-            )
-            browser.close()
+        export_pdf(html_str, pdf_path)
         return pdf_path.read_bytes()
     finally:
         pdf_path.unlink(missing_ok=True)
@@ -101,7 +91,8 @@ def _render_exec_summary_html(ctx: dict[str, Any]) -> str:
   th {{ background: #f1f5f9; }}
 </style></head>
 <body>
-  <h1>WCAG 2.2 AA Automated Pre-Audit — CISO Executive Summary</h1>
+  <h1>WCAG 2.2 {escape(str(ctx.get('wcag_level') or 'AA'))}
+    Automated Pre-Audit — Executive Summary</h1>
   <div class="meta">
     Scan #{scan.get('id', '')} &bull; Target: <code>{escape(str(target_url))}</code> &bull;
     Date: {escape(str(scan.get('created_at') or ''))} &bull;
@@ -238,9 +229,9 @@ def build_exports_router(conn_factory: Callable[[], sqlite3.Connection]) -> APIR
                 raise HTTPException(status_code=404, detail=str(exc)) from exc
 
             if norm == "json":
-                clean = _sanitize_secrets_in_obj(ctx)
-                return Response(
-                    content=json.dumps(clean, indent=2, default=str),
+                clean = _sanitize_secrets_in_obj(project_report_json(ctx))
+                return StreamingResponse(
+                    content=json.JSONEncoder(indent=2, default=str).iterencode(clean),
                     media_type="application/json",
                     headers={
                         "Content-Disposition": f'attachment; filename="scan_{scan_id}_report.json"'

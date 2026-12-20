@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 from copy import deepcopy
+from html.parser import HTMLParser
 from typing import Any
 from urllib.parse import urljoin
 
@@ -241,6 +242,47 @@ def _evidence_union(*collections: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return result
 
 
+class _TargetTag(HTMLParser):
+    """Read only the first element's own ID, never a descendant or data attribute."""
+
+    target: tuple[str, str] | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        """Reject duplicate or empty ID attributes as identity evidence."""
+        if self.target is None:
+            ids = [value for name, value in attrs if name == "id"]
+            self.target = tag, (ids[0] or "") if len(ids) == 1 else ""
+
+
+def _target_id(finding: dict[str, Any]) -> tuple[str, str] | None:
+    snippet = str(finding.get("dom_snippet") or finding.get("before_code") or "")
+    if not re.match(r"\s*<[a-zA-Z]", snippet) or not re.search(r"\sid\s*=", snippet, re.I):
+        return None
+    parser = _TargetTag()
+    try:
+        parser.feed(snippet)
+    except AssertionError:  # Malformed HTML declarations cannot prove a match.
+        return None
+    return parser.target if parser.target and parser.target[1].strip() else None
+
+
+def _member_ids(*findings: dict[str, Any]) -> list[str]:
+    """Keep each source identifier once, including members of earlier merges."""
+    ids: dict[str, None] = {}
+    for finding in findings:
+        primary = finding.get("public_id") or finding.get("id")
+        if primary:
+            ids[str(primary)] = None
+        for field in ("related_finding_ids", "source_finding_ids"):
+            values = finding.get(field)
+            if isinstance(values, (list, tuple)):
+                ids.update(dict.fromkeys(str(value) for value in values if value))
+    return list(ids)
+
+
+_NAME_SELECTOR = re.compile(r"(?:[\w-]+|\*)?\[\s*name\s*=[^\]]+\]", re.I)
+
+
 def _item_occurrences(finding: dict[str, Any]) -> list[dict[str, Any]]:
     existing = finding.get("occurrences")
     if isinstance(existing, list) and existing:
@@ -254,13 +296,14 @@ def _item_occurrences(finding: dict[str, Any]) -> list[dict[str, Any]]:
     if not isinstance(urls, list):
         urls = [urls]
     measured_url = finding.get("url") or finding.get("page_url") or ""
+    root = _root_selector(finding)
     # Historical affected URLs may include uninspected template siblings. Keep
     # their coverage list, but only the measured location becomes an occurrence.
     return [
         {
             "page_url": measured_url,
             "selector": finding.get("selector") or "",
-            "root_cause_selector": _root_selector(finding),
+            "root_cause_selector": "" if _NAME_SELECTOR.fullmatch(root) else root,
             "public_id": finding.get("public_id") or str(finding.get("id") or ""),
             "finding_id": finding.get("id"),
             "page_id": finding.get("page_id"),
@@ -343,28 +386,15 @@ def merge_same_element_duplicates(findings: list[dict[str, Any]]) -> list[dict[s
                 root_sel, prev_root_sel = _root_selector(item), _root_selector(prev)
                 # nth/index normalization is for shared components across pages,
                 # never proof that distinct nodes on one page are the same node.
-                same_element = bool(root_sel and root_sel == prev_root_sel) and not re.fullmatch(
-                    r"[\w-]+",
-                    root_sel,
+                same_element = (
+                    bool(root_sel and root_sel == prev_root_sel)
+                    and not re.fullmatch(r"[\w-]+", root_sel)
+                    and not _NAME_SELECTOR.fullmatch(root_sel)
                 )
                 if not same_element:
-                    # Also match same element when one selector is an injected data-a11y-* index
-                    # and both snippets share the same tag + id/name attribute.
-                    s1 = str(item.get("dom_snippet") or item.get("before_code") or "")
-                    s2 = str(prev.get("dom_snippet") or prev.get("before_code") or "")
-                    t1 = re.search(r"<([a-zA-Z0-9_-]+)", s1)
-                    t2 = re.search(r"<([a-zA-Z0-9_-]+)", s2)
-                    n1 = re.search(r'\b(?:id|name)=["\']([^"\']+)["\']', s1)
-                    n2 = re.search(r'\b(?:id|name)=["\']([^"\']+)["\']', s2)
-                    if (
-                        t1
-                        and t2
-                        and t1.group(1).lower() == t2.group(1).lower()
-                        and n1
-                        and n2
-                        and n1.group(1) == n2.group(1)
-                    ):
-                        same_element = True
+                    # A form name identifies a group, not an individual radio or checkbox.
+                    target = _target_id(item)
+                    same_element = target is not None and target == _target_id(prev)
 
                 if not same_element:
                     continue
@@ -377,6 +407,7 @@ def merge_same_element_duplicates(findings: list[dict[str, Any]]) -> list[dict[s
                         continue
 
                 # Merge item into prev
+                prev["related_finding_ids"] = _member_ids(prev, item)
                 prev["occurrences"] = _combine_occurrences(
                     _item_occurrences(prev) + _item_occurrences(item),
                     same_element=True,
@@ -572,32 +603,31 @@ def group_findings_by_root_cause(
         # Aggregate occurrence details
         occurrences: list[dict[str, Any]] = []
         affected_urls: set[str] = set()
-        related_ids: list[str] = []
-        all_evidence: list[dict[str, Any]] = []
+        evidence_collections: list[list[dict[str, Any]]] = []
         related_checks: list[dict[str, Any]] = []
 
         for item in group:
-            pid = str(item.get("public_id") or item.get("id") or "")
-            if pid and pid not in related_ids:
-                related_ids.append(pid)
             occurrences.extend(_item_occurrences(item))
-            all_evidence = _evidence_union(
-                all_evidence,
+            evidence_collections.extend((
                 item.get("all_evidence") or [],
                 item.get("evidence") or [],
-            )
+            ))
             related_checks.extend(deepcopy(item.get("related_checks") or []))
 
         occurrences = _combine_occurrences(occurrences)
         for occurrence in occurrences:
             if occurrence.get("page_url"):
                 affected_urls.add(str(occurrence["page_url"]))
-            all_evidence = _evidence_union(all_evidence, occurrence.get("evidence") or [])
+            evidence_collections.append(occurrence.get("evidence") or [])
+        # Retain first-seen order and independent copies without copying the
+        # growing union again for every occurrence. Grouping inputs above
+        # are read-only; _combine_occurrences works on its own deep copies.
+        all_evidence = _evidence_union(*evidence_collections)
 
         canonical["occurrences"] = occurrences
         canonical["occurrence_count"] = len(occurrences)
         canonical["affected_urls_list"] = sorted(affected_urls)
-        canonical["related_finding_ids"] = related_ids
+        canonical["related_finding_ids"] = _member_ids(*group)
         canonical["all_evidence"] = all_evidence
         canonical["total_evidence_count"] = len(all_evidence)
         canonical["related_checks"] = related_checks

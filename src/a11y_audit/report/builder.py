@@ -4,15 +4,15 @@ import base64
 import contextlib
 import csv
 import hashlib
-import html
 import io
 import json
 import logging
 import math
 import re
 import sqlite3
+import tempfile
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from html.parser import HTMLParser
 from pathlib import Path
 from time import perf_counter
@@ -34,8 +34,10 @@ from ..decision.quality_gate import (
     validate_finding_quality,
 )
 from ..pageset import PageSet
+from ..remediation.templates import normalize_wcag_references
 from ..url_utils import sanitize_html_snippet, sanitize_text, sanitize_url
 from .integrity import (
+    _PresentationText,
     ai_distribution,
     canonical_metrics,
     finalize_findings,
@@ -44,13 +46,15 @@ from .integrity import (
     user_groups,
     validate_metrics,
 )
+from .json_projection import project_report_json
 from .occurrences import (
     recorded_page_count,
     recorded_page_urls,
     review_occurrence,
     update_review_occurrences,
 )
-from .privacy import public_report_data, safe_csv_cell
+from .privacy import public_check_data, public_report_data, safe_csv_cell
+from .readable_projection import project_readable_presentation
 
 _BANNED_WORDS = re.compile(r"\bcompliant\b|(?<!CPACC/WAS )\bcertified\b", re.IGNORECASE)
 LOGGER = logging.getLogger(__name__)
@@ -68,9 +72,28 @@ _IMAGE_MIME = {
 }
 
 
-def _safe_text(value: Any) -> str:
+_PROSE_KEYS = frozenset({
+    "text", "title", "description", "recommendation", "expected_condition",
+    "observed_condition", "reproduction_steps", "triage_reason", "manual_review_reason",
+    "reason", "message", "help", "detail", "error", "note", "comment", "human_check",
+})
+
+
+def _safe_text(value: Any, key: str = "text") -> str:
     """Convert report data to wording that does not make prohibited claims."""
     text = "" if value is None else str(value)
+    if text.startswith("data:image/"):
+        return text
+    if text.lstrip().startswith(("{", "[")):
+        try:
+            structured = json.loads(text)
+        except (TypeError, ValueError):
+            pass
+        else:
+            if isinstance(structured, (dict, list)):
+                return json.dumps(public_check_data(structured, text_transform=_safe_text))
+    if key not in _PROSE_KEYS:
+        return text
     return _BANNED_WORDS.sub(
         lambda match: (
             "meeting requirements"
@@ -83,7 +106,7 @@ def _safe_text(value: Any) -> str:
 
 def _row_dict(row: sqlite3.Row | Mapping[str, Any]) -> dict[str, Any]:
     """Make SQLite rows and ordinary mappings template-friendly."""
-    return {key: _safe_text(value) for key, value in dict(row).items()}
+    return {key: _safe_text(value, key=key) for key, value in dict(row).items()}
 
 
 def _template_environment() -> Environment:
@@ -95,7 +118,9 @@ def _template_environment() -> Environment:
     )
 
 
-def _clean_text(s: Any) -> str:
+def _clean_text(
+    s: Any, *, source: bool = False, protected: tuple[str, ...] = (),
+) -> str:
     """Sanitize report text against markdown fences, obsolete standards, and placeholders."""
     if not s:
         return ""
@@ -108,7 +133,8 @@ def _clean_text(s: Any) -> str:
         .replace("```", "")
     )
     # Ensure WCAG 2.2 references (replace WCAG 2.1 with WCAG 2.2)
-    text = re.sub(r"\bWCAG\s+2\.1\b", "WCAG 2.2", text)
+    if not source:
+        text = normalize_wcag_references(text, protected=protected)
     # Strip HTML comments
     text = re.sub(r"<!--[\s\S]*?-->", "", text)
     text = text.replace("<!--", "").replace("-->", "")
@@ -254,7 +280,7 @@ def _normalize_finding_detail(item: dict[str, Any]) -> dict[str, Any]:
 
 _TOOL_TARGET_SELECTOR = re.compile(r"(?:[\w|*:-]+)?\[\s*data-a11y-[^\]]+\]", re.I)
 _UNMEASURED_TARGET = (
-    "the target shown in the recorded HTML and screenshot (original-source selector unmeasured)"
+    "the recorded HTML and screenshot if available (original-source selector unmeasured)"
 )
 
 
@@ -599,13 +625,28 @@ def _verified_evidence_bytes(item: dict[str, Any], data: bytes | None) -> bool:
     return True
 
 
+def _sanitize_structured_check_content(content: str) -> str | None:
+    """Parse check JSON before text redaction can corrupt opaque binary fields."""
+    if not content.lstrip().startswith(("{", "[")):
+        return None
+    try:
+        parsed = json.loads(content)
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(parsed, (dict, list)):
+        return None
+    return json.dumps(public_check_data(parsed, text_transform=_safe_text))
+
+
 def _load_evidence(
     conn: sqlite3.Connection,
     finding_id: Any,
     scan_id: int,
     scan_output_dir: str | None,
+    *,
+    blank_assessments: dict[str, bool] | None = None,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Load representative evidence rows for a finding, embedding images as data URIs."""
+    """Embed integrity-qualified images without discarding a target's context view."""
     ev_rows = conn.execute(
         "SELECT e.* FROM evidence e WHERE e.finding_id = ? ORDER BY e.id",
         (finding_id,),
@@ -614,12 +655,12 @@ def _load_evidence(
     if not ev_rows:
         return [], 0
 
-    # Prioritize: 1 image screenshot, up to 3 text/snippet items
+    # Every image keeps its own evidence ID.  Compact text independently; a crop
+    # must not displace its context view or another measured occurrence's image.
     selected_rows = []
-    has_image = False
     text_count = 0
 
-    # First pass: find best screenshot
+    # First pass: retain every recorded screenshot for exact occurrence binding.
     for row in ev_rows:
         etype = str(row["evidence_type"] or "").lower()
         fpath = str(row["file_path"] or "").lower()
@@ -629,10 +670,8 @@ def _load_evidence(
             or "screenshot" in etype
             or fpath.endswith((".png", ".jpg", ".jpeg", ".webp"))
         )
-        if is_img and not has_image:
+        if is_img:
             selected_rows.append(row)
-            has_image = True
-            break
 
     # Second pass: select up to 3 informative text items
     for row in ev_rows:
@@ -657,6 +696,17 @@ def _load_evidence(
 
     from ..crawler.render_quality import is_blank_screenshot_bytes
 
+    def blank_assessment(data: bytes) -> bool:
+        # Called only after this row's unchanged digest/image qualification.
+        # Share only a byte-derived boolean, never target/image/identity data.
+        digest = hashlib.sha256(data).hexdigest()
+        if blank_assessments is not None and digest in blank_assessments:
+            return blank_assessments[digest]
+        result = is_blank_screenshot_bytes(data)
+        if blank_assessments is not None and len(blank_assessments) < 2048:
+            blank_assessments[digest] = result
+        return result
+
     evidence_list: list[dict[str, Any]] = []
     for evidence in selected_rows:
         ev_dict = _row_dict(evidence)
@@ -664,7 +714,10 @@ def _load_evidence(
         file_path = ev_dict.get("file_path")
         etype = str(ev_dict.get("evidence_type") or "").lower()
         if not content.startswith("data:image"):
-            if "snippet" in etype or "<" in content:
+            structured = _sanitize_structured_check_content(content)
+            if structured is not None:
+                content = structured
+            elif "snippet" in etype or "<" in content:
                 content = sanitize_html_snippet(content)
             else:
                 content = sanitize_text(content)
@@ -693,7 +746,7 @@ def _load_evidence(
             if (
                 raw_bytes
                 and etype not in {"screenshot_crop", "element_screenshot"}
-                and is_blank_screenshot_bytes(raw_bytes)
+                and blank_assessment(raw_bytes)
             ):
                 ev_dict["data_uri"] = None
                 ev_dict["evidence_type"] = "note"
@@ -725,7 +778,7 @@ def _load_evidence(
                         is_screenshot
                         and raw_bytes
                         and etype not in {"screenshot_crop", "element_screenshot"}
-                        and is_blank_screenshot_bytes(raw_bytes)
+                        and blank_assessment(raw_bytes)
                     ):
                         ev_dict["data_uri"] = None
                         ev_dict["evidence_type"] = "note"
@@ -744,7 +797,71 @@ def _load_evidence(
                     ev_dict["file_path"] = file_path
                     ev_dict["data_uri"] = None
         evidence_list.append(ev_dict)
-    return evidence_list[:3], total_count
+    return evidence_list, total_count
+
+
+def _enrich_report_occurrences(
+    conn: sqlite3.Connection, item: dict[str, Any], evidence: list[dict[str, Any]]
+) -> None:
+    """Refresh only each occurrence's own execution and evidence for presentation.
+
+    Packets are written after initial occurrence creation.  Reading the related
+    check supplies that capture qualification without copying a representative
+    element's measurements or pixels onto another target.  Nothing is persisted.
+    """
+    by_id = {str(entry.get("id")): entry for entry in evidence if entry.get("id") is not None}
+    for entry in item.get("all_evidence") or []:
+        if entry.get("evidence_type") != "screenshot_target_metadata":
+            continue
+        try:
+            metadata = json.loads(entry.get("content") or "{}")
+        except (ValueError, TypeError):
+            continue
+        if not isinstance(metadata, dict):
+            continue
+        for image in metadata.get("images") or []:
+            if not isinstance(image, dict):
+                continue
+            target = by_id.get(str(image.get("evidence_id")))
+            if target is not None and target.get("page_id") == str(entry.get("page_id")):
+                target["metadata"] = metadata
+    item["all_evidence"] = [
+        {**entry, **by_id.get(str(entry.get("id")), {})}
+        for entry in item.get("all_evidence") or []
+    ]
+    for occurrence in item.get("occurrences") or []:
+        occurrence["evidence"] = [
+            {**entry, **by_id.get(str(entry.get("id")), {})}
+            for entry in occurrence.get("evidence") or []
+        ]
+        occurrence["screenshots"] = [
+            entry for entry in occurrence["evidence"] if entry.get("data_uri")
+        ]
+        check_id = occurrence.get("check_result_id")
+        if not check_id:
+            continue
+        row = conn.execute(
+            "SELECT page_id,rule_id,detail FROM check_results WHERE id=?", (check_id,)
+        ).fetchone()
+        if not row or row["page_id"] != occurrence.get("page_id"):
+            continue
+        if row["rule_id"] != occurrence.get("rule_id"):
+            continue
+        try:
+            refreshed = json.loads(row["detail"] or "{}")
+        except (ValueError, TypeError):
+            continue
+        if not isinstance(refreshed, dict):
+            continue
+        selector = str(occurrence.get("selector") or "")
+        recorded_selector = refreshed.get("selector") or refreshed.get("stable_locator")
+        # Aggregate checks can record several focus targets.  Their one packet
+        # is not proof of every member.  Refresh only an exact recorded selector.
+        if not isinstance(recorded_selector, str) or recorded_selector != selector:
+            continue
+        prior = occurrence.get("detail") or {}
+        prior = prior if isinstance(prior, dict) else {}
+        occurrence["detail"] = {**prior, **refreshed}
 
 
 def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
@@ -772,6 +889,17 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
         )
     item["selector"] = selector
     criterion = str(item.get("wcag_criterion") or "")
+
+    # Older inline-link checks described a contrast ratio alone as sufficient.
+    # Keep the stored check unchanged and avoid treating it as a large-text rule.
+    if rule_id == "color-alone" and re.fullmatch(
+        r"Underline or 3(?:\.0+)?:1 contrast with surrounding text\.?",
+        str(item.get("expected_condition") or "").strip(), re.I,
+    ):
+        item["expected_condition"] = (
+            "Distinguish inline links from surrounding text with a persistent "
+            "non-colour cue, such as an underline."
+        )
 
     # 1. Observed values & normalized detail from the single source object
     detail_dict = _normalize_finding_detail(item)
@@ -842,6 +970,54 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
     after = rule_fix.after_code
     verif = rule_fix.validation_criteria
 
+    if rule_id == "consistent-help":
+        item["recommendation"] = rec
+        item["after_code"] = ""
+    elif (
+        rule_id == "form-field-multiple-labels"
+        and detail_dict.get("root_cause_mechanism") == "missing_control_name"
+    ):
+        # Historical records used a broad rule ID even for unnamed controls.
+        item["description"] = rule_fix.root_cause
+        item["recommendation"] = rec
+        item["after_code"] = ""
+
+    if rule_id in {"image-alt", "alt-text-quality"}:
+        from ..decision.severity_rubric import describe_actual_defect
+        from ..remediation.image_purpose import ImageContext
+
+        # Saved prose and temporary previews may have guessed a function from a filename.
+        # Refresh the report projection only. Retain raw checks and live rescans.
+        item["title"] = "Check the image alternative"
+        item["description"] = describe_actual_defect(rule_id, selector, snippet_val, detail_dict)
+        item["observed_condition"] = ImageContext(snippet_val).observation
+        item["recommendation"] = rec
+        item["after_code"] = after
+        previous = item.get("remediation_verification")
+        try:
+            parsed = json.loads(previous) if isinstance(previous, str) else previous
+        except ValueError:
+            parsed = None
+        if isinstance(parsed, dict) and parsed.get("verification_scope") == "live_target_rescan":
+            item["rescan_observation"] = parsed
+        item["remediation_verification"] = " ".join(verif)
+        if item.get("occurrences"):
+            refreshed = []
+            for location in item["occurrences"]:
+                if (location.get("rule_id") or rule_id) in {"image-alt", "alt-text-quality"}:
+                    local_fix = generate_rule_fix(
+                        location.get("rule_id") or rule_id,
+                        str(location.get("selector") or ""),
+                        str(location.get("html") or location.get("dom_snippet") or ""),
+                        location.get("detail") if isinstance(location.get("detail"), dict) else {},
+                    )
+                    location = {
+                        **location, "recommendation": local_fix.recommended_change,
+                        "observed_condition": ImageContext(local_fix.before_code).observation,
+                    }
+                refreshed.append(location)
+            item["occurrences"] = refreshed
+
     existing_rec = str(item.get("recommendation") or "")
     needs_rec_override = (
         not existing_rec
@@ -855,9 +1031,11 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
         or "aria-label=" in existing_rec
         or rule_id
         in {
+            "keyboard-reachable",
             "select-name",
             "link-name",
             "color-contrast",
+            "color-contrast-enhanced",
             "contextual-contrast",
             "target-size",
         }
@@ -874,9 +1052,11 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
         or "```" in str(item.get("after_code"))
         or rule_id
         in {
+            "keyboard-reachable",
             "select-name",
             "link-name",
             "color-contrast",
+            "color-contrast-enhanced",
             "contextual-contrast",
             "target-size",
         }
@@ -908,6 +1088,18 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
     elif not verif_val or isinstance(verif_val, list):
         item["remediation_verification"] = " • ".join(verif)
 
+    # A prior attribute-only preview cannot validate a scripted destination,
+    # forced focus loss or a missing label association. Keep the stored evidence
+    # and any actual rescan observation separate from the current repair advice.
+    if (
+        rule_id in {"keyboard-reachable", "link-name", "select-name"}
+        and not after and item.get("preview_verification")
+    ):
+        item["preview_verification"] = None
+        item["remediation_verification"] = (
+            "Review required. An earlier browser preview does not verify this manual repair."
+        )
+
     rec_text = str(item.get("recommendation") or "")
     if "to satisfy" in rec_text and "Review '" in rec_text:
         from ..remediation.templates import get_rule_specific_manual_sentence
@@ -925,10 +1117,12 @@ def build_finding_presentation(item: dict[str, Any]) -> dict[str, Any]:
     if detail_dict.get("duplicate_title_proposals") and not item.get("duplicate_title_proposals"):
         item["duplicate_title_proposals"] = detail_dict["duplicate_title_proposals"]
 
-    item["recommendation"] = _clean_text(item["recommendation"])
-    item["after_code"] = _clean_text(item["after_code"])
-    item["before_code"] = _clean_text(item.get("before_code") or "")
-    desc = _clean_text(item.get("description") or "")
+    item["recommendation"] = _clean_text(item["recommendation"],
+                                         protected=(selector, str(item.get("url") or "")))
+    item["after_code"] = _clean_text(item["after_code"], source=True)
+    item["before_code"] = _clean_text(item.get("before_code") or "", source=True)
+    desc = _clean_text(item.get("description") or "",
+                       protected=(selector, str(item.get("url") or "")))
     has_proposals = (
         item.get("duplicate_title_proposals")
         or "Proposed unique page titles:" in desc
@@ -1007,6 +1201,8 @@ def _finding_data(
     scan_id: int,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Load findings, inconclusive checks, and likely false positives with context."""
+    # Bounded to this one export load; no process/global or cross-report state.
+    blank_assessments: dict[str, bool] = {}
     findings: list[dict[str, Any]] = []
     likely_false_positives: list[dict[str, Any]] = []
     rows = conn.execute(
@@ -1146,10 +1342,13 @@ def _finding_data(
             except Exception:
                 pass
 
-        evidence_list, total_ev_count = _load_evidence(conn, row["id"], scan_id, scan_output_dir)
+        evidence_list, total_ev_count = _load_evidence(
+            conn, row["id"], scan_id, scan_output_dir, blank_assessments=blank_assessments
+        )
         item["evidence"] = evidence_list
         item["total_evidence_count"] = total_ev_count
         item.update(load_finding_occurrence_data(conn, row["id"]))
+        _enrich_report_occurrences(conn, item, evidence_list)
 
         item = build_finding_presentation(item)
         if str(item.get("rule_id") or "").startswith("pdf-"):
@@ -1429,7 +1628,8 @@ def _finding_data(
         if "page_urls" in item and item["page_urls"]:
             item["page_urls"] = [sanitize_url(u) for u in item["page_urls"]]
         if "detail" in item and item["detail"]:
-            item["detail"] = sanitize_text(item["detail"])
+            structured = _sanitize_structured_check_content(item["detail"])
+            item["detail"] = structured if structured is not None else sanitize_text(item["detail"])
 
     manual_reviews: list[dict[str, Any]] = []
     # Legacy review IDs have no scan/evidence binding. Keep their records intact,
@@ -1574,25 +1774,19 @@ RULE_MANUAL_REVIEW_GUIDANCE: dict[str, dict[str, str]] = {
         ),
     },
     "alt-text-quality": {
-        "why_undecided": (
-            "Image alt attribute contains generic or brief text; tool cannot judge whether "
-            "the description conveys equivalent contextual meaning."
-        ),
+        "why_undecided": "The image alternative requires a contextual check.",
         "how_to_verify": (
-            "Inspect image in browser context; verify whether it is informative "
-            "(requiring descriptive alt)"
-            "or decorative (requiring alt='' or aria-hidden='true')."
+            "Compare the alternative with the image in context. Confirm that it conveys "
+            "the same information or action. Use an empty alt only for decorative or "
+            "redundant images."
         ),
     },
     "image-alt": {
-        "why_undecided": (
-            "Image lacks an accessible name; tool cannot judge whether the visual serves an "
-            "informative or purely decorative purpose."
-        ),
+        "why_undecided": "The image's information or function needs confirmation.",
         "how_to_verify": (
-            "Check graphic purpose in layout context; confirm informative graphics "
-            "provide descriptive text"
-            "and decorative graphics use null alt."
+            "Inspect the image and its surroundings. Confirm that important content has "
+            "an equivalent alternative, image controls are named for their action and "
+            "purely decorative images use an empty alt."
         ),
     },
     "color-alone": {
@@ -1608,12 +1802,12 @@ RULE_MANUAL_REVIEW_GUIDANCE: dict[str, dict[str, str]] = {
     "link-button-clarity": {
         "why_undecided": (
             "Link or button visible text is brief or generic; tool cannot ascertain "
-            "whether surrounding"
+            "whether surrounding "
             "context sufficiently identifies destination or action."
         ),
         "how_to_verify": (
             "Read link or button text out of context using a screen reader links "
-            "list; confirm purpose"
+            "list; confirm purpose "
             "is clear from the label or immediate sentence."
         ),
     },
@@ -1623,8 +1817,8 @@ RULE_MANUAL_REVIEW_GUIDANCE: dict[str, dict[str, str]] = {
             "markup alone."
         ),
         "how_to_verify": (
-            "Inspect link in accessibility tree; verify accessible name or aria- "
-            "label clearly conveys"
+            "Inspect link in accessibility tree; verify accessible name or aria-"
+            "label clearly conveys "
             "target destination."
         ),
     },
@@ -1641,19 +1835,19 @@ RULE_MANUAL_REVIEW_GUIDANCE: dict[str, dict[str, str]] = {
     "heading-label-quality": {
         "why_undecided": (
             "Heading text or form label is terse; tool cannot judge whether it "
-            "adequately describes"
+            "adequately describes "
             "section topic or input purpose."
         ),
         "how_to_verify": (
             "Review headings and form labels with content editors; ensure labels "
-            "clearly guide user"
+            "clearly guide user "
             "input and headings structure content."
         ),
     },
     "label-in-name": {
         "why_undecided": (
             "Accessible name does not start with or match visible label text; "
-            "speech-input users may"
+            "speech-input users may "
             "fail activation."
         ),
         "how_to_verify": (
@@ -1667,9 +1861,8 @@ RULE_MANUAL_REVIEW_GUIDANCE: dict[str, dict[str, str]] = {
             "establish definitive worst-case contrast."
         ),
         "how_to_verify": (
-            "Use an eyedropper contrast tool against lightest and darkest "
-            "background regions behind"
-            "text to confirm 4.5:1 ratio."
+            "Sample the lightest and darkest backgrounds behind the text. Verify at least "
+            "4.5:1 for normal text or 3:1 for large text."
         ),
     },
     "contextual-contrast": {
@@ -1679,7 +1872,7 @@ RULE_MANUAL_REVIEW_GUIDANCE: dict[str, dict[str, str]] = {
         ),
         "how_to_verify": (
             "Test legibility across viewports and confirm contrast ratio meets "
-            "4.5:1 (or 3:1 for large text)"
+            "4.5:1 (or 3:1 for large text) "
             "across all areas."
         ),
     },
@@ -1689,20 +1882,21 @@ RULE_MANUAL_REVIEW_GUIDANCE: dict[str, dict[str, str]] = {
             "SC 2.4.7 requires a visible indicator; it does not prescribe a 3:1 ratio."
         ),
         "how_to_verify": (
-            "Tab through controls and verify a visible focus indicator in context. "
-            "Contrast and area checks under SC 2.4.13 are AAA advisory and are outside "
-            "this A/AA audit."
+            "Tab through controls and verify a visible focus indicator in context under SC 2.4.7. "
+            "When Level AAA is selected, separately evaluate the contrast and area "
+            "requirements of SC 2.4.13. A visible indicator alone does not establish "
+            "those conditions."
         ),
     },
     "focus-not-obscured": {
         "why_undecided": (
             "Focusable element is near fixed/sticky page banners; dynamic scroll "
-            "positions may obscure"
+            "positions may obscure "
             "focused control."
         ),
         "how_to_verify": (
             "Tab through page with sticky navigation active; verify focused "
-            "elements are not hidden"
+            "elements are not hidden "
             "behind headers, footers, or banners."
         ),
     },
@@ -1719,7 +1913,7 @@ RULE_MANUAL_REVIEW_GUIDANCE: dict[str, dict[str, str]] = {
     "accessible-auth": {
         "why_undecided": (
             "Authentication flow may involve cognitive function tests; tool cannot "
-            "verify if password"
+            "verify if password "
             "manager or copy-paste is supported."
         ),
         "how_to_verify": (
@@ -1730,12 +1924,12 @@ RULE_MANUAL_REVIEW_GUIDANCE: dict[str, dict[str, str]] = {
     "dragging-movements": {
         "why_undecided": (
             "Component utilizes drag gestures; tool cannot verify whether an "
-            "alternative single-pointer"
+            "alternative single-pointer "
             "click mechanism exists."
         ),
         "how_to_verify": (
             "Operate interface without dragging (e.g. using arrow buttons or click- "
-            "to-move); confirm"
+            "to-move); confirm "
             "task completion."
         ),
     },
@@ -2437,6 +2631,25 @@ def build_manual_review_queue(
     return queue
 
 
+_JIRA_FIELDS = (
+    "public_id", "id", "wcag_criterion", "criterion", "priority", "url", "selector",
+    "remediation_code", "suggested_fix", "remediation", "recommendation", "status",
+    "verification_status", "in_scope", "journey", "journeys", "rule_id", "finding_status",
+    "remediation_status", "triage_verdict",
+)
+
+
+def _jira_fields(finding: Mapping[str, Any]) -> dict[str, Any]:
+    """Select CSV inputs before redaction, excluding unrelated full-size evidence packets."""
+    result = {name: finding[name] for name in _JIRA_FIELDS if name in finding}
+    for key, fields in (("fix", ("specific", "done_when")), ("detail", ("recommendation",))):
+        nested = finding.get(key)
+        if isinstance(nested, Mapping):
+            result[key] = {field: nested[field] for field in fields if field in nested}
+    result["multiple_targets"] = len(finding.get("occurrences") or []) > 1
+    return result
+
+
 def export_jira_csv(findings: list[dict[str, Any]], output_path: str | Path) -> Path:
     """Export findings as Jira import CSV with stable IDs, sanitized URLs, and journey scope."""
     path = Path(output_path)
@@ -2458,7 +2671,7 @@ def export_jira_csv(findings: list[dict[str, Any]], output_path: str | Path) -> 
         "triage_verdict",
     ]
     rows = []
-    for f in public_report_data(findings):
+    for f in public_report_data([_jira_fields(finding) for finding in findings]):
         stable_id = str(f.get("public_id") or f.get("id") or "")
         crit = str(f.get("wcag_criterion") or f.get("criterion") or "")
         prio = str(f.get("priority") or "P4")
@@ -2468,14 +2681,26 @@ def export_jira_csv(findings: list[dict[str, Any]], output_path: str | Path) -> 
             f.get("remediation_code")
             or f.get("suggested_fix")
             or f.get("remediation")
-            or (
-                f.get("detail", {}).get("recommendation")
-                if isinstance(f.get("detail"), dict)
-                else ""
-            )
+            or f.get("recommendation")
+            or f.get("fix", {}).get("specific")
+            or f.get("detail", {}).get("recommendation")
             or "Manual fix required"
         ).strip()
-        verif = str(f.get("verification_status") or f.get("status") or "OPEN")
+        verif = str(
+            f.get("fix", {}).get("done_when")
+            or f.get("verification_status") or f.get("status") or "OPEN"
+        )
+        if f.get("rule_id") == "consistent-help" and (
+            f.get("finding_status") or f.get("status")
+        ) in {"NEEDS_REVIEW", "REVIEW"}:
+            from ..remediation.templates import generate_rule_fix
+
+            review = generate_rule_fix("consistent-help", sel, "")
+            fix = review.recommended_change
+            verif = " ".join(review.validation_criteria)
+        elif f["multiple_targets"]:
+            fix = "Representative fix only. Check each target in the report. " + fix
+            verif = "Retest each recorded target separately. " + verif
         in_scope = bool(f.get("in_scope", True))
         j_val = str(f.get("journey") or ", ".join(f.get("journeys") or [])).strip()
         rows.append(
@@ -2527,19 +2752,28 @@ def _validate_report_accounting(
     criterion_metrics: Mapping[str, Any],
     automation_summary: Mapping[str, Any],
     outcome_counts: Mapping[str, int],
+    *,
+    wcag_level: str = "AA",
 ) -> None:
     """Fail report generation when criterion summaries diverge from the matrix."""
     criterion_ids = [str(item.get("criterion", "")) for item in matrix]
-    if len(matrix) != 55 or len(set(criterion_ids)) != 55 or "" in criterion_ids:
-        raise ValueError("Criterion matrix must contain exactly 55 unique WCAG criteria.")
+    expected_count = 86 if wcag_level == "AAA" else 55
+    if (
+        len(matrix) != expected_count
+        or len(set(criterion_ids)) != expected_count
+        or "" in criterion_ids
+    ):
+        raise ValueError(
+            f"Criterion matrix must contain exactly {expected_count} unique WCAG criteria."
+        )
 
     expected = Counter(str(item.get("audit_outcome", "NOT_TESTED")) for item in matrix)
     valid = {"PASS", "FAIL", "NEEDS_REVIEW", "NOT_APPLICABLE", "NOT_TESTED"}
     if set(expected) - valid:
         unknown = sorted(set(expected) - valid)
         raise ValueError(f"Criterion matrix contains unknown outcomes: {unknown}")
-    if sum(expected.values()) != 55:
-        raise ValueError("Criterion outcome totals do not reconcile to 55 criteria.")
+    if sum(expected.values()) != expected_count:
+        raise ValueError(f"Criterion outcome totals do not reconcile to {expected_count} criteria.")
 
     metric_fields = {
         "PASS": "pass_count",
@@ -2571,8 +2805,10 @@ def _validate_report_accounting(
         raise ValueError("Executed criterion total does not match the detailed matrix.")
     if not_executed != int(automation_summary.get("not_executed_count", -1)):
         raise ValueError("Not-executed criterion total does not match the detailed matrix.")
-    if executed + not_executed != 55:
-        raise ValueError("Executed and not-executed totals do not reconcile to 55 criteria.")
+    if executed + not_executed != expected_count:
+        raise ValueError(
+            f"Executed and not-executed totals do not reconcile to {expected_count} criteria."
+        )
 
 
 def _validate_check_accounting(
@@ -2600,6 +2836,25 @@ def _validate_check_accounting(
             raise ValueError(f"Stored check outcomes for {outcome} do not reconcile with metrics.")
 
 
+def _write_json_atomically(
+    path: Path, data: Any, *, default: Callable[[Any], Any] | None = None,
+) -> None:
+    """Stream a public JSON document, replacing the destination only after a full write."""
+    # A sibling file keeps the rename on the same filesystem. Close it before
+    # replacement for Windows, including when the final flush fails.
+    temporary: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent, suffix=".tmp", delete=False
+        ) as stream:
+            temporary = Path(stream.name)
+            json.dump(data, stream, indent=2, default=default)
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
 def _report_context(
     conn: sqlite3.Connection,
     scan_id: int,
@@ -2609,11 +2864,17 @@ def _report_context(
     manual_reviews: list[dict[str, Any]] | None = None,
     timings: Mapping[str, Any] | None = None,
     scope_profile: Any = None,
+    *,
+    artifact_output_dir: str | Path | None = None,
+    write_sidecars: bool = True,
 ) -> dict[str, Any]:
-    """Assemble the complete report context."""
+    """Assemble the report context, omitting artifact writes for read-only consumers."""
     scan = conn.execute("SELECT * FROM scans WHERE id = ?", (scan_id,)).fetchone()
     if scan is None:
         raise ValueError(f"Scan {scan_id} was not found.")
+    from ..coverage.matrix import wcag_level_for_scan
+
+    wcag_level = wcag_level_for_scan(conn, scan_id)
     from ..decision.manual_register import get_manual_observations
 
     manual_observations = get_manual_observations(conn, scan_id)
@@ -2719,7 +2980,9 @@ def _report_context(
 
     findings = finalize_findings(findings, pages, scope_profile)
     metrics = DecisionEngine(conn).metrics(scan_id)
-    matrix = build_matrix(conn, scan_id, page_set=page_set)
+    # The scan owns the persisted coverage cache. Reports and dashboard reads must not
+    # rewrite archived evidence or commit transactions belonging to their callers.
+    matrix = build_matrix(conn, scan_id, page_set=page_set, persist=False)
     summary_data, criterion_metrics, automation_summary = build_executive_summary(
         findings, matrix, inconclusive
     )
@@ -2839,7 +3102,9 @@ def _report_context(
     execution_counts = Counter(item.get("execution_status", "NOT_EXECUTED") for item in matrix)
     outcome_counts = Counter(item.get("audit_outcome", "NOT_TESTED") for item in matrix)
     manual_review_counts = Counter(item.get("manual_review_needed", "YES") for item in matrix)
-    _validate_report_accounting(matrix, criterion_metrics, automation_summary, outcome_counts)
+    _validate_report_accounting(
+        matrix, criterion_metrics, automation_summary, outcome_counts, wcag_level=wcag_level
+    )
 
     check_result_counts: Counter[str] = Counter(
         {
@@ -2900,25 +3165,26 @@ def _report_context(
             scan_dict["urls"] = sanitize_url(str(raw_scan_urls))
 
     # URL inventory JSON (linked from the template)
-    output_dir = scan_dict.get("output_dir")
+    output_dir = (
+        artifact_output_dir if artifact_output_dir is not None else scan_dict.get("output_dir")
+    )
     url_inventory_path = None
     findings_appendix_path = None
-    if output_dir:
+    if output_dir and write_sidecars:
         inventory_file = Path(output_dir) / f"url_inventory_{scan_id}.json"
         try:
             inventory_file.parent.mkdir(parents=True, exist_ok=True)
-            inventory_file.write_text(
-                json.dumps(
-                    _sanitize_secrets_in_obj(
-                        crawl_ledger if crawl_ledger["total"] else [p.get("url") for p in pages]
-                    ),
-                    indent=2,
+            _write_json_atomically(
+                inventory_file,
+                _sanitize_secrets_in_obj(
+                    crawl_ledger if crawl_ledger["total"] else [p.get("url") for p in pages]
                 ),
-                encoding="utf-8",
             )
             url_inventory_path = str(inventory_file)
         except OSError:
-            url_inventory_path = None
+            LOGGER.warning(
+                "Could not publish the URL inventory for scan %s", scan_id, exc_info=True
+            )
 
         appendix_file = Path(output_dir) / f"findings_appendix_{scan_id}.json"
         try:
@@ -2941,12 +3207,12 @@ def _report_context(
                             "evidence_id": occ.get("evidence_id"),
                         }
                     )
-            appendix_file.write_text(
-                json.dumps(_sanitize_secrets_in_obj(appendix_data), indent=2), encoding="utf-8"
-            )
+            _write_json_atomically(appendix_file, _sanitize_secrets_in_obj(appendix_data))
             findings_appendix_path = str(appendix_file)
         except OSError:
-            findings_appendix_path = None
+            LOGGER.warning(
+                "Could not publish the findings appendix for scan %s", scan_id, exc_info=True
+            )
 
     # AI calls and cache hits from ai_runs
     ai_calls_row = conn.execute(
@@ -3445,7 +3711,7 @@ def _report_context(
     for r in doc_rows:
         # Stringifying SQLite 0 flags makes them truthy and changes PDF findings.
         dd = {
-            key: _safe_text(value) if isinstance(value, str) else value
+            key: _safe_text(value, key=key) if isinstance(value, str) else value
             for key, value in dict(r).items()
         }
         raw_res: dict[str, Any] = {}
@@ -3461,6 +3727,9 @@ def _report_context(
         dd["document_key"] = str(summary.get("resource_key") or dd.get("url") or dd["id"])
         dd["resolved_url"] = sanitize_url(summary.get("resolved_url") or dd.get("url"))
         dd["retrieval_status"] = summary.get("retrieval_status") or dd["download_status"]
+        dd["parse_reason"] = summary.get("parse_reason") or ""
+        dd["text_extraction_status"] = summary.get("text_extraction_status") or "UNRECORDED"
+        dd["error"] = summary.get("error") or ""
         dd["transport_attempts"] = summary.get("transport_attempts") or []
         host = next((p for p in pages if p.get("url") == sanitize_url(dd.get("page_url"))), {})
         doc_journeys = list(host.get("journeys") or [])
@@ -3690,10 +3959,11 @@ def _report_context(
     all_checks = [
         dict(row)
         for row in conn.execute(
-            "SELECT cr.id,cr.criterion,cr.rule_id,cr.result,cr.detail,p.url FROM check_results cr "
+            "SELECT cr.id,cr.criterion,cr.rule_id,cr.result,cr.detail,p.url,"
+            "'page' AS execution_kind FROM check_results cr "
             "JOIN pages p ON p.id=cr.page_id WHERE p.scan_id=? "
             "UNION ALL "
-            "SELECT scr.id,scr.criterion,scr.rule_id,scr.result,scr.detail,NULL AS url "
+            "SELECT scr.id,scr.criterion,scr.rule_id,scr.result,scr.detail,NULL AS url,'scan' "
             "FROM scan_check_results scr WHERE scr.scan_id=?",
             (scan_id, scan_id),
         )
@@ -4021,6 +4291,7 @@ def _report_context(
         manual_review_queue=manual_review_queue,
         reconciliation_rows=manual_reconciliation,
         coverage_matrix=matrix,
+        wcag_level=wcag_level,
     )
     rendered_rc_ids = {
         rc_id for cr in criterion_results for rc_id in (cr.get("root_cause_ids") or [])
@@ -4147,6 +4418,8 @@ def _report_context(
     )
 
     context = {
+        "wcag_level": wcag_level,
+        "criterion_count": len(criterion_results),
         "content_count_views": content_count_views,
         "report_schema_version": 3,
         "manual_reconciliation": manual_reconciliation,
@@ -4385,8 +4658,10 @@ def render_report_html(
     conn: sqlite3.Connection,
     scan_id: int,
     timings: Mapping[str, Any] | None = None,
+    *,
+    report_detail: str = "readable",
 ) -> str:
-    """Render a complete report as accessible HTML (may write the URL inventory JSON)."""
+    """Render HTML in memory. Only the technical template uses companion files."""
     f_data = _finding_data(conn, scan_id)
     findings = f_data[0]
     inconclusive = f_data[1]
@@ -4400,25 +4675,43 @@ def render_report_html(
         likely_false_positives=likely_fps,
         manual_reviews=manual_revs,
         timings=timings,
+        write_sidecars=report_detail == "technical",
     )
-    return _render_report_context(context)
+    return _render_report_context(context, report_detail=report_detail)
 
 
-def _render_report_context(context: Mapping[str, Any]) -> str:
+def _render_report_context(
+    context: Mapping[str, Any], *, report_detail: str = "readable"
+) -> str:
     """Render the shared canonical report model to HTML."""
-    template = _template_environment().get_template("report.html")
-    rendered = template.render(**_sanitize_secrets_in_obj(context))
-    if _BANNED_WORDS.search(re.sub(r"<[^>]+>", " ", html.unescape(rendered))):
+    if report_detail not in {"readable", "technical"}:
+        raise ValueError("Report detail must be readable or technical.")
+    name = "report_readable.html" if report_detail == "readable" else "report.html"
+    environment = _template_environment()
+    template = environment.get_template(name)
+    from .readable import readable_report_sections
+
+    # Review decisions may have changed the canonical findings since context creation.
+    # Derive this presentation here; never export a duplicate/stale finding inventory.
+    presentation = dict(context)
+    presentation["readable_report"] = readable_report_sections(
+        list(context.get("criterion_results") or []), list(context.get("findings") or [])
+    )
+    if report_detail == "readable":
+        presentation = project_readable_presentation(presentation, environment, name)
+    rendered = template.render(**_sanitize_secrets_in_obj(presentation))
+    prose = _PresentationText()
+    prose.feed(rendered)
+    if _BANNED_WORDS.search(" ".join(prose.parts)):
         raise ValueError("Report contains prohibited compliance wording.")
 
-    def _replace_wcag_21(match: re.Match) -> str:
-        sc = match.group(1)
-        if sc:
-            return f"WCAG 2.2 SC {sc.lstrip('.')}"
-        return "WCAG 2.2"
-
-    rendered = re.sub(r"\bWCAG\s+2\.1(\.[0-9]+)?\b", _replace_wcag_21, rendered)
-    rendered = re.sub(r"\b(\d+(?:\.\d+)?):1", lambda m: f"{float(m[1]):.2f}:1", rendered)
+    rendered = normalize_wcag_references(rendered)
+    # Keep measured three-decimal ratios intact. Rounding 4.499:1 to 4.50:1
+    # would visually turn a recorded failure into the apparent passing threshold.
+    rendered = re.sub(
+        r"(?<![\d.])(\d+(?:\.\d{1,2})?):1(?![\d:])",
+        lambda m: f"{float(m[1]):.2f}:1", rendered,
+    )
     lint_presentation(rendered)
     actual_cards = Counter(re.findall(r'<article[^>]*aria-labelledby="finding-([^\"]+)"', rendered))
     expected_cards = Counter(f["root_cause_id"] for f in context.get("findings", []))
@@ -4427,7 +4720,9 @@ def _render_report_context(context: Mapping[str, Any]) -> str:
     return rendered
 
 
-def validate_pdf_post_render(pdf_path: str | Path) -> None:
+def validate_pdf_post_render(
+    pdf_path: str | Path, *, html_content: str | None = None,
+) -> None:
     """Post-render quality check on the final exported PDF text.
 
     Fails the build if any of these prohibited patterns appear:
@@ -4456,7 +4751,6 @@ def validate_pdf_post_render(pdf_path: str | Path) -> None:
         "<!--",
         "Once the HTML",
         "```",
-        "WCAG 2.1",
         "Concise description",
     ]
     for sub in forbidden_substrings:
@@ -4466,6 +4760,15 @@ def validate_pdf_post_render(pdf_path: str | Path) -> None:
                 f"Post-render PDF check failed: prohibited pattern '{sub}' "
                 f"appeared {count} time(s) in final PDF text ({path})."
             )
+
+    # Standard versions are prose; recorded source may legitimately name one.
+    version_text = pdf_text
+    if html_content is not None:
+        prose = _PresentationText()
+        prose.feed(html_content)
+        version_text = " ".join(prose.parts)
+    if re.search(r"\bWCAG\s+2\.1\b(?!\.\d)", version_text):
+        raise ValueError("Post-render PDF check failed: obsolete WCAG 2.1 version.")
 
     rule_id_label = re.search(
         r'aria-label=["\'](<rule-id>|[a-z0-9_-]+-(?:name|quality|alone|visible|contrast|size))["\']',
@@ -4499,13 +4802,20 @@ def export_pdf(html_content: str, output_path: str | Path) -> Path:
                 print_background=True,
                 tagged=True,
                 outline=True,
+                display_header_footer=True,
+                header_template="<span></span>",
+                footer_template=(
+                    '<div style="font:8px Arial;color:#526574;width:100%;'
+                    'text-align:center">Page <span class="pageNumber"></span>'
+                    ' of <span class="totalPages"></span></div>'
+                ),
                 margin={"top": "16mm", "right": "14mm", "bottom": "16mm", "left": "14mm"},
             )
         finally:
             browser.close()
 
     # Run post-render quality check on final generated PDF text
-    validate_pdf_post_render(path)
+    validate_pdf_post_render(path, html_content=html_content)
 
     return path
 
@@ -4564,8 +4874,9 @@ def build_report(
     timings: Mapping[str, Any] | None = None,
     timing_sink: Any = None,
     scope_profile: Any = None,
+    finalizing_scan: bool = False,
 ) -> str:
-    """Render and export a report as PDF, HTML and canonical JSON; return rendered HTML."""
+    """Export saved evidence, preserving scan state unless called by the finishing scan."""
     f_data = _finding_data(conn, scan_id)
     context = _report_context(
         conn,
@@ -4576,11 +4887,19 @@ def build_report(
         manual_reviews=f_data[3] if len(f_data) > 3 else [],
         timings=timings,
         scope_profile=scope_profile,
+        artifact_output_dir=Path(output_pdf).parent,
     )
-    # Export files are published only after the audit and required renders succeed.
-    # The database receives its final completed status after these writes return.
-    if context["scan"].get("status") in {"running", "pending"}:
-        context["scan"]["status"] = "completed"
+    # Only run_scan knows whether all scan stages have run. A standalone re-export
+    # may be recovering evidence after interruption and cannot infer completion.
+    if finalizing_scan and context["scan"].get("status") in {"running", "pending"}:
+        context["scan"] = {**context["scan"], "status": "completed"}
+    from .readable import readable_report_sections
+
+    # The printable report and companion JSON retain every recorded location's
+    # own evidence and proposed action, including explicit capture gaps.
+    context["target_action_guides"] = readable_report_sections(
+        list(context.get("criterion_results") or []), list(context.get("findings") or [])
+    )["action_guides"]
     html_started = perf_counter()
     rendered = _render_report_context(context)
     if timing_sink is not None:
@@ -4596,14 +4915,13 @@ def build_report(
     jira_csv_path = Path(output_pdf).parent / "jira_export.csv"
     try:
         json_started = perf_counter()
-        clean_context = _sanitize_secrets_in_obj(context)
-        raw_json_str = json.dumps(clean_context, indent=2, default=str)
-        json_path.write_text(raw_json_str, encoding="utf-8")
+        clean_context = _sanitize_secrets_in_obj(project_report_json(context))
+        validate_metrics(clean_context)
+        _write_json_atomically(json_path, clean_context, default=str)
         html_path.write_text(rendered, encoding="utf-8")
         export_jira_csv(clean_context.get("findings", []), jira_csv_path)
         jira_sidecar = Path(output_pdf).with_suffix(".jira.csv")
         export_jira_csv(clean_context.get("findings", []), jira_sidecar)
-        validate_metrics(json.loads(json_path.read_text(encoding="utf-8")))
         if timing_sink is not None:
             timing_sink.report_json_seconds = perf_counter() - json_started
     except Exception:

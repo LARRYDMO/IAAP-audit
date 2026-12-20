@@ -115,5 +115,7 @@ def test_advisory_false_positive_cannot_hide_a_detector_failure(tmp_path, monkey
     assert f'id="finding-{finding["id"]}"' in html
     assert finding["title"] in html
     assert finding["id"] in text and "OPEN" in text
-    assert "AI advisories" in text and "1 full automated pipelines" in text
+    printed = " ".join(text.split())
+    assert f"AI advisories: {payload['report_metrics']['advisories']} displayed" in printed
+    assert "1 full automated pipeline completed" in printed
     assert result.timings["ai_requests_sent"] == 0

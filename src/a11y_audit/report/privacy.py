@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
+import io
 import json
 import re
-from collections.abc import Mapping
+from collections import OrderedDict
+from collections.abc import Callable, Mapping
+from copy import deepcopy
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
 from ..crawler.execution import url_identity
-from ..url_utils import sanitize_text, sanitize_url
+from ..url_utils import sanitize_html_snippet, sanitize_text, sanitize_url
 
 
 def safe_csv_cell(value: Any) -> Any:
@@ -38,6 +43,7 @@ _PRIVATE_PATH_KEYS = {
     "artifact_path",
 }
 _PUBLIC_CONFIG = {
+    "wcag_level",
     "execution_mode",
     "mode",
     "ai_enabled",
@@ -118,13 +124,106 @@ _STATIC_CATALOGUE_KEYS = frozenset(
 _URL_MAPPING_KEY = re.compile(r"^(?:https?://|mailto:|tel:|//)", re.I)
 
 
-def _public_mapping(value: Mapping[Any, Any], *, key: str) -> dict[str, Any]:
+# A report context repeats the same finding objects across criteria, actions and
+# readable sections. Reuse completed privacy work within this traversal only;
+# callers still receive independent mutable public containers at every location.
+_REPORT_CONTAINER_MEMO_LIMIT = 4096
+_REPORT_JSON_MEMO_LIMIT = 1024
+_MEMO_MISS = object()
+
+
+class _ReportTraversalMemo:
+    def __init__(self) -> None:
+        self.unsafe_generation = 0
+        self.containers: OrderedDict[tuple, tuple[Any, Any]] = OrderedDict()
+        self.json_text: OrderedDict[tuple, tuple[Any, Any]] = OrderedDict()
+
+    def mark_unsafe(self) -> None:
+        self.unsafe_generation += 1
+        # Dynamic traversal can mutate an earlier cached source container.
+        self.containers.clear()
+
+    def note_unchanged(self, value: Any) -> None:
+        # Catalogue/private shortcuts can return original mutable objects.
+        # A defensive copy of their parent must not clone those objects.
+        if type(value) not in (str, int, float, bool, type(None)):
+            self.mark_unsafe()
+
+    def get(self, value: Any, context: tuple, *, json_text: bool = False) -> Any:
+        cache = self.json_text if json_text else self.containers
+        entry = cache.get((id(value), *context))
+        if entry is None or entry[0] is not value:
+            return _MEMO_MISS
+        cache.move_to_end((id(value), *context))
+        return entry[1] if json_text else deepcopy(entry[1])
+
+    def put(self, value: Any, result: Any, context: tuple, *, json_text: bool = False) -> None:
+        cache = self.json_text if json_text else self.containers
+        limit = _REPORT_JSON_MEMO_LIMIT if json_text else _REPORT_CONTAINER_MEMO_LIMIT
+        if limit <= 0:
+            return
+        identity = (id(value), *context)
+        # Keep the source alive and verify identity on lookup; ids alone can be
+        # recycled, and equal values from different occurrences are not a hit.
+        cache[identity] = (value, result)
+        cache.move_to_end(identity)
+        while len(cache) > limit:
+            cache.popitem(last=False)
+
+
+_REPORT_CAPTURE_PNG_MEMO_MAX_ENTRIES = 1024
+_REPORT_CAPTURE_PNG_MEMO_MAX_TEXT_BYTES = 32 * 1024 * 1024
+
+
+class _CapturePngMemo:
+    """Reuse only pure validation decisions for immutable encoded PNG values."""
+
+    def __init__(self) -> None:
+        self.values: OrderedDict[str, bool] = OrderedDict()
+        self.retained_text_bytes = 0
+
+    def valid(self, value: str) -> bool:
+        limit = _REPORT_CAPTURE_PNG_MEMO_MAX_TEXT_BYTES
+        entries = _REPORT_CAPTURE_PNG_MEMO_MAX_ENTRIES
+        if (
+            type(value) is not str or not value.isascii() or len(value) > limit
+            or limit <= 0 or entries <= 0
+        ):
+            return _validated_capture_png(value)
+        if value in self.values:
+            self.values.move_to_end(value)
+            return self.values[value]
+        result = _validated_capture_png(value)
+        # ASCII eligibility makes the encoded-text byte budget exact. Neither
+        # decoded pixels nor finding/evidence associations are stored here.
+        while self.values and (
+            len(self.values) >= entries or self.retained_text_bytes + len(value) > limit
+        ):
+            old, _ = self.values.popitem(last=False)
+            self.retained_text_bytes -= len(old)
+        self.values[value] = result
+        self.retained_text_bytes += len(value)
+        return result
+
+
+def _public_mapping(
+    value: Mapping[Any, Any], *, key: str,
+    trust_catalogue: bool, sanitize_html: bool,
+    text_transform: Callable[[str, str], str] | None,
+    memo: _ReportTraversalMemo | None = None,
+    png_memo: _CapturePngMemo | None = None,
+) -> dict[str, Any]:
     """Sanitize dynamic keys while retaining counts and private URL identities."""
     result: dict[str, Any] = {}
     for original, item in value.items():
+        if memo is not None and type(original) not in (str, int, float, bool, type(None)):
+            memo.mark_unsafe()
         name = str(original)
         is_url = bool(_URL_MAPPING_KEY.match(name))
-        public_name = public_report_data(name)
+        public_name = _public_data(
+            name, trust_catalogue=trust_catalogue, sanitize_html=sanitize_html,
+            text_transform=None, memo=memo, png_memo=png_memo,
+        )
         if public_name != name:
             # Redaction can make different source keys identical. Publish only
             # a stable digest, never the private query/userinfo it represents.
@@ -136,7 +235,11 @@ def _public_mapping(value: Mapping[Any, Any], *, key: str) -> dict[str, Any]:
             public_name += f" [identity: {identity}]"
         # A URL containing access-key/token parameters is data, not a secret
         # schema field. Passing it as the field hint would erase numeric counts.
-        public_item = public_report_data(item, key="" if is_url else name)
+        public_item = _public_data(
+            item, key="" if is_url else name,
+            trust_catalogue=trust_catalogue, sanitize_html=sanitize_html,
+            text_transform=text_transform, memo=memo, png_memo=png_memo,
+        )
         if public_name in result:
             if (
                 key == "page_breakdown"
@@ -179,20 +282,109 @@ def _redact_form_values(text: str) -> str:
     )
 
 
+# These six fields are produced by Chromium PNG screenshot capture. Other
+# base64-looking fields remain ordinary text and cross the full privacy boundary.
+_RAW_CAPTURE_PNG_KEYS = frozenset(
+    {
+        "screenshot_crop_b64",
+        "prior_screenshot_crop_b64",
+        "focused_screenshot_b64",
+        "unfocused_screenshot_b64",
+        "focus_state_screenshot_b64",
+        "unfocused_state_screenshot_b64",
+    }
+)
+
+
+def _validated_capture_png(value: str) -> bool:
+    """Recognize complete opaque PNG bytes, never arbitrary text in a capture key."""
+    if not value.startswith("iVBORw0KGgo") or len(value) > 28_000_000:
+        return False
+    from PIL import Image
+
+    try:
+        raw = base64.b64decode(value, validate=True)
+        if (
+            not raw.startswith(b"\x89PNG\r\n\x1a\n")
+            or base64.b64encode(raw).decode("ascii") != value
+        ):
+            return False
+        offset, has_data, complete = 8, False, False
+        while offset + 12 <= len(raw):
+            size = int.from_bytes(raw[offset : offset + 4], "big")
+            end = offset + size + 12
+            kind = raw[offset + 4 : offset + 8]
+            if end > len(raw) or binascii.crc32(raw[offset + 4 : end - 4]) != int.from_bytes(
+                raw[end - 4 : end], "big"
+            ):
+                return False
+            if offset == 8 and (kind != b"IHDR" or size != 13):
+                return False
+            if kind == b"IDAT":
+                has_data = True
+            if kind == b"IEND":
+                complete = size == 0 and end == len(raw) and has_data
+                break
+            offset = end
+        if not complete:
+            return False
+        with Image.open(io.BytesIO(raw)) as image:
+            if image.format != "PNG" or image.width * image.height > 40_000_000:
+                return False
+            image.load()
+    except (ValueError, binascii.Error, OSError, SyntaxError, Image.DecompressionBombError):
+        return False
+    return True
+
+
 def public_report_data(value: Any, *, key: str = "") -> Any:
+    """Apply the established public-report boundary with trusted catalogue fields."""
+    return _public_data(
+        value, key=key, trust_catalogue=True, sanitize_html=False,
+        memo=_ReportTraversalMemo(), png_memo=_CapturePngMemo(),
+    )
+
+
+def public_check_data(
+    value: Any, *, key: str = "",
+    text_transform: Callable[[str, str], str] | None = None,
+) -> Any:
+    """Redact untrusted structured check data, preserving validated PNG evidence."""
+    return _public_data(
+        value, key=key, trust_catalogue=False, sanitize_html=True, text_transform=text_transform,
+    )
+
+
+def _public_data(
+    value: Any, *, key: str = "", trust_catalogue: bool, sanitize_html: bool,
+    text_transform: Callable[[str, str], str] | None = None,
+    memo: _ReportTraversalMemo | None = None,
+    png_memo: _CapturePngMemo | None = None,
+) -> Any:
     """Redact secrets and local paths after evidence files have been embedded.
 
     Internal database evidence is retained unchanged. Only exported copies cross
     this boundary; report regeneration still has the original evidence available.
     """
-    if key in _STATIC_CATALOGUE_KEYS:
+    if trust_catalogue and key in _STATIC_CATALOGUE_KEYS:
+        if memo is not None:
+            memo.note_unchanged(value)
         return value
     if _SECRET.search(key):
         return "[redacted]"
     if key in {"findings_appendix_path", "url_inventory_path"} and isinstance(value, str):
         return Path(value).name
     if key in _PRIVATE_PATH_KEYS:
-        return "[local path omitted]" if value else value
+        result = "[local path omitted]" if value else value
+        if memo is not None:
+            memo.note_unchanged(result)
+        return result
+    if memo is not None and type(value) not in (
+        dict, list, tuple, str, int, float, bool, type(None)
+    ):
+        # Dynamic custom mappings/iterables and unknown leaves retain their
+        # original traversal/ownership behavior, including inside a parent.
+        memo.mark_unsafe()
     if key == "config_json" and isinstance(value, str):
         try:
             config = json.loads(value)
@@ -201,27 +393,78 @@ def public_report_data(value: Any, *, key: str = "") -> Any:
         if not isinstance(config, dict):
             return "{}"
         return json.dumps(
-            public_report_data({k: v for k, v in config.items() if k in _PUBLIC_CONFIG})
+            _public_data(
+                {k: v for k, v in config.items() if k in _PUBLIC_CONFIG},
+                trust_catalogue=trust_catalogue, sanitize_html=sanitize_html,
+                text_transform=text_transform, memo=memo, png_memo=png_memo,
+            )
         )
+    context = (key, trust_catalogue, sanitize_html)
+    cache_container = memo is not None and type(value) in (dict, list, tuple)
+    if cache_container:
+        cached = memo.get(value, context)
+        if cached is not _MEMO_MISS:
+            return cached
+    generation = memo.unsafe_generation if memo is not None else None
     if isinstance(value, Mapping):
-        return _public_mapping(value, key=key)
+        result = _public_mapping(
+            value, key=key, trust_catalogue=trust_catalogue, sanitize_html=sanitize_html,
+            text_transform=text_transform, memo=memo, png_memo=png_memo,
+        )
+        if cache_container and memo.unsafe_generation == generation:
+            memo.put(value, result, context)
+        return result
     if isinstance(value, (list, tuple)):
-        return [public_report_data(item, key=key if key in _URL_KEYS else "") for item in value]
+        result = [_public_data(
+            item, key=key if key in _URL_KEYS else "",
+            trust_catalogue=trust_catalogue, sanitize_html=sanitize_html,
+            text_transform=text_transform, memo=memo, png_memo=png_memo,
+        ) for item in value]
+        if cache_container and memo.unsafe_generation == generation:
+            memo.put(value, result, context)
+        return result
     if isinstance(value, str):
         if value.startswith("data:image/"):
             return value
+        # Schema secret/private-path gates above always take precedence. PNG
+        # binary is opaque evidence, like the already supported data-image URI;
+        # text redaction would corrupt its pixels and repeatedly scan large blobs.
+        if key in _RAW_CAPTURE_PNG_KEYS:
+            valid_png = (
+                png_memo.valid(value) if png_memo is not None
+                else _validated_capture_png(value)
+            )
+            if valid_png:
+                return value
         if value.lstrip().startswith(("{", "[")):
+            cache_json = memo is not None and type(value) is str
+            if cache_json:
+                cached = memo.get(value, context, json_text=True)
+                if cached is not _MEMO_MISS:
+                    return cached
             try:
                 parsed = json.loads(value)
             except (TypeError, ValueError):
                 pass
             else:
-                return json.dumps(public_report_data(parsed, key=key))
+                # This freshly parsed tree has no shared report identity.
+                # Retain only its immutable public JSON, not every parsed node.
+                result = json.dumps(_public_data(
+                    parsed, key=key, trust_catalogue=trust_catalogue, sanitize_html=sanitize_html,
+                    text_transform=text_transform, png_memo=png_memo,
+                ))
+                if cache_json:
+                    memo.put(value, result, context, json_text=True)
+                return result
         value = _USERINFO.sub(r"\1", value)
         value = _WINDOWS_PATH.sub("[local path omitted]", value)
         value = _UNC_PATH.sub("[local path omitted]", value)
         value = _POSIX_PATH.sub("[local path omitted]", value)
         value = _AUTH_HEADER.sub("[authorization redacted]", value)
         value = _redact_form_values(value)
+        if sanitize_html and "<" in value:
+            value = sanitize_html_snippet(value)
+        if text_transform is not None:
+            value = text_transform(value, key)
         return sanitize_url(value) if key in _URL_KEYS else sanitize_text(value)
     return value

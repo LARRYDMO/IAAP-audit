@@ -6,10 +6,205 @@ import hashlib
 import json
 import re
 import sqlite3
+from collections.abc import Mapping
+from copy import deepcopy
 from typing import Any
 
 from ..url_utils import sanitize_html_snippet, sanitize_url
 from .lifecycle import _savepoint, get_finding_lifecycle
+
+_LOCATION_COLLECTIONS = ("focus_occurrences", "occurrences", "locations")
+_SHARED_DETAIL_FIELDS = frozenset({
+    "title", "expected_condition", "criterion", "wcag_criterion", "rule_id",
+    "sampling_limit", "screenshot_comparison_limit", "aaa_focus_appearance",
+    "tested_page_count", "tested_element_count", "occurrence_count", "validation_scope",
+})
+_NODE_FIELDS = frozenset({
+    "html", "dom_snippet", "element_html", "before_code", "after_code", "source_change",
+    "observed_condition", "observation", "description", "recommendation", "remediation",
+    "remediation_verification", "computed_styles", "computed_style", "computed_outline",
+    "style", "styles", "focus_bounds", "bounding_box", "bounds", "target_measurements",
+    "measurements", "width", "height", "font_size", "font_weight", "fontSize", "fontWeight",
+    "is_large_text", "text_classification", "fg_color", "bg_color", "contrast_ratio",
+    "required_ratio", "hit_test", "visible", "fix_eligible", "selector_match_count",
+    "locator_match_count", "remediation_selector", "measurement_limitation", "background_kind",
+    "pixel_focus_comparison", "focus_style_comparisons", "focus_comparisons", "frame_focus_scope",
+    "focus_state_screenshot_b64", "unfocused_state_screenshot_b64", "screenshot_crop_b64",
+    "focused_screenshot_b64", "unfocused_screenshot_b64", "screenshot_bounds", "screenshot_capture",
+    "reproduction_steps", "nodes", "target_path", "root_cause_selector", "root_cause_mechanism",
+})
+_DIRECT_NODE_FACTS = frozenset({
+    "html", "dom_snippet", "element_html", "observed_condition", "computed_styles",
+    "computed_style", "computed_outline", "focus_bounds", "bounding_box", "target_measurements",
+    "measurements", "focus_style_comparisons", "pixel_focus_comparison",
+})
+_UNAVAILABLE_OBSERVATION = (
+    "Location-specific observation unavailable: the aggregate record's representative "
+    "node facts are not bound to this target."
+)
+
+
+def _fact_mapping(value: Any) -> dict[str, Any]:
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except (TypeError, ValueError):
+            return {}
+    return deepcopy(dict(value)) if isinstance(value, Mapping) else {}
+
+
+def _recorded_selectors(value: Mapping[str, Any]) -> set[str]:
+    return {str(value[key]).strip() for key in ("selector", "stable_locator", "locator")
+            if isinstance(value.get(key), str) and value[key].strip()}
+
+
+def _image_selectors(value: Mapping[str, Any]) -> set[str]:
+    selectors = _recorded_selectors(value)
+    for key in ("metadata", "capture_metadata", "state", "state_json", "content", "evidence"):
+        nested = _fact_mapping(value.get(key))
+        selectors.update(_recorded_selectors(nested))
+        selectors.update(
+            str(nested[name]).strip() for name in ("target_selector", "resolved_selector")
+            if isinstance(nested.get(name), str) and nested[name].strip())
+    return selectors
+
+
+def _scope_occurrence_images(
+    result: dict[str, Any], target: str, parents: set[str], contradicts: bool,
+    source: dict[str, Any], limitations: list[str],
+) -> None:
+    excluded = source.setdefault("excluded_images", {})
+    dropped_ids = set()
+    for key in ("evidence", "screenshots", "images", "context_images"):
+        if not isinstance(result.get(key), list):
+            continue
+        kept, dropped = [], []
+        for record in result[key]:
+            if not isinstance(record, Mapping):
+                dropped.append(record)
+                continue
+            image = (key != "evidence" or "screenshot" in str(record.get("evidence_type") or "")
+                     or str(record.get("mime_type") or "").startswith("image/"))
+            selectors = _image_selectors(record)
+            bound = selectors == {target} or (
+                not selectors and not contradicts and parents == {target})
+            if image and not bound:
+                dropped.append(record)
+                if record.get("id") is not None:
+                    dropped_ids.add(record["id"])
+            else:
+                kept.append(record)
+        result[key] = kept
+        if dropped:
+            previous = excluded.setdefault(key, [])
+            previous.extend(record for record in dropped if record not in previous)
+    if excluded:
+        limitation = "Aggregate screenshots without this target's selector were withheld."
+        if limitation not in limitations:
+            limitations.append(limitation)
+        if isinstance(result.get("evidence_ids"), list):
+            result["evidence_ids"] = [value for value in result["evidence_ids"]
+                                      if value not in dropped_ids]
+    else:
+        source.pop("excluded_images", None)
+
+
+def scope_occurrence_facts(occurrence: Mapping[str, Any]) -> dict[str, Any]:
+    """Copy only facts explicitly bound to an expanded occurrence's actual target.
+
+    Legacy aggregate records can repeat their representative HTML, measurements
+    and screenshots across siblings. Preserve that source as nested provenance,
+    while withholding unsupported node-specific claims. Ordinary unqualified
+    legacy findings are returned without inventing an availability verdict.
+    """
+    result = deepcopy(dict(occurrence))
+    detail = _fact_mapping(result.get("detail") or result.get("finding_detail")
+                           or result.get("check_detail"))
+    target = str(result.get("selector") or result.get("stable_locator") or "").strip()
+    if detail.get("node_facts_scoped") is True:
+        source = deepcopy(detail.get("aggregate_fact_provenance") or {})
+        limitations = deepcopy(detail.get("location_fact_limitations") or [])
+        parents = set(source.get("source_selectors") or [])
+        result.update(detail=detail, aggregate_fact_provenance=source, node_facts_scoped=True,
+                      node_facts_available=detail.get("node_facts_available", False),
+                      location_fact_limitations=limitations)
+        if result["node_facts_available"] is False:
+            for key in _NODE_FIELDS:
+                result.pop(key, None)
+            result["html"] = ""
+            result["observed_condition"] = str(detail.get("observed_condition")
+                                                or _UNAVAILABLE_OBSERVATION)
+        _scope_occurrence_images(result, target, parents, parents != {target}, source, limitations)
+        detail.update(aggregate_fact_provenance=source, location_fact_limitations=limitations)
+        return result
+    if not target:
+        return result
+    entries = [entry for container in (detail, result) for key in _LOCATION_COLLECTIONS
+               for entry in (container[key] if isinstance(container.get(key), list) else [])
+               if isinstance(entry, Mapping)]
+    parents = {str(detail[key]).strip() for key in ("selector", "stable_locator")
+               if isinstance(detail.get(key), str) and detail[key].strip()}
+    if result.get("fact_source_selector"):
+        parents.add(str(result["fact_source_selector"]).strip())
+    target_url = str(result.get("page_url") or result.get("url") or "")
+    parent_url = str(result.get("fact_source_page_url") or detail.get("page_url") or "")
+    contradicts = bool(parents and parents != {target}) or bool(
+        target_url and parent_url and target_url != parent_url)
+    aggregate = len({str(entry.get("selector") or entry.get("stable_locator")
+                         or entry.get("locator") or "") for entry in entries}) > 1
+    if not contradicts and not aggregate:
+        return result
+    matches = [entry for entry in entries if target in _recorded_selectors(entry)
+               and (not target_url or not (entry.get("page_url") or entry.get("url"))
+                    or str(entry.get("page_url") or entry.get("url")) == target_url)]
+    local: dict[str, Any] = {}
+    # Multiple matching observations may describe different states. Do not
+    # collapse them into one invented combination of measurements.
+    if len(matches) == 1:
+        entry = matches[0]
+        nested = _fact_mapping(entry.get("detail") or entry.get("finding_detail")
+                               or entry.get("check_detail"))
+        if not _recorded_selectors(nested) or target in _recorded_selectors(nested):
+            local.update({key: value for key, value in nested.items()
+                          if key not in _LOCATION_COLLECTIONS})
+        local.update({key: deepcopy(value) for key, value in entry.items()
+                      if key not in {*_LOCATION_COLLECTIONS, "detail", "finding_detail",
+                                     "check_detail"}})
+    # A known matching representative can retain its own measured facts even
+    # when a legacy list contains only sibling selectors and traversal flags.
+    if not contradicts and parents == {target}:
+        local = {**{key: deepcopy(value) for key, value in detail.items()
+                    if key in _NODE_FIELDS}, **local}
+        for key in ("html", "dom_snippet", "element_html"):
+            if not local.get(key) and result.get(key):
+                local[key] = deepcopy(result[key])
+    available = any(key in local and local[key] is not None and local[key] not in ("", {}, [])
+                    for key in _DIRECT_NODE_FACTS)
+    limitations = [] if available else [_UNAVAILABLE_OBSERVATION]
+    source = {
+        "source_detail": detail,
+        "source_node_fields": {key: deepcopy(value) for key, value in result.items()
+                               if key in _NODE_FIELDS},
+        "source_selectors": sorted(parents), "source_page_url": parent_url,
+    }
+    scoped = {key: deepcopy(value) for key, value in detail.items() if key in _SHARED_DETAIL_FIELDS}
+    scoped.update(local)
+    scoped["selector"] = target
+    if not available:
+        scoped["observed_condition"] = _UNAVAILABLE_OBSERVATION
+        scoped["description"] = _UNAVAILABLE_OBSERVATION
+    scoped.update(node_facts_scoped=True, node_facts_available=available,
+                  location_fact_limitations=limitations, aggregate_fact_provenance=source)
+    for key in _NODE_FIELDS:
+        result.pop(key, None)
+    for key in ("finding_detail", "check_detail"):
+        result.pop(key, None)
+    result.update(detail=scoped, html=str(local.get("html") or local.get("dom_snippet") or ""),
+                  observed_condition=str(scoped.get("observed_condition") or ""),
+                  node_facts_scoped=True, node_facts_available=available,
+                  location_fact_limitations=limitations, aggregate_fact_provenance=source)
+    _scope_occurrence_images(result, target, parents, contradicts, source, limitations)
+    return result
 
 
 def record_finding_occurrences(
@@ -66,6 +261,10 @@ def record_finding_occurrences(
             ).fetchall()
             location_page_id = matching_pages[0]["id"] if len(matching_pages) == 1 else None
         exact_selector = str(location.get("selector") or location.get("locator") or selector)
+        scoped = scope_occurrence_facts({
+            "selector": exact_selector, "page_url": raw_url, "html": html, "detail": detail,
+            "fact_source_selector": selector, "fact_source_page_url": page_url,
+        })
         key = json.dumps(
             [
                 finding_id,
@@ -87,7 +286,7 @@ def record_finding_occurrences(
             "scan_check_result_id, page_id, page_url, selector, html, detail, evidence_ids) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
             "ON CONFLICT(id) DO UPDATE SET html = "
-            "CASE WHEN excluded.html != '' THEN excluded.html ELSE html END, "
+            "CASE WHEN ? OR excluded.html != '' THEN excluded.html ELSE html END, "
             "detail = CASE WHEN excluded.detail != '{}' THEN excluded.detail ELSE detail END, "
             "evidence_ids = excluded.evidence_ids",
             (
@@ -98,9 +297,10 @@ def record_finding_occurrences(
                 location_page_id,
                 url,
                 exact_selector,
-                sanitize_html_snippet(html),
-                json.dumps(detail),
+                sanitize_html_snippet(scoped.get("html") or ""),
+                json.dumps(scoped.get("detail") or {}),
                 json.dumps(combined),
+                scoped.get("node_facts_available") is False,
             ),
         )
         ids.append(occurrence_id)

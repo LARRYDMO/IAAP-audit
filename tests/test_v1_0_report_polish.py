@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import re
-
 from a11y_audit.report.catalogue import (
     build_fix_plan,
     resolve_finding_fix,
@@ -73,6 +71,8 @@ def test_contrast_uses_observed_colors_valid_hex_and_large_text_threshold() -> N
             "bg_color": "#000614",
             "contrast_ratio": 1.08,
             "required_ratio": 3.0,
+            "text_classification": "large text",
+            "is_large_text": True,
         },
     }
     fix = resolve_finding_fix(finding)
@@ -81,8 +81,9 @@ def test_contrast_uses_observed_colors_valid_hex_and_large_text_threshold() -> N
     assert "#1f2937" not in fix["after"]
     assert "#0d1220" in fix["specific"]
     assert "3.00:1" in fix["done_when"]
-    hexes = re.findall(r"#[0-9a-fA-F]+", fix["after"])
-    assert hexes and all(re.fullmatch(r"#[0-9a-fA-F]{6}", h) for h in hexes)
+    # Colours alone do not establish a unique visible, unobstructed target.
+    assert fix["after"] == ""
+    assert "cannot be calculated" in fix["specific"]
 
 
 def test_selector_cleanup_and_cross_engine_fix_plan_dedup() -> None:
@@ -250,6 +251,7 @@ def test_pdf_repro_steps_and_6b_hex_sync_with_after_code() -> None:
         },
     }
     fix_radio = resolve_finding_fix(radio_finding)
-    assert "from #8d8d8d to #6F6F6F" in fix_radio["specific"]
-    assert "color: #6F6F6F" in fix_radio["after"]
+    assert "#8d8d8d" in fix_radio["specific"]
+    assert "cannot be calculated" in fix_radio["specific"]
+    assert fix_radio["after"] == ""  # Stale CSS cannot replace qualified measurements.
 

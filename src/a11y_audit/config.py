@@ -3,7 +3,7 @@
 import contextlib
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,6 +14,7 @@ class AppConfig(BaseModel):
 
     model_config = ConfigDict(allow_inf_nan=False)
 
+    wcag_level: Literal["AA", "AAA"] = "AA"
     ollama_url: str = Field(default="http://localhost:11434", min_length=1)
     model: str = Field(default="qwen3-vl:8b-instruct", min_length=1)
     # Fast-batch option: qwen3-vl:4b
@@ -33,7 +34,7 @@ class AppConfig(BaseModel):
     ai_max_output_tokens: int = Field(default=1024, ge=1, le=8192)
     ai_escalation_model: str | None = None
     ollama_seed: int = 42
-    max_concurrent_pages: int = Field(default=4, ge=1)
+    max_concurrent_pages: int = Field(default=2, ge=1)
     per_page_budget_seconds: float = Field(default=60.0, gt=0)
     total_budget_seconds: float | None = Field(default=None, gt=0)
     page_delay_seconds: float = Field(default=1.0, ge=0)

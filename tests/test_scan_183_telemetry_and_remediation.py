@@ -194,13 +194,13 @@ def test_accessible_name_reliable_destinations():
     x_snip = '<a href="https://x.com/neogroup"><img src="/x.svg" alt=""></a>'
     purpose_x, is_rel_x = derive_image_purpose_with_reliability(x_snip, "a.x")
     assert is_rel_x is True
-    assert purpose_x == "Visit our X profile"
+    assert purpose_x == "X page x.com/neogroup"
 
     # YouTube
     yt_snip = '<a href="https://youtube.com/@neogroup"><img src="/yt.svg" alt=""></a>'
     purpose_yt, is_rel_yt = derive_image_purpose_with_reliability(yt_snip, "a.yt")
     assert is_rel_yt is True
-    assert purpose_yt == "Visit our YouTube channel"
+    assert purpose_yt == "YouTube channel @neogroup"
 
     # Link name derivative for links
     name, is_rel = derive_accessible_link_name(
@@ -211,7 +211,7 @@ def test_accessible_name_reliable_destinations():
 
 
 def test_accessible_name_unknown_destination_avoids_invented_text():
-    """When destination is unknown/ambiguous, do NOT invent text and require manual review."""
+    """Unknown image purpose requires evidence before proposing exact alternative text."""
     ambig_snippet = '<a href="#"><img src="/unknown.svg" alt=""></a>'
     purpose, is_reliable = derive_image_purpose_with_reliability(ambig_snippet, "a.unknown")
     assert is_reliable is False
@@ -223,8 +223,9 @@ def test_accessible_name_unknown_destination_avoids_invented_text():
         dom_snippet=ambig_snippet,
     )
     assert "Descriptive interactive control" not in fix.recommended_change
-    assert "conduct manual review" in fix.recommended_change
-    assert "cannot be reliably determined" in fix.recommended_change
+    assert "Establish the purpose of the image" in fix.recommended_change
+    assert "no exact alternative text is proposed" in fix.recommended_change
+    assert fix.after_code == ""
 
 
 # ============================================================================

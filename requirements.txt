@@ -8,6 +8,12 @@ langdetect>=1.0.9
 pillow>=10.0
 pypdf>=5.0
 
+# Local dashboard and Word exports
+fastapi>=0.115
+uvicorn>=0.30
+python-docx>=1.1
+
 # Development and verification dependencies
 pytest>=8.0
 ruff>=0.6
+httpx>=0.27

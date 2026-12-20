@@ -21,6 +21,12 @@ export function DocumentsQuarantineView({
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
       setActiveTab((prev) => (prev === 'docs' ? 'quarantine' : 'docs'));
+      document.getElementById(activeTab === 'docs' ? 'tab-quarantine' : 'tab-docs')?.focus();
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      const next = e.key === 'Home' ? 'docs' : 'quarantine';
+      setActiveTab(next);
+      document.getElementById(`tab-${next}`)?.focus();
     }
   };
 
@@ -31,10 +37,10 @@ export function DocumentsQuarantineView({
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-          Documents (PDF) &amp; Quarantined Content
+          PDF documents
         </h1>
         <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-          Structural PDF/UA inspections alongside third-party viewer exclusions and suspected non-production test pages.
+          See which PDFs were retrieved and assessed. An unavailable or unreadable document remains not tested, with its retrieval details available below.
         </p>
       </div>
 
@@ -50,6 +56,7 @@ export function DocumentsQuarantineView({
           type="button"
           role="tab"
           aria-selected={activeTab === 'docs'}
+          tabIndex={activeTab === 'docs' ? 0 : -1}
           aria-controls="panel-docs"
           onClick={() => setActiveTab('docs')}
           onKeyDown={onTabKeyDown}
@@ -64,6 +71,7 @@ export function DocumentsQuarantineView({
           type="button"
           role="tab"
           aria-selected={activeTab === 'quarantine'}
+          tabIndex={activeTab === 'quarantine' ? 0 : -1}
           aria-controls="panel-quarantine"
           onClick={() => setActiveTab('quarantine')}
           onKeyDown={onTabKeyDown}
@@ -127,14 +135,15 @@ export function DocumentsQuarantineView({
                           {doc.is_tagged === true ? 'Yes' : doc.is_tagged === false ? 'No' : '—'}
                         </td>
                         <td className="py-3 px-4 align-top text-xs">
-                          {doc.lang || 'Missing'}
+                            {doc.lang || (doc.page_count ? 'Not declared' : 'Not assessed')}
                         </td>
                         <td className="py-3 px-4 align-top text-xs">
                           {doc.content_type || 'Text'} &bull; {doc.forms_display || '—'}
                         </td>
                         <td className="py-3 px-4 align-top text-xs">{doc.page_count ?? '—'}</td>
                         <td className="py-3 px-4 align-top text-xs max-w-xs" style={{ color: 'var(--text-secondary)' }}>
-                          {(doc.issues_list || []).slice(0, 2).join('; ') || 'None'}
+                          {(doc.issues_list || []).length ? <details><summary className="cursor-pointer min-h-8">{doc.issues_list!.length} recorded issue{doc.issues_list!.length === 1 ? '' : 's'}</summary><ul className="list-disc pl-4 space-y-2 mt-2">{doc.issues_list!.map((issue, i) => <li key={i}>{issue}</li>)}</ul></details> : 'No issues recorded'}
+                          {doc.retrieval_status && <p className="mt-2">Retrieval: {doc.retrieval_status}</p>}
                         </td>
                       </tr>
                     );
@@ -146,6 +155,7 @@ export function DocumentsQuarantineView({
                       </td>
                     </tr>
                   )}
+                  {loading && <tr><td colSpan={7} className="py-8 text-center" role="status">Loading document results...</td></tr>}
                 </tbody>
               </table>
             </div>

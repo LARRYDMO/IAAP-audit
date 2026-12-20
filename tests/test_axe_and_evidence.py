@@ -6,6 +6,7 @@ import io
 import json
 import sqlite3
 from pathlib import Path
+from typing import Any
 
 import pytest
 from PIL import Image
@@ -13,6 +14,7 @@ from PIL import Image
 from a11y_audit.checks.axe_runner import audit_page
 from a11y_audit.db.models import init_db
 from a11y_audit.db.repo import create_page, create_scan
+from a11y_audit.evidence import capture
 
 
 @pytest.fixture()
@@ -49,7 +51,7 @@ def test_bad_fixture_produces_axe_findings_and_hashed_evidence(
     assert {"image-alt", "label", "color-contrast"} <= rule_ids
     evidence = conn.execute("SELECT * FROM evidence WHERE page_id = ?", (page_id,)).fetchall()
     inline_types = {'capture_attempt', 'element_capture_metadata', 'element_capture_unavailable',
-                    'screenshot_frame'}
+                    'screenshot_frame', 'screenshot_target_metadata'}
     artifacts = [row for row in evidence if row['evidence_type'] not in inline_types]
     capture_metadata = [json.loads(row['content']) for row in evidence
                         if row['evidence_type'] == 'element_capture_metadata']
@@ -59,6 +61,16 @@ def test_bad_fixture_produces_axe_findings_and_hashed_evidence(
     assert attempts and all(attempt['page_id'] == page_id for attempt in attempts)
     assert capture_metadata and all('status' in item and 'capture_method' in item
                                     for item in capture_metadata)
+    target_metadata = [json.loads(row['content']) for row in evidence
+                       if row['evidence_type'] == 'screenshot_target_metadata']
+    assert target_metadata
+    by_id = {row['id']: row for row in evidence}
+    for item in target_metadata:
+        assert item['selector'] and item['coordinate_space'] == 'viewport CSS pixels'
+        assert item['viewport']['width'] > 0 and item['viewport']['height'] > 0
+        for image in item['images']:
+            assert by_id[image['evidence_id']]['evidence_type'] == image['kind']
+            assert by_id[image['evidence_id']]['page_id'] == page_id
     unavailable = [json.loads(row['content']) for row in evidence
                    if row['evidence_type'] == 'element_capture_unavailable']
     assert unavailable and all(item['status'] == 'unavailable' and not item['usable']
@@ -79,3 +91,64 @@ def test_bad_fixture_produces_axe_findings_and_hashed_evidence(
         assert Path(row["file_path"]).is_file()
         assert hashlib.sha256(Path(row['file_path']).read_bytes()).hexdigest() == row['sha256']
     conn.close()
+
+
+def test_long_directory_preserves_capture_attempts_and_failed_retry_bytes(
+    chromium_page: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Simulate a long Windows parent on all platforms, including a failed first highlight."""
+    page = chromium_page
+    page.set_content('<button id="target">Continue</button>')
+    write = capture._write_artifact
+    screenshot = page.screenshot
+    failed = b"invalid first highlight"
+    interrupted = False
+
+    def bounded_write(path: Path, data: bytes) -> str:
+        # A 203-character parent leaves 55 characters plus a separator before MAX_PATH.
+        if len(path.name) > 55:
+            raise FileNotFoundError("simulated Windows path limit")
+        return write(path, data)
+
+    def fail_first_highlight(**kwargs: Any) -> bytes:
+        nonlocal interrupted
+        if not interrupted and page.locator("#__a11y_highlight__").count():
+            interrupted = True
+            return failed
+        return screenshot(**kwargs)
+
+    monkeypatch.setattr(capture, "_write_artifact", bounded_write)
+    monkeypatch.setattr(page, "screenshot", fail_first_highlight)
+    with init_db(tmp_path / "audit.db") as conn:
+        scan = create_scan(conn, [page.url], {}, str(tmp_path))
+        page_id = create_page(conn, scan, page.url)
+        capture.capture_page(
+            page, tmp_path, scan, page_id, conn,
+            flagged_elements=[{"selector": "#target"}], include_page_artifacts=False,
+        )
+        attempts = [
+            json.loads(row[0]) for row in conn.execute(
+                "SELECT content FROM evidence WHERE evidence_type='capture_attempt' ORDER BY id"
+            )
+        ]
+        assert any(a["purpose"].startswith("element:") and a["status"] == "CAPTURED"
+                   for a in attempts)
+        assert [(a["purpose"], a["status"]) for a in attempts[-3:]] == [
+            ("viewport_context", "CAPTURED"),
+            ("viewport_highlight", "FAILED"),
+            ("viewport_highlight_retry", "CAPTURED"),
+        ]
+        paths = [Path(a["artifact_path"]) for a in attempts]
+        assert len(set(paths)) == len(attempts)
+        assert paths[-2].read_bytes() == failed
+        for path, attempt in zip(paths, attempts, strict=True):
+            assert path.parent == tmp_path / str(scan)
+            assert attempt["selector"] == "#target" and attempt["page_id"] == page_id
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == attempt["sha256"]
+        published = {
+            Path(row[0]) for row in conn.execute(
+                "SELECT file_path FROM evidence WHERE evidence_type IN "
+                "('element_screenshot', 'viewport_screenshot', 'viewport_highlight_screenshot')"
+            )
+        }
+        assert len(published) == 3 and published.isdisjoint(paths)

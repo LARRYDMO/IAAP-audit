@@ -18,6 +18,7 @@ from a11y_audit.decision.occurrences import (
     load_finding_occurrence_data,
     transfer_finding_occurrences,
 )
+from a11y_audit.report.integrity import finalize_findings
 
 
 def _item(identifier, selector, url="https://example.test/", **changes):
@@ -66,6 +67,92 @@ def test_different_lifecycle_states_do_not_merge():
     findings = [_item(1, "#logo"), _item(2, "#logo", finding_status="CONFIRMED")]
     assert len(merge_same_element_duplicates(findings)) == 2
     assert len(group_findings_by_root_cause(findings)) == 2
+
+
+def test_radio_values_keep_distinct_roots_source_ids_and_observations() -> None:
+    """Equal group names cannot move the second input's checks onto the first."""
+    inputs = []
+    for index, value in enumerate(("1", "2", "3", "4", "5", "6", "mr", "mrs"), 1):
+        name = "res" if index <= 6 else "t"
+        selector = f'input[value="{value}"]'
+        inputs.append(_item(
+            index, selector, rule_id="label", wcag_criterion="1.3.1",
+            dom_snippet=f'<input type="radio" name="{name}" value="{value}">',
+            occurrences=[
+                {"page_id": 4, "selector": selector, "page_url": "https://example.test/",
+                 "check_result_id": index + offset, "detail": {"selector_match_count": 1},
+                 "evidence": [{"id": index + offset}]}
+                for offset in (766, 777)
+            ],
+        ))
+    merged = merge_same_element_duplicates(inputs)
+    assert len(merged) == len(inputs)
+    roots = finalize_findings(group_findings_by_root_cause(merged), [], None)
+    assert len({root["root_cause_id"] for root in roots}) == len(inputs)
+    for index, (root, original) in enumerate(zip(roots, inputs, strict=True), 1):
+        assert root["source_finding_ids"] == [original["public_id"]]
+        assert root["selector"] == original["selector"]
+        assert root["occurrence_count"] == 1
+        occurrence = root["occurrences"][0]
+        assert {o["check_result_id"] for o in occurrence["observations"]} == {
+            index + 766, index + 777,
+        }
+        assert {e["id"] for e in occurrence["evidence"]} == {index + 766, index + 777}
+        assert "related_finding_ids" not in original
+
+
+@pytest.mark.parametrize("snippet", [
+    '<input name="res">',
+    '<input data-id="shared">',
+    '<input title=" id=shared ">',
+    '<input id="shared" id="ambiguous">',
+    '<select name="res"><option id="shared">Choice</option></select>',
+])
+def test_only_the_target_own_id_can_link_different_locators(snippet: str) -> None:
+    """Neither a shared name nor an ID on another element proves a common target."""
+    rows = [_item(index, f"#option-{index}", rule_id="label", dom_snippet=snippet)
+            for index in (1, 2)]
+    assert len(merge_same_element_duplicates(rows)) == 2
+
+
+def test_name_only_locator_retains_ambiguous_occurrences() -> None:
+    rows = [
+        _item(i, 'input[name="res"]', rule_id="label",
+              dom_snippet=f'<input name="res" value="{i}">')
+        for i in (1, 2)
+    ]
+    merged = merge_same_element_duplicates(rows)
+    assert len(merged) == 2
+    grouped = group_findings_by_root_cause(merged)
+    assert len(grouped) == 1 and grouped[0]["occurrence_count"] == 2
+    assert grouped[0]["related_finding_ids"] == ["A11Y-1", "A11Y-2"]
+
+
+def test_same_id_and_cross_page_merges_preserve_every_member_once() -> None:
+    snippet = '<select name="service" id="services"></select>'
+    first = _item(
+        1, "#services", rule_id="form-field-no-name", dom_snippet=snippet,
+        related_finding_ids=["A11Y-1", "A11Y-earlier"],
+    )
+    second = _item(
+        2, "select#services", rule_id="select-name", dom_snippet=snippet,
+        source_finding_ids=["A11Y-2", "A11Y-imported"],
+    )
+    third = _item(
+        3, "select#services", url="https://example.test/another",
+        rule_id="select-name", dom_snippet=snippet,
+    )
+    merged = merge_same_element_duplicates([first, second, third])
+    assert len(merged) == 2 and merged[0]["rule_id"] == "select-name"
+    expected = ["A11Y-1", "A11Y-earlier", "A11Y-2", "A11Y-imported"]
+    assert merged[0]["related_finding_ids"] == expected
+    assert {e["id"] for e in merged[0]["evidence"]} == {1, 2}
+    grouped = group_findings_by_root_cause(merged)
+    assert len(grouped) == 1 and grouped[0]["page_count"] == 2
+    assert grouped[0]["related_finding_ids"] == [*expected, "A11Y-3"]
+    final = finalize_findings(grouped, [], None)
+    assert final[0]["source_finding_ids"] == [*expected, "A11Y-3"]
+    assert {e["id"] for e in final[0]["all_evidence"]} == {1, 2, 3}
 
 
 def test_same_control_image_and_button_share_one_mechanism_but_keep_all_evidence():

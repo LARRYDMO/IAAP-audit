@@ -159,18 +159,15 @@ def test_n5_reconcile_register_matches_across_redirected_hosts_and_skipped_pages
     assert rows[2]["tool_outcome"] == "PAGE_FAILED (HTTP 500)"
 
 
-def test_n7_browser_fetch_uses_page_request_and_hides_typeerror():
-    """browser_fetch_bytes prefers page.request.get() and classifies 404 cleanly."""
-    class _FakeResp:
-        status = 404
-        url = "https://neowealthpartners.com/Investor_Charter.pdf"
-        headers = {}
+def test_n7_browser_fetch_uses_bounded_cookie_stream_and_hides_typeerror(monkeypatch):
+    """Cross-origin retry retains HTTP status without an unbounded Playwright body."""
+    def unavailable(*args, **kwargs):
+        raise FetchError("HTTP 404")
 
-    class _FakeReq:
-        def get(self, url, **kwargs):
-            return _FakeResp()
-
-    page = SimpleNamespace(request=_FakeReq())
+    monkeypatch.setattr("a11y_audit.crawler.safe_fetch.fetch_bytes", unavailable)
+    page = SimpleNamespace(request=SimpleNamespace(
+        get=lambda *args, **kwargs: pytest.fail("unbounded Playwright request body"),
+    ))
     with pytest.raises(FetchError, match="HTTP 404"):
         browser_fetch_bytes(
             page,
@@ -312,7 +309,7 @@ def test_b2_criterion_verdict_all_states():
 
 
 def test_b4_b6_b10_55_criterion_cards_and_fix_plan(tmp_path: Path):
-    """Report renders all 55 WCAG 2.2 cards, non-generic fixes, and single-card findings."""
+    """Report retains all 55 criteria, detailed actionable fixes, and single-card findings."""
     assert len(load_criteria_catalogue()) == 55
     with init_db(tmp_path / "audit.db") as conn:
         scan_id = repo.create_scan(conn, ["https://public.example/"], {}, str(tmp_path))
@@ -362,8 +359,10 @@ def test_b4_b6_b10_55_criterion_cards_and_fix_plan(tmp_path: Path):
     assert fix["done_when"]
 
     html = _render_report_context(context)
-    assert html.count('class="criterion-card"') == 55
-    assert "55-Criterion Verdict Grid" in html
-    assert "Developer Fix Plan" in html
+    assert html.count('class="criterion-card"') == 1
+    assert "55 selected criteria" in html
+    assert "What needs to be done" in html
+    assert "What the WCAG rule says" in html
+    assert "How to verify the repair" in html
     rc_id = context["findings"][0]["root_cause_id"]
     assert html.count(f'aria-labelledby="finding-{rc_id}"') == 1

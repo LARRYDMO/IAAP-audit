@@ -288,7 +288,7 @@ def test_tab_reached_control_with_no_indicator_is_separate_and_counted(monkeypat
     assert reachable["result"] == "PASS"
     detail = focus["detail"]
     assert focus["result"] == "FAIL"
-    assert detail["focus_occurrences"] == [
+    expected_locations = [
         {
             "page_url": page.url,
             "selector": "#no-focus",
@@ -297,6 +297,8 @@ def test_tab_reached_control_with_no_indicator_is_separate_and_counted(monkeypat
             "visible_focus_indicator": False,
         }
     ]
+    assert [{key: item[key] for key in expected_locations[0]}
+            for item in detail["focus_occurrences"]] == expected_locations
     assert detail["tested_page_count"] == 1
     assert detail["tested_element_count"] == 2
     assert detail["occurrence_count"] == len(detail["focus_occurrences"])
@@ -528,13 +530,13 @@ def test_accurate_accessible_names_generation():
     assert "Neo Group services" not in ambig_fix.recommended_change
     assert "Neo Group services" not in ambig_fix.after_code
 
-    # 5. Generic brand determination from URL
+    # 5. A page hostname cannot establish what a standalone image does.
     logo_purpose = determine_image_purpose(
         dom_snippet='<img src="/logo.svg" alt="" class="brand-logo">',
         selector="img.brand-logo",
         page_url="https://acme-corp.com/home",
     )
-    assert logo_purpose == "Acme Corp home"
+    assert logo_purpose == ""
     assert "Neo Group" not in logo_purpose
 
 

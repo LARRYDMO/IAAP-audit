@@ -158,6 +158,20 @@ def _finding_record(finding: dict[str, Any]) -> dict[str, Any]:
     stable_id = _safe_text(finding.get("public_id")) or generate_stable_finding_id(
         rule_id, selector, urls[0] if urls else "", criterion
     )
+    if rule_id in {"image-alt", "alt-text-quality"}:
+        from ..decision.severity_rubric import describe_actual_defect
+        from ..remediation.templates import generate_rule_fix
+
+        snippet = str(finding.get("dom_snippet") or finding.get("before_code") or "")
+        fix = generate_rule_fix(rule_id, selector, snippet)
+        finding = {
+            **finding,
+            "title": "Check the image alternative",
+            "description": describe_actual_defect(rule_id, selector, snippet),
+            "recommendation": fix.recommended_change,
+            # A past DOM write cannot verify the meaning of the current alternative.
+            "remediation_verification": None,
+        }
     return {
         "id": stable_id,
         **get_finding_lifecycle(finding),

@@ -1,7 +1,9 @@
 """Automated acceptance tests verifying the 11 requirements from the remediation brief."""
 
 import json
+import re
 import sqlite3
+from html import unescape
 from pathlib import Path
 
 import pytest
@@ -344,7 +346,9 @@ def test_report_rendering_integrity(tmp_path: Path):
     assert "Pre-Audit Report" in rendered
     assert "Executive summary" in rendered
     assert "Automated coverage disclosure" in rendered
-    assert "Complete WCAG 2.2 Level A/AA Coverage Matrix" in rendered
+    assert "WCAG coverage &amp; follow-up" in rendered
+    assert "55 selected criteria" in rendered
+    assert len(re.findall(r"<tr><td>\d\.\d\.\d{1,2}</td>", rendered)) == 55
     assert "not a WCAG 2.2 conformance claim" in rendered
 
     # No banned compliance claims
@@ -454,8 +458,10 @@ def test_regression_contrast_threshold_consistency(tmp_path: Path):
     from playwright.sync_api import sync_playwright
 
     from a11y_audit.checks.contrast import qualify_contrast_target
+    from a11y_audit.remediation.colors import contrast_ratio, parse_color
     from a11y_audit.remediation.framework_detect import FrameworkDetection
     from a11y_audit.remediation.suggest import _fallback
+    from a11y_audit.remediation.templates import validate_rule_fix_in_playwright
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
@@ -463,21 +469,59 @@ def test_regression_contrast_threshold_consistency(tmp_path: Path):
             page = browser.new_page()
             cases = [
                 ('h1', 'hero-title', '#0d1220', '#000614', '160px', '700',
-                 '3.0:1', 'large text'),
+                 3.0, 'large text'),
                 ('p', 'body-text', '#999', '#ffffff', '14px', '400',
-                 '4.5:1', 'normal text'),
+                 4.5, 'normal text'),
             ]
             for tag, cls, fg, bg, size, weight, threshold, classification in cases:
+                selector = f'{tag}.{cls}'
                 page.set_content(f'<{tag} class="{cls}" style="color:{fg};background:{bg};'
                                  f'font-size:{size};font-weight:{weight}">Measured text</{tag}>')
-                measured = qualify_contrast_target(page, f'{tag}.{cls}')
+                measured = qualify_contrast_target(page, selector)
                 assert measured['fix_eligible']
-                finding = {'rule_id': 'color-contrast', 'selector': f'{tag}.{cls}',
+                assert measured['selector'] == measured['remediation_selector'] == selector
+                assert measured['selector_match_count'] == 1 and measured['visible'] is True
+                assert measured['required_ratio'] == pytest.approx(threshold)
+                assert measured['text_classification'] == classification
+                assert measured['font_size'] == size and measured['font_weight'] == weight
+                assert parse_color(measured['fg_color']) == parse_color(fg)
+                assert parse_color(measured['bg_color']) == parse_color(bg)
+                assert contrast_ratio(measured['fg_color'], measured['bg_color']) < threshold
+                finding = {'rule_id': 'color-contrast', 'selector': selector,
                            'wcag_criterion': '1.4.3', 'detail': json.dumps(measured)}
                 suggestion = _fallback(finding, FrameworkDetection('React', 1.0, []))
-                assert threshold in suggestion.recommended_change
-                assert classification in suggestion.recommended_change.lower()
+                guidance_threshold = re.search(
+                    r'\bat least\s+(\d+(?:\.\d+)?)\s*:\s*1\b',
+                    suggestion.recommended_change,
+                )
+                assert guidance_threshold is not None
+                assert float(guidance_threshold.group(1)) == pytest.approx(
+                    measured['required_ratio'],
+                )
+                assert selector in suggestion.recommended_change
+                assert '1.4.3' in suggestion.recommended_change
                 assert suggestion.after_code
+                color_declaration = re.search(
+                    rf'(?m)^{re.escape(selector)}\s*\{{\s*color:\s*(#[0-9A-Fa-f]{{6}})\s*;',
+                    suggestion.after_code,
+                )
+                assert color_declaration is not None
+                proposed_color = color_declaration.group(1)
+                assert proposed_color in suggestion.recommended_change
+                proposed_ratio = contrast_ratio(proposed_color, measured['bg_color'])
+                assert proposed_ratio >= measured['required_ratio']
+                preview = validate_rule_fix_in_playwright(
+                    page, 'color-contrast', selector, measured['html'], suggestion, measured,
+                )
+                assert preview['status'] == 'PASS'
+                assert preview['verification_status'] == 'VERIFIED'
+                assert preview['verified_by_rescan'] is True
+                assert preview['selector'] == selector and preview['rule_id'] == 'color-contrast'
+                assert preview['source_applied'] is False
+                assert preview['verification_scope'] == 'browser_snapshot_preview'
+                assert preview['claimed_ratio'] == pytest.approx(proposed_ratio)
+                assert preview['recheck_ratio'] == pytest.approx(proposed_ratio)
+                assert preview['recheck_ratio'] >= measured['required_ratio']
         finally:
             browser.close()
 
@@ -576,27 +620,41 @@ def test_regression_scan7_canonical_metrics_and_report_reconciliation():
     assert metrics["unique_findings_count"] == 5
     assert metrics["total_occurrences"] == 8
 
-    # 2. Render report and verify semantics
-    rendered = render_report_html(conn, 7)
+    # 2. The historical layout contract explicitly exercises technical mode.
+    from a11y_audit.report.builder import _finding_data, _render_report_context, _report_context
+
+    findings, inconclusive, likely_fps, manual_reviews = _finding_data(conn, 7)
+    context = _report_context(
+        conn, 7, findings, inconclusive,
+        likely_false_positives=likely_fps, manual_reviews=manual_reviews,
+    )
+    rendered = _render_report_context(context, report_detail="technical")
+    decoded = unescape(rendered)
     assert "Automated outcome distribution (not an accessibility score)" in rendered
-    assert "Automated PASS outcomes" in rendered
-    assert "Grouped Review Tasks" in rendered
-    assert "14 check outcomes need review" in rendered
-    assert "NOT APPLICABLE: 80" in rendered
-    assert "The 80 NOT APPLICABLE checks evaluated features demonstrably absent" in rendered
+    assert f"Automated PASS outcomes: {metrics['pass_count']}" in rendered
+    assert f"NEEDS_REVIEW: {metrics['needs_review_count']}" in rendered
+    assert f"NOT_APPLICABLE: {metrics['not_applicable_count']}" in rendered
+    assert metrics["pass_rate_formula"] in decoded
+    assert f"Evaluated-check denominator: {metrics['evaluated_check_denominator']}" in rendered
+    assert context["manual_review_queue"]
+    task = context["manual_review_queue"][0]
+    assert task["reason_undecided"] in decoded and task["action"] in decoded
 
     # 3. Scope and manual review queue
     assert "Site-wide (2 pages sampled)" not in rendered
-    assert "Sampled pages (2)" in rendered
+    assert "2-page sample audit" in rendered and "not a site-wide assessment" in rendered
+    assert all(page["url"] in decoded for page in context["pages"])
 
     # 4. Contrast consistency
-    assert "Contrast ratio &gt;= 3:1 (large text)" in rendered
-    assert "meets or exceeds 3.0:1" in rendered
+    assert "Contrast ratio >= 3.00:1 (large text)" in decoded
+    assert "meets or exceeds 3.00:1" in decoded
 
     # 5. Reproduction instructions
     assert "Reproduction Instructions:" in rendered
 
     # 6. Matrix summary consistency
+    assert context["automation_summary"]["executed_count"] == 41
+    assert context["automation_summary"]["outcome_pass"] == 28
     assert "Execution on Sample:</strong> 41 Executed" in rendered
     assert "Sample Outcomes:</strong> 28 PASS" in rendered
     conn.close()

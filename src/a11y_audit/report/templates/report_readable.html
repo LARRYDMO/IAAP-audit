@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WCAG 2.2 {{ wcag_level }} Accessibility Pre-Audit Report</title>
+<style>
+:root{color-scheme:light;--ink:#172b3a;--muted:#526574;--line:#d7e0e5;--accent:#176d72;--surface:#f4f7f8}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:white;font:10pt/1.55 Arial,sans-serif}
+main{max-width:980px;margin:auto;padding:32px 40px}h1,h2,h3,h4,h5{line-height:1.25;break-after:avoid}
+h1{font-size:27pt;font-weight:650;margin:12px 0}h2{font-size:17pt;margin:32px 0 12px;padding-top:12px;border-top:2px solid var(--ink)}
+h3{font-size:13pt;margin:20px 0 10px}h4{font-size:10pt;margin:14px 0 5px}p{margin:6px 0 10px}
+a{color:#135d74;overflow-wrap:anywhere}a:focus-visible,summary:focus-visible{outline:3px solid #176d72;outline-offset:3px}
+.eyebrow{color:var(--accent);font-size:9pt;font-weight:700;letter-spacing:.08em}.meta{color:var(--muted);font-size:9pt;overflow-wrap:anywhere}
+.report-heading{padding-bottom:20px;border-bottom:1px solid var(--line)}.notice,.requirement{border-left:3px solid var(--accent);background:var(--surface);padding:12px 16px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.metric{padding:12px 0;border-top:1px solid var(--line)}
+.metric strong{display:block;font-size:23pt;font-weight:600}.metric span{font-size:9pt;color:var(--muted)}nav{display:flex;flex-wrap:wrap;gap:18px;margin:18px 0;font-size:9pt}
+.level-heading{color:var(--accent);margin:30px 0 10px}.criterion-card{margin:22px 0;padding-top:14px;border-top:1px solid var(--line)}
+.criterion-heading{display:flex;align-items:baseline;gap:12px;justify-content:space-between}.criterion-heading h3{margin:0 0 8px}
+.status{font-size:8pt;font-weight:700;border:1px solid var(--line);padding:3px 7px;white-space:nowrap;border-radius:3px}
+.status-fail{color:#9b2624;border-color:#d5a8a5}.status-review{color:#82500a;border-color:#d8bd8c}
+.finding{margin:18px 0;padding:16px 18px;border:1px solid var(--line);border-radius:4px}.finding.review-finding{border-color:#d8bd8c}.finding h4{font-size:11pt;margin:0 0 8px}.finding h5{font-size:10pt;margin:14px 0 4px}
+ol,ul{padding-left:22px;margin:8px 0}li{margin:4px 0}table{border-collapse:collapse;width:100%;margin:12px 0;font-size:8.5pt}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:8px 9px;overflow-wrap:anywhere}th{background:var(--surface);font-weight:700}thead{display:table-header-group}tr{break-inside:avoid}
+.review-targets{table-layout:fixed}.review-targets th:first-child{width:42%}.review-targets th:nth-child(2),.review-targets th:nth-child(3){width:29%}.coverage{table-layout:fixed}.coverage th:nth-child(1){width:11%}.coverage td:nth-child(1){white-space:nowrap}.coverage th:nth-child(2){width:30%}.coverage th:nth-child(3){width:22%}.coverage th:nth-child(4){width:37%}
+pre{padding:12px;background:#f0f4f6;border:1px solid var(--line);border-radius:3px;white-space:pre-wrap;overflow-wrap:anywhere;font:8pt/1.5 Consolas,monospace}code{font-family:Consolas,monospace;overflow-wrap:anywhere}
+figure{margin:12px 0;break-inside:avoid}figure img{max-width:100%;max-height:230px;object-fit:contain;border:1px solid var(--line)}figcaption{color:var(--muted);font-size:8pt}
+.target-evidence{padding-top:12px;margin-top:14px;border-top:1px solid var(--line)}.target-evidence h6{font-size:9.5pt;margin:4px 0 8px;break-after:avoid}.evidence-gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}.evidence-gallery figure{margin:6px 0}.evidence-gallery img{width:100%;height:180px;background:#f7f9fa;object-fit:contain}.measurements{table-layout:fixed}.measurements th:first-child{width:23%}.measurements th:not(:first-child){width:25.6%}.proposal-note{break-before:avoid;break-inside:avoid;font-size:8pt;color:var(--muted)}
+details{border-top:1px solid var(--line);margin-top:12px;padding:9px 0}summary{cursor:pointer;color:#135d74;font-size:9pt}.technical{font-size:8.5pt;color:var(--muted)}
+.print-excerpt-note{display:none}
+@page{size:A4;margin:17mm 16mm}@media print{.source-tail{display:none}.print-excerpt-note{display:inline}.evidence-block{break-inside:avoid}.target-evidence:last-of-type>.evidence-block:last-child{break-after:avoid}body{font-size:9.5pt}main{max-width:none;padding:0}nav{display:none}h1{font-size:24pt}.finding,.criterion-card{break-inside:auto}h5,pre,.requirement,.metrics,.measurements,.evidence-gallery,.notice,li{break-inside:avoid}.criterion-heading,.target-evidence>h6,.meta:has(+pre){break-after:avoid}.finding,.target-evidence,.review-task{overflow-wrap:anywhere}.finding p,.target-evidence p{orphans:2;widows:2}.coverage details,details.technical{display:none}.document-empty{break-inside:avoid}}
+@media(max-width:640px){main{padding:22px 18px}h1{font-size:23pt}.metrics{grid-template-columns:repeat(2,1fr)}.criterion-heading{display:block}.finding{padding:12px}table{font-size:8pt}th,td{padding:6px 4px}.evidence-gallery{grid-template-columns:1fr}}
+</style></head><body><main>
+<header class="report-heading"><p class="eyebrow">ACCESSIBILITY / AUTOMATED PRE-AUDIT</p>
+{% if branding and branding.id != 'default' %}<p>{{ branding.organization_name }}</p>{% endif %}
+<h1>WCAG 2.2 {{ wcag_level }} Accessibility Report</h1><p>Findings, affected pages and a practical repair guide.</p>
+{% if scan.status and scan.status|lower != 'completed' %}
+<p class="notice"><strong>Saved evidence from an unfinished scan.</strong> The recorded scan status is {{ scan.status }}. This report uses the observations available at export time. No new website checks were run for this export.</p>
+{% endif %}
+<p class="meta"><strong>Scan #{{ scan.id }}</strong> · {{ scan.created_at }}<br><strong>Target:</strong> <code>{{ scan.urls }}</code><br>
+<strong>Audit target:</strong> WCAG 2.2 Level {{ 'A, AA and AAA' if wcag_level == 'AAA' else 'A and AA' }} · {{ criterion_count }} success criteria</p></header>
+<nav aria-label="Report sections"><a href="#summary">Summary</a><a href="#criterion-results">WCAG findings</a><a href="#document-accessibility">Documents</a><a href="#coverage">Coverage &amp; follow-up</a></nav>
+<section aria-labelledby="summary"><h2 id="summary">Executive summary</h2><p>{{ plain_summary }}</p>
+<div class="metrics"><div class="metric"><strong>{{ active_open_fail_root_causes }}</strong><span>Open root-cause issues</span></div>
+<div class="metric"><strong>{{ verdict_grid_counts.NEEDS_VERIFICATION }}</strong><span>Criteria needing review</span></div>
+{% set unknown_pages = page_execution_summary.unknown|default(0) %}
+{% if unknown_pages %}<div class="metric"><strong>{{ unknown_pages }}</strong><span>Pages with unknown completion</span></div>
+{% else %}<div class="metric"><strong>{{ page_execution_summary.fully_audited }}</strong><span>Pages with full automated checks</span></div>{% endif %}
+<div class="metric"><strong>{{ verdict_grid_counts.NOT_TESTED }}</strong><span>Criteria not tested</span></div></div>
+<p class="meta"><strong>Automated coverage disclosure:</strong> {{ page_execution_summary.attempted }} page(s) attempted; {{ page_execution_summary.partially_audited }} partial; {{ page_execution_summary.failed }} failed.
+Discovery, skipped pages and documents are counted separately. These counts are not an accessibility score.</p>
+<p class="meta"><strong>Discovery / inspection:</strong> {{ page_set.discovered_count }} discovered; {{ page_set.sampled_count }} sampled for checks. The JSON URL inventory retains every candidate disposition.</p>
+<p class="meta">This {{ pages|length }}-page sample audit covers the listed pages. It is not a site-wide assessment.</p>
+{% if scope_summary and scope_summary.out_of_scope.total %}<p class="meta"><strong>Journey scope:</strong> The issue and WCAG criterion totals include recorded findings outside the configured journeys. Those findings remain labeled with their recorded journey scope.</p>{% endif %}
+<p class="meta"><strong>Execution:</strong> {% if unknown_pages %}The saved records do not establish whether all automated checks finished on {{ unknown_pages }} {{ 'page' if unknown_pages == 1 else 'pages' }}.{% if page_execution_summary.fully_audited %} Full checks are confirmed for {{ page_execution_summary.fully_audited }} {{ 'page' if page_execution_summary.fully_audited == 1 else 'pages' }}.{% endif %}{% else %}{{ page_execution_summary.fully_audited }} full automated pipeline{{ '' if page_execution_summary.fully_audited == 1 else 's' }} completed.{% endif %} <strong>AI advisories:</strong> {{ report_metrics.advisories }} displayed; advisory suggestions do not change detector outcomes.</p>
+{% set failed_pages = page_summary|selectattr('status', 'equalto', 'FAILED')|list %}
+{% if failed_pages %}<h3>Pages that could not be evaluated</h3><p class="meta">These resources contribute no automated PASS outcomes. Restore access and scan them again.</p>
+<table aria-label="Pages that could not be evaluated"><thead><tr><th>Requested page</th><th>Response</th><th>Reason / next action</th></tr></thead><tbody>{% for page in failed_pages %}<tr><td><code>{{ page.url }}</code></td><td>{% if page.http_status is not none %}HTTP {{ page.http_status }}{% else %}No HTTP status recorded{% endif %}{% if page.body_length is not none %}<br>{{ page.body_length }} rendered text characters{% endif %}</td><td>{{ page.reason or 'Page could not be evaluated; review the execution record and retry.' }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+<p class="notice"><strong>Scope of this pre-audit</strong><br>This report is not a WCAG 2.2 conformance claim. A qualified accessibility professional should review the findings and test the remaining requirements. Temporary previews leave the website unchanged. Verify each repair on the implemented site.</p>
+{% if auditor_verification and auditor_verification.status == 'AUDITOR_VERIFIED' %}<p>Review recorded by {{ auditor_verification.auditor_name }} on {{ auditor_verification.verified_at }}. {{ auditor_verification.resolved_count }} decision(s) recorded.</p>{% endif %}
+{% macro priority_repairs(items) -%}
+<h3>Start with these repairs</h3>
+<ol>{% for fix in items %}
+<li><strong>{{ fix.title }}</strong>{% if fix.where %} — <code>{{ fix.where|truncate(104, true) }}</code>{% endif %}<br>
+<span class="meta">WCAG 2.2 SC {{ fix.criteria }} · {{ fix.pages }} affected {{ 'page' if fix.pages == 1 else 'pages' }}{% for key in (fix.root_cause_id or '').split(',') if key|trim %} · <a href="#finding-{{ key|trim }}">{{ key|trim }}</a>{% endfor %}</span></li>
+{% endfor %}</ol>
+{%- endmacro %}
+{% if top_5_fixes %}{{ priority_repairs(top_5_fixes) }}{% endif %}
+{% if sebi_readiness_summary %}<h3>SEBI Compliance Readiness Summary</h3><p class="meta">IS 17802 / GIGW 3.0 mapping context; recorded pre-audit results require the applicable professional and regulatory review.</p><p>{{ sebi_readiness_summary.automated_preaudit_status }}. {{ sebi_readiness_summary.manual_verification_status }}. {{ sebi_readiness_summary.usability_testing_signoff }}.</p>{% endif %}</section>
+
+{% macro image_caption(f, location, image) %}
+{% set context_selector = image.caption_context_selector if image.view_label == 'Ancestor context' else '' %}{% set marker = '(' ~ context_selector ~ ')' if context_selector else '' %}
+{% if marker and marker in image.caption %}{% for part in image.caption.split(marker) %}{{ part }}{% if not loop.last %}(<code>{{ context_selector }}</code>){% endif %}{% endfor %}{% else %}{{ image.caption }}{% endif %}
+{% endmacro %}
+
+{% macro recorded_source(label, value) -%}
+{% set original = value|string -%}
+{% set excerpt = (original.splitlines(true)[:12]|join)[:720] -%}
+{% set clipped = excerpt|length < original|length -%}
+<p class="meta"><strong>{{ label }}</strong>{% if clipped %}<span class="print-excerpt-note"> (excerpt, full recorded text in the HTML report)</span>{% endif %}</p><pre><code>{{ excerpt }}{% if clipped %}<span class="source-tail">{{ original[excerpt|length:] }}</span>{% endif %}</code></pre>
+{%- endmacro %}
+
+{% macro metadata_text(value, selector='', url='', index=0) -%}
+{% set tokens = [(selector, "'"), (selector, '"'), (url, "'"), (url, '"')] %}{% set text = value|string -%}
+{% if index < tokens|length %}{% set token, quote = tokens[index] %}{% set marker = quote ~ token ~ quote if token else '' %}{% if marker and marker in text %}{% for part in text.split(marker) %}{{ metadata_text(part, selector, url, index + 1) }}{% if not loop.last %}{{ quote }}<code>{{ token }}</code>{{ quote }}{% endif %}{% endfor %}{% else %}{{ metadata_text(text, selector, url, index + 1) }}{% endif %}{% else %}{{ text }}{% endif %}
+{%- endmacro %}
+
+{% macro finding_card(f) %}
+{% set recorded_outcome = f.outcome or f.result or f.status %}{% set is_review_finding = recorded_outcome in ['NEEDS_REVIEW', 'REVIEW', 'INCONCLUSIVE'] %}
+{% set guide = readable_report.action_guides.get(f.root_cause_id, {'locations': []}) %}
+{% set guide_is_authoritative = f.root_cause_id in readable_report.action_guides %}
+<article class="finding{{ ' review-finding' if is_review_finding else '' }}" aria-labelledby="finding-{{ f.root_cause_id }}"><h4 id="finding-{{ f.root_cause_id }}">{{ f.title }}</h4>
+<p class="meta">{{ f.root_cause_id }} · {{ f.priority }} / {{ f.severity }} · {{ f.occurrence_count }} occurrence(s){% if not f.in_scope %} · Outside configured journey scope; retained in this report{% endif %}</p>
+{% if 'SUSPECTED_TEST_CONTENT' in (f.flags or []) %}<p class="notice"><strong>Excluded / Suspected Test Content:</strong> This quarantined observation is excluded from WCAG criterion verdicts and the repair plan. Retain it for review of the recorded test URL.</p>{% endif %}
+{% if f.rule_id and f.rule_id.startswith('pdf-') %}<p class="meta">Document scope: {% if f.scope_known %}{{ f.document_count or 0 }} documents, {{ f.host_reference_count or 0 }} host references{% else %}Document scope provenance requires review{% endif %}.</p>{% endif %}
+{% if is_review_finding and f.rule_id == 'consistent-help' and f.reproduction_steps
+      and not guide.locations|selectattr('images')|list and not guide.locations|selectattr('source_html')|list %}
+<h5>What needs review</h5>
+<p>{{ f.description or f.title }}</p>
+<p>{{ f.recommendation }}</p>
+<h5>How to review the recorded pages</h5>
+<p style="white-space:pre-line">{{ f.reproduction_steps }}</p>
+<p class="meta">This comparison uses page-level evidence. No element screenshot accompanies it.</p>
+<p class="meta"><strong>Finding:</strong> {{ f.finding_status }} · <strong>Verification:</strong> {{ f.verification_status }}.</p>
+{% else %}
+<h5>Where it is missing</h5>{% set urls = readable_report.locations.get(f.root_cause_id, []) %}
+<ul>{% for url in urls[:6] %}<li><a href="{{ url }}"><code>{{ url }}</code></a></li>{% endfor %}</ul>
+{% if urls|length > 6 %}<p class="meta">All recorded locations are detailed below.</p>{% endif %}
+<p><strong>Recorded target:</strong> <code>{{ f.display_selector or f.selector or 'Page-level observation' }}</code></p>
+<p class="meta">{{ guide.locations|length }} recorded location(s). Each target's own evidence and repair appear below.</p>
+<h5>What we found</h5>{% if guide.locations|length > 1 %}<p>{{ guide.observed }}</p><p><strong>Representative source observation:</strong> {{ metadata_text(f.description or f.title, f.selector, f.url) }}</p>{% else %}<p>{{ metadata_text(f.description or f.title, f.selector, f.url) }}</p>{% endif %}
+{% if f.expected_condition %}<p><strong>Expected:</strong> {{ metadata_text(f.expected_condition, f.selector, f.url) }}</p>{% endif %}
+{% if f.observed_condition %}<p><strong>{{ 'Representative observed condition' if guide.locations|length > 1 else 'Observed' }}:</strong> {{ metadata_text(f.observed_condition, f.selector, f.url) }}</p>{% endif %}
+{% if f.quality_warning %}<p class="notice"><strong>Evidence review:</strong> {{ f.quality_warning }}</p>{% endif %}
+{% if f.ai_error %}<p class="meta">AI: error ({{ f.ai_error.type or 'inference' }}) — {{ f.ai_error.reason or 'No valid inference response' }}.</p>{% endif %}
+{% if f.capture_qualifications %}<div class="capture-qualification" role="note"><strong>Evidence capture qualification:</strong>{% for q in f.capture_qualifications %}<p>{{ q.reason }}{% if q.samples %} ({{ q.blocked_samples }}/{{ q.samples }} sampled hit-test points blocked.){% endif %} {{ q.limitation }}</p>{% endfor %}<p class="meta">A temporary browser preview does not establish unobstructed target pixels on the website.</p></div>{% endif %}
+{% set single_guide = guide.locations|length == 1 %}
+<h5>What needs to be done</h5>{% if single_guide and guide.repair_steps %}<div class="repair-steps">{% for step in guide.repair_steps %}<p>{{ metadata_text(step, guide.locations[0].selector, guide.locations[0].url) }}</p>{% endfor %}</div>{% else %}<p>{% if guide.locations|length > 1 %}<strong>Representative repair guidance:</strong> {% endif %}{{ f.fix.specific if f.fix and f.fix.specific else f.recommendation }}</p>
+{% if f.fix and f.fix.general %}<p>{{ f.fix.general }}</p>{% endif %}{% endif %}
+{% if f.duplicate_title_proposals %}<h5>Proposed Unique Page Titles:</h5><p class="meta">Review these proposed titles against each page's actual purpose before applying them.</p>
+<table aria-label="Proposed unique page titles"><thead><tr><th>Page URL</th><th>Current Title</th><th>Proposed Title</th></tr></thead><tbody>{% for prop in f.duplicate_title_proposals %}<tr><td><code>{{ prop.url }}</code></td><td>{{ prop.current_title }}</td><td><strong>{{ prop.proposed_title }}</strong></td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if f.before_code or (f.fix and f.fix.before) %}{{ recorded_source('Representative HTML / source evidence' if guide.locations|length > 1 else 'Observed HTML / source evidence', f.before_code or f.fix.before) }}{% endif %}
+{% set legacy_code = f.after_code or (f.fix.after if f.fix else '') %}{% set printed_code = namespace(duplicate=false) %}{% for location in guide.locations %}{% if location.source_change and location.source_change|trim == legacy_code|trim %}{% set printed_code.duplicate = true %}{% endif %}{% endfor %}
+{% if not guide_is_authoritative and 'contrast' not in (f.rule_id or '') and legacy_code and not printed_code.duplicate %}<p class="meta"><strong>Suggested Accessible Implementation</strong></p><pre><code>{{ legacy_code }}</code></pre>{% endif %}
+<h5>How to verify the repair</h5>{% if single_guide and guide.verification_steps %}<div class="verification-steps">{% for step in guide.verification_steps %}<p>{{ metadata_text(step, guide.locations[0].selector, guide.locations[0].url) }}</p>{% endfor %}</div>{% if f.fix and f.fix.done_when and f.fix.done_when|trim not in guide.verification_steps and f.fix.done_when|trim != guide.verification_steps|join(" ")|trim %}<p><strong>Completion condition:</strong> {{ f.fix.done_when }}</p>{% endif %}{% elif f.fix and f.fix.done_when %}<p>{{ f.fix.done_when }}</p>{% endif %}
+{% if f.reproduction_steps and (not single_guide or not guide.verification_steps or f.reproduction_steps|trim not in guide.verification_steps) %}<p style="white-space:pre-line">{% if single_guide and guide.verification_steps %}<strong>Reproduction context:</strong> {% endif %}{{ metadata_text(f.reproduction_steps, f.selector, f.url) }}</p>{% endif %}
+<p class="meta"><strong>Finding:</strong> {{ f.finding_status }} · <strong>Remediation:</strong> {{ f.remediation_status }} · <strong>Verification:</strong> {{ f.verification_status }}.
+{% if f.preview_verification %}<strong>Temporary browser preview:</strong> {{ f.preview_verification.status }}. Preview only — source not modified.{% endif %}</p>
+{% if guide.locations %}<h5>Evidence and target-specific repair</h5><p class="meta">Use the recorded source or measurements to check this finding. Available screenshots show the location and may mask private values. Check semantics and keyboard behaviour separately.</p>{% endif %}
+{% for location in guide.locations %}<section class="target-evidence" aria-label="Evidence and repair for target {{ loop.index }}">
+<h6>{{ f.root_cause_id }} / Target {{ loop.index }} of {{ guide.locations|length }} — <code>{{ location.selector or 'Document or page-level observation' }}</code></h6>
+<p class="meta"><code>{{ location.url or 'Page URL not recorded' }}</code>{% if location.bounds %}<br>Recorded viewport position: x {{ '%.1f'|format(location.bounds.x) }}, y {{ '%.1f'|format(location.bounds.y) }}; {{ '%.1f'|format(location.bounds.width) }} × {{ '%.1f'|format(location.bounds.height) }} CSS pixels.{% endif %}{% if location.viewport %} Viewport: {{ location.viewport.width }} × {{ location.viewport.height }} CSS pixels.{% endif %}</p>
+{% if guide.locations|length > 1 %}<p><strong>This target:</strong> {{ metadata_text(location.observation, location.selector, location.url) }}</p>{% endif %}
+{% if location.measurements %}<table class="measurements" aria-label="Measured and proposed values for {{ location.selector or 'recorded target' }}"><thead><tr><th>Property</th><th>Current</th><th>Required</th><th>Proposed</th></tr></thead><tbody>{% for value in location.measurements %}<tr><td>{{ value.label }}{% if value.unit %}<br>({{ value.unit }}){% endif %}</td><td>{{ value.current }}</td><td>{{ value.required }}</td><td>{{ value.recommended }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if location.contrast and location.contrast.recommended_foreground %}<p><strong>Exact colour proposal:</strong> change foreground <code>{{ location.contrast.foreground }}</code> to <code>{{ location.contrast.recommended_foreground }}</code> against the recorded <code>{{ location.contrast.background }}</code> background. {% set ratio_display = location.contrast.recommended_ratio_display %}{% if ratio_display is string and ratio_display.endswith(':1') and 1 <= (ratio_display[:-2]|float) <= 21 %}The calculated ratio is {{ ratio_display }}.{% else %}The calculated ratio is unavailable for this recorded proposal.{% endif %}</p>{% endif %}
+{% if location.print_images %}<div class="evidence-block"><div class="evidence-gallery">{% for image in location.print_images %}<figure><img src="{{ image.url }}" alt="{{ image.kind|replace('_', ' ') }} for {{ f.root_cause_id }}, {{ location.selector or 'recorded page' }}"><figcaption><code>{{ f.root_cause_id }}</code> · <code>{{ location.selector or 'Recorded page' }}</code> · Evidence {{ image.evidence_id or 'reference not recorded' }}. {{ image_caption(f, location, image) }}</figcaption></figure>{% endfor %}</div>{% if location.images|length > location.print_images|length %}<p class="meta">{% set extra = location.images|length - location.print_images|length %}{{ extra }} additional original {{ 'capture is' if extra == 1 else 'captures are' }} retained in JSON and the audit evidence package.</p>{% endif %}</div>{% else %}<p class="meta"><strong>Screenshot unavailable:</strong> {{ location.unavailable_reason or 'No image was recorded for this target.' }} Source or nonvisual evidence must be reviewed; no pixel location is inferred.</p>{% endif %}
+{% if guide.locations|length > 1 and location.source_html %}{{ recorded_source('Recorded HTML for this target', location.source_html) }}{% endif %}
+{% if location.source_change %}<p class="meta"><strong>Proposed change for this target</strong></p><pre><code>{{ location.source_change }}</code></pre>{% elif 'contrast' in (f.rule_id or '') %}<p class="meta">No exact colour change is proposed for this target because the required measurement qualifications are incomplete.</p>{% endif %}
+{% if guide.locations|length > 1 %}{% for step in location.repair_steps %}<p><strong>Target repair:</strong> {{ metadata_text(step, location.selector, location.url) }}</p>{% endfor %}{% for step in location.verification_steps %}<p><strong>Target verification:</strong> {{ metadata_text(step, location.selector, location.url) }}</p>{% endfor %}{% endif %}
+{% for limitation in location.limitations %}<p class="meta">{{ limitation }}</p>{% endfor %}
+</section>{% endfor %}{% if guide.locations %}<p class="proposal-note">Proposal only · Source not changed · Verify the implementation and run a fresh matching check before resolving this finding.</p>{% endif %}
+{% endif %}
+<details class="technical"><summary>Evidence and test detail</summary><p><strong>Rule:</strong> {{ f.rule_id }} · <strong>Source:</strong> {{ f.rule_engine }}.</p>
+{% if f.source_finding_ids %}<p><strong>Source finding records:</strong> {{ f.source_finding_ids|join(", ") }}</p>{% endif %}
+<p><strong>Severity Determination:</strong> {{ metadata_text(f.severity_rationale, f.selector, f.url) }}</p><p><strong>Rubric factors:</strong> Blocks Task: {{ f.rubric_factors.blocks_task }}; Affects: {{ f.rubric_factors.affects }}; Critical Flow: {{ f.rubric_factors.critical_flow }}; Score: {{ f.rubric_factors.score }} → {{ f.priority }}.</p>
+{% if f.pixels_captured is defined and f.pixels_captured is not none %}<p><strong>Pixels:</strong> {{ 'Captured' if f.pixels_captured else 'Not Captured' }}{% if f.capture_method %} ({{ f.capture_method }}){% endif %}.{% if f.capture_failure_reason %} {{ f.capture_failure_reason }}{% endif %}</p>{% endif %}
+{% for occ in f.occurrences %}<p>{{ occ.occurrence_id }} · <code>{{ occ.page_url or occ.url }}</code> · <code>{{ occ.display_selector or occ.selector }}</code></p>{% endfor %}
+{% if f.ai_distribution.sample_size %}<p>Per-occurrence AI distribution: {{ f.ai_distribution.counts }}; sample {{ f.ai_distribution.sample_size }} of {{ f.ai_distribution.total_occurrences }}.</p>{% endif %}
+</details></article>
+{% endmacro %}
+
+{% macro review_task(item) %}
+<div class="review-task" data-criterion="{{ item.criterion }}" data-rule="{{ item.rule_id }}">
+<p><strong>{{ item.title }}:</strong> {{ item.reason_undecided }}{% if item.selector %} <code>{{ item.selector }}</code>{% endif %}</p><p>{{ item.action }}</p>
+{% if item.scope %}<p class="meta"><strong>Recorded scope:</strong> {{ item.scope }}</p>{% endif %}
+{% if item.page_urls %}<p class="meta">Where: <code>{{ item.page_urls|join('; ') }}</code></p>{% elif not item.selector %}<p class="meta">Affected target location was not recorded; identify it from saved evidence before testing.</p>{% endif %}
+{% set review_targets = [] %}{% set error_counts = {} %}
+{%- for occ in item.occurrences -%}
+{%- if occ.ai_error -%}
+{%- set error_key = ((occ.ai_error.type or '')|trim or 'inference', (occ.ai_error.reason or '')|trim or 'No valid inference response') -%}
+{%- set _ = error_counts.update({error_key: error_counts.get(error_key, 0) + 1}) -%}
+{%- endif -%}
+{% set ev = occ.evidence if occ.evidence is mapping else {} %}{% set records = [] %}
+{% if ev.nodes is sequence and ev.nodes is not string and ev.nodes is not mapping %}{% for node in ev.nodes if node is mapping %}{% set _ = records.append(node) %}{% endfor %}{% endif %}
+{% if not records %}{% set _ = records.append(ev) %}{% endif %}
+{% for record in records %}{% set direct_record = record is sameas ev %}{% set measurements = record.target_measurements if record.target_measurements is mapping else {} %}
+{% set selector_candidate = record.stable_locator or record.selector or ((occ.display_selector or occ.selector) if direct_record else none) %}{% set target_selector = selector_candidate if selector_candidate is string else none %}
+{% if not target_selector and not direct_record and record.selector_supported is not false and record.target is sequence and record.target is not string and record.target|length == 1 and record.target[0] is string %}{% set target_selector = record.target[0] %}{% endif %}
+{% set target_source = record.html or record.dom_snippet or (occ.html if direct_record else none) %}
+{% set observed = record.observed_condition or (occ.observed_condition if direct_record else none) or record.failureSummary %}{% set expected = record.expected_condition or (occ.expected_condition if direct_record else none) %}
+{% if target_selector or target_source or observed or expected or measurements or record.accessible_name is defined %}{% set _ = review_targets.append({'url': occ.page_url or occ.url or record.page_url or record.url, 'selector': target_selector, 'source': target_source, 'observed': observed, 'expected': expected, 'measurements': measurements, 'name': record.accessible_name if record.accessible_name is defined else none}) %}{% endif %}{% endfor %}{% endfor %}
+{% if review_targets|length > item.occurrences|length %}<p class="meta">These checks cover {{ review_targets|length }} recorded targets. A single check can include several targets.</p>{% endif %}
+{% if review_targets %}<table class="review-targets" aria-label="Recorded target evidence for {{ item.title }}"><thead><tr><th>Page / target{% if item.criterion %} — {{ item.criterion }}{% endif %}</th><th>Observed condition</th><th>Required condition</th></tr></thead><tbody>
+{% for target in review_targets[:8] %}<tr><td><span class="meta"><code>{{ target.url or 'Page URL not recorded' }}</code></span><br>{% if target.selector %}<code>{{ target.selector }}</code>{% elif target.source is string and target.source %}<span class="meta">Observed source excerpt:</span><br><code>{{ target.source[:360] }}</code>{% if target.source|length > 360 %}<span class="meta"> … Source excerpt truncated; complete source is retained in JSON.</span>{% endif %}{% else %}Target not recorded{% endif %}</td>
+<td>{% if target.observed %}{{ target.observed }}{% elif target.measurements.width is number and target.measurements.height is number %}Measured target: {{ target.measurements.width }} by {{ target.measurements.height }} CSS pixels.{% elif target.name is string %}Recorded accessible name: {{ target.name if target.name else '(empty)' }}.{% else %}Observed condition not recorded{% endif %}</td>
+<td>{% if target.expected %}{{ target.expected }}{% elif target.measurements.required_width is number and target.measurements.required_height is number %}Recorded required size: {{ target.measurements.required_width }} by {{ target.measurements.required_height }} CSS pixels.{% else %}Required condition not recorded; use the criterion guidance and saved evidence.{% endif %}</td></tr>{% endfor %}</tbody></table>
+{% if review_targets|length > 8 %}<p class="meta">{{ review_targets|length - 8 }} more recorded targets are retained in the JSON inventory.</p>{% endif %}{% endif %}
+{% if item.pixels_captured is defined and item.pixels_captured is not none %}<p class="meta"><strong>Pixels:</strong> {{ 'Captured' if item.pixels_captured else 'Not Captured' }}{% if item.capture_method %} ({{ item.capture_method }}){% endif %}.{% if item.capture_failure_reason %} {{ item.capture_failure_reason }}{% endif %}</p>{% endif %}
+{% if item.ai_classification and (item.occurrences or [])|length <= 1 and (not item.occurrences or (not item.occurrences[0].ai_error and item.occurrences[0].ai_status not in ['BLOCKED', 'ERROR', 'NOT_ATTEMPTED'])) %}<p class="meta"><strong>AI-suggested: {{ item.ai_classification }}</strong>{% if item.ai_reason %} — {{ item.ai_reason }}{% endif %}. Advisory only; verify against the page's purpose.</p>{% endif %}
+{% for (kind, reason), count in error_counts.items() -%}
+<p class="meta">AI: error ({{ kind }}) — {{ reason }}{% if not reason.endswith(('.', '!', '?')) %}.{% endif %} Affected {{ count }} of {{ item.occurrences|length }} recorded {{ 'occurrence' if item.occurrences|length == 1 else 'occurrences' }} for this check.</p>
+{%- endfor %}
+{% if item.ai_distribution.sample_size or item.capture_status_counts %}<details class="technical"><summary>Occurrence advice and capture records</summary>
+{% if item.ai_distribution.sample_size %}<p>Per-occurrence AI distribution: {{ item.ai_distribution.counts }}; sample {{ item.ai_distribution.sample_size }} of {{ item.ai_distribution.total_occurrences }}.</p>{% endif %}
+{% if item.capture_status_counts %}<p>Capture states: {% for state, count in item.capture_status_counts.items() %}{{ state }}: {{ count }}{% if not loop.last %}; {% endif %}{% endfor %}.</p>{% endif %}
+{% for occ in item.occurrences %}{% if occ.ai_classification or occ.ai_status or occ.pixels_captured is defined or occ.capture_failure_reason %}<p><code>{{ occ.page_url or occ.url }}</code> <code>{{ occ.display_selector or occ.selector }}</code>{% if occ.ai_classification and not occ.ai_error and occ.ai_status not in ['BLOCKED', 'ERROR', 'NOT_ATTEMPTED'] %}: <strong>AI-suggested: {{ occ.ai_classification }}</strong>{% if occ.ai_reason %} — {{ occ.ai_reason }}{% endif %}{% endif %}{% if occ.ai_status %}; AI state: {{ occ.ai_status }}{% endif %}{% if occ.pixels_captured is defined and occ.pixels_captured is not none %}; Pixels: {{ 'Captured' if occ.pixels_captured else 'Not Captured' }}{% endif %}{% if occ.capture_failure_reason %}; {{ occ.capture_failure_reason }}{% endif %}</p>{% endif %}{% endfor %}</details>{% endif %}
+
+</div>
+{% endmacro %}
+{% set rendered_review_tasks = namespace(items=[]) %}
+<section aria-labelledby="criterion-results"><h2 id="criterion-results">WCAG findings and detailed repairs</h2>
+<p class="meta">Findings are grouped by WCAG level and criterion. Different rules can flag the same element. Use the finding ID and selector to locate each check and its evidence. The appendix lists every selected criterion.</p>
+{% for group in readable_report.levels %}<h3 class="level-heading" id="level-{{ group.level }}">Level {{ group.level }}</h3>
+{% for cr in group.actions %}<section class="criterion-card" id="{{ cr.anchor_id }}" data-level="{{ cr.level }}" data-verdict="{{ cr.verdict }}">
+<header class="criterion-heading"><h3>{{ cr.sc }} {{ cr.title }}</h3><span class="status {{ 'status-fail' if cr.verdict == 'NOT_MET' else 'status-review' }}">{{ cr.verdict_label }}</span></header>
+<div class="requirement"><h4>What the WCAG rule says</h4><p>{{ cr.requires }}</p><a href="{{ cr.understanding_url }}">W3C explanation of {{ cr.sc }}</a></div>
+<p class="meta">{{ cr.impact }}{% if cr.incomplete %} Coverage incomplete: {{ cr.incomplete_summary }}{% endif %}</p>
+<p class="meta">Pages checked: {{ cr.coverage.pages_checked }} · Pages flagged: {{ cr.coverage.pages_flagged }}. These are recorded check counts, not full-criterion conformance.</p>
+{% if cr.findings %}<h4>Repair approach for this criterion</h4><p>{{ cr.fix_pattern }}</p>{% endif %}
+{% for f in cr.findings %}{{ finding_card(f) }}{% endfor %}
+{% if cr.related_findings %}<h4>Related findings and affected locations</h4><p class="meta">These findings also affect this criterion. Follow the linked finding for its screenshots, source evidence and detailed repair instructions.</p><ul>
+{% for f in cr.related_findings %}<li><a href="#finding-{{ f.root_cause_id }}">{{ f.root_cause_id }} — {{ f.title }}</a> (full repair under WCAG {{ f.primary_criterion }}).
+{% set binding = cr.related_locations.get(f.root_cause_id, {}) %}{% set related_locations = binding.get('locations', []) %}{% if not binding.exact_execution_match %}<br><span class="meta">Recorded locations of the linked finding; the criterion association was recorded for the root cause.</span>{% endif %}{% for location in related_locations[:6] %}<br><code>{{ location.selector or 'Target not recorded' }}</code> · <code>{{ location.url or 'Page URL not recorded' }}</code>{% endfor %}{% if related_locations|length > 6 %}<br>{{ related_locations|length - 6 }} further target records are retained with the linked finding and JSON inventory.{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% set criterion_reviews = manual_review_queue|selectattr('criterion', 'equalto', cr.sc)|list %}
+{% if not cr.findings or criterion_reviews %}<h4>What needs verification</h4>{% if not cr.findings and not criterion_reviews %}{% if cr.related_findings %}<p>Verify the related repairs above against this criterion and run a fresh matching check before resolving the failure.</p>{% else %}<p>{{ cr.verdict_meaning }}</p>{% endif %}{% endif %}
+{% for item in criterion_reviews %}{% set _ = rendered_review_tasks.items.append(item) %}{{ review_task(item) }}{% endfor %}{% if not cr.findings %}<h4>Repair approach if the requirement is missing</h4><p>{{ cr.fix_pattern }}</p>{% endif %}{% endif %}
+{% if cr.manual_checks %}<h4>Additional verification for this criterion</h4><ol>{% for step in cr.manual_checks %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}
+<p class="meta">Automation limits: {{ cr.automation_limits }}</p></section>
+{% else %}<p class="meta">No actionable automated findings at this level. This does not establish conformance; see coverage below.</p>{% endfor %}{% endfor %}
+{% set unmatched_reviews = [] %}{% for item in manual_review_queue if item not in rendered_review_tasks.items %}{% set _ = unmatched_reviews.append(item) %}{% endfor %}
+{% if unmatched_reviews %}<section class="review-fallback" aria-labelledby="additional-review-tasks"><h3 id="additional-review-tasks">Additional recorded verification tasks</h3><p class="meta">These recorded tasks have no action card above. Their saved evidence and instructions remain available for follow-up.</p>
+{% set selected_criteria = criterion_results|map(attribute='sc')|list %}
+{% for item in unmatched_reviews %}<p class="meta"><strong>Recorded criterion reference:</strong> {{ item.criterion or 'Not recorded' }} · <strong>Rule:</strong> {{ item.rule_id or 'Not recorded' }}.{% if not item.criterion %} Recover the criterion mapping from saved evidence before making a criterion judgment.{% elif item.criterion not in selected_criteria %} This reference is outside the selected criterion inventory; verify the mapping before using it in this audit.{% endif %}</p>{{ review_task(item) }}{% endfor %}</section>{% endif %}
+{% if readable_report.additional_findings %}<h3>Additional recorded findings</h3><p class="meta">Findings outside selected criteria or marked as suspected test content remain available here.</p>
+{% for f in readable_report.additional_findings %}{{ finding_card(f) }}{% endfor %}{% endif %}</section>
+
+<section{% if not document_audits %} class="document-empty"{% endif %} aria-labelledby="document-accessibility"><h2 id="document-accessibility">Document accessibility</h2>
+<p>{{ document_stage_counts.total }} discovered; {{ document_stage_counts.fetched }} downloaded; {{ document_stage_counts.parsed }} parsed; {{ document_stage_counts.not_tested }} not tested.</p>
+{% if document_audits %}<table><thead><tr><th>Document / host page</th><th>Read status</th><th>What is missing / next action</th></tr></thead><tbody>
+{% for doc in document_audits %}<tr><td><strong>{% if doc.title or doc.file_name %}{{ doc.title or doc.file_name }}{% else %}<code>{{ doc.document_url }}</code>{% endif %}</strong><br><a href="{{ doc.document_url }}"><code>{{ doc.document_url }}</code></a><br><span class="meta"><code>{{ doc.host_page_url or doc.page_url }}</code></span></td>
+<td>Download: {{ doc.download_status }}<br>Parse: {{ doc.parse_status }}<br>{{ doc.audit_outcome }}</td>
+<td>{{ doc.error or doc.fetch_error or doc.note or 'Review the document findings against the WCAG criteria above.' }}{% if doc.parse_reason %}<br>{{ doc.parse_reason }}{% endif %}{% if doc.text_extraction_status %}<br>Text extraction: {{ doc.text_extraction_status }}.{% endif %}<br>Pages with text: {{ doc.text_pages_display or 'Unknown' }}.</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="meta">No linked or embedded PDFs were identified in the sampled pages.</p>{% endif %}
+<p class="meta">Download, parsing and accessibility outcomes are separate. Unavailable, locked or unreadable documents remain NOT_TESTED; a scan without OCR cannot establish the meaning or reading order of scanned text.</p></section>
+
+<section aria-labelledby="coverage"><h2 id="coverage">WCAG coverage &amp; follow-up</h2>
+<p class="meta">NEEDS_REVIEW items appear under the affected criterion with verification steps. Criteria without an executed check remain NOT_TESTED.</p>
+<p>{{ criterion_count }} selected criteria. PASS means the executed automated checks passed; manual verification can still be required. NOT_APPLICABLE means the tested feature was absent. NOT_TESTED means no valid evaluation was completed.</p>
+{% for group in readable_report.levels %}<h3>Level {{ group.level }} — criterion inventory</h3><table class="coverage"><thead><tr><th>WCAG</th><th>Requirement</th><th>Recorded result</th><th>Checks / follow-up</th></tr></thead><tbody>
+{% for cr in group.criteria %}<tr><td>{{ cr.sc }}</td><td><a href="{{ cr.understanding_url }}">{{ cr.title }}</a><details><summary>Rule and repair guidance</summary><p>{{ cr.requires }}</p><p>{{ cr.fix_pattern }}</p><p>{{ cr.automation_limits }}</p></details></td><td>{{ cr.verdict_label }}</td>
+<td>{{ cr.elements_checked }} check result(s). {% if cr.verdict == 'NOT_TESTED' %}Not evaluated; manual test needed.{% elif cr.verdict == 'NOT_APPLICABLE' %}Feature absent on inspected pages.{% elif cr.verdict == 'NOT_MET' %}Apply the repair and verification above.{% elif cr.verdict == 'NEEDS_VERIFICATION' %}Complete the verification above.{% else %}Criterion-wide manual testing still applies.{% endif %}</td></tr>{% endfor %}</tbody></table>{% endfor %}</section>
+<details class="technical"><summary>Audit execution, AI and evidence accounting</summary><p>{{ evaluation_engines }}</p><p>AI: {{ 'enabled' if ai_enabled else 'disabled' }}. {{ report_metrics.advisories }} per-occurrence advisories; {{ report_metrics.suggestions }} displayed fix suggestions.</p>
+<h3>Automated outcome distribution (not an accessibility score)</h3>
+<p><strong>Element check outcomes:</strong> Automated PASS outcomes: {{ metrics.pass_count }} · FAIL: {{ metrics.fail_count }} · NEEDS_REVIEW: {{ metrics.needs_review_count }} · NOT_APPLICABLE: {{ metrics.not_applicable_count }} · ERROR: {{ metrics.error_count }} · SKIPPED: {{ metrics.skipped_count }}{% if metrics.ai_error_count %} · AI ERRORS: {{ metrics.ai_error_count }}{% endif %}.</p>
+<p>Evaluated-check denominator: {{ metrics.evaluated_check_denominator }}. Recorded formula: {{ metrics.pass_rate_formula }}. ERROR outcomes remain distinct from PASS; NOT_APPLICABLE and SKIPPED are outside this denominator. Check outcomes, root causes and criterion verdicts have different denominators.</p>
+<p><strong>Tool Capability:</strong> {{ automation_summary.capability_automated }} Automated · {{ automation_summary.capability_partial }} Partial · {{ automation_summary.capability_manual }} Manual.<br>
+<strong>Execution on Sample:</strong> {{ automation_summary.executed_count }} Executed · {{ automation_summary.not_executed_count }} Not Executed.<br>
+<strong>Sample Outcomes:</strong> {{ automation_summary.outcome_pass }} PASS · {{ automation_summary.outcome_fail }} FAIL · {{ automation_summary.outcome_review }} NEEDS_REVIEW · {{ automation_summary.outcome_na }} NOT_APPLICABLE · {{ automation_summary.outcome_not_tested }} NOT_TESTED.<br>
+<strong>Criterion review requirements:</strong> {{ automation_summary.manual_required }} Required · {{ automation_summary.manual_optional }} Optional · {{ automation_summary.manual_no }} No.</p>
+<p>Screenshot attempts: {{ report_metrics.screenshots.attempted }} attempted / {{ report_metrics.screenshots.captured }} captured / {{ report_metrics.screenshots.failed_attempts }} failed. Image inventory is a separate denominator.</p>
+{% if image_pixel_summary and image_pixel_summary.total > 0 %}<h3>Image Assessment Status</h3><p>{{ image_pixel_summary.total }} image item(s) inventoried: {{ image_pixel_summary.pixels_captured }} captured; {{ image_pixel_summary.no_pixels_captured }} failed or timed out; {{ image_pixel_summary.not_attempted or 0 }} not attempted. {% for state, count in (image_pixel_summary.status_counts or {}).items() %}{{ state }}: {{ count }}{% if not loop.last %}; {% endif %}{% endfor %}.</p><p>{{ image_pixel_summary.accounting_basis or '' }} {{ image_pixel_summary.limitations or '' }}</p>{% endif %}
+{% if grouped_ai_advisories or displayed_ai_advisories %}<h3>Recorded AI advisory verdicts</h3><p>Advisories are separate from detector outcomes and verified repair status.</p>
+<table><thead><tr><th>Kind / recorded reference</th><th>Advisory verdict</th><th>Recorded rationale</th></tr></thead><tbody>{% for advisory in (grouped_ai_advisories or displayed_ai_advisories) %}<tr><td>{{ advisory.kind }}{% if advisory.advisory_id %}; advisory {{ advisory.advisory_id }}; finding database reference {{ advisory.finding_reference }}{% else %}<br><code>{{ advisory.url }}</code> <code>{{ advisory.selector }}</code>{% if advisory.occurrence_count and advisory.occurrence_count > 1 %}<br>{{ advisory.page_count }} page(s), {{ advisory.occurrence_count }} occurrences{% endif %}{% endif %}</td><td>{{ advisory.verdict }}</td><td>{{ advisory.reason or 'No rationale recorded' }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+{% if ai_advisories and ai_advisories.generated %}<h3>Evidence-bound advisory review history</h3><p>{{ ai_advisories.generated }} recorded advisories; {{ ai_advisories.review_decisions }} review decisions. {% for state, count in ai_advisories.state_counts.items() %}{{ state }}: {{ count }}{% if not loop.last %}; {% endif %}{% endfor %}. Accepting an advisory does not resolve a detector finding.</p>
+{% for advisory in ai_advisories.suggestions %}<p><strong>Advisory {{ advisory.advisory_id }}</strong>: {{ advisory.kind }}; finding database reference {{ advisory.finding_id }}; state {{ advisory.state }}{% if advisory.model %}; model {{ advisory.model }}{% endif %}.{% if advisory.invalidation_reason %} {{ advisory.invalidation_reason }}{% endif %}</p>
+{% for event in advisory.history if event.state not in ['GENERATED', 'PENDING_REVIEW'] %}<p>Recorded review: {{ event.state }} · {{ event.actor }} · {{ event.created_at }} · {{ event.reason }}.</p>{% endfor %}{% endfor %}{% endif %}
+{% for row in manual_reconciliation %}<p>Register {{ row.issue_number }}: baseline {{ row.baseline_status }}; automated retest {{ row.tool_outcome or row.retest_status }}; {{ row.agreement }}.</p>{% endfor %}</details>
+{% if likely_false_positives %}<details class="technical"><summary>Likely false positives ({{ likely_false_positives|length }} recorded)</summary><p>Recorded triage classifications are retained for transparency. A model advisory alone does not override a detector failure.</p>
+<table><thead><tr><th>Rule / page / target</th><th>Recorded triage</th><th>Reason / source</th></tr></thead><tbody>{% for fp in likely_false_positives %}<tr><td><strong>{{ fp.public_id or fp.id }}</strong><br><code>{{ fp.rule_id }}</code><br><code>{{ fp.url or fp.page_url }}</code>{% if fp.selector %}<br><code>{{ fp.selector }}</code>{% endif %}</td><td>{{ fp.triage_verdict or 'likely_false_positive' }}<br>Confidence: {% if fp.source == 'code-rule' or not fp.triage_model %}none (code-rule){% else %}{{ '%.2f'|format(fp.triage_confidence|float) if fp.triage_confidence is not none else 'none recorded' }}{% endif %}</td><td>{{ fp.triage_reason or fp.reason or 'No reason recorded' }}<br>Source: {{ fp.source or 'code-rule' }}{% if fp.triage_model %}<br>Model: <code>{{ fp.triage_model }}</code>{% endif %}</td></tr>{% endfor %}</tbody></table></details>{% endif %}
+{% if reference_audit %}<details class="technical"><summary>Imported baseline register: {{ reference_audit.target_name }}</summary>
+<p><strong>Consolidated Issue Register and Verification Observations</strong> · {{ reference_audit.target_name }}<br><strong>Recorded testing environment:</strong> {{ reference_audit.testing_environment }}</p>
+<p>These are historical observations imported from a supplied register. They do not establish the current scan's detector outcomes, repair status or conformance.</p>
+{% if reference_audit.executive_summary %}<p>{{ reference_audit.executive_summary }}</p>{% endif %}
+{% if reference_audit.audit_scope_and_environment %}<p>{{ reference_audit.audit_scope_and_environment }}</p>{% endif %}
+{% if reference_audit.key_outstanding_observations %}<ul>{% for note in reference_audit.key_outstanding_observations %}<li>{{ note }}</li>{% endfor %}</ul>{% endif %}
+<h3>Detailed Baseline Issue Register ({{ reference_audit.summary.total }} Issues)</h3>
+{% for issue in reference_audit.issues %}<h4>{{ issue.issue_number }} · {{ issue.title }}</h4><p>WCAG {{ issue.wcag_criterion }} · Imported status: {{ issue.status }}<br><code>{{ issue.url or issue.page_url }}</code></p><p>{{ issue.description }}</p>
+{% if issue.recommendation %}<p><strong>Imported recommendation:</strong> {{ issue.recommendation }}</p>{% endif %}
+{% if issue.verification_observation or issue.observation %}<p><strong>Imported observation:</strong> {{ issue.verification_observation or issue.observation }}</p>{% endif %}
+{% if issue.notes %}<p><strong>Notes:</strong> {{ issue.notes }}</p>{% endif %}
+{% if issue.current_code %}<p><strong>Code captured in the supplied register:</strong></p><pre><code>{{ issue.current_code }}</code></pre>{% endif %}
+{% if issue.testing_environment %}<p>Recorded environment: {{ issue.testing_environment }}</p>{% endif %}{% if issue.users_affected %}<p>Users affected: {{ issue.users_affected|join(', ') }}</p>{% endif %}{% if issue.other_instances %}<p>Other instances: {{ issue.other_instances }}</p>{% endif %}{% endfor %}
+{% if reference_audit.reporting_notes %}<p><strong>Reporting notes:</strong> {{ reference_audit.reporting_notes }}</p>{% endif %}</details>{% endif %}
+<footer><h3>Audit package and limitations</h3><p class="meta">The JSON finding inventory retains every occurrence, evidence reference, execution state and review record. Repairs in this report are suggestions. Source changes and a fresh matching retest are required before resolution. WCAG 4.1.1 Parsing is obsolete and excluded.</p>
+<p class="meta">Sampled pages: {% for page in pages %}<code>{{ page.url }}</code>{% if not loop.last %}; {% endif %}{% endfor %}</p></footer>
+</main></body></html>

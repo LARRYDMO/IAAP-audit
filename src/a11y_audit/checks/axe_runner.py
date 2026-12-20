@@ -13,6 +13,7 @@ from .rules import COLOR_CONTRAST, FORM_FIELD_MULTIPLE_LABELS, IMAGE_ALT, LABEL
 
 AXE_SCRIPT = Path(__file__).with_name("axe.min.js")
 WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
+AAA_TAGS = ["wcag2aaa", "wcag21aaa", "wcag22aaa"]
 CRITERIA_BY_RULE = {
     COLOR_CONTRAST: "1.4.3",
     IMAGE_ALT: "1.1.1",
@@ -63,11 +64,13 @@ def _node_selector(node: dict[str, Any]) -> str:
     return target[0] if len(target) == 1 and isinstance(target[0], str) else ""
 
 
-def _extract_axe_contrast_evidence(node: dict[str, Any]) -> dict[str, Any]:
+def _extract_axe_contrast_evidence(
+    node: dict[str, Any], *, enhanced: bool = False,
+) -> dict[str, Any]:
     """Extract foreground/background colors, ratio, and threshold from an axe contrast node."""
     checks = node.get("any", []) + node.get("all", []) + node.get("none", [])
     for check in checks:
-        if check.get("id") == "color-contrast":
+        if check.get("id") in {"color-contrast", "color-contrast-enhanced"}:
             data = check.get("data") or {}
             fg = data.get("fgColor")
             bg = data.get("bgColor")
@@ -75,19 +78,20 @@ def _extract_axe_contrast_evidence(node: dict[str, Any]) -> dict[str, Any]:
             font_size = data.get("fontSize")
             font_weight = data.get("fontWeight")
             expected_ratio = data.get("expectedContrastRatio")
-            is_large = "3:1" in str(expected_ratio)
+            is_large = ("4.5:1" if enhanced else "3:1") in str(expected_ratio)
             classification = "large text" if is_large else "normal text"
+            required_ratio = (4.5 if is_large else 7.0) if enhanced else (3.0 if is_large else 4.5)
             return {
                 "fg_color": fg,
                 "bg_color": bg,
                 "contrast_ratio": ratio,
-                "required_ratio": 3.0 if is_large else 4.5,
+                "required_ratio": required_ratio,
                 "font_size": font_size,
                 "font_weight": font_weight,
                 "text_classification": classification,
                 "state": "default",
                 "expected_condition": (
-                    f"Contrast ratio >= {expected_ratio or ('3:1' if is_large else '4.5:1')} "
+                    f"Contrast ratio >= {expected_ratio or f'{required_ratio:g}:1'} "
                     f"({classification})"
                 ),
                 "observed_condition": (
@@ -103,13 +107,39 @@ def run_axe(
     conn: sqlite3.Connection,
     page_id: int,
     incomplete_cap: int = 20,
+    wcag_level: str = "AA",
 ) -> list[dict[str, Any]]:
     """Run axe-core and persist results with preserved engine impact and root-cause grouping."""
     script = AXE_SCRIPT.read_text(encoding="utf-8")
     page.add_script_tag(content=script)
     results = page.evaluate(
         """async (tags) => {
-            const result = await axe.run(document, {runOnly: {type: "tag", values: tags}});
+            const options = {runOnly: {type: "tag", values: tags}};
+            if (tags.includes('wcag2aaa')) {
+                // The bundled enhanced check skips ratios below AA to avoid
+                // duplicate reports. Our criterion inventory needs its own
+                // executed AAA verdict, including targets that also fail AA.
+                // Keep the pinned font/pseudo/shadow options; remove the floor
+                // from both check configuration and the rule's inline options.
+                axe.configure({
+                    checks: [{id: 'color-contrast-enhanced', options: {
+                        ignoreUnicode: true, ignoreLength: false, ignorePseudo: false,
+                        boldValue: 700, boldTextPt: 14, largeTextPt: 18,
+                        contrastRatio: {normal: {expected: 7}, large: {expected: 4.5}},
+                        pseudoSizeThreshold: .25, shadowOutlineEmMax: .1,
+                        textStrokeEmMin: .03
+                    }}],
+                    rules: [{id: 'color-contrast-enhanced',
+                             any: ['color-contrast-enhanced']}]
+                });
+                // Some AAA rules are disabled by default even when their tag
+                // is selected. Explicitly enable the pinned supported probes.
+                options.rules = Object.fromEntries([
+                    'color-contrast-enhanced', 'identical-links-same-purpose',
+                    'meta-refresh-no-exceptions'
+                ].map(id => [id, {enabled: true}]));
+            }
+            const result = await axe.run(document, options);
             for (const category of ['violations', 'incomplete', 'passes']) {
                 for (const rule of result[category]) {
                     for (const node of rule.nodes || []) {
@@ -133,7 +163,7 @@ def run_axe(
                 inapplicable: result.inapplicable
             };
         }""",
-        WCAG_TAGS,
+        WCAG_TAGS + AAA_TAGS if wcag_level == "AAA" else WCAG_TAGS,
     )
     persisted: list[dict[str, Any]] = []
     scan_id, page_url, template_id = _get_page_context(conn, page_id)
@@ -214,8 +244,10 @@ def run_axe(
                     raw_impact = node.get("impact") or result.get("impact")
                     severity = map_engine_impact(raw_impact, engine="axe-core")
                     contrast_info = (
-                        _extract_axe_contrast_evidence(node)
-                        if result["id"] == "color-contrast"
+                        _extract_axe_contrast_evidence(
+                            node, enhanced=result["id"] == "color-contrast-enhanced",
+                        )
+                        if result["id"] in {"color-contrast", "color-contrast-enhanced"}
                         else {}
                     )
 

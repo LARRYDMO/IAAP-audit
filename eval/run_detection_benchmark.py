@@ -10,8 +10,112 @@ import argparse
 import hashlib
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 from time import perf_counter
+from typing import Any
+
+
+def _numbered_contrast_metrics(
+    page: Any, conn: Any, page_id: int, page_url: str,
+) -> dict[str, Any]:
+    """Verify both actual target occurrences across canonical contrast paths."""
+    from a11y_audit.remediation.colors import parse_color
+
+    targets = {"parent": ".radio-card", "child": ".radio-card > span"}
+    errors = []
+
+    def target_identity(selector: str, html: str) -> str | None:
+        try:
+            if not selector or page.locator(selector).count() != 1:
+                return None
+            for identity, expected_selector in targets.items():
+                expected = page.locator(expected_selector)
+                if expected.count() == 1 and expected.evaluate(
+                    "(target, selector) => target === document.querySelector(selector)", selector,
+                ) and expected.evaluate("target => target.outerHTML") == html:
+                    return identity
+        except Exception as exc:
+            errors.append(f"{type(exc).__name__}: {exc}")
+        return None
+
+    def measured_low_pair(detail: dict[str, Any]) -> bool:
+        ratio = detail.get("contrast_ratio")
+        return (
+            parse_color(detail.get("fg_color")) == (238, 238, 238)
+            and parse_color(detail.get("bg_color")) == (255, 255, 255)
+            and detail.get("required_ratio") == 4.5
+            and type(ratio) in (int, float) and 0 < ratio < 4.5
+        )
+
+    checks = {
+        row["id"]: dict(row) for row in conn.execute(
+            "SELECT id,page_id,rule_id,criterion,result,detail FROM check_results "
+            "WHERE page_id=? AND result='FAIL' "
+            "AND rule_id IN ('color-contrast','contextual-contrast')", (page_id,),
+        )
+    }
+    check_targets, check_measurements = {}, {}
+    for check_id, check in checks.items():
+        detail = json.loads(check["detail"] or "{}")
+        path = detail.get("target_path") or []
+        selector = detail.get("selector") or (path[0] if len(path) == 1 else "")
+        check_targets[check_id] = target_identity(
+            selector, detail.get("html") or detail.get("dom_snippet") or "",
+        )
+        check_measurements[check_id] = (
+            check["criterion"] == "1.4.3" and measured_low_pair(detail)
+        )
+    occurrences = [dict(row) for row in conn.execute(
+        "SELECT o.id,o.check_result_id,o.page_id,o.page_url,o.selector,o.html,o.detail,"
+        "f.id AS finding_id,f.rule_id AS finding_rule,f.check_result_id AS root_check_id,"
+        "f.selector AS root_selector,f.dom_snippet AS root_html,"
+        "f.wcag_criterion AS root_criterion "
+        "FROM finding_occurrences o JOIN findings f ON f.id=o.finding_id "
+        "WHERE o.page_id=? AND f.rule_id IN ('color-contrast','contextual-contrast') "
+        "ORDER BY o.check_result_id,o.id", (page_id,),
+    )]
+    records = []
+    for occurrence in occurrences:
+        check_id, root_id = occurrence["check_result_id"], occurrence["root_check_id"]
+        own_target = target_identity(occurrence["selector"], occurrence["html"])
+        root_target = target_identity(occurrence["root_selector"], occurrence["root_html"])
+        links_match = (
+            check_id in checks and root_id in checks and own_target in targets
+            and own_target == check_targets[check_id]
+            and root_target == check_targets[root_id] and root_target in targets
+            and occurrence["finding_rule"] == checks[check_id]["rule_id"]
+            == checks[root_id]["rule_id"]
+            and occurrence["root_criterion"] == "1.4.3"
+            and occurrence["page_id"] == page_id and occurrence["page_url"] == page_url
+            and measured_low_pair(json.loads(occurrence["detail"] or "{}"))
+        )
+        records.append({
+            "occurrence_id": occurrence["id"], "check_result_id": check_id,
+            "finding_id": occurrence["finding_id"], "root_check_result_id": root_id,
+            "selector": occurrence["selector"], "target_identity": own_target,
+            "same_target_and_canonical_links": links_match,
+        })
+    identity_checks = {
+        "exact_two_measured_target_checks": Counter(check_targets.values())
+        == Counter({"parent": 1, "child": 1}) and all(check_measurements.values()),
+        "exact_two_own_target_occurrences": Counter(row["target_identity"] for row in records)
+        == Counter({"parent": 1, "child": 1}),
+        "each_check_has_exactly_one_occurrence": Counter(row["check_result_id"] for row in records)
+        == Counter(checks.keys()),
+        "occurrence_ids_unique": len({row["occurrence_id"] for row in records}) == len(records),
+        "own_check_and_root_finding_links_match": bool(records)
+        and all(row["same_target_and_canonical_links"] for row in records),
+        "target_resolution_without_error": not errors,
+    }
+    return {
+        "numbered_contrast_failed_checks": len(checks),
+        "numbered_contrast_findings": len({row["finding_id"] for row in records}),
+        "numbered_contrast_persisted_occurrences": len(records),
+        "numbered_contrast_identity_checks": identity_checks,
+        "numbered_contrast_target_records": records,
+        "numbered_contrast_resolution_errors": errors,
+    }
 
 
 def main() -> int:
@@ -130,17 +234,8 @@ def main() -> int:
                         for r in checks
                     )
                     metrics["duplicate_selector_matches"] = page.locator("#duplicate").count()
-                    contrast = check_contextual_contrast(page, conn, pid)
-                    metrics["numbered_contrast_failed_checks"] = sum(
-                        r["result"] == "FAIL" for r in contrast
-                    )
-                    metrics["numbered_contrast_findings"] = conn.execute(
-                        "SELECT COUNT(*) FROM findings WHERE rule_id='contextual-contrast'"
-                    ).fetchone()[0]
-                    metrics["numbered_contrast_persisted_occurrences"] = conn.execute(
-                        "SELECT COUNT(*) FROM finding_occurrences o JOIN findings f "
-                        "ON f.id=o.finding_id WHERE f.rule_id='contextual-contrast'"
-                    ).fetchone()[0]
+                    check_contextual_contrast(page, conn, pid)
+                    metrics.update(_numbered_contrast_metrics(page, conn, pid, url))
                     form = check_forms_and_input_assistance(page)
                     metrics["form_check_outcomes"] = {r["rule_id"]: r["result"] for r in form}
                     page.goto("https://benchmark.test/keyboard")
@@ -178,7 +273,8 @@ def main() -> int:
         for key, value in expected.items()
     }
     assertions["numbered_contrast_retained"] = {
-        "passed": metrics["numbered_contrast_persisted_occurrences"] == 2,
+        "passed": metrics["numbered_contrast_persisted_occurrences"] == 2
+        and all(metrics["numbered_contrast_identity_checks"].values()),
         "expected": "Both measured target occurrences retained, with grouping allowed",
         "actual": metrics["numbered_contrast_persisted_occurrences"],
     }

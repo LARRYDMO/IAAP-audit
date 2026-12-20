@@ -1109,7 +1109,96 @@ def test_no_ai_mode_suppression(local_server: int, tmp_path: Path) -> None:
 
     assert "AI: disabled" in rendered_html
     assert "AI-SUGGESTED" not in rendered_html.upper()
-    assert "qwen" not in rendered_html.lower()
+    # Model names belong to the report surface, not encoded raster bytes.
+    # Preserve every other source byte, including text, attributes, and scripts.
+    import base64
+    from html.parser import HTMLParser
+    from io import BytesIO
+
+    from PIL import Image
+
+    def without_inline_png_payloads(markup: str) -> str:
+        line_offsets = [0]
+        line_offsets.extend(match.end() for match in re.finditer("\n", markup))
+        payload_ranges: list[tuple[int, int]] = []
+
+        class ImagePayloadRanges(HTMLParser):
+            def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+                if tag != "img":
+                    return
+                sources = [value for name, value in attrs if name == "src"]
+                if len(sources) != 1:
+                    return
+                raw_tag = self.get_starttag_text()
+                tag_open = re.match(r'<\s*img\b', raw_tag, re.I)
+                assert tag_open is not None
+                attribute = re.compile(
+                    r"\s+(?P<name>[^\s\"'<>/=]+)(?:\s*=\s*(?:"
+                    r'"(?P<double>[^"]*)"|'
+                    r"'(?P<single>[^']*)'|(?P<bare>[^\s\"'=<>`]+)))?"
+                )
+                cursor = tag_open.end()
+                source_span = None
+                while not re.fullmatch(r'\s*/?>', raw_tag[cursor:]):
+                    token = attribute.match(raw_tag, cursor)
+                    if token is None:
+                        return  # Malformed/ambiguous tags remain fully visible.
+                    if token.group('name').lower() == 'src':
+                        quoted = 'double' if token.group('double') is not None else 'single'
+                        if source_span is not None or token.group(quoted) is None:
+                            return
+                        source_span = token.span(quoted)
+                    cursor = token.end()
+                if source_span is None:
+                    return
+                source_start, source_end = source_span
+                source_value = raw_tag[source_start:source_end]
+                source = re.fullmatch(
+                    r'data:image/png;base64,(?P<payload>[A-Za-z0-9+/]+={0,2})',
+                    source_value,
+                    re.I,
+                )
+                if source is None or source_value != sources[0]:
+                    return
+                try:
+                    pixels = base64.b64decode(source.group('payload'), validate=True)
+                    with Image.open(BytesIO(pixels)) as image:
+                        if image.format != 'PNG':
+                            return
+                        image.verify()
+                except (ValueError, OSError, SyntaxError):
+                    return
+                line, column = self.getpos()
+                start = line_offsets[line - 1] + column
+                payload_ranges.append((start + source_start + source.start('payload'),
+                                       start + source_start + source.end('payload')))
+
+        parser = ImagePayloadRanges(convert_charrefs=False)
+        parser.feed(markup)
+        parser.close()
+        for start, end in reversed(payload_ranges):
+            markup = markup[:start] + '[encoded PNG payload]' + markup[end:]
+        return markup
+
+    semantic_html = without_inline_png_payloads(rendered_html)
+    assert "qwen" not in semantic_html.lower()
+    # The exclusion must not hide real model disclosure or unvalidated payloads.
+    visible_model = '<p>qwen</p><img alt="qwen" src="/qwen.png">'
+    script_model = '<script>const model="qwen";</script>'
+    invalid_image = '<img src="data:image/png;base64,qwen">'
+    assert without_inline_png_payloads(visible_model) == visible_model
+    assert without_inline_png_payloads(script_model) == script_model
+    assert without_inline_png_payloads(invalid_image) == invalid_image
+    # A src-looking value inside alt is semantic content, even with valid PNG bytes.
+    png_buffer = BytesIO()
+    Image.new('RGB', (1, 1), 'white').save(png_buffer, format='PNG')
+    valid_payload = base64.b64encode(png_buffer.getvalue()).decode('ascii')
+    uri = 'data:image/png;base64,' + valid_payload
+    src_looking_alt = f"<img alt='src=\"{uri}\"' src=\"{uri}\">"
+    expected_markup = (
+        f"<img alt='src=\"{uri}\"' src=\"data:image/png;base64,[encoded PNG payload]\">"
+    )
+    assert without_inline_png_payloads(src_looking_alt) == expected_markup
     assert "AI Evaluation &amp; Triage" not in rendered_html
     assert "ai-summary-bar" not in rendered_html
     assert "Measured AI work" not in rendered_html
@@ -1200,8 +1289,30 @@ def test_remediation_contrast_gold_link(local_server: int, tmp_path: Path) -> No
 
     for f in contrast_findings:
         rec = f.get("recommendation") or ""
-        # Must show original color for designer
-        assert "Original color:" in rec
+        # Show the own recorded foreground and background, independent of labels.
+        from a11y_audit.remediation.colors import contrast_ratio, parse_color
+
+        detail = f['finding_detail']
+        original_color = str(detail['fg_color'])
+        background = str(detail['bg_color'])
+        required_ratio = float(detail['required_ratio'])
+        assert original_color.lower() in rec.lower()
+        assert background.lower() in rec.lower()
+        assert contrast_ratio(original_color, background) < required_ratio
+        proposed = re.search(r'\bcolor\s*:\s*(#[0-9a-f]{6})\b',
+                             str(f.get('after_code') or ''), re.I)
+        assert proposed is not None
+        proposed_color = proposed.group(1)
+        assert proposed_color.lower() in rec.lower()
+        assert parse_color(proposed_color) != parse_color(original_color)
+        actual_ratio = contrast_ratio(proposed_color, background)
+        assert actual_ratio >= required_ratio
+        claimed = re.search(r'contrast ratio is\s+(\d+(?:\.\d+)?):1', rec, re.I)
+        assert claimed is not None
+        assert float(claimed.group(1)) == pytest.approx(actual_ratio, abs=0.005)
+        threshold = re.search(r'meeting at least\s+(\d+(?:\.\d+)?):1', rec, re.I)
+        assert threshold is not None
+        assert float(threshold.group(1)) == pytest.approx(required_ratio)
         # Must compute achieved ratio
         assert "achieved contrast ratio:" in rec or "ratio" in rec
         # Reports and previews preserve the detector's original target identity.

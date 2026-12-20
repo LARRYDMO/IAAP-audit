@@ -16,6 +16,7 @@ import re
 import sqlite3
 from typing import Any
 
+from ..language_dates import is_date_label
 from ._common import persist_result
 from .accessible_name import evaluate_with_names, inspect_link_interaction_cues, name_evidence
 from .rules import (
@@ -2136,6 +2137,9 @@ def check_page_language(
 
             # Require >= 3 words (or any Devanagari script present)
             if p_words < 3 and not p_has_devanagari:
+                continue
+
+            if is_date_label(p_text):
                 continue
 
             # Deduplicate repeated identical text blocks

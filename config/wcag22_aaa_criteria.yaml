@@ -1,0 +1,424 @@
+meta:
+  human_verified: false
+  source: https://www.w3.org/TR/WCAG22/
+  verified_by: null
+criteria:
+- id: 1.2.6
+  title: Sign Language (Prerecorded)
+  level: AAA
+  principle: Perceivable
+  source_url: https://www.w3.org/TR/WCAG22/#sign-language-prerecorded
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Play each recording and check that its sign-language interpretation conveys all
+    important audio.
+  - Commission an accurate sign-language interpretation, synchronize it with the recording,
+    and make the interpreted version easy to find from the original player.
+- id: 1.2.7
+  title: Extended Audio Description (Prerecorded)
+  level: AAA
+  principle: Perceivable
+  source_url: https://www.w3.org/TR/WCAG22/#extended-audio-description-prerecorded
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Compare the visuals with the description track and determine whether descriptions
+    need the video to pause.
+  - Create an extended-description version that pauses the video while describing
+    important visual events, and link it beside the original recording.
+- id: 1.2.8
+  title: Media Alternative (Prerecorded)
+  level: AAA
+  principle: Perceivable
+  source_url: https://www.w3.org/TR/WCAG22/#media-alternative-prerecorded
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Compare the alternative with the full recording, including speech, relevant sounds,
+    actions and on-screen information.
+  - Publish a descriptive transcript that follows the recording sequence and includes
+    all meaningful audio and visual information; link it beside the player.
+- id: 1.2.9
+  title: Audio-only (Live)
+  level: AAA
+  principle: Perceivable
+  source_url: https://www.w3.org/TR/WCAG22/#audio-only-live
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Attend a representative live event and compare the alternative with the information
+    broadcast.
+  - Provide real-time text or another equivalent time-based alternative, identify
+    it before the event, and verify that listeners can access it as information is
+    broadcast.
+- id: 1.3.6
+  title: Identify Purpose
+  level: AAA
+  principle: Perceivable
+  source_url: https://www.w3.org/TR/WCAG22/#identify-purpose
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Inspect the accessibility tree and markup for meaningful purposes and verify them
+    with assistive technology.
+  - Use appropriate native semantics, named landmarks and supported machine-readable
+    purpose metadata; ensure meaningful icons have a programmatically exposed purpose.
+- id: 1.4.6
+  title: Contrast (Enhanced)
+  level: AAA
+  principle: Perceivable
+  source_url: https://www.w3.org/TR/WCAG22/#contrast-enhanced
+  vision_required: true
+  automation: PARTIAL
+  checks:
+  - color-contrast-enhanced
+  steps:
+  - Measure normal and large text in every relevant state; review image backgrounds
+    and exceptions manually.
+  - Adjust foreground and background colors to reach 7:1 for normal text or 4.5:1
+    for large text. Test hover, focus, placeholder and image-backed text without rounding
+    borderline ratios.
+- id: 1.4.7
+  title: Low or No Background Audio
+  level: AAA
+  principle: Perceivable
+  source_url: https://www.w3.org/TR/WCAG22/#low-or-no-background-audio
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Listen to eligible recordings, test background controls, and measure speech versus
+    background levels where needed.
+  - Remove the background track, offer a separate control to turn it off, or remix
+    it at least 20 dB below foreground speech; review the short-sound exception.
+- id: 1.4.8
+  title: Visual Presentation
+  level: AAA
+  principle: Perceivable
+  source_url: https://www.w3.org/TR/WCAG22/#visual-presentation
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Test available browser or site mechanisms for colors, line width (80 characters,
+    40 for CJK), alignment, line/paragraph spacing and 200% resizing.
+  - Ensure supported browser or site controls can select colors, limit line length,
+    remove justification, set at least 1.5 line spacing with adequate paragraph spacing,
+    and resize text without horizontal line scrolling.
+- id: 1.4.9
+  title: Images of Text (No Exception)
+  level: AAA
+  principle: Perceivable
+  source_url: https://www.w3.org/TR/WCAG22/#images-of-text-no-exception
+  vision_required: true
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Inspect each text-bearing image and determine whether its presentation is genuinely
+    essential or purely decorative.
+  - Replace nonessential images of text with real, selectable text styled in CSS;
+    retain essential examples such as logotypes and provide suitable alternatives.
+- id: 2.1.3
+  title: Keyboard (No Exception)
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#keyboard-no-exception
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Complete each task using keyboard input only, including custom widgets and functions
+    ordinarily operated with a pointer.
+  - Add a keyboard-operable equivalent for each function, provide predictable focus
+    and commands, and remove requirements for precisely timed key presses.
+- id: 2.2.3
+  title: No Timing
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#no-timing
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Exercise every timed activity and distinguish real-time events from author-imposed
+    limits.
+  - Remove author-imposed time limits from eligible activities or provide an untimed
+    equivalent that preserves the same information and functionality.
+- id: 2.2.4
+  title: Interruptions
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#interruptions
+  vision_required: false
+  automation: PARTIAL
+  checks:
+  - meta-refresh-no-exceptions
+  steps:
+  - Observe interruptions and verify that users can postpone or suppress each non-emergency
+    interruption.
+  - Remove automatic refreshes and disruptive popups or provide a persistent control
+    to postpone or suppress them before they interrupt the user.
+- id: 2.2.5
+  title: Re-authenticating
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#re-authenticating
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Enter representative data, let the session expire, re-authenticate and check that
+    the task and data are retained.
+  - Preserve in-progress state securely across session expiry and restore it after
+    successful re-authentication; test forms and multi-step tasks.
+- id: 2.2.6
+  title: Timeouts
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#timeouts
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Identify inactivity timers, verify the warning states the duration, and test whether
+    data remains available beyond 20 hours when that exception is used.
+  - Show a clear inactivity-duration warning before users start entering data, or
+    retain their work for more than 20 hours and make safe recovery available.
+- id: 2.3.2
+  title: Three Flashes
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#three-flashes
+  vision_required: true
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Analyze all flashing content over time using appropriate flash-analysis tools;
+    do not infer safety from a static screenshot.
+  - Remove rapid flashing or reduce it to at most three flashes in every one-second
+    window; verify edited media and interactive states with temporal analysis.
+- id: 2.3.3
+  title: Animation from Interactions
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#animation-from-interactions
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Enable reduced-motion preferences and test each interaction for a working way
+    to disable nonessential motion.
+  - Honor prefers-reduced-motion and provide an appropriate motion setting; remove
+    nonessential parallax, zoom and movement from the reduced-motion experience.
+- id: 2.4.8
+  title: Location
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#location
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Check that location information remains available and understandable across representative
+    navigation paths.
+  - Provide meaningful breadcrumbs, a clearly indicated current navigation item, or
+    an equivalent location mechanism that assistive technology can understand.
+- id: 2.4.9
+  title: Link Purpose (Link Only)
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#link-purpose-link-only
+  vision_required: false
+  automation: PARTIAL
+  checks:
+  - identical-links-same-purpose
+  - link-purpose-only
+  steps:
+  - Read links out of surrounding context and test any mechanism that exposes a descriptive
+    link-only version.
+  - Give each link a specific destination or action in its accessible name, such as
+    'Download annual report 2026', or provide a discoverable mechanism that makes
+    link-only descriptions available.
+- id: 2.4.10
+  title: Section Headings
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#section-headings
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Review the writing structure and verify that meaningful sections have descriptive
+    headings.
+  - Divide longer writing into coherent sections and add concise headings that describe
+    each section; represent those headings in an appropriate hierarchy.
+- id: 2.4.12
+  title: Focus Not Obscured (Enhanced)
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#focus-not-obscured-enhanced
+  vision_required: true
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Tab through all states and viewports and check the entire focused component, including
+    partial obstruction.
+  - Adjust sticky layers, scroll padding or focus scrolling so every focused component
+    is fully visible; verify opened overlays and responsive layouts.
+- id: 2.4.13
+  title: Focus Appearance
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#focus-appearance
+  vision_required: true
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Compare focused and unfocused pixels, measure indicator area, and review the unchanged
+    user-agent indicator exceptions.
+  - Provide an indicator such as a 2px outline whose changed pixels have at least
+    3:1 focused/unfocused contrast; verify its area around each component and its
+    visibility in all states.
+- id: 2.5.5
+  title: Target Size (Enhanced)
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#target-size-enhanced
+  vision_required: false
+  automation: PARTIAL
+  checks:
+  - target-size-enhanced
+  steps:
+  - Measure targets in representative viewports and examine all four exceptions; spacing
+    alone is not an AAA exception.
+  - Increase the actual clickable area to at least 44px in both dimensions, or provide
+    an equivalent 44px target on the same page; document any valid inline, user-agent
+    or essential exception.
+- id: 2.5.6
+  title: Concurrent Input Mechanisms
+  level: AAA
+  principle: Operable
+  source_url: https://www.w3.org/TR/WCAG22/#concurrent-input-mechanisms
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Switch and combine available input methods during tasks and investigate any author-imposed
+    restrictions.
+  - Remove device-based input lockouts and allow users to switch between supported
+    modalities during the same task; retain only justified essential, security or
+    user-setting restrictions.
+- id: 3.1.3
+  title: Unusual Words
+  level: AAA
+  principle: Understandable
+  source_url: https://www.w3.org/TR/WCAG22/#unusual-words
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Review content for unusual meanings and verify that users can find definitions
+    in context or through a clear mechanism.
+  - Explain unusual terms at first use or provide a clearly linked glossary with the
+    relevant meaning; check the mechanism using keyboard and assistive technology.
+- id: 3.1.4
+  title: Abbreviations
+  level: AAA
+  principle: Understandable
+  source_url: https://www.w3.org/TR/WCAG22/#abbreviations
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Locate abbreviations and check that an accessible expansion or explanation is
+    available.
+  - Expand abbreviations when first introduced, provide an accessible glossary, or
+    use another discoverable explanation mechanism that also works without hover.
+- id: 3.1.5
+  title: Reading Level
+  level: AAA
+  principle: Understandable
+  source_url: https://www.w3.org/TR/WCAG22/#reading-level
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Have a qualified reviewer assess content complexity in its language and evaluate
+    any simpler equivalent or supporting content.
+  - Write a plain-language equivalent or add effective explanations, illustrations
+    or summaries while preserving the original meaning; validate it with intended
+    readers.
+- id: 3.1.6
+  title: Pronunciation
+  level: AAA
+  principle: Understandable
+  source_url: https://www.w3.org/TR/WCAG22/#pronunciation
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Review ambiguous words in the content language and verify an accessible pronunciation
+    aid is available where needed.
+  - Add pronunciation guidance, an accessible audio example, phonetic annotation or
+    another suitable aid at the point where the ambiguity occurs.
+- id: 3.2.5
+  title: Change on Request
+  level: AAA
+  principle: Understandable
+  source_url: https://www.w3.org/TR/WCAG22/#change-on-request
+  vision_required: false
+  automation: PARTIAL
+  checks:
+  - meta-refresh-no-exceptions
+  steps:
+  - Exercise controls and wait for timed changes; confirm each context change is requested
+    or can be disabled.
+  - Move navigation and context-changing behavior behind explicit user actions, or
+    provide a control that disables automatic changes before they occur.
+- id: 3.3.5
+  title: Help
+  level: AAA
+  principle: Understandable
+  source_url: https://www.w3.org/TR/WCAG22/#help
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Complete representative tasks and verify that help specific to the current input
+    or task is available and accessible.
+  - Provide clear field instructions, relevant examples and task-specific help links
+    or assistance; ensure help can be reached and used with keyboard and assistive
+    technology.
+- id: 3.3.6
+  title: Error Prevention (All)
+  level: AAA
+  principle: Understandable
+  source_url: https://www.w3.org/TR/WCAG22/#error-prevention-all
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Submit representative data and verify at least one of reversal, checked input
+    with correction, or pre-submission review and confirmation.
+  - Add a review-and-confirm step with editable values, a reliable undo mechanism,
+    or validation that identifies errors and permits correction before submission.
+- id: 3.3.9
+  title: Accessible Authentication (Enhanced)
+  level: AAA
+  principle: Understandable
+  source_url: https://www.w3.org/TR/WCAG22/#accessible-authentication-enhanced
+  vision_required: false
+  automation: MANUAL_REVIEW
+  checks: []
+  steps:
+  - Test the complete sign-in and recovery process, password managers and paste, and
+    alternatives to puzzles or object recognition.
+  - Allow password managers and paste, provide an authentication method that avoids
+    cognitive tests, or supply an effective assistance mechanism; do not rely solely
+    on object-recognition or personal-content challenges.

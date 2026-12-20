@@ -6,7 +6,7 @@ import { StatusBadge } from './StatusBadge';
 
 interface LauncherDiffViewProps {
   scans: ScanSummary[];
-  currentScanId: number;
+  currentScanId: number | null;
   onScanStartedOrCompleted: (newScanId: number) => Promise<void>;
   onSelectScan: (scanId: number) => void;
   onAnnounce: (msg: string) => void;
@@ -31,10 +31,11 @@ export function LauncherDiffView({
   onSelectScan,
   onAnnounce,
 }: LauncherDiffViewProps) {
-  const [targetUrl, setTargetUrl] = useState('https://www.neo.group/');
+  const [targetUrl, setTargetUrl] = useState('');
   const [maxPages, setMaxPages] = useState(25);
   const [complianceProfile, setComplianceProfile] = useState('global_full');
-  const [enableAi, setEnableAi] = useState(true);
+  const [enableAi, setEnableAi] = useState(false);
+  const [wcagLevel, setWcagLevel] = useState<'AA' | 'AAA'>('AA');
   const [submitting, setSubmitting] = useState(false);
   const [launchError, setLaunchError] = useState('');
   const [activeJobId, setActiveJobId] = useState<number | null>(null);
@@ -42,12 +43,18 @@ export function LauncherDiffView({
   const [logs, setLogs] = useState<ScanStreamEvent[]>([]);
   const eventSourceRef = useRef<EventSource | null>(null);
 
-  const [baseScanId, setBaseScanId] = useState<number>(
-    () => scans[1]?.scan_id || currentScanId,
+  const [baseScanId, setBaseScanId] = useState<number | null>(
+    () => scans[1]?.scan_id ?? currentScanId,
   );
-  const [compareScanId, setCompareScanId] = useState<number>(() => currentScanId);
+  const [compareScanId, setCompareScanId] = useState<number | null>(() => currentScanId);
   const [diffData, setDiffData] = useState<ScanDiffResponse | null>(null);
   const [diffLoading, setDiffLoading] = useState(false);
+  const [diffError, setDiffError] = useState('');
+
+  useEffect(() => {
+    setBaseScanId((id) => id ?? scans[1]?.scan_id ?? currentScanId);
+    setCompareScanId((id) => id ?? currentScanId);
+  }, [scans, currentScanId]);
 
   useEffect(() => {
     return () => {
@@ -60,6 +67,7 @@ export function LauncherDiffView({
     setLaunchError('');
     setSubmitting(true);
     setLogs([]);
+    setLatestEvent(null);
     eventSourceRef.current?.close();
 
     try {
@@ -68,6 +76,7 @@ export function LauncherDiffView({
         max_pages: maxPages,
         compliance_profile: complianceProfile,
         enable_ai: enableAi,
+        wcag_level: wcagLevel,
       });
       setActiveJobId(started.scan_id);
       onAnnounce(`Started scan #${started.scan_id} for ${targetUrl}`);
@@ -89,6 +98,7 @@ export function LauncherDiffView({
       };
       es.onerror = () => {
         es.close();
+        setLaunchError('The live connection was interrupted. The scan may still be running. Refresh the scan list to check its status before starting another scan.');
       };
     } catch (err) {
       setLaunchError(err instanceof Error ? err.message : String(err));
@@ -100,34 +110,38 @@ export function LauncherDiffView({
   const handleCompare = async () => {
     if (!baseScanId || !compareScanId) return;
     setDiffLoading(true);
+    setDiffError('');
     try {
       const res = await api.getDiff(baseScanId, compareScanId);
       setDiffData(res);
       onAnnounce(
         `Compared scan #${baseScanId} with #${compareScanId}: ${res.summary.fixed} fixed, ${res.summary.new} new.`,
       );
+    } catch (err) {
+      setDiffError(err instanceof Error ? err.message : String(err));
     } finally {
       setDiffLoading(false);
     }
   };
 
   const currentStageIdx = PIPELINE_STAGES.indexOf(latestEvent?.stage || 'queued');
+  const scanRunning = activeJobId !== null && !['completed', 'error'].includes(latestEvent?.status || '') && !launchError;
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-          Live Scan Launcher &amp; Scan Diff
+          New scan &amp; compare
         </h1>
         <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-          Start an authorized WCAG 2.2 AA scan with live SSE telemetry, or compare findings across two scans.
+          Choose a WCAG target, scan an authorized website, then review the findings and practical fixes.
         </p>
       </div>
 
       {/* Scan Launcher */}
       <section aria-labelledby="launcher-heading" className="card-surface p-5 space-y-4">
         <h2 id="launcher-heading" className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
-          Launch New Pre-Audit Scan
+          Start a website pre-audit
         </h2>
 
         <form onSubmit={(e) => void handleLaunch(e)} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
@@ -141,6 +155,9 @@ export function LauncherDiffView({
               required
               className="input-control w-full"
               value={targetUrl}
+              placeholder="https://example.com"
+              autoComplete="url"
+              aria-describedby="launch-scope-note"
               onChange={(e) => setTargetUrl(e.target.value)}
             />
           </div>
@@ -162,7 +179,7 @@ export function LauncherDiffView({
 
           <div>
             <label htmlFor="launch-profile" className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
-              Compliance Profile
+              Regional reference
             </label>
             <select
               id="launch-profile"
@@ -170,12 +187,20 @@ export function LauncherDiffView({
               value={complianceProfile}
               onChange={(e) => setComplianceProfile(e.target.value)}
             >
-              <option value="global_full">Global Full (WCAG 2.2 AA)</option>
+              <option value="global_full">WCAG (global)</option>
               <option value="eu_eaa">EU EAA / EN 301 549</option>
               <option value="us_ada_508">US ADA / Section 508</option>
             </select>
           </div>
 
+          <div>
+            <label htmlFor="launch-wcag-level" className="block text-xs font-medium mb-1">WCAG 2.2 target</label>
+            <select id="launch-wcag-level" className="input-control w-full" value={wcagLevel} onChange={(e) => setWcagLevel(e.target.value as 'AA' | 'AAA')}>
+              <option value="AA">Level AA (includes A)</option>
+              <option value="AAA">Level AAA (includes A and AA)</option>
+            </select>
+          </div>
+          <p id="launch-scope-note" className="text-sm sm:col-span-3" style={{ color: 'var(--text-secondary)' }}>The target controls the criteria assessed. Some criteria need manual evaluation; an automated scan cannot establish conformance. Domain authorization and download safety rules still apply.</p>
           <div className="sm:col-span-2 flex items-center gap-2 py-2">
             <input
               id="launch-enable-ai"
@@ -185,14 +210,14 @@ export function LauncherDiffView({
               className="w-6 h-6 accent-sky-500 cursor-pointer shrink-0"
             />
             <label htmlFor="launch-enable-ai" className="text-sm" style={{ color: 'var(--text-primary)' }}>
-              Enable Local AI Vision &amp; Triage (`qwen3-vl:8b-instruct` via Ollama)
+              Add optional local AI context checks (Ollama)
             </label>
           </div>
 
           <div className="sm:col-span-2 flex justify-end">
-            <button type="submit" disabled={submitting} className="btn-primary">
+            <button type="submit" disabled={submitting || scanRunning} className="btn-primary">
               <Play className="w-4 h-4" aria-hidden="true" />
-              <span>{submitting ? 'Launching...' : 'Start Authorized Scan'}</span>
+              <span>{submitting ? 'Launching...' : scanRunning ? 'Scan in progress...' : 'Start Authorized Scan'}</span>
             </button>
           </div>
         </form>
@@ -221,7 +246,8 @@ export function LauncherDiffView({
               )}
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
+            <p role="status" className="text-sm" style={{ color: 'var(--text-secondary)' }}>{latestEvent?.message || 'Your scan is queued.'}</p>
+            <details className="technical-details"><summary>Technical progress log</summary><div className="flex flex-wrap gap-1.5 mt-3">
               {PIPELINE_STAGES.map((st, idx) => (
                 <span
                   key={st}
@@ -249,7 +275,7 @@ export function LauncherDiffView({
               }}
             >
               {logs.map((l) => `[${l.stage}] ${l.message}`).join('\n') || 'Waiting for worker...'}
-            </pre>
+            </pre></details>
           </div>
         )}
       </section>
@@ -259,10 +285,10 @@ export function LauncherDiffView({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="diff-heading" className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
-              Side-by-Side Scan Regression Diff
+              Compare two scans
             </h2>
             <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-              Compare resolved fixes vs new regressions between a baseline and target scan.
+              See which findings disappeared, appeared, or remain between two saved scans.
             </p>
           </div>
 
@@ -274,7 +300,7 @@ export function LauncherDiffView({
               <select
                 id="diff-base-scan"
                 className="input-control text-xs"
-                value={baseScanId}
+                value={baseScanId ?? ''}
                 onChange={(e) => setBaseScanId(Number(e.target.value))}
               >
                 {scans.map((s) => (
@@ -292,7 +318,7 @@ export function LauncherDiffView({
               <select
                 id="diff-target-scan"
                 className="input-control text-xs"
-                value={compareScanId}
+                value={compareScanId ?? ''}
                 onChange={(e) => setCompareScanId(Number(e.target.value))}
               >
                 {scans.map((s) => (
@@ -306,7 +332,7 @@ export function LauncherDiffView({
             <button
               type="button"
               onClick={() => void handleCompare()}
-              disabled={diffLoading}
+              disabled={diffLoading || !baseScanId || !compareScanId || baseScanId === compareScanId}
               className="btn-primary text-xs"
             >
               {diffLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <GitCompare className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -315,6 +341,8 @@ export function LauncherDiffView({
           </div>
         </div>
 
+        {scans.length < 2 && <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Complete two scans of the same website to compare findings.</p>}
+        {diffError && <p role="alert" className="notice notice-error">Could not compare scans: {diffError}</p>}
         {diffData && (
           <div className="space-y-4 pt-2">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

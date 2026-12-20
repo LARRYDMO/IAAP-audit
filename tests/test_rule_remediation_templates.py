@@ -1,5 +1,6 @@
 """Tests for rule remediation fix templates, banned advice, and Playwright validation."""
 
+import math
 from pathlib import Path
 
 import pytest
@@ -155,7 +156,9 @@ def test_contrast_fix_uses_computed_passing_color_and_shows_ratio():
         finally:
             browser.close()
     assert passing_color in fix.recommended_change
-    assert f"{new_ratio:.2f}:1" in fix.recommended_change
+    expected = f"{math.floor(new_ratio * 1000) / 1000:.3f}:1"
+    assert f"The calculated contrast ratio is {expected}," in fix.recommended_change
+    assert f"/* {expected} against #000614 */" in fix.after_code
     assert "contrast ratio" in fix.recommended_change.lower()
 
     ok, reason = is_advice_compliant("color-contrast", fix, ".dogood")
@@ -163,14 +166,14 @@ def test_contrast_fix_uses_computed_passing_color_and_shows_ratio():
 
 
 def test_alt_text_fixes_name_purpose_not_company_logo():
-    """Alt-text fixes must name specific purpose (e.g. 'Neo Group home'), never 'Company Logo'."""
+    """A filename, selector and page brand do not establish the image purpose."""
     logo_snippet = '<img class="logo nophone" src="/assets/neomi_btn.svg" alt="">'
     purpose = determine_image_purpose(logo_snippet, "img.logo", "https://www.neo.group/")
-    assert purpose == "Neo Group home"
+    assert purpose == ""
 
     menu_snippet = '<img id="menu" src="/assets/navbar.svg" alt="">'
     menu_purpose = determine_image_purpose(menu_snippet, "#menu", "https://www.neo.group/")
-    assert "menu" in menu_purpose.lower()
+    assert menu_purpose == ""
 
     fix = generate_rule_fix(
         rule_id="alt-text-quality",
@@ -179,7 +182,8 @@ def test_alt_text_fixes_name_purpose_not_company_logo():
         detail={},
         page_url="https://www.neo.group/",
     )
-    assert "Neo Group home" in fix.recommended_change
+    assert "Neo Group home" not in fix.recommended_change
+    assert fix.after_code == ""
     assert "Company Logo" not in fix.recommended_change
     assert "Company Logo" not in fix.after_code
 
@@ -196,7 +200,7 @@ def test_alt_text_fixes_name_purpose_not_company_logo():
 
 
 def test_playwright_validation_of_the_six_scan84_fixes():
-    """Live Playwright test validating that applying each of the 6 fixes passes re-scan."""
+    """Preview supported changes and leave ambiguous image alternatives for review."""
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -280,8 +284,9 @@ def test_playwright_validation_of_the_six_scan84_fixes():
         res_logo = validate_rule_fix_in_playwright(
             page, "alt-text-quality", "img.logo", '<img class="logo">', fix_logo
         )
-        assert res_logo["status"] == "PASS"
-        assert res_logo["verified_by_rescan"] is True
+        assert res_logo["status"] == "NEEDS_REVIEW"
+        assert res_logo["verified_by_rescan"] is False
+        assert res_logo["applied_patch"] == ""
 
         # 5. Alt Text Quality (#menu)
         fix_menu = generate_rule_fix(
@@ -294,8 +299,9 @@ def test_playwright_validation_of_the_six_scan84_fixes():
         res_menu = validate_rule_fix_in_playwright(
             page, "alt-text-quality", "#menu", '<img id="menu">', fix_menu
         )
-        assert res_menu["status"] == "PASS"
-        assert res_menu["verified_by_rescan"] is True
+        assert res_menu["status"] == "NEEDS_REVIEW"
+        assert res_menu["verified_by_rescan"] is False
+        assert res_menu["applied_patch"] == ""
 
         # 6. Color Alone (a[href="/about-us"])
         fix_color_alone = generate_rule_fix(

@@ -10,11 +10,103 @@ import argparse
 import hashlib
 import json
 import sys
+from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 from time import perf_counter
+from typing import Any
 from urllib.parse import urlsplit
+
+
+def _canonical_page_id(value: Any) -> int | None:
+    """Accept positive integer IDs and their canonical ASCII decimal export form."""
+    if type(value) is int:
+        return value if value > 0 else None
+    if (type(value) is str and value.isascii() and value.isdecimal()
+            and not value.startswith("0")):
+        try:
+            return int(value)
+        except ValueError:
+            return None
+    return None
+
+
+def _execution_partition_checks(
+    exported: dict[str, Any], scan_id: int, root_url: str,
+) -> dict[str, bool]:
+    """Require honest per-fixture coverage, including the intended short pages."""
+    pages = exported.get("pages", [])
+    records = exported.get("page_execution", [])
+    summary = exported.get("page_execution_summary", {})
+    expected_lengths = {"/": 63, "/destination": 43, "/dynamic": 30}
+    expected_paths = {*expected_lengths, "/failed"}
+    coverage_keys = {
+        "fully_audited": "FULL", "partially_audited": "PARTIAL", "failed": "FAILED",
+        "skipped": "SKIPPED", "unknown": "UNKNOWN", "not_attempted": "NOT_ATTEMPTED",
+    }
+    expected_counts = {key: 0 for key in coverage_keys}
+    expected_counts.update(partially_audited=3, failed=1)
+    observed = Counter(record.get("coverage") for record in records)
+    page_ids = [_canonical_page_id(page.get("id")) for page in pages]
+    record_ids = [_canonical_page_id(record.get("page_id")) for record in records]
+    checks = {
+        "exact_four_page_record_identities": len(pages) == len(records) == 4
+        and None not in page_ids + record_ids
+        and len(set(page_ids)) == 4 and Counter(record_ids) == Counter(page_ids),
+        "exact_four_fixture_paths": Counter(
+            urlsplit(record.get("requested_url", "")).path for record in records
+        ) == Counter({path: 1 for path in expected_paths}),
+        "coverage_partition_matches_actual_records": all(
+            summary.get(key) == observed[state] == expected_counts[key]
+            for key, state in coverage_keys.items()
+        ) and sum(summary.get(key, -1) for key in coverage_keys) == len(pages),
+        "navigation_denominators_measured": summary.get("page_records") == 4
+        and summary.get("attempted") == summary.get("loaded") == 4
+        and summary.get("loaded_unknown") == 0,
+    }
+    origin = urlsplit(root_url)
+    required = {"deterministic_pipeline", "image_inventory", "finding_enrichment"}
+    for record in records:
+        location = urlsplit(record.get("requested_url", ""))
+        path = location.path
+        checks[f"{path}:own_fixture_navigation"] = (
+            location.scheme == origin.scheme and location.netloc == origin.netloc
+            and record.get("scan_id") == scan_id and record.get("audit_mode") == "deterministic"
+            and record.get("navigation_attempted") is True and record.get("loaded") is True
+        )
+        if path in expected_lengths:
+            length = expected_lengths[path]
+            completed = record.get("completed_stages", [])
+            checks[f"{path}:short_content_disclosed_as_partial"] = (
+                record.get("status") == "completed" and record.get("http_status") == 200
+                and record.get("page_state") == record.get("coverage") == "PARTIAL"
+                and record.get("render_quality") == "OK" and record.get("main_present") is True
+                and record.get("main_text_length") == length < 200
+                and record.get("state_reason") == (
+                    f"Rendered main/body text has {length} characters; threshold 200"
+                )
+            )
+            checks[f"{path}:configured_stages_completed_without_failure"] = (
+                set(record.get("required_stages", [])) == required
+                and required | {"navigation", "render_quality", "run_axe"} <= set(completed)
+                and len(completed) == len(set(completed))
+                and record.get("failed_stages") == record.get("skipped_stages") == {}
+            )
+        elif path == "/failed":
+            checks["/failed:intentional_503_failure_retained"] = (
+                record.get("status") == "error" and record.get("http_status") == 503
+                and record.get("page_state") == record.get("coverage") == "FAILED"
+                and record.get("render_quality") == "BLOCKED_ERROR"
+                and record.get("state_reason") == "HTTP 503; page content could not be evaluated"
+                and record.get("required_stages") == ["navigation"]
+                and record.get("completed_stages") == []
+                and record.get("failed_stages") == {"navigation": "Server error (503)"}
+                and record.get("skipped_stages") == {}
+            )
+        else:
+            checks[f"{path}:unexpected_fixture"] = False
+    return checks
 
 
 def main() -> int:
@@ -139,6 +231,7 @@ def main() -> int:
     captures = exported.get("screenshot_accounting", {})
     execution = exported.get("page_execution_summary", {})
     pdf = PdfReader(report)
+    execution_checks = _execution_partition_checks(exported, result.scan_id, root_url)
     assertions = {
         "zero_provider_calls": not provider_calls and result.timings["ai_call_count"] == 0,
         "failed_fetch_not_audit": stages.get("failed_fetch") == 1,
@@ -154,20 +247,7 @@ def main() -> int:
             for item in exported.get("crawl_ledger", {}).get("items", [])
         ),
         "capture_accounting_reconciles": captures.get("reconciles") is True,
-        "execution_partition_measured": sum(
-            execution.get(key, 0)
-            for key in (
-                "fully_audited",
-                "partially_audited",
-                "failed",
-                "skipped",
-                "unknown",
-                "not_attempted",
-            )
-        )
-        == len(exported.get("pages", []))
-        and execution.get("fully_audited", 0) == len(exported.get("pages", []))
-        and execution.get("fully_audited", 0) >= 2,
+        "execution_partition_measured": all(execution_checks.values()),
         "all_exports_exist": all(
             report.with_suffix(ext).is_file() for ext in (".pdf", ".html", ".json", ".jira.csv")
         ),
@@ -203,6 +283,7 @@ def main() -> int:
         "runtime_seconds": round(perf_counter() - started, 3),
         "scan_timings": result.timings,
         "page_execution_summary": execution,
+        "page_execution_validation": execution_checks,
         "document_stage_counts": stages,
         "screenshot_summary": {k: v for k, v in captures.items() if k != "records"},
         "root_cause_count": len(exported.get("findings", [])),

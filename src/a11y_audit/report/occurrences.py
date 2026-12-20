@@ -166,6 +166,13 @@ def recorded_page_count(item: dict[str, Any]) -> int:
             if isinstance(page_items, list):
                 recorded_counts.append(_count_valid_page_items(page_items))
             if depth > 0:
+                review_member = all(key in value for key in (
+                    "check_id", "page_reference_count", "page_urls", "evidence",
+                ))
+                member_source_urls = (
+                    recorded_page_urls(value.get("evidence") or {}, original=True)
+                    if review_member else []
+                )
                 for u_key in (
                     "url",
                     "page_url",
@@ -177,6 +184,11 @@ def recorded_page_count(item: dict[str, Any]) -> int:
                     "page_items",
                     "host_page_urls",
                 ):
+                    # review_occurrence() stores redacted display URLs alongside
+                    # the original source evidence. They are aliases, not new pages.
+                    # Without source scope, its actual page_url remains evidence.
+                    if review_member and (u_key != "page_url" or member_source_urls):
+                        continue
                     _collect_direct_urls(value.get(u_key))
             for key in (
                 "raw_detail",
@@ -208,6 +220,11 @@ def review_occurrence(item: dict[str, Any]) -> dict[str, Any]:
             detail = {"description": detail}
     if not isinstance(detail, dict):
         detail = {}
+    ai_status = item.get("ai_status") or detail.get("ai_status")
+    if "code-rule" in (
+        item.get("source"), item.get("label"), detail.get("source"), detail.get("label"),
+    ):
+        ai_status = "NOT_ATTEMPTED"
     return {
         "check_id": item.get("id"),
         "page_url": item.get("url"),
@@ -229,7 +246,7 @@ def review_occurrence(item: dict[str, Any]) -> dict[str, Any]:
         "ai_classification": item.get("ai_classification") or detail.get("ai_classification"),
         "ai_reason": item.get("ai_reason") or detail.get("ai_reason"),
         "ai_error": item.get("ai_error") or detail.get("ai_error"),
-        "ai_status": item.get("ai_status") or detail.get("ai_status"),
+        "ai_status": ai_status,
     }
 
 

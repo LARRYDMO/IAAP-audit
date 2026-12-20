@@ -247,7 +247,8 @@ def classify_image_purpose(
     metadata = evidence_metadata or {}
     computed = metadata.get("computed") or {}
     parent_name = str(
-        computed.get("parent_link_button_name") or computed.get("accessible_name") or ""
+        metadata.get("parent_accessible_name") or computed.get("parent_link_button_name")
+        or computed.get("accessible_name") or ""
     )
     functional_control = is_unnamed_image_control(
         html,
@@ -307,7 +308,7 @@ def classify_image_purpose(
     # Compute SHA-256 pixel hash and context hash for cross-scan SQLite cache
     img_sha = _compute_image_bytes_sha256(crop_b64)
     alt_text = str(metadata.get("alt") or "")
-    aria_label = str(computed.get("aria_label") or "")
+    aria_label = str(metadata.get("aria_label") or computed.get("aria_label") or "")
     nearest_heading = str(metadata.get("heading_text") or computed.get("nearest_heading") or "")
     role_context = (
         "presentation"
@@ -331,15 +332,15 @@ def classify_image_purpose(
     ctx_hash = compute_image_context_hash(
         alt_text=alt_text,
         aria_label=aria_label,
-        nearest_heading="",
-        link_parent=f"{role_context}|ctrl={inside_ctrl_flag}",
-        surrounding_text="",
+        nearest_heading=nearest_heading,
+        link_parent=f"{link_parent}|ctrl={inside_ctrl_flag}",
+        surrounding_text=surrounding_text,
     )
     cache_key = compute_image_cache_key(
         model=target_vision_model,
         prompt_version=IMAGE_TRIAGE_PROMPT_VERSION,
         phash=img_sha,
-        context_hash=ctx_hash,
+        context_hash=f"semantic-context-v2:{ctx_hash}",
         task_type="image-text" if rule_id == "images-of-text" else "image-purpose",
     )
 
@@ -356,7 +357,10 @@ def classify_image_purpose(
         compact_ev = {
             k: (v[:160] if isinstance(v, str) else v)
             for k, v in prompt_evidence.items()
-            if k in {"wcag_criterion", "rule_id", "isInsideControl", "ancestorChain", "computed"}
+            if k in {
+                "wcag_criterion", "rule_id", "isInsideControl", "ancestorChain", "computed",
+                "heading_text", "parent_accessible_name", "component_purpose",
+            }
         }
     else:
         compact_ev = {}
@@ -396,14 +400,17 @@ def classify_image_purpose(
         LOGGER.warning(
             "Image classification failed after retry: %s; falling back to needs_human", exc
         )
+        failure_info = failure(caller, exc)
+        error_detail = failure_info["ai_error"]
         return ImagePurposeDecision(
             classification="needs_human",
             confidence=None,
             support_level="NONE",
-            reason=f"Model output invalid JSON after retry: {exc}; fallback to review",
+            reason=(f"AI visual assessment unavailable after retry: {error_detail['type']}: "
+                    f"{error_detail['reason']}. Retain for review."),
             suggested_alt=None,
             uses_visible_evidence=False,
-            **failure(caller, exc),
+            **failure_info,
         )
     v_raw = getattr(verdict_data, "verdict", None) or getattr(
         verdict_data, "classification", "unknown"
@@ -488,7 +495,7 @@ def classify_review_queue_images(
     1. Auto-marks only explicitly hidden or presentational images without LLM calls.
     2. Uses the vision model to classify remaining items from crops into
        decorative / informative / needs_human.
-    3. Labels all classified items as 'AI-suggested' and maintains accept/reject capability.
+    3. Distinguishes deterministic classifications from model-generated advisories.
     """
     rows = conn.execute(
         """
@@ -510,6 +517,7 @@ def classify_review_queue_images(
 
     # Group 1: Items to evaluate with vision model grouped by semantic signature
     vision_groups: dict[str, list[tuple[int, str, dict[str, Any], str, str]]] = {}
+    visual_hashes: set[str] = set()
 
     for row in rows:
         cr_id = row[0]
@@ -594,6 +602,7 @@ def classify_review_queue_images(
             detail["is_ai_draft"] = False
             detail["label"] = "code-rule"
             detail["source"] = "code-rule"
+            detail["ai_status"] = "NOT_ATTEMPTED"
             detail["ai_classification"] = "functional"
             detail["ai_reason"] = (
                 "Empty-alt image is the only content of an unnamed link or button; keep the "
@@ -649,6 +658,7 @@ def classify_review_queue_images(
             auto_decorative_count += 1
             detail["is_auto_decorative"] = True
             detail["source"] = "code-rule"
+            detail["ai_status"] = "NOT_ATTEMPTED"
             detail["ai_classification"] = "decorative"
             detail["ai_reason"] = reason
             detail["is_ai_draft"] = False
@@ -673,6 +683,7 @@ def classify_review_queue_images(
             and getattr(caller, "rule_enabled", lambda rule: True)(rule_id)
         ):
             img_sha = _compute_image_bytes_sha256(crop_b64)
+            visual_hashes.add(img_sha)
             # Reuse only equivalent pixels with the same alt text, task, and semantic context.
             semantic_variant = (
                 "presentation"
@@ -688,13 +699,28 @@ def classify_review_queue_images(
             context_hash = compute_image_context_hash(
                 alt_text=norm_alt,
                 aria_label=str(detail.get("aria_label") or ""),
-                nearest_heading="",
-                link_parent="",
-                surrounding_text="",
+                nearest_heading=str(detail.get("heading_text") or ""),
+                link_parent=str(detail.get("parent_accessible_name") or ""),
+                surrounding_text=str(detail.get("surrounding_text") or ""),
             )
             role = str(detail.get("role") or "")
             role_or_context = f"{semantic_variant}|{role}|{task_type}|{context_hash}"
-            sig = f"{img_sha}|{norm_alt}|{role_or_context}"
+            # Group only the same page's equivalent source evidence. Distinct
+            # pages keep their own classifier invocation and evidence association;
+            # the provider cache may still reuse identical submitted inputs.
+            semantic_evidence = canonical_evidence({
+                "html": html,
+                **{key: detail.get(key) for key in (
+                    "page_url", "image_url", "alt", "dimensions", "stable_locator",
+                    "component_purpose", "heading_text", "surrounding_text",
+                    "parent_accessible_name", "parent_text", "aria_label", "role",
+                    "isInsideControl", "ancestorChain", "computed",
+                )},
+            })
+            semantic_hash = hashlib.sha256(json.dumps(
+                semantic_evidence, sort_keys=True, ensure_ascii=False,
+            ).encode()).hexdigest()
+            sig = f"{img_sha}|{norm_alt}|{role_or_context}|{rule_id}|{semantic_hash}"
             vision_groups.setdefault(sig, []).append((cr_id, rule_id, detail, html, crop_b64))
         else:
             # Explicit report when vision model or crop is unavailable
@@ -752,8 +778,6 @@ def classify_review_queue_images(
             continue
 
     # 2. Vision model classification for grouped components (most repeated first; stop on budget)
-    from time import perf_counter as _perf_counter
-
     sorted_groups = sorted(vision_groups.items(), key=lambda kv: -len(kv[1]))
 
     def _mark_remaining_budget_reached(
@@ -792,56 +816,44 @@ def classify_review_queue_images(
     for idx, (_sig, items) in enumerate(sorted_groups):
         sample_cr_id, sample_rule_id, _sample_detail, sample_html, sample_crop_b64 = items[0]
         try:
-            deadline = getattr(caller, "deadline", None)
-            max_calls = getattr(caller, "max_calls", None)
-            if max_calls is None and getattr(caller, "config", None) is not None:
-                max_calls = getattr(caller.config, "ai_max_inference_calls", None)
-            calls_made = getattr(
-                caller, "inference_calls_made", getattr(caller, "calls_made", 0)
+            # AICallWrapper checks persistent cache before enforcing inference
+            # limits. A queue-level precheck would discard valid cached evidence.
+            sample_detail = items[0][2]
+            context = " ".join(
+                str(sample_detail.get(key) or "")
+                for key in (
+                    "surrounding_text",
+                    "parent_text",
+                    "parent_accessible_name",
+                    "heading_text",
+                )
             )
-            if (deadline is not None and _perf_counter() >= deadline) or (
-                max_calls is not None and calls_made >= max_calls
-            ):
-                blocked(caller, "wall_time_budget", "classify_image_purpose")
-                _mark_remaining_budget_reached(
-                    sorted_groups[idx:],
-                    "AI wall-time or call budget reached; retained for human review.",
-                )
-                break
-            else:
-                sample_detail = items[0][2]
-                context = " ".join(
-                    str(sample_detail.get(key) or "")
+            decision = classify_image_purpose(
+                caller=caller,
+                html=sample_html,
+                crop_b64=sample_crop_b64,
+                rule_id=sample_rule_id,
+                context=context,
+                evidence_metadata={
+                    key: sample_detail.get(key)
                     for key in (
-                        "surrounding_text",
-                        "parent_text",
-                        "parent_accessible_name",
+                        "page_url",
+                        "image_url",
+                        "alt",
+                        "dimensions",
+                        "stable_locator",
+                        "component_purpose",
                         "heading_text",
+                        "surrounding_text",
+                        "parent_accessible_name",
+                        "aria_label",
+                        "computed",
+                        "isInsideControl",
+                        "ancestorChain",
                     )
-                )
-                decision = classify_image_purpose(
-                    caller=caller,
-                    html=sample_html,
-                    crop_b64=sample_crop_b64,
-                    rule_id=sample_rule_id,
-                    context=context,
-                    evidence_metadata={
-                        key: sample_detail.get(key)
-                        for key in (
-                            "page_url",
-                            "image_url",
-                            "alt",
-                            "dimensions",
-                            "stable_locator",
-                            "component_purpose",
-                            "heading_text",
-                            "surrounding_text",
-                            "isInsideControl",
-                            "ancestorChain",
-                        )
-                        if sample_detail.get(key) is not None
-                    },
-                )
+                    if sample_detail.get(key) is not None
+                },
+            )
             supported = (
                 decision.classification != "needs_human" and decision.uses_visible_evidence
                 and decision.confidence != 0
@@ -962,7 +974,8 @@ def classify_review_queue_images(
     conn.commit()
     return {
         "queued_images": queued_images_count,
-        "unique_visuals": len(sorted_groups),
+        "unique_visuals": len(visual_hashes),
+        "semantic_contexts": len(sorted_groups),
         "auto_decorative": auto_decorative_count,
         "vision_classified": vision_classified_count,
         "needs_human": needs_human_count,

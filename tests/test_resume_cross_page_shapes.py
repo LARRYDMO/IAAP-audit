@@ -94,7 +94,7 @@ def _stub_scan_io(
     """Keep real SQLite/check aggregation while replacing browser and document I/O."""
     from a11y_audit.checks import pdf_checker
     from a11y_audit.crawler import clustering
-    from a11y_audit.evidence import packet
+    from a11y_audit.evidence import capture, packet
 
     def load(context: Any, url: str, config: Any, authorized: set[str], **kwargs: Any) -> Any:
         assert authorized == {"example.test"}
@@ -111,6 +111,9 @@ def _stub_scan_io(
     monkeypatch.setattr(scan, "load_page", load)
     monkeypatch.setattr(scan, "_run_deterministic", deterministic)
     monkeypatch.setattr(clustering, "extract_dom_skeleton", lambda page: "body()")
+    # Target capture is browser I/O, outside this recorded-page comparison fixture.
+    monkeypatch.setattr(capture, "capture_missing_finding_targets",
+                        lambda *args, **kwargs: None)
     monkeypatch.setattr(packet, "enrich_page_findings_evidence", lambda *args, **kwargs: None)
     monkeypatch.setattr(pdf_checker, "audit_discovered_pdf_documents", lambda *args, **kwargs: [])
 

@@ -1,6 +1,9 @@
 """Authoritative IDs emitted by local deterministic accessibility checks."""
 
 COLOR_CONTRAST = "color-contrast"
+COLOR_CONTRAST_ENHANCED = "color-contrast-enhanced"
+TARGET_SIZE_ENHANCED = "target-size-enhanced"
+LINK_PURPOSE_ONLY = "link-purpose-only"
 IMAGE_ALT = "image-alt"
 LABEL = "label"
 BUTTON_NAME = "button-name"
@@ -97,6 +100,11 @@ RULE_PRESENTATION: dict[str, dict[str, str]] = {
 EMITTED_RULE_IDS = frozenset(
     {
         COLOR_CONTRAST,
+        COLOR_CONTRAST_ENHANCED,
+        TARGET_SIZE_ENHANCED,
+        LINK_PURPOSE_ONLY,
+        "identical-links-same-purpose",
+        "meta-refresh-no-exceptions",
         IMAGE_ALT,
         LABEL,
         BUTTON_NAME,

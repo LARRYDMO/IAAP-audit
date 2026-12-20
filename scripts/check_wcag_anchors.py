@@ -110,6 +110,10 @@ def main() -> int:
     """Print missing configured anchors and return a shell status."""
     parser = argparse.ArgumentParser()
     parser.add_argument(
+        "--level", choices=["AA", "AAA"], default="AA",
+        help="Validate A/AA, or include the additional AAA inventory.",
+    )
+    parser.add_argument(
         "--criteria",
         type=Path,
         default=Path("config/wcag22_criteria.yaml"),
@@ -119,11 +123,15 @@ def main() -> int:
     w3c_criteria = fetch_criteria()
     configured = configured_anchors(args.criteria)
     configured_metadata = configured_criteria(args.criteria)
+    if args.level == "AAA":
+        aaa_path = Path("config/wcag22_aaa_criteria.yaml")
+        configured.extend(configured_anchors(aaa_path))
+        configured_metadata.update(configured_criteria(aaa_path))
     missing = [(criterion, anchor) for criterion, anchor in configured if anchor not in ids]
     w3c_a_aa = {
         criterion: metadata
         for criterion, metadata in w3c_criteria.items()
-        if metadata[1] in {"A", "AA"}
+        if metadata[1] in ({"A", "AA", "AAA"} if args.level == "AAA" else {"A", "AA"})
     }
     missing_criteria = sorted(set(w3c_a_aa) - set(configured_metadata))
     extra_criteria = sorted(set(configured_metadata) - set(w3c_a_aa))
@@ -140,7 +148,7 @@ def main() -> int:
             print(f"- {criterion}: #{anchor}")
     else:
         print("Missing anchors: none")
-    print(f"Found {len(w3c_a_aa)} W3C A/AA success criteria")
+    print(f"Found {len(w3c_a_aa)} W3C criteria through Level {args.level}")
     print("Missing criteria: " + (", ".join(missing_criteria) if missing_criteria else "none"))
     print("Extra criteria: " + (", ".join(extra_criteria) if extra_criteria else "none"))
     if metadata_mismatches:

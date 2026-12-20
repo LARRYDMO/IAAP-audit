@@ -130,6 +130,38 @@ def test_image_triage_never_calls_ai_without_pixel_evidence():
     assert "Manually inspect" in result.reason
 
 
+def test_missing_image_pixels_preserve_all_other_preflight_disclosures():
+    """Specific recapture guidance must retain the full incomplete-evidence list."""
+    packet = EvidencePacket(
+        finding_id="F-IMG-INCOMPLETE",
+        wcag="1.1.1",
+        rule="image-alt",
+        page_url="https://example.test/catalog",
+        target_html='<img src="/media/item.svg" alt="">',
+        ancestor_chain=[],
+        surrounding_text="Product details",
+        computed=ComputedProperties(),
+    )
+    caller = MagicMock(spec=AICallWrapper)
+    caller.model = "text-model"
+    caller.config = AppConfig()
+
+    valid, missing = validate_evidence_preflight(packet, is_vision_capable=True)
+    assert not valid
+    assert "ancestor_chain" in missing and "screenshot_crop_b64" in missing
+    result = triage_finding(caller, packet)
+
+    assert caller.ask.call_count == 0
+    assert result.verdict == "needs_human"
+    assert result.confidence is None
+    assert result.ai_status == "BLOCKED"
+    assert result.missing_evidence == ", ".join(missing)
+    assert "evidence_incomplete" in result.reason
+    assert "Visual assessment unavailable" in result.reason
+    assert "Manually inspect" in result.reason
+    assert "recapture" in result.reason
+
+
 def test_missing_image_confidence_remains_unavailable():
     """Missing model confidence cannot inherit a fabricated high default."""
     from pydantic import ValidationError

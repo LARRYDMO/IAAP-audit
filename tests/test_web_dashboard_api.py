@@ -6,11 +6,20 @@ import json
 from pathlib import Path
 
 from api.main import create_app
+from api.routes.scans import _extract_model_used
 from fastapi.testclient import TestClient
 from PIL import Image
 
 from a11y_audit.db import repo
 from a11y_audit.db.models import init_db
+from a11y_audit.decision.occurrences import attach_occurrence_evidence
+
+
+def test_missing_recorded_model_is_unknown(tmp_path: Path) -> None:
+    """A dashboard must never invent a model name for a historical scan."""
+    with init_db(tmp_path / "audit.db") as conn:
+        assert _extract_model_used('{"ai_analysis_enabled":true}', conn, 1) == "unknown"
+        assert _extract_model_used("[]", conn, 1) == "unknown"
 
 
 def _seed_two_scans(db_path: Path, artifacts_dir: Path) -> tuple[int, int]:
@@ -45,14 +54,18 @@ def _seed_two_scans(db_path: Path, artifacts_dir: Path) -> tuple[int, int]:
             wcag_criterion="1.4.3",
             severity="HIGH",
             title="Insufficient color contrast on CTA button",
+            selector="button.cta",
+            dom_snippet="<button class='cta'>Buy</button>",
         )
-        repo.add_evidence(
+        screenshot_id = repo.add_evidence(
             conn,
             finding_id=f1,
+            page_id=p1,
             evidence_type="element_screenshot",
             file_path=str(shot_path),
             content="<button class='cta'>Buy</button>",
         )
+        attach_occurrence_evidence(conn, f1, [screenshot_id], check_result_id=cr1)
         repo.add_check_result(
             conn,
             page_id=p1,
@@ -68,8 +81,7 @@ def _seed_two_scans(db_path: Path, artifacts_dir: Path) -> tuple[int, int]:
             ),
         )
         conn.execute(
-            "INSERT INTO document_audits (scan_id, page_id, url, raw_details) "
-            "VALUES (?, ?, ?, ?)",
+            "INSERT INTO document_audits (scan_id, page_id, url, raw_details) VALUES (?, ?, ?, ?)",
             (
                 s1,
                 p1,
@@ -141,8 +153,15 @@ def test_dashboard_overview_findings_documents_and_screenshots(tmp_path: Path) -
     assert fl.status_code == 200
     findings = fl.json()["findings"]
     assert len(findings) == 1
+    assert findings[0]["wcag_title"] == "Contrast (Minimum)"
+    assert findings[0]["wcag_level"] == "AA"
+    assert findings[0]["wcag_requirement"]
+    assert findings[0]["wcag_understanding_url"].startswith("https://www.w3.org/")
     shot_url = findings[0]["screenshot_url"]
     assert shot_url.endswith("/crop-btn-1.png")
+    location = findings[0]["action_guide"]["locations"][0]
+    assert location["selector"] == "button.cta"
+    assert location["screenshot_url"] == shot_url
 
     img_resp = client.get(shot_url)
     assert img_resp.status_code == 200

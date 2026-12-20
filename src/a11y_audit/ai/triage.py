@@ -268,11 +268,17 @@ def triage_finding(
     valid, missing = validate_evidence_preflight(packet, is_vision_capable=is_vision)
     if not valid:
         missing_str = ", ".join(missing)
+        reason = f"evidence_incomplete: missing {missing_str}"
+        if is_image_dependent and "screenshot_crop_b64" in missing:
+            reason = (
+                "Visual assessment unavailable: no usable pixels captured. Manually inspect "
+                "the image in context or recapture a sufficient screenshot. " + reason
+            )
         LOGGER.warning("evidence_incomplete for %s: missing %s", packet.finding_id, missing_str)
         return TriageResult(
             verdict="needs_human",
             confidence=None,
-            reason=f"evidence_incomplete: missing {missing_str}",
+            reason=reason,
             missing_evidence=missing_str,
             suggested_severity=None,
             **blocked(caller, "missing_evidence", "triage_finding"),

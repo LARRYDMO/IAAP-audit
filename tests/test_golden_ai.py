@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -64,8 +65,22 @@ class _MockGoldenCaller(AICallWrapper):
         self.models_called.append(active_model)
 
         if schema_cls in {ImagePurposeDecision, ImageAnalysisVerdict}:
+            # The vision prompt intentionally excludes existing alt text and
+            # audit instrumentation. Match only the supplied markup block, so
+            # labels cannot leak through unrelated prompt context.
+            def supplied_markup(html: str) -> str:
+                clean = re.sub(r"\s+data-a11y-[a-z0-9_-]+=['\"][^'\"]*['\"]", "", html)
+                return re.sub(
+                    r"\s+alt=(?:\"[^\"]*\"|'[^']*'|[^\s>]+)",
+                    "", clean, flags=re.IGNORECASE,
+                )[:400]
+
+            prefix = "Element Markup:\n"
+            suffix = "\n\nLayout Context:\n"
+            assert prefix in user_text and suffix in user_text
+            markup = user_text.split(prefix, 1)[1].split(suffix, 1)[0]
             matches = [item for item in self.item_map.values()
-                       if item["target_html"] in user_text]
+                       if supplied_markup(item["target_html"]) == markup]
         else:
             # Production prompts omit run-local finding IDs. Match the actual
             # supplied semantic evidence instead, and refuse ambiguous fixtures.

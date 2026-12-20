@@ -6,7 +6,15 @@ interface StatusBadgeProps {
 export function StatusBadge({ status, label }: StatusBadgeProps) {
   const norm = (status || '').toUpperCase();
   let cls = 'badge-na';
-  let text = label || status || 'N/A';
+  const readable: Record<string, string> = {
+    PASS: 'No issues found', NO_ISSUES_FOUND: 'No issues found',
+    MET_CONFIRMED: 'Confirmed', FAIL: 'Issue found', NOT_MET: 'Issue found',
+    NEEDS_REVIEW: 'Needs review', NEEDS_VERIFICATION: 'Needs review',
+    NOT_TESTED: 'Not tested', NOT_APPLICABLE: 'N/A',
+    COMPLETED: 'Complete', RUNNING: 'In progress', FAILED: 'Failed', ERROR: 'Error',
+    PARTIAL: 'Partial', PENDING: 'Pending',
+  };
+  let text = label || readable[norm] || status || 'N/A';
 
   if (
     norm === 'PASS' ||
@@ -17,8 +25,6 @@ export function StatusBadge({ status, label }: StatusBadgeProps) {
     norm === 'COMPLETED'
   ) {
     cls = 'badge-pass';
-    if (!label && norm === 'NO_ISSUES_FOUND') text = 'PASS';
-    if (!label && norm === 'MET_CONFIRMED') text = 'MET';
   } else if (
     norm === 'FAIL' ||
     norm === 'NOT_MET' ||
@@ -30,7 +36,6 @@ export function StatusBadge({ status, label }: StatusBadgeProps) {
     norm === 'FAILED'
   ) {
     cls = 'badge-fail';
-    if (!label && norm === 'NOT_MET') text = 'FAIL';
   } else if (
     norm === 'NEEDS_REVIEW' ||
     norm === 'NEEDS_VERIFICATION' ||
@@ -40,7 +45,6 @@ export function StatusBadge({ status, label }: StatusBadgeProps) {
     norm === 'RUNNING'
   ) {
     cls = 'badge-warn';
-    if (!label && norm === 'NEEDS_VERIFICATION') text = 'REVIEW';
   } else if (norm === 'FALSE_POSITIVE' || norm === 'NOT_APPLICABLE' || norm === 'NOT_TESTED') {
     cls = 'badge-na';
     if (!label && norm === 'NOT_APPLICABLE') text = 'N/A';

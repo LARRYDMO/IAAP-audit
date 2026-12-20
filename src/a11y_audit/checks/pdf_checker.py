@@ -22,15 +22,16 @@ import json
 import logging
 import re
 import sqlite3
+import tempfile
 import urllib.parse
 from pathlib import Path
 from time import monotonic
-from typing import Any
+from typing import Any, BinaryIO
 
 import pypdf
 
 from ..safety import validate_url
-from ..url_utils import sanitize_url
+from ..url_utils import sanitize_text, sanitize_url
 
 LOGGER = logging.getLogger(__name__)
 
@@ -152,51 +153,74 @@ def audit_pdf(
     host_page_lang: str = "en",
     has_navigation: bool = False,
 ) -> dict[str, Any]:
-    """Audit a PDF document against WCAG 2.2 and PDF techniques (PDF1-PDF23)."""
+    """Inspect a temporary local PDF; remove its bytes on success and every failure.
+
+    Seekable files let both parsers inspect downloaded attachments and repairable
+    PDFs consistently. A server-supplied filename never becomes a filesystem path.
+    This does not perform OCR or bypass document passwords.
+    """
+    temporary_pdf: Path | None = None
+    try:
+        with tempfile.TemporaryDirectory(prefix="a11y-pdf-") as temporary_directory:
+            temporary_pdf = Path(temporary_directory) / "document.pdf"
+            temporary_pdf.write_bytes(pdf_bytes)
+            with temporary_pdf.open("rb") as stream:
+                result = _audit_pdf_document(stream, len(pdf_bytes), url, host_page_url,
+                                             host_page_lang, has_navigation)
+    except Exception as exc:
+        # Lazy catalog/page parsing can fail long after PdfReader construction.
+        # Never turn unreadable pages into structural PASS results or abort a scan.
+        result = _unreadable_pdf(url, host_page_url, len(pdf_bytes),
+                                 f"PDF inspection failed ({type(exc).__name__})", "FAILED")
+    result["summary"]["temporary_download"] = True
+    result["summary"]["temporary_file_removed"] = (
+        temporary_pdf is None or not temporary_pdf.exists()
+    )
+    return result
+
+
+def _unreadable_pdf(url: str, host_page_url: str, file_size: int, error: str,
+                    reason: str = "INVALID_OR_CORRUPT") -> dict[str, Any]:
+    clean_url = sanitize_url(url)
+    filename = urllib.parse.urlparse(clean_url).path.rsplit("/", 1)[-1] or "document.pdf"
+    return {"summary": {
+        "file_name": filename, "url": clean_url, "host_page_url": sanitize_url(host_page_url),
+        "title": "", "display_title": filename, "page_count": 0, "file_size_bytes": file_size,
+        "status": "NOT_TESTED", "parse_status": "FAILED", "parse_reason": reason,
+        "accessibility_status": "NOT_TESTED", "text_extraction_status": "NOT_TESTED",
+        "is_image_only": False, "error": error, "issues": [error],
+        "ocr_status": "NOT_PERFORMED",
+    }, "findings": []}
+
+
+def _audit_pdf_document(
+    pdf_stream: BinaryIO, file_size: int, url: str, host_page_url: str,
+    host_page_lang: str, has_navigation: bool,
+) -> dict[str, Any]:
+    """Audit a seekable local file against supported WCAG/PDF techniques."""
     clean_url = sanitize_url(url)
     clean_host_url = sanitize_url(host_page_url)
-    file_name = clean_url.rsplit("/", 1)[-1] or "document.pdf"
-    file_size = len(pdf_bytes)
+    file_name = urllib.parse.urlparse(clean_url).path.rsplit("/", 1)[-1] or "document.pdf"
 
     findings: list[dict[str, Any]] = []
 
     try:
-        reader = pypdf.PdfReader(io.BytesIO(pdf_bytes))
+        reader = pypdf.PdfReader(pdf_stream, strict=False)
+        if reader.is_encrypted and not reader.decrypt(""):
+            return _unreadable_pdf(
+                url, host_page_url, file_size,
+                "Password-protected PDF: a password is required to inspect the document.",
+                "PASSWORD_REQUIRED",
+            )
+        page_count = len(reader.pages)
+        if page_count == 0:
+            return _unreadable_pdf(url, host_page_url, file_size,
+                                   "PDF has no readable pages.", "NO_PAGES")
     except Exception as exc:
-        LOGGER.warning("Could not parse PDF %s: %s", clean_url, exc)
-        return {
-            "summary": {
-                "file_name": file_name,
-                "url": clean_url,
-                "host_page_url": clean_host_url,
-                "title": "",
-                "display_title": file_name,
-                "page_count": 0,
-                "file_size_bytes": file_size,
-                "is_tagged": False,
-                "has_struct_tree": False,
-                "has_title": False,
-                "display_doc_title": False,
-                "catalog_lang": "",
-                "detected_lang": "",
-                "lang_match": False,
-                "is_image_only": True,
-                "has_alt_tags": False,
-                "forms_have_tooltips": True,
-                "form_field_count": 0,
-                "missing_tu_count": 0,
-                "has_bookmarks": None,
-                "accessibility_permission": True,
-                "status": "NOT_TESTED",
-                "parse_status": "FAILED",
-                "accessibility_status": "NOT_TESTED",
-                "error": f"Invalid or corrupt PDF: {exc}",
-                "issues": [f"Invalid or corrupt PDF: {exc}"],
-            },
-            "findings": [],
-        }
+        LOGGER.warning("Could not parse PDF %s (%s)", clean_url, type(exc).__name__)
+        return _unreadable_pdf(url, host_page_url, file_size,
+                               f"Invalid or corrupt PDF ({type(exc).__name__})")
 
-    page_count = len(reader.pages)
     trailer = getattr(reader, "trailer", {}) or {}
     catalog = _safe_deref(trailer.get("/Root")) or {}
     if not isinstance(catalog, dict):
@@ -320,18 +344,20 @@ def audit_pdf(
     for page_number, page in enumerate(reader.pages, start=1):
         page_text = ""
         extraction_method = "pypdf"
+        extraction_errors: list[str] = []
         try:
             page_text = page.extract_text() or ""
-        except Exception:
-            page_text = ""
+        except Exception as exc:
+            extraction_errors.append(f"pypdf: {type(exc).__name__}")
         if not page_text.strip():
             try:
                 from pdfminer.high_level import extract_text_to_fp
                 from pdfminer.layout import LAParams
 
                 buffer = io.StringIO()
+                pdf_stream.seek(0)
                 extract_text_to_fp(
-                    io.BytesIO(pdf_bytes),
+                    pdf_stream,
                     buffer,
                     laparams=LAParams(),
                     page_numbers=[page_number - 1],
@@ -341,15 +367,22 @@ def audit_pdf(
                 page_text = buffer.getvalue()
                 if page_text.strip():
                     extraction_method = "pdfminer"
-            except Exception:
+            except ImportError:
+                # The optional second parser is not a required runtime dependency.
+                pass
+            except Exception as exc:
+                extraction_errors.append(f"pdfminer: {type(exc).__name__}")
                 page_text = ""
-        chars = len(page_text)
+        chars = len(page_text.strip())
         page_extraction.append(
             {
                 "page": page_number,
                 "extracted_characters": chars,
                 "extraction_method": extraction_method if chars else "none",
                 "has_ocr_text": False,
+                "extraction_status": "COMPLETED" if chars else (
+                    "FAILED" if extraction_errors else "NO_TEXT"),
+                "extraction_errors": extraction_errors if not chars else [],
             }
         )
         if page_text.strip():
@@ -358,11 +391,28 @@ def audit_pdf(
     full_text = " ".join(extracted_text_pieces)
     words = full_text.split()
     word_count = len(words)
-    is_image_only = page_count > 0 and all(
+    extraction_failed = any(info["extraction_status"] == "FAILED" for info in page_extraction)
+    is_image_only = not extraction_failed and page_count > 0 and all(
         int(page_info["extracted_characters"]) == 0
         and not bool(page_info["has_ocr_text"])
         for page_info in page_extraction
     )
+    if extraction_failed:
+        findings.append({
+            "rule_id": "pdf-text-extraction", "criterion": "1.3.1",
+            "result": "NEEDS_REVIEW", "technique": "PDF3", "severity": "MEDIUM",
+            "title": f"Some PDF page text could not be read: {file_name}",
+            "description": (
+                "The local text parsers failed on one or more pages. This is an inspection "
+                "limitation, not proof of missing text or an image-only document. Structural "
+                "metadata checks are reported separately; text-dependent checks need review."
+            ),
+            "recommendation": (
+                "Open the original PDF, verify text selection and screen-reader reading order, "
+                "and re-export a tagged PDF from the source if its text objects are damaged. "
+                "If pages are scans, run OCR and verify its accuracy before adding tags."
+            ), "selector": "pdf:pages/content",
+        })
 
     detected_lang = ""
     is_hindi_marathi = bool(DEVANAGARI_PATTERN.search(full_text))
@@ -488,9 +538,9 @@ def audit_pdf(
                 "title": f"Scanned or image-only document lacks text layer: {file_name}",
                 "description": (
                     f"Document '{file_name}' ({page_count} page(s)) contains no extractable text "
-                    "content. This indicates a scanned document without an Optical Character "
-                    "Recognition (OCR) text layer, making it completely inaccessible to screen "
-                    "reader users."
+                    "content. This may be a scan, blank pages, or content drawn without a "
+                    "readable text layer. No OCR was performed. Inspect the document to confirm "
+                    "which pages contain meaningful content and whether an alternative exists."
                 ),
                 "recommendation": (
                     "Apply Optical Character Recognition (OCR) to generate a selectable, tagged "
@@ -504,7 +554,7 @@ def audit_pdf(
     # 5. Structure Tree Tags (Headings, Tables, Figure Alt) (WCAG 1.1.1, 1.3.1)
     has_alt_tags = True
 
-    if has_struct_tree and not is_image_only and full_text.strip():
+    if has_struct_tree and not is_image_only and not extraction_failed and full_text.strip():
         fig_count = struct_stats.get("figures", 0)
         fig_alt_count = struct_stats.get("figures_with_alt", 0)
         if fig_count > 0 and fig_alt_count < fig_count:
@@ -554,6 +604,7 @@ def audit_pdf(
     if (
         has_struct_tree
         and not is_image_only
+        and not extraction_failed
         and page_count > 1
         and word_count > 100
         and struct_stats.get("headings", 0) == 0
@@ -780,6 +831,13 @@ def audit_pdf(
             )
         ),
         "page_extraction": page_extraction,
+        "text_extraction_status": (
+            "PARTIAL" if extraction_failed and full_text.strip() else
+            "FAILED" if extraction_failed else "COMPLETED" if full_text.strip() else "NO_TEXT"
+        ),
+        "extracted_character_count": sum(p["extracted_characters"] for p in page_extraction),
+        "extracted_word_count": word_count,
+        "ocr_status": "NOT_PERFORMED",
         "extraction_method": (
             "OCR"
             if any(p["has_ocr_text"] for p in page_extraction)
@@ -800,7 +858,7 @@ def audit_pdf(
     }
 
     summary['parse_status'] = 'COMPLETED'
-    summary['accessibility_status'] = 'COMPLETED'
+    summary['accessibility_status'] = 'PARTIAL' if extraction_failed else 'COMPLETED'
     summary['evaluation_scope'] = 'Supported structural/metadata checks; semantic and visual '
     summary['evaluation_scope'] += 'reading order, alternatives and assistive use require review.'
     return {"summary": summary, "findings": findings}
@@ -902,6 +960,7 @@ def download_and_audit_pdf(
 ) -> dict[str, Any]:
     """Fetch through validated redirects with a bounded streaming body, then audit."""
     from ..crawler.document_policy import document_validator
+    from ..crawler.document_targets import single_wrapper_pdf
     from ..crawler.safe_fetch import FetchError, browser_fetch_bytes, fetch_bytes
 
     parsed_input = urllib.parse.urlparse(url)
@@ -925,11 +984,51 @@ def download_and_audit_pdf(
         # page is a failed document retrieval and may need browser credentials.
         if len(response.content) > max_bytes:
             raise FetchError('document exceeds size limit', url=response.final_url)
-        accepted = {'', 'application/pdf', 'application/octet-stream', 'binary/octet-stream'}
-        if response.content_type not in accepted:
+        accepted = {'', 'application/pdf', 'application/x-pdf', 'application/octet-stream',
+                    'binary/octet-stream', 'application/download', 'application/force-download'}
+        attachment = str(getattr(response, 'content_disposition', '')).lower()
+        if response.content_type not in accepted and '.pdf' not in attachment:
             raise FetchError('response Content-Type is not a PDF document', url=response.final_url)
-        if not response.content.startswith(b'%PDF-'):
+        if b'%PDF-' not in response.content[:1024]:
             raise FetchError('response does not have a PDF header', url=response.final_url)
+
+    def resolve_response(response: Any, *, browser_context: bool = False) -> Any:
+        """Resolve at most two explicit HTML viewer wrappers under the same limits."""
+        seen: set[str] = set()
+        for depth in range(3):
+            try:
+                validate_document(response)
+                return response
+            except FetchError as invalid:
+                if str(invalid).startswith('document exceeds size limit'):
+                    raise
+                html = response.content.lstrip().lower()
+                if response.content_type not in {'text/html', 'application/xhtml+xml'} and not (
+                    html.startswith((b'<!doctype html', b'<html'))
+                ):
+                    raise
+                candidate = single_wrapper_pdf(response.content, response.final_url)
+                if not candidate or candidate in seen or depth >= 2:
+                    raise
+            seen.add(candidate)
+            # Never follow iframe/script destinations without the document host +
+            # public-address policy, even if the parent viewer was authorized.
+            try:
+                validator(candidate, authorized)
+            except ValueError as exc:
+                raise FetchError(f'unsafe/unauthorized address: {sanitize_text(str(exc))}',
+                                 url=candidate) from exc
+            response = (browser_fetch_bytes(
+                page, candidate, authorized, max_bytes=max_bytes,
+                timeout_seconds=remaining_time(), validate=validator,
+            ) if browser_context else fetch_bytes(
+                candidate, authorized, max_bytes=max_bytes, timeout_seconds=remaining_time(),
+                page=page, validate=validator,
+            ))
+            transport_attempts.append({'transport': 'viewer_document',
+                                       'status': 'RECEIVED',
+                                       'url': sanitize_url(candidate)})
+        return response
 
     try:
         validator = document_validator(host_page_url, authorized, allowed_document_hosts,
@@ -942,7 +1041,7 @@ def download_and_audit_pdf(
                 url, authorized, max_bytes=max_bytes, timeout_seconds=remaining_time(),
                 page=page, validate=validator,
             )
-            validate_document(fetched)
+            fetched = resolve_response(fetched)
             transport_attempts.append({'transport': 'http', 'status': 'COMPLETED'})
         except FetchError as initial:
             transport_attempts.append({'transport': 'http', 'status': 'FAILED',
@@ -963,7 +1062,7 @@ def download_and_audit_pdf(
                         www_url, authorized, max_bytes=max_bytes,
                         timeout_seconds=remaining_time(), page=page, validate=validator,
                     )
-                    validate_document(www_fetched)
+                    www_fetched = resolve_response(www_fetched)
                     fetched = www_fetched
                     transport_attempts.append(
                         {'transport': 'http_www_fallback', 'status': 'COMPLETED'}
@@ -986,7 +1085,7 @@ def download_and_audit_pdf(
                     fetched = browser_fetch_bytes(
                         page, initial.url or url, authorized, max_bytes=max_bytes,
                         timeout_seconds=retry_timeout, validate=validator)
-                    validate_document(fetched)
+                    fetched = resolve_response(fetched, browser_context=True)
                     transport_attempts.append(
                         {'transport': 'browser_context', 'status': 'COMPLETED'}
                     )
@@ -1036,8 +1135,10 @@ def download_and_audit_pdf(
     summary["resolved_url"] = sanitize_url(fetched.final_url)
     summary["transport_attempts"] = transport_attempts
     summary["resource_key"] = resource_key
-    summary["parse_status"] = "FAILED" if summary.get("error") else "COMPLETED"
-    summary["accessibility_status"] = "NOT_TESTED" if summary.get("error") else "COMPLETED"
+    summary.setdefault("parse_status", "FAILED" if summary.get("error") else "COMPLETED")
+    summary.setdefault("accessibility_status", (
+        "NOT_TESTED" if summary.get("error") else "COMPLETED"
+    ))
     summary["host_page_urls"] = [clean_host_url] if clean_host_url else []
     summary["redirect_count"] = fetched.redirect_count
     summary["final_url"] = sanitize_url(fetched.final_url)
@@ -1114,6 +1215,7 @@ def audit_page_pdf_documents(
     allowed_document_hosts: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     """Scan active page for linked/embedded PDF documents, audit them, and record results."""
+    from ..crawler.document_targets import PDF_TYPES, pdf_target_url
     from ._common import persist_result
 
     host_url = str(getattr(page, "url", ""))
@@ -1125,19 +1227,24 @@ def audit_page_pdf_documents(
     with contextlib.suppress(Exception):
         pdf_elements = (
             page.evaluate(
-                """() => {
+                r"""() => {
               const items = [];
-              document.querySelectorAll('iframe').forEach(f => {
-                const src = f.getAttribute('src') || f.src || '';
+              document.querySelectorAll('iframe,object,embed').forEach(f => {
+                const src = f.getAttribute(f.tagName === 'OBJECT' ? 'data' : 'src') || '';
                 const title = f.getAttribute('title') || '';
-                if (src) items.push({ type: 'iframe', src: src, title: title });
+                if (src) items.push({ type: 'iframe', src: src, title: title,
+                  mime: f.getAttribute('type') || '' });
               });
               document.querySelectorAll('a[href]').forEach(a => {
                 const href = a.getAttribute('href') || a.href || '';
                 if (href && (href.toLowerCase().includes('docsend.com/') ||
                              href.toLowerCase().includes('.pdf') ||
-                             href.toLowerCase().endsWith('.pdf'))) {
-                  items.push({ type: 'link', src: href, text: (a.textContent || '').trim() });
+                             /application\/(x-)?pdf/i.test(a.getAttribute('type') || '') ||
+                             /\.pdf$/i.test(a.getAttribute('download') || '') ||
+                             /\bpdf\b/i.test(a.textContent || ''))) {
+                  items.push({ type: 'link', src: href, text: (a.textContent || '').trim(),
+                    mime: a.getAttribute('type') || '', download: a.getAttribute('download') || '',
+                    pdfLabel: /\bpdf\b/i.test(a.textContent || '') });
                 }
               });
               return items;
@@ -1187,34 +1294,16 @@ def audit_page_pdf_documents(
                 )
                 all_findings.append(vf)
 
-        # 2. Server-side PDF download & inspection
-        # If this is a link to a viewer page, do not treat the viewer HTML as a PDF
-        if elem.get("type") == "link":
-            parsed_link = urllib.parse.urlparse(elem_src)
-            path_lower = parsed_link.path.lower()
-            if any(k in path_lower for k in ("viewer", "policy-viewer")):
-                continue
-            if not path_lower.endswith(".pdf") and 'docsend.com' not in elem_src.lower():
-                continue
-
-        # Extract actual PDF target URL from iframe if it uses a viewer wrapper (e.g. ?file=...pdf)
-        target_src = elem_src.split("#")[0]
-        parsed_target = urllib.parse.urlparse(target_src)
-        qs = urllib.parse.parse_qs(parsed_target.query)
-        for param in ("file", "pdf", "doc", "document"):
-            if param in qs and qs[param]:
-                cand = qs[param][0]
-                if ".pdf" in cand.lower():
-                    target_src = cand
-                    break
-
-        is_pdf = (
-            ".pdf" in target_src.lower()
-            or 'docsend.com/' in target_src.lower()
-            or "pdf" in str(elem.get("type", "")).lower()
-            or (assessment and getattr(assessment, "has_embedded_pdf", False))
+        # 2. Resolve explicit PDF links, typed downloads and viewer file queries.
+        # Relative viewer query values resolve against the viewer, not the host page.
+        declared_pdf = (
+            str(elem.get("mime") or "").lower() in PDF_TYPES
+            or str(elem.get("download") or "").lower().endswith(".pdf")
+            or bool(elem.get("pdfLabel"))
+            or 'docsend.com/' in elem_src.lower()
         )
-        if not is_pdf:
+        target_src = pdf_target_url(elem_src, host_url, declared_pdf=declared_pdf)
+        if not target_src:
             continue
 
         full_pdf_url = urllib.parse.urljoin(host_url, target_src)

@@ -89,6 +89,10 @@ def test_p0_2_multi_criteria_mapping_and_no_select_link_merge():
         "page_id": 2,
     }
     custom_select = {**select_f, "source": "custom", "page_id": 2}
+    # Equal names and matching snippets alone cannot establish node identity.
+    assert len(merge_same_element_duplicates([axe_select, custom_select])) == 2
+    for finding in (axe_select, custom_select):
+        finding["dom_snippet"] = '<select name="serviceSelection" id="services"></select>'
     merged = merge_same_element_duplicates([axe_select, custom_select])
     assert len(merged) == 1
     assert merged[0]["rule_id"] == "select-name"
@@ -107,14 +111,18 @@ def test_p0_3_redactor_does_not_corrupt_static_wcag_copy():
 
 
 def test_p1_4_image_cache_key_is_content_addressed_across_pages():
-    """Identical image on two different pages produces the exact same cache_key."""
+    """Reuse identical submitted evidence across pages; isolate changed semantics."""
     keys = []
+    prompts = []
+    pixels = []
 
     class _FakeCaller:
         config = SimpleNamespace(vision_model="qwen-vl", model="qwen2.5:7b")
 
-        def ask(self, *, cache_key_override, **kwargs):
+        def ask(self, *, cache_key_override, user_text, image_b64, **kwargs):
             keys.append(cache_key_override)
+            prompts.append(user_text)
+            pixels.append(image_b64)
             return SimpleNamespace(
                 data=SimpleNamespace(
                     verdict="functional",
@@ -138,21 +146,35 @@ def test_p1_4_image_cache_key_is_content_addressed_across_pages():
     Image.new("RGB", (20, 20), color=(10, 20, 30)).save(buf, format="PNG")
     b64 = base64.b64encode(buf.getvalue()).decode("ascii")
 
-    for page_heading in ("About Us", "Contact Us"):
+    # Page references alone are not provider input. Reuse is valid only
+    # while the actual heading and layout context submitted with the pixels match.
+    for page_url, page_heading, context in (
+        ("https://public.example/about", "About Us", "Corporate contact links"),
+        ("https://public.example/contact", "About Us", "Corporate contact links"),
+        ("https://public.example/contact", "Contact Us", "Corporate contact links"),
+        ("https://public.example/contact", "About Us", "Recruitment contact links"),
+    ):
         classify_image_purpose(
             _FakeCaller(),
             html='<img src="/linkedin.svg" alt="LinkedIn">',
             crop_b64=b64,
-            context=page_heading,
+            context=context,
             evidence_metadata={
+                "page_url": page_url,
                 "alt": "LinkedIn",
                 "heading_text": page_heading,
                 "isInsideControl": True,
                 "ancestorChain": ["a"],
             },
         )
-    assert len(keys) == 2
-    assert keys[0] == keys[1]
+    assert len(keys) == len(prompts) == len(pixels) == 4
+    assert all(value == b64 for value in pixels)
+    assert keys[0] == keys[1] and prompts[0] == prompts[1]
+    assert keys[0] != keys[2] and prompts[0] != prompts[2]
+    assert keys[0] != keys[3] and prompts[0] != prompts[3]
+    assert "About Us" in prompts[0] and "Contact Us" in prompts[2]
+    assert "Corporate contact links" in prompts[0]
+    assert "Recruitment contact links" in prompts[3]
 
 
 def test_p1_5_141_link_color_uses_link_prompt_not_image_prompt():

@@ -16,6 +16,7 @@ import http.server
 import json
 import sqlite3
 import threading
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -23,8 +24,6 @@ import pytest
 from a11y_audit import safety
 from a11y_audit.checks.semantic import validate_bcp47
 from tests.test_golden_fixtures import FixtureHttpHandler, run_fixture_scan
-
-FIXTURES_DIR = (Path(__file__).parent / "fixtures").resolve()
 
 
 @pytest.fixture(scope="module")
@@ -35,6 +34,21 @@ def fixture_server():
     thread.start()
     yield server.server_port
     server.shutdown()
+
+
+@pytest.fixture
+def temporary_fixture_server(tmp_path: Path):
+    """Serve generated pages from the test's temporary directory."""
+    handler = partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp_path))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield server.server_port
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
 
 
 @pytest.fixture(autouse=True)
@@ -126,10 +140,12 @@ def test_lang_real_mismatch_produces_fail_with_evidence(
         conn.close()
 
 
-def test_invalid_lang_attribute_produces_fail(fixture_server: int, tmp_path: Path) -> None:
+def test_invalid_lang_attribute_produces_fail(
+    temporary_fixture_server: int, tmp_path: Path
+) -> None:
     """Invalid BCP 47 code (e.g. lang='english') must fail 3.1.1 deterministically."""
     # Create HTML fixture with invalid lang="english"
-    invalid_html = FIXTURES_DIR / "invalid_lang_english.html"
+    invalid_html = tmp_path / "invalid_lang_english.html"
     invalid_html.write_text(
         "<!DOCTYPE html><html lang='english'><head><meta charset='utf-8'>"
         "<title>Invalid Lang</title></head><body><main>"
@@ -137,7 +153,7 @@ def test_invalid_lang_attribute_produces_fail(fixture_server: int, tmp_path: Pat
         encoding="utf-8",
     )
     try:
-        url = f"http://127.0.0.1:{fixture_server}/invalid_lang_english.html"
+        url = f"http://127.0.0.1:{temporary_fixture_server}/invalid_lang_english.html"
         db_path = tmp_path / "scan_invalid.db"
         out_dir = tmp_path / "out_invalid"
 
@@ -178,10 +194,12 @@ def test_embedded_document_skips_language_detection(fixture_server: int, tmp_pat
         conn.close()
 
 
-def test_language_of_parts_creates_review_not_fail(fixture_server: int, tmp_path: Path) -> None:
+def test_language_of_parts_creates_review_not_fail(
+    temporary_fixture_server: int, tmp_path: Path
+) -> None:
     """Passages in another language create a REVIEW check result for 3.1.2, not a FAIL finding."""
     # Create fixture with English page and a German blockquote (>80 words) without lang attribute
-    parts_html = FIXTURES_DIR / "parts_language_test.html"
+    parts_html = tmp_path / "parts_language_test.html"
     german_passage = (
         "Dies ist ein längerer deutscher Textabschnitt, der innerhalb einer englischen Webseite "
         "eingebettet ist. Er enthält viele verschiedene Wörter und Sätze, um sicherzustellen, "
@@ -201,7 +219,7 @@ def test_language_of_parts_creates_review_not_fail(fixture_server: int, tmp_path
         encoding="utf-8",
     )
     try:
-        url = f"http://127.0.0.1:{fixture_server}/parts_language_test.html"
+        url = f"http://127.0.0.1:{temporary_fixture_server}/parts_language_test.html"
         db_path = tmp_path / "scan_parts.db"
         out_dir = tmp_path / "out_parts"
 

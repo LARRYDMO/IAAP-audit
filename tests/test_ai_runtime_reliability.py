@@ -150,9 +150,9 @@ def test_model_switch_unloads_before_inference_and_cold_timeout_is_bounded(monke
     wrapper.ask("system", "vision", schema_cls=TriageResult, model_override="vision")
     wrapper.unload()
     assert [(model, keep) for model, keep, _ in events] == [
-        ("text", "5m"),
+        ("text", "10m"),
         ("text", 0),
-        ("vision", "5m"),
+        ("vision", "10m"),
         ("vision", 0),
     ]
     assert all(0 < timeout <= 5 for _, _, timeout in events)

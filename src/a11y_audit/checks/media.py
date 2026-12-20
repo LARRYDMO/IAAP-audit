@@ -83,7 +83,8 @@ MEDIA_INVENTORY_SCRIPT = r"""() => {
     return {kind: el.localName, selector: selector(el), html: el.outerHTML.slice(0,1200),
       has_audio_track: audio, audio_track_evidence: audioEvidence, muted,
       autoplay: el.autoplay || el.hasAttribute('autoplay') || observedEarly,
-      autoplay_evidence: observedEarly ? 'play within first 2 seconds' : 'autoplay attribute',
+      autoplay_evidence: observedEarly ? 'play within first 2 seconds' :
+        (el.hasAttribute('autoplay') ? 'autoplay attribute' : null),
       loop: el.loop || el.hasAttribute('loop'),
       duration: Number.isFinite(el.duration) ? el.duration : null,
       has_captions_track: [...el.querySelectorAll('track')].some(t =>

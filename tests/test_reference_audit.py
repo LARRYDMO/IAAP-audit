@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from html import unescape
 from pathlib import Path
 
 import pytest
@@ -90,11 +91,18 @@ def test_reference_audit_rendered_in_html(test_db: sqlite3.Connection) -> None:
     assert "Detailed Baseline Issue Register (17 Issues)" in html
     assert "There is no mechanism is available to pause stop autoplaying content" in html
     assert "Expand collapse state of primary navigation menu" in html
-    assert "1. Benchmark Executive Summary:" in html
-    assert "3. Audit Scope and Environment:" in html
-    assert "6. Reporting Notes:" in html
-    assert "Notes:" in html
-    assert "Current code on the page:" in html
+    # Retain source facts without coupling the readable view to numbered legacy headings.
+    decoded = unescape(html)
+    baseline = context["reference_audit"]
+    for key in ("executive_summary", "audit_scope_and_environment", "reporting_notes"):
+        if baseline.get(key):
+            assert baseline[key] in decoded
+    for issue in baseline["issues"]:
+        if issue.get("notes"):
+            assert issue["notes"] in decoded
+        if issue.get("current_code"):
+            assert issue["current_code"] in decoded
+    assert "historical observations imported from a supplied register" in html
 
 
 def test_temporary_synthetic_reference_register_loads_and_renders(
