@@ -2,6 +2,7 @@
 
 import sys
 from contextlib import closing
+from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
@@ -10,6 +11,7 @@ from a11y_audit.cli import app
 from a11y_audit.config import AppConfig
 from a11y_audit.db import repo
 from a11y_audit.db.models import init_db
+from a11y_audit.safety import is_domain_authorized
 from a11y_audit.scan import ScanResult
 from a11y_audit.url_utils import sanitize_url
 
@@ -33,6 +35,16 @@ def cli_scan(monkeypatch, tmp_path):
     monkeypatch.setattr("a11y_audit.cli.load_authorized_domains", lambda: {"example.test"})
     monkeypatch.setattr("a11y_audit.cli.run_scan", run_scan)
     return CliRunner(), calls
+
+
+def test_concurrent_page_override_is_bounded_and_applies_only_to_this_run(cli_scan) -> None:
+    runner, calls = cli_scan
+    args = ["scan", "https://example.test", "--no-ai"]
+    for workers in ("0", "11"):
+        assert runner.invoke(app, [*args, "--parallel-pages", workers]).exit_code == 2
+    assert calls == []
+    assert "Pages in parallel: 5" in runner.invoke(app, [*args, "--parallel-pages", "5"]).output
+    assert "Pages in parallel: 2" in runner.invoke(app, args).output
 
 
 def test_scan_defaults_to_unattended_even_with_a_terminal(cli_scan, monkeypatch):
@@ -64,6 +76,41 @@ def test_unauthorized_scan_fails_before_pipeline(cli_scan, flags):
     result = runner.invoke(app, ["scan", "https://unauthorized.test", *flags])
     assert result.exit_code == 1
     assert "not authorized" in result.output.lower()
+    assert "--authorize-target" in result.output
+    assert calls == []
+
+
+def test_one_off_approval_applies_to_each_supplied_target_only(
+    cli_scan: tuple[CliRunner, list], tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An explicit grant covers unlisted hosts in the input file for just one invocation."""
+    runner, calls = cli_scan
+    configured = {"example.test"}
+    monkeypatch.setattr("a11y_audit.cli.load_authorized_domains", lambda: configured)
+    monkeypatch.setattr("a11y_audit.safety.resolve_and_check_host", lambda _: True)
+    urls = tmp_path / "targets.txt"
+    targets = ["https://example.test", "https://first.test/path", "https://second.test"]
+    urls.write_text("\n".join(targets), encoding="utf-8")
+    result = runner.invoke(app, ["scan", str(urls), "--authorize-target"])
+    assert result.exit_code == 0, result.output
+    assert calls[0][0] == targets
+    allowed = calls[0][1]["authorized"]
+    assert all(is_domain_authorized(url, allowed) for url in targets)
+    assert not is_domain_authorized("https://other.first.test", allowed)
+    assert configured == {"example.test"}
+    assert runner.invoke(app, ["scan", str(urls)]).exit_code == 1
+    assert len(calls) == 1
+
+
+def test_one_off_approval_keeps_network_safety_checks(
+    cli_scan: tuple[CliRunner, list], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Unsafe or unresolvable one-time targets never start the pipeline."""
+    runner, calls = cli_scan
+    monkeypatch.setattr("a11y_audit.safety.resolve_and_check_host", lambda _: False)
+    result = runner.invoke(app, ["scan", "https://restricted.test", "--authorize-target"])
+    assert result.exit_code == 1
+    assert "blocked" in result.output
     assert calls == []
 
 

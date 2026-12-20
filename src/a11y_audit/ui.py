@@ -12,7 +12,7 @@ from tkinter.scrolledtext import ScrolledText
 from tkinter.ttk import Button, Checkbutton, Entry, Frame, Label, Progressbar
 
 from . import config as cfg
-from .safety import load_authorized_domains
+from .safety import authorize_scan_targets, load_authorized_domains
 from .scan import run_scan
 
 
@@ -39,6 +39,7 @@ class AuditWindow:
         self.output_var = StringVar(value="output")
         self.report_var = StringVar(value="output/report.pdf")
         self.no_ai_var = BooleanVar(value=False)
+        self.authorize_target_var = BooleanVar(value=False)
         self.status_var = StringVar(value="Ready")
         self._build()
         self.root.after(100, self._drain_messages)
@@ -57,7 +58,7 @@ class AuditWindow:
             frame,
             text=(
                 "Run a local WCAG 2.2 automated pre-audit. "
-                "Only configured authorized domains are scanned."
+                "For websites outside your saved list, confirm permission below."
             ),
             wraplength=700,
         ).pack(anchor="w", pady=(2, 14))
@@ -65,15 +66,19 @@ class AuditWindow:
         Label(frame, text="URLs (one per line)").pack(anchor="w")
         self.urls_text = ScrolledText(frame, height=7, wrap="none")
         self.urls_text.pack(fill="x", pady=(4, 10))
-        self.urls_text.insert("1.0", "https://example.com\n")
+        self.urls_text.bind("<<Modified>>", self._urls_changed)
 
         url_buttons = Frame(frame)
         url_buttons.pack(fill="x", pady=(0, 10))
         Button(url_buttons, text="Load URL file", command=self._load_urls).pack(side="left")
-        Label(
-            url_buttons,
-            text="Add domains to config/authorized_domains.txt before scanning.",
-        ).pack(side="left", padx=10)
+        Label(url_buttons, text="Use full URLs such as https://example.com").pack(
+            side="left", padx=10
+        )
+        Checkbutton(
+            frame,
+            text="I have permission to scan all listed websites for this run.",
+            variable=self.authorize_target_var,
+        ).pack(anchor="w", pady=(0, 8))
 
         self._path_row(frame, "Output directory", self.output_var, self._choose_output)
         self._path_row(frame, "PDF report path", self.report_var, self._choose_report)
@@ -108,6 +113,12 @@ class AuditWindow:
         Label(row, text=label, width=18, anchor="w").pack(side="left")
         Entry(row, textvariable=variable).pack(side="left", fill="x", expand=True)
         Button(row, text="Browse", command=command).pack(side="left", padx=(6, 0))
+
+    def _urls_changed(self, _event: object) -> None:
+        """Require fresh confirmation after a change to the URL list."""
+        if self.urls_text.edit_modified():
+            self.authorize_target_var.set(False)
+            self.urls_text.edit_modified(False)
 
     def _load_urls(self) -> None:
         """Load URLs from a text file into the editor."""
@@ -166,9 +177,11 @@ class AuditWindow:
         self.status_var.set("Running...")
         self._append_log(f"Starting scan for {len(urls)} URL(s)")
         no_ai = self.no_ai_var.get()
+        authorize_target = self.authorize_target_var.get()
+        self.authorize_target_var.set(False)
         thread = threading.Thread(
             target=self._run_worker,
-            args=(urls, output_dir, report_path, no_ai),
+            args=(urls, output_dir, report_path, no_ai, authorize_target),
             daemon=True,
         )
         thread.start()
@@ -179,13 +192,17 @@ class AuditWindow:
         output_dir: Path,
         report_path: Path,
         no_ai: bool,
+        authorize_target: bool,
     ) -> None:
         """Run the scan away from Tk's event loop."""
         try:
+            authorized = authorize_scan_targets(
+                urls, load_authorized_domains(), authorize_target=authorize_target
+            )
             result = run_scan(
                 urls,
                 cfg.load_config(),
-                authorized=load_authorized_domains(),
+                authorized=authorized,
                 output_dir=output_dir,
                 report_path=report_path,
                 no_ai=no_ai,

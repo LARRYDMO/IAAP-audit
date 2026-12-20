@@ -13,6 +13,8 @@ export interface ScanSummary {
   open_root_causes: number;
   model_used: string;
   wcag_level?: 'AA' | 'AAA';
+  enable_ai?: boolean;
+  compliance_profile?: string;
   runtime_seconds?: number | null;
 }
 
@@ -315,6 +317,7 @@ export interface ScanDiffResponse {
 }
 
 export interface ScanStreamEvent {
+  event_id?: number;
   scan_id: number;
   stage: string;
   status: string;

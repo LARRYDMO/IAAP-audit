@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import io
 import json
+import math
 from unittest.mock import MagicMock
 
 from PIL import Image
@@ -87,6 +88,25 @@ def test_image_resizing_and_phash():
     assert len(phash1) == 16
     # pHash should be identical or near-identical across scale
     assert phash1 == phash2
+
+
+def test_optimized_image_hash_matches_original_dct() -> None:
+    """Compare both near-zero coefficients and a nonuniform crop to the original formula."""
+    for pixels in ([125] * 1024, [(i * 37 + i // 9) % 256 for i in range(1024)]):
+        image = Image.frombytes("L", (32, 32), bytes(pixels))
+        coefficients = []
+        for u in range(8):
+            for v in range(8):
+                total = 0.0
+                for x in range(32):
+                    for y in range(32):
+                        cx = math.cos((2 * x + 1) * u * math.pi / 64.0)
+                        cy = math.cos((2 * y + 1) * v * math.pi / 64.0)
+                        total += pixels[y * 32 + x] * cx * cy
+                coefficients.append(total)
+        median = sorted(coefficients[1:])[31]
+        reference = sum(1 << (63 - i) for i, value in enumerate(coefficients) if value > median)
+        assert compute_phash(image) == f"{reference:016x}"
 
 
 def test_unobtainable_pixels_marks_review_without_calling_model(tmp_path):

@@ -19,6 +19,13 @@ if TYPE_CHECKING:
 
 LOGGER = logging.getLogger(__name__)
 
+# The 32×32 DCT always uses the same eight basis vectors on both axes.
+_DCT_BASIS = tuple(
+    tuple(math.cos((2 * x + 1) * u * math.pi / 64.0) for x in range(32))
+    for u in range(8)
+)
+_DCT_Y = tuple(vector * 32 for vector in _DCT_BASIS)
+
 
 class ImageCaptureResult(NamedTuple):
     """Result of capturing pixels from an element."""
@@ -127,15 +134,19 @@ def compute_phash(image_input: bytes | str | Image.Image) -> str:
 
         # 2. 2D DCT for 8x8 low frequency coefficients
         dct: list[float] = []
-        for u in range(8):
-            for v in range(8):
+        columns = [pixels[x::32] for x in range(32)]
+        for basis_x in _DCT_BASIS:
+            # Keep x-major summation and multiplication order bit-for-bit:
+            # tiny rounding changes near the median would invalidate cache keys.
+            weighted = [
+                pixel * cos_x
+                for column, cos_x in zip(columns, basis_x, strict=True)
+                for pixel in column
+            ]
+            for basis_y in _DCT_Y:
                 sum_val = 0.0
-                for x in range(32):
-                    for y in range(32):
-                        pixel_val = pixels[y * 32 + x]
-                        cos_x = math.cos((2 * x + 1) * u * math.pi / 64.0)
-                        cos_y = math.cos((2 * y + 1) * v * math.pi / 64.0)
-                        sum_val += pixel_val * cos_x * cos_y
+                for pixel_x, cos_y in zip(weighted, basis_y, strict=True):
+                    sum_val += pixel_x * cos_y
                 dct.append(sum_val)
 
         # 3. Median excluding DC (u=0, v=0)
@@ -281,7 +292,8 @@ def _capture_element_pixels(
                     isSvg: tag === 'svg' || srcAttr.endsWith('.svg'),
                     isBg: bg && bg !== 'none' && bg.includes('url(')
                 };
-            }"""
+            }""",
+            timeout=1500,
         )
     except Exception as exc:
         LOGGER.debug("DOM probe for selector '%s' failed: %s", sel, exc)
@@ -325,27 +337,33 @@ def _capture_element_pixels(
         )
 
     # 1. Pre-handling for <img> with lazy loading: scroll into view and trigger decode
+    decode_pending = False
     if locator is not None:
         with contextlib.suppress(Exception):
             locator.scroll_into_view_if_needed(timeout=1500)
         if resolved_tag == "img":
             with contextlib.suppress(Exception):
-                locator.evaluate(
+                # The locator timeout only bounds resolution. A promise returned
+                # from page code can otherwise keep this scan waiting indefinitely.
+                decode_pending = locator.evaluate(
                     """async (img) => {
                         if (!img.complete || img.naturalWidth === 0) {
                             try {
-                                await img.decode();
+                                return await Promise.race([
+                                    img.decode().then(() => false),
+                                    new Promise(done => setTimeout(() => done(true), 1500))
+                                ]);
                             } catch (e) {}
                         }
-                    }"""
-                )
+                        return false;
+                    }""",
+                    timeout=1500,
+                ) is True
 
     # 2. Strategy for <svg>: prefer locator.screenshot
-    if resolved_is_svg and locator is not None:
+    if resolved_is_svg and locator is not None and not decode_pending:
         methods_tried.append("canvas/SVG screenshot")
         try:
-            with contextlib.suppress(Exception):
-                locator.scroll_into_view_if_needed(timeout=1000)
             raw_bytes = locator.screenshot(timeout=3000)
             if raw_bytes and len(raw_bytes) > 40:
                 method_used = "svg_screenshot"
@@ -404,7 +422,13 @@ def _capture_element_pixels(
                     error_details.append("CSS image blocked, invalid, or exceeded transport limits")
 
     # 5. Canvas extraction fallback for <img> ("canvas/SVG screenshot")
-    if not raw_bytes and resolved_tag == "img" and locator is not None:
+    if not raw_bytes and decode_pending and locator is not None:
+        # A request fallback may have given a lazy image time to finish.
+        with contextlib.suppress(Exception):
+            decode_pending = not locator.evaluate(
+                "img => img.complete && img.naturalWidth > 0", timeout=1500,
+            )
+    if not raw_bytes and resolved_tag == "img" and locator is not None and not decode_pending:
         if "canvas/SVG screenshot" not in methods_tried:
             methods_tried.append("canvas/SVG screenshot")
         try:
@@ -423,7 +447,8 @@ def _capture_element_pixels(
                     } catch (e) {
                         return null;
                     }
-                }"""
+                }""",
+                timeout=1500,
             )
             if canvas_b64 and "base64," in canvas_b64:
                 raw_bytes = base64.b64decode(canvas_b64.split("base64,", 1)[1])
@@ -433,7 +458,9 @@ def _capture_element_pixels(
 
     # 6. Element screenshot fallback (locator.screenshot)
     box = None
-    if not raw_bytes and locator is not None:
+    if not raw_bytes and decode_pending:
+        error_details.append("Image decode timed out; a pending placeholder cannot be evidence")
+    if not raw_bytes and locator is not None and not decode_pending:
         if "element screenshot" not in methods_tried:
             methods_tried.append("element screenshot")
         try:
@@ -463,7 +490,8 @@ def _capture_element_pixels(
                             "y": clip_y,
                             "width": clip_w,
                             "height": clip_h,
-                        }
+                        },
+                        timeout=2500,
                     )
                     if raw_bytes and len(raw_bytes) > 40:
                         method_used = "element screenshot"

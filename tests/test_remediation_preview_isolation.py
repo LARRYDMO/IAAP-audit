@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -150,6 +151,66 @@ def test_missing_snapshot_retains_advice_without_live_navigation(
         conn.close()
 
 
+def test_parallel_previews_preserve_order_and_reuse_only_unmodified_snapshots(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Two workers may share immutable source bytes but never a changed browser page."""
+    selectors = [f"#btn{idx}" for idx in range(8)]
+    snapshot = "".join(f'<button id="{sel[1:]}"></button>' for sel in selectors)
+    conn, scan_id, finding_ids = _scan_with_findings(tmp_path, selectors, snapshot)
+    reads: list[Path] = []
+    browser_pages: dict[str, int] = {}
+    closed: set[int] = set()
+    rendezvous = threading.Barrier(2, timeout=45)
+    original_read = Path.read_text
+    original_validate = templates.validate_rule_fix_in_playwright
+
+    def read(path: Path, **kwargs: Any) -> str:
+        if path.name == "recorded.html":
+            reads.append(path)
+        return original_read(path, **kwargs)
+
+    def generate(**kwargs: Any) -> RemediationSuggestion:
+        selector = kwargs["selector"]
+        suggestion = _suggestion(selector)
+        if selector in {"#btn2", "#btn3"}:
+            return suggestion
+        return suggestion.model_copy(update={"after_code": ""})
+
+    def validate(**kwargs: Any) -> dict[str, Any]:
+        selector = kwargs["selector"]
+        page = kwargs["page"]
+        if selector in {"#btn0", "#btn1"}:
+            rendezvous.wait()
+        assert page.locator("[aria-label]").count() == 0
+        page_id = id(page)
+        browser_pages[selector] = page_id
+        page.once("close", lambda _: closed.add(page_id))
+        return original_validate(**kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read)
+    monkeypatch.setattr(templates, "generate_rule_fix", generate)
+    monkeypatch.setattr(templates, "validate_rule_fix_in_playwright", validate)
+    try:
+        results = templates.regenerate_scan_remediations(conn, scan_id, max_workers=2)
+        assert [result["id"] for result in results] == finding_ids
+        assert [result["remediation_verification"]["status"] for result in results] == [
+            "NEEDS_REVIEW", "NEEDS_REVIEW", "PASS", "PASS",
+            "NEEDS_REVIEW", "NEEDS_REVIEW", "NEEDS_REVIEW", "NEEDS_REVIEW",
+        ]
+        assert reads == [tmp_path / "recorded.html"]
+        assert len(set(browser_pages.values())) == 4
+        assert closed == set(browser_pages.values())
+        stored = conn.execute(
+            "SELECT id, remediation_verification FROM findings ORDER BY id"
+        ).fetchall()
+        assert [(r["id"], json.loads(r["remediation_verification"])) for r in stored] == [
+            (r["id"], r["remediation_verification"]) for r in results
+        ]
+    finally:
+        conn.close()
+
+
 def test_failed_row_does_not_reuse_another_rows_variables(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -177,6 +238,40 @@ def test_failed_row_does_not_reuse_another_rows_variables(
         assert all(
             result["remediation_verification"]["source_applied"] is False for result in results
         )
+    finally:
+        conn.close()
+
+
+def test_preview_writes_are_batched_and_one_rejection_is_isolated(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A failed write cannot change later findings or lose the last partial batch."""
+    selectors = [f"#btn{index}" for index in range(65)]
+    conn, scan_id, finding_ids = _scan_with_findings(tmp_path, selectors, None)
+    monkeypatch.setattr(templates, "generate_rule_fix", lambda **kw: _suggestion(kw["selector"]))
+    commits: list[str] = []
+    try:
+        conn.execute(
+            """CREATE TRIGGER test_reject BEFORE UPDATE OF recommendation ON findings
+               WHEN OLD.selector = '#btn14'
+               BEGIN SELECT RAISE(ABORT, 'Controlled rejection'); END"""
+        )
+        conn.set_trace_callback(lambda sql: commits.append(sql) if sql == "COMMIT" else None)
+        results = templates.regenerate_scan_remediations(
+            conn, scan_id, validate_with_playwright=False
+        )
+        assert len(commits) == 3
+        assert [result["id"] for result in results] == finding_ids
+        assert "IntegrityError" in results[14]["remediation_verification"]["details"]
+        with sqlite3.connect(tmp_path / "preview.db") as saved:
+            persisted = saved.execute(
+                "SELECT recommendation, remediation_verification FROM findings ORDER BY id"
+            ).fetchall()
+            assert len(persisted) == len(results)
+            for idx, (advice, preview) in enumerate(persisted):
+                if idx != 14:
+                    assert advice == f"Add an accessible name to #btn{idx}."
+                assert json.loads(preview) == results[idx]["remediation_verification"]
     finally:
         conn.close()
 

@@ -28,7 +28,9 @@ ai_escalation_model: null
 ollama_seed: 42
 
 # Crawler settings
-max_concurrent_pages: 2
+# Dashboard audits size local work automatically. Uncomment to fix the worker limit.
+# max_concurrent_pages: 2
+# Minimum interval between navigation starts across workers.
 page_delay_seconds: 1.0
 # Follow links until discovery is exhausted. Set limits only for a narrower site scope.
 max_pages_per_site: null

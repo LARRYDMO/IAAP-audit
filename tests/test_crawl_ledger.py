@@ -2,6 +2,7 @@
 
 import json
 from contextlib import nullcontext
+from threading import Barrier, get_ident
 from types import SimpleNamespace
 
 import pytest
@@ -125,3 +126,77 @@ def test_persisted_ledger_keeps_query_identity_without_persisting_secrets(tmp_pa
     assert final["inspected"] == final["not_inspected"] == 1
     assert "private" not in json.dumps(final)
     assert "?page" not in json.dumps(final)
+
+
+def test_parallel_discovery_matches_serial_ledger_and_respects_the_site_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Keep ledger order and page choices stable despite overlapping discovery loads."""
+    root = "https://example.test/"
+    links = [root + name for name in ("a", "b", "c", "d", "e")]
+    monkeypatch.setattr("a11y_audit.crawler.discovery.validate_url", lambda *_: None)
+    monkeypatch.setattr(
+        "a11y_audit.crawler.discovery.chromium_context", lambda _: nullcontext(get_ident()),
+    )
+
+    def run(workers: int) -> tuple[list[str], list[dict]]:
+        joined = Barrier(workers, timeout=10)
+        visits: list[str] = []
+        maps: list[str] = []
+
+        def load(owner: int, url: str, *_args: object, **_kwargs: object) -> Page:
+            assert owner == get_ident()
+            visits.append(url)
+            if url == root:
+                return Page(url, links)
+            joined.wait()
+            if url == links[0]:
+                return Page(root + "redirected", [links[-1]])
+            if url == links[1]:
+                return Page(url, status=503)
+            return Page(url, [links[-1]])
+
+        def sitemap(page: Page, *_: object) -> list[str]:
+            maps.append(page.url)
+            return [links[0]]
+
+        monkeypatch.setattr("a11y_audit.crawler.discovery.load_page", load)
+        monkeypatch.setattr("a11y_audit.crawler.discovery._sitemap_urls", sitemap)
+        timings = SimpleNamespace(operation_durations=[])
+        cfg = AppConfig(max_pages_per_site=4, max_concurrent_pages=workers, page_delay_seconds=0)
+        found = discover([root], cfg, {"example.test"}, timings=timings)
+        assert maps == [root]
+        assert sorted(visits) == [root, *links[:3]]
+        assert found == [root, links[2], root + "redirected"]
+        return found, timings.crawl_ledger
+
+    assert run(1) == run(3)
+
+
+def test_no_new_navigation_if_budget_expires_during_rate_limit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Queued jobs must recheck the budget once their browser can navigate."""
+    root = "https://example.test/"
+    now = [1.0]
+    urls: list[str] = []
+
+    def load(context: object, url: str, *_args: object, **_kwargs: object) -> Page:
+        urls.append(url)
+        return Page(url, [root + "next"])
+
+    monkeypatch.setattr("a11y_audit.crawler.discovery.perf_counter", lambda: now[0])
+    monkeypatch.setattr("a11y_audit.crawler.worker_pool.monotonic", lambda: now[0])
+    monkeypatch.setattr(
+        "a11y_audit.crawler.worker_pool.sleep", lambda dt: now.__setitem__(0, now[0] + dt),
+    )
+    monkeypatch.setattr("a11y_audit.crawler.discovery.validate_url", lambda *_: None)
+    monkeypatch.setattr("a11y_audit.crawler.discovery.chromium_context", lambda _: nullcontext())
+    monkeypatch.setattr("a11y_audit.crawler.discovery.load_page", load)
+    monkeypatch.setattr("a11y_audit.crawler.discovery._sitemap_urls", lambda *_: [])
+    timings = SimpleNamespace(operation_durations=[])
+    cfg = AppConfig(total_budget_seconds=0.5, page_delay_seconds=1)
+    assert discover([root], cfg, {"example.test"}, timings=timings) == [root]
+    assert urls == [root]
+    assert timings.crawl_ledger[1]["category"] == "SKIPPED_BUDGET"
+    assert any(e["operation"] == "rate_limit_delay" for e in timings.operation_durations)

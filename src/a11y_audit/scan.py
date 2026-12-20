@@ -8,7 +8,7 @@ import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from time import perf_counter, sleep
+from time import perf_counter
 from typing import Any
 
 from .config import AppConfig
@@ -20,10 +20,12 @@ from .crawler.execution import (
     record_page_execution,
     url_identity,
 )
+from .crawler.page_state import classify_page_state
+from .crawler.worker_pool import BrowserWorkerPool, PageLoadGate, dashboard_workers
 from .db import repo
 from .db.models import init_db
 from .evidence.capture import capture_page
-from .remediation.framework_detect import detect_framework
+from .remediation.framework_detect import FrameworkDetection, detect_framework
 from .remediation.suggest import SuggestionClient, suggest_finding
 from .report.builder import build_report
 
@@ -51,6 +53,8 @@ class ScanTimings:
     database_commit_seconds: float = 0.0
     total_seconds: float = 0.0
     page_navigation_seconds: float = 0.0
+    page_audit_wall_seconds: float = 0.0
+    page_workers: int = 0
     screenshot_seconds: float = 0.0
     page_durations: list[dict[str, Any]] = field(default_factory=list)
     operation_durations: list[dict[str, Any]] = field(default_factory=list)
@@ -89,6 +93,8 @@ class ScanTimings:
             "report_json_seconds": round(self.report_json_seconds, 2),
             "database_commit_seconds": round(self.database_commit_seconds, 2),
             "page_navigation_seconds": round(self.page_navigation_seconds, 2),
+            "page_audit_wall_seconds": round(self.page_audit_wall_seconds, 2),
+            "page_workers": self.page_workers,
             "screenshot_seconds": round(self.screenshot_seconds, 2),
             "total_seconds": round(self.total_seconds, 2),
             "ai_call_count": self.ai_call_count,
@@ -300,6 +306,7 @@ def _run_deterministic(
     execution: dict[str, Any] | None = None,
     allowed_document_hosts: list[str] | None = None,
     wcag_level: str = "AA",
+    progress: Progress | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Capture evidence and run all deterministic page checks."""
     from .checks.axe_runner import run_axe
@@ -381,6 +388,7 @@ def _run_deterministic(
             page, assessment.embedded_pdf_url, output_dir, page_id=page_id, authorized=authorized,
         )
 
+    _emit(progress, "axe: checking the rendered page")
     t_axe = perf_counter()
     flagged = inspected_operation(
         timings,
@@ -452,6 +460,7 @@ def _run_deterministic(
         ("check_forms_and_input_assistance", check_forms_and_input_assistance),
         ("check_bypass_blocks", check_bypass_blocks),
     )
+    _emit(progress, "checks: testing keyboard interaction, layout and contrast")
     for check_name, check_fn in custom_checks:
         check_options = (
             {"max_focusables": skip_link_max_focusables}
@@ -484,6 +493,7 @@ def _run_deterministic(
         ("check_pseudo_lists", check_pseudo_lists),
         ("check_pseudo_headings", check_pseudo_headings),
     )
+    _emit(progress, "checks: evaluating images, labels and page structure")
     for check_name, check_fn in semantic_checks:
         inspected_operation(
             timings,
@@ -505,19 +515,23 @@ def _run_deterministic(
     # Audit linked and embedded PDF documents
     from .checks.pdf_checker import audit_page_pdf_documents
 
-    inspected_operation(
-        timings, 'document_checks', 'audit_page_pdf_documents', audit_page_pdf_documents,
-        page,
-        conn,
-        page_id,
-        scan_id,
-        output_dir,
-        authorized or set(),
-        assessment=assessment,
-        timings=timings,
-        allowed_document_hosts=allowed_document_hosts,
-    )
+    # The PDF index is scan-wide. Protect deduplication and host references together.
+    _emit(progress, "checks: inspecting linked and embedded documents")
+    with getattr(conn, "document_lock", contextlib.nullcontext()):
+        inspected_operation(
+            timings, 'document_checks', 'audit_page_pdf_documents', audit_page_pdf_documents,
+            page,
+            conn,
+            page_id,
+            scan_id,
+            output_dir,
+            authorized or set(),
+            assessment=assessment,
+            timings=timings,
+            allowed_document_hosts=allowed_document_hosts,
+        )
 
+    _emit(progress, "evidence: capturing the page and flagged elements")
     t_ev1 = perf_counter()
     capture_page_artifacts = _page_requires_page_artifacts(conn, page_id)
     inspected_operation(
@@ -568,18 +582,20 @@ def _recommend(
         """,
         (scan_id, scan_id),
     ).fetchall()
+    frameworks: dict[int | None, FrameworkDetection] = {}
     for index, row in enumerate(rows, 1):
-        markup = ""
-        if row["page_id"] is not None:
-            evidence = conn.execute(
-                "SELECT file_path FROM evidence WHERE page_id = ? "
-                "AND evidence_type = 'rendered_html' "
-                "ORDER BY id LIMIT 1",
-                (row["page_id"],),
-            ).fetchone()
-
-            if evidence and evidence["file_path"] and Path(evidence["file_path"]).exists():
-                markup = Path(evidence["file_path"]).read_text(encoding="utf-8")
+        source_page = row["page_id"]
+        if source_page not in frameworks:
+            markup = ""
+            if source_page is not None:
+                evidence = conn.execute(
+                    "SELECT file_path FROM evidence WHERE page_id = ? "
+                    "AND evidence_type = 'rendered_html' ORDER BY id LIMIT 1",
+                    (source_page,),
+                ).fetchone()
+                if evidence and evidence["file_path"] and Path(evidence["file_path"]).is_file():
+                    markup = Path(evidence["file_path"]).read_text(encoding="utf-8")
+            frameworks[source_page] = detect_framework(markup)
         supplied_evidence = [r[0] for r in conn.execute(
             "SELECT id FROM evidence WHERE finding_id=? AND evidence_type NOT IN "
             "('ai_advisory','ai_advisory_review') ORDER BY id", (row['id'],))]
@@ -588,7 +604,7 @@ def _recommend(
         if hasattr(client, 'rule_enabled') and not client.rule_enabled(row['rule_id']):
             effective_client = _NoAIClient()
         recommendation = suggest_finding({**dict(row), 'evidence_ids': supplied_evidence},
-                                         detect_framework(markup), effective_client)
+                                         frameworks[source_page], effective_client)
         if recommendation.model_generated:
             from .ai.advisories import record_advisory
 
@@ -632,9 +648,6 @@ def _recommend(
                 row["id"],
             ),
         )
-        conn.commit()
-        _emit(progress, f"recommend {index}/{len(rows)}: {row['public_id'] or row['id']}")
-
         from .decision.lifecycle import get_finding_lifecycle, transition_finding
 
         if clean_rec and get_finding_lifecycle(row)["remediation_status"] == "NOT_STARTED":
@@ -644,7 +657,13 @@ def _recommend(
                 remediation_status="SUGGESTED",
                 actor="recommendation-engine",
                 reason="Recommendation generated; source implementation has not been verified.",
+                commit=False,
             )
+        # Keep model calls outside long-running write transactions. Local-only
+        # suggestions and their lifecycle observations can commit together.
+        if not isinstance(client, _NoAIClient) or index % 50 == 0 or index == len(rows):
+            conn.commit()
+        _emit(progress, f"recommend {index}/{len(rows)}: {row['public_id'] or row['id']}")
 
     from .remediation.templates import regenerate_scan_remediations
 
@@ -655,6 +674,268 @@ def _recommend(
 
     if stats is not None and not getattr(client, "counts_recommendation_attempts", False):
         stats.llm_calls += int(getattr(client, "suggestion_calls", 0)) - calls_before
+
+
+@dataclass
+class _PageTask:
+    """Inputs and page-local outputs, kept in discovery order by the coordinator."""
+
+    index: int
+    page_id: int
+    url: str
+    template_id: str
+    execution: dict[str, Any]
+    timings: ScanTimings = field(default_factory=ScanTimings)
+    shape: dict[str, Any] | None = None
+    shape_complete: bool = True
+    browser_fingerprint: str | None = None
+    messages: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class _Audit:
+    """Settings shared by browser workers within one scan."""
+
+    config: AppConfig
+    scan_id: int
+    conn: sqlite3.Connection
+    authorized: set[str]
+    output: Path
+    mode: str
+    scope_profile: Any
+    scope_only: bool
+    page_count: int
+    single_page_progress: Progress | None
+    load_gate: PageLoadGate | None = None
+
+
+def _inspect_page(context: Any, task: _PageTask, audit: _Audit) -> None:
+    """Run all checks on the thread that owns this browser and its live DOM."""
+    config, conn, scan_id = audit.config, audit.conn, audit.scan_id
+    output, authorized, selected_mode = audit.output, audit.authorized, audit.mode
+    scope_profile, is_scope_only = audit.scope_profile, audit.scope_only
+    index, page_id, url = task.index, task.page_id, task.url
+    template_id, timings, execution = task.template_id, task.timings, task.execution
+    progress = task.messages.append
+    try:
+        with audit.load_gate.loading() if audit.load_gate else contextlib.nullcontext():
+            page_started = nav_started = perf_counter()
+            page = load_page(
+                context, url, config, authorized, timings=timings,
+                profile_stage="scan_navigation",
+            )
+    except Exception as exc:
+        execution['status'] = 'error'
+        mark_execution_stage(execution, 'navigation', error=type(exc).__name__)
+        conn.execute("UPDATE pages SET status='error',render_quality='BLOCKED_ERROR' "
+                     'WHERE id=?', (page_id,))
+        record_page_execution(conn, scan_id, page_id, execution)
+        _emit(progress, f'page {index}/{audit.page_count}: navigation failed '
+                        f'({type(exc).__name__})')
+        return
+    observed_viewport = getattr(page, 'viewport_size', None)
+    execution.update(
+        loaded=True, final_url=str(page.url),
+        accepted_final_url_hash=url_identity(str(page.url)),
+        viewport=observed_viewport if isinstance(observed_viewport, dict) else None,
+    )
+    from .crawler.page_state import rendered_snapshot
+
+    navigation = getattr(page, 'audit_navigation', None)
+    if not isinstance(navigation, dict):
+        navigation = rendered_snapshot(page)
+        observed_status = getattr(page, 'last_response_status', None)
+        navigation['http_status'] = (
+            observed_status if type(observed_status) is int else None)
+        navigation = classify_page_state(
+            navigation, config.minimum_rendered_text_characters)
+    execution.update(navigation)
+    try:
+        document_epoch = page.evaluate("() => performance.timeOrigin")
+    except Exception as exc:
+        document_epoch = None
+        mark_execution_stage(execution, 'document_identity', error=type(exc).__name__)
+    execution['accepted_document_epoch'] = (
+        document_epoch if type(document_epoch) in {int, float} else None)
+    browser_version = getattr(getattr(context, 'browser', None), 'version', None)
+    if isinstance(browser_version, str):
+        from .provenance import browser_provenance
+
+        execution['browser_version'] = browser_version
+        task.browser_fingerprint = browser_provenance(
+            browser_version, execution['viewport'], config.user_agent)
+    mark_execution_stage(execution, 'navigation')
+    nav_elapsed = perf_counter() - nav_started
+    timings.page_navigation_seconds += nav_elapsed
+    resp_status = execution.get('http_status')
+    if isinstance(resp_status, int) and resp_status >= 400:
+        LOGGER.warning(
+            "Page %s returned HTTP error %d, skipping audit", url, resp_status
+        )
+        conn.execute(
+            "UPDATE pages SET status = 'error', render_quality = 'BLOCKED_ERROR' "
+            "WHERE id = ?",
+            (page_id,),
+        )
+        execution.update(status='error', render_quality='BLOCKED_ERROR')
+        mark_execution_stage(execution, 'navigation', error=f'HTTP {resp_status}')
+        record_page_execution(conn, scan_id, page_id, execution)
+        page.close()
+        return
+    record_page_execution(conn, scan_id, page_id, execution)
+    try:
+        conn.execute(
+            "UPDATE pages SET template_id = ? WHERE id = ?",
+            (template_id, page_id),
+        )
+
+        page_mode = selected_mode
+        preliminary_shape: dict[str, Any] = {}
+        if is_scope_only:
+            with contextlib.suppress(Exception):
+                preliminary_shape = _extract_page_shape(page)
+        if is_scope_only and not scope_profile.match_page_signals(
+            url, page.title(), preliminary_shape.get('content_signals', [])
+        ):
+            page_mode = "axe-only"
+            _emit(
+                progress,
+                f"page {index}/{audit.page_count}: out-of-scope; running axe-only",
+            )
+        execution['audit_mode'] = page_mode
+
+        _run_deterministic(
+            page,
+            conn,
+            page_id,
+            str(output),
+            scan_id,
+            page_mode,
+            config.skip_link_max_focusables,
+            config.axe_incomplete_cap_per_rule,
+            timings=timings,
+            redact_evidence=getattr(config, "redact_evidence", True),
+            authorized=authorized,
+            execution=execution,
+            allowed_document_hosts=config.allowed_document_hosts,
+            wcag_level=config.wcag_level,
+            progress=audit.single_page_progress,
+        )
+        from .evidence.capture import capture_missing_finding_targets
+
+        _emit(audit.single_page_progress, "evidence: capturing additional finding locations")
+        _timed_operation(
+            timings, "evidence_capture", "missing_targets", capture_missing_finding_targets,
+            page, output, scan_id, page_id, conn, stage_timings=timings, page_url=url,
+            redact_evidence=getattr(config, "redact_evidence", True),
+        )
+        from .evidence.inventory import record_page_image_inventory
+
+        _timed_operation(
+            timings, "evidence_capture", "image_inventory", record_page_image_inventory,
+            page, conn, page_id, scan_id, output, page_url=url,
+        )
+        mark_execution_stage(execution, 'image_inventory')
+        from .evidence.packet import enrich_page_findings_evidence
+
+        _emit(audit.single_page_progress, "evidence: matching screenshots to findings")
+        _timed_operation(
+            timings, "evidence_capture", "finding_enrichment", enrich_page_findings_evidence,
+            page, conn, page_id, stage_timings=timings, page_url=url,
+        )
+        mark_execution_stage(execution, 'finding_enrichment')
+        conn.execute(
+            "UPDATE pages SET status = 'completed', crawled_at = datetime('now'), "
+            "title = ?, template_id = ? WHERE id = ?",
+            (page.title(), template_id, page_id),
+        )
+        execution['status'] = 'completed'
+        record_page_execution(conn, scan_id, page_id, execution)
+        try:
+            quality_row = conn.execute(
+                "SELECT render_quality FROM pages WHERE id = ?", (page_id,)
+            ).fetchone()
+            shape = _extract_page_shape(page, quality_row["render_quality"])
+            _store_page_shape(conn, page_id, shape)
+            task.shape = shape
+        except Exception as exc:
+            task.shape_complete = False
+            LOGGER.warning(
+                "Comparison inputs unavailable for page %s: %s",
+                page_id,
+                type(exc).__name__,
+            )
+            _emit(
+                progress,
+                f"cross-page: comparison inputs unavailable for page {page_id} "
+                f"({type(exc).__name__}); page check results were retained",
+            )
+    except Exception as exc:
+        execution['status'] = 'error'
+        mark_execution_stage(execution, 'page_pipeline', error=type(exc).__name__)
+        conn.execute("UPDATE pages SET status='error' WHERE id=?", (page_id,))
+        # Retain completed deterministic observations on a partial page.
+        record_page_execution(conn, scan_id, page_id, execution)
+        LOGGER.warning('Page %s inspection incomplete: %s', page_id, type(exc).__name__)
+    finally:
+        page.close()
+        page_elapsed = perf_counter() - page_started
+        threshold = config.per_page_budget_seconds
+        if threshold is not None and page_elapsed > threshold:
+            _emit(
+                progress,
+                f"page {index}/{audit.page_count}: timing notice "
+                f"({page_elapsed:.1f}s, threshold {threshold:.1f}s). "
+                "The threshold does not stop checks.",
+            )
+        timings.page_durations.append(
+            {
+                "page_url": url,
+                "page_id": page_id,
+                "navigation_seconds": round(nav_elapsed, 3),
+                "total_seconds": round(page_elapsed, 3),
+            }
+        )
+
+
+
+def _collect_page_timings(total: ScanTimings, page: ScanTimings) -> None:
+    """Preserve summed worker time separately from elapsed batch time."""
+    total.page_navigation_seconds += page.page_navigation_seconds
+    total.axe_core_seconds += page.axe_core_seconds
+    total.custom_heuristics_seconds += page.custom_heuristics_seconds
+    total.evidence_capture_seconds += page.evidence_capture_seconds
+    total.screenshot_seconds += page.screenshot_seconds
+    total.page_durations.extend(page.page_durations)
+    total.operation_durations.extend(page.operation_durations)
+
+
+def _run_page_batch(
+    context: Any, pool: BrowserWorkerPool, audit: _Audit, tasks: list[_PageTask],
+) -> None:
+    """Commit the whole bounded batch only after every reader and writer has stopped."""
+    from concurrent.futures import wait
+
+    conn = audit.conn
+    conn.defer_commits = True
+    conn.parallel_pages = len(tasks) > 1
+    futures = []
+    try:
+        try:
+            for task in tasks[1:]:
+                futures.append(pool.submit(_inspect_page, task, audit))
+            _inspect_page(context, tasks[0], audit)
+        finally:
+            wait(futures)
+        for future in futures:
+            future.result()
+    except BaseException:
+        conn.rollback()
+        raise
+    finally:
+        conn.parallel_pages = False
+        conn.defer_commits = False
+    conn.commit()
 
 
 def run_scan(
@@ -671,6 +952,7 @@ def run_scan(
     exclude_test_urls: bool = False,
     scope_file: str | Path | None = None,
     scope_only: bool = False,
+    preallocated_scan_id: int | None = None,
 ) -> ScanResult:
     """Run crawl, deterministic checks, AI, decisions, recommendations, and report."""
     t_scan_start = perf_counter()
@@ -719,44 +1001,59 @@ def run_scan(
 
     scan_config['engine_provenance'] = engine_provenance()
     scan_config['execution_policy_version'] = 1
-    scan_config['resume_identity'] = resume_identity(urls, scan_config, output)
-
     requested_urls = json.dumps(urls)
-    previous = conn.execute(
-        "SELECT id, urls, status, config_json FROM scans ORDER BY id DESC LIMIT 20"
-    ).fetchall()
-    def _is_preallocated(row_cfg_json: str | None, status: str | None) -> bool:
-        if status != "running" or not row_cfg_json:
-            return False
+    if preallocated_scan_id is not None:
+        # Two dashboard workers may share a URL. Claim only the row advertised
+        # to this launcher's progress stream and consume its reservation once.
+        scan_id = preallocated_scan_id
         try:
-            return bool(json.loads(row_cfg_json).get("preallocated_api_scan"))
-        except ValueError:
-            return False
-
-    scan_id = next(
-        (
-            row["id"]
-            for row in previous
-            if row["urls"] == requested_urls and row["status"] != "completed"
-            and (
-                compatible_resume(row['config_json'], scan_config['resume_identity'])
-                or _is_preallocated(row['config_json'], row['status'])
-            )
-            and not conn.execute(
-                "SELECT 1 FROM pages p JOIN check_results cr ON cr.page_id=p.id "
-                "WHERE p.scan_id=? AND p.status != 'completed' LIMIT 1", (row['id'],)
+            reservation = conn.execute(
+                "SELECT config_json FROM scans WHERE id=? AND urls=? AND status='running'",
+                (scan_id, requested_urls),
             ).fetchone()
-        ),
-        None,
-    )
-    if scan_id is None:
-        scan_id = repo.create_scan(conn, urls, scan_config, str(output))
+            stored = json.loads(reservation["config_json"]) if reservation else {}
+            if not stored.get("preallocated_api_scan"):
+                raise ValueError("This scan no longer has a matching dashboard reservation.")
+            scan_config["dashboard_scan"] = True
+            scan_config["compliance_profile"] = stored.get("compliance_profile", "global_full")
+            scan_config["resume_identity"] = resume_identity(urls, scan_config, output)
+            claimed = conn.execute(
+                "UPDATE scans SET config_json=? "
+                "WHERE id=? AND urls=? AND status='running' AND config_json=?",
+                (json.dumps(scan_config), scan_id, requested_urls, reservation["config_json"]),
+            )
+            if claimed.rowcount != 1:
+                raise ValueError("This scan no longer has a matching dashboard reservation.")
+            conn.commit()
+        except Exception:
+            conn.close()
+            raise
     else:
-        conn.execute(
-            "UPDATE scans SET config_json = ? WHERE id = ?",
-            (json.dumps(scan_config), scan_id),
+        scan_config["resume_identity"] = resume_identity(urls, scan_config, output)
+        previous = conn.execute(
+            "SELECT id, urls, status, config_json FROM scans ORDER BY id DESC LIMIT 20"
+        ).fetchall()
+        scan_id = next(
+            (
+                row["id"]
+                for row in previous
+                if row["urls"] == requested_urls and row["status"] != "completed"
+                and compatible_resume(row["config_json"], scan_config["resume_identity"])
+                and not conn.execute(
+                    "SELECT 1 FROM pages p JOIN check_results cr ON cr.page_id=p.id "
+                    "WHERE p.scan_id=? AND p.status != 'completed' LIMIT 1", (row["id"],)
+                ).fetchone()
+            ),
+            None,
         )
-        conn.commit()
+        if scan_id is None:
+            scan_id = repo.create_scan(conn, urls, scan_config, str(output))
+        else:
+            conn.execute(
+                "UPDATE scans SET config_json = ? WHERE id = ?",
+                (json.dumps(scan_config), scan_id),
+            )
+            conn.commit()
     try:
         _emit(progress, "crawl: discovering authorized same-domain pages")
         t_crawl = perf_counter()
@@ -787,8 +1084,6 @@ def run_scan(
         )
         from .crawler.clustering import (
             cluster_discovered_urls,
-            compute_template_id,
-            extract_dom_skeleton,
             normalize_path_pattern,
         )
         from .decision.manual_register import get_manual_observations
@@ -914,7 +1209,6 @@ def run_scan(
             row["url"]: row
             for row in conn.execute("SELECT * FROM pages WHERE scan_id = ?", (scan_id,)).fetchall()
         }
-        from .crawler.page_state import classify_page_state
 
         # Discovery HTTP errors are real sampled-target failures, not invisible omissions.
         for candidate in getattr(timings, 'crawl_ledger', []):
@@ -1075,256 +1369,106 @@ def run_scan(
                             resumed_page.close()
                 if shape is not None:
                     page_shapes.append(shape)
-            last_navigation: float | None = None
+            # One context per browser thread. SQLite's serialized mode is required for
+            # sharing the scan transaction. Keep a serial fallback for other builds.
+            pending = []
             for index, url in enumerate(sampled_urls, 1):
                 row = existing.get(url)
                 if row and row["status"] == "completed":
                     _emit(progress, f"page {index}/{len(sampled_urls)}: skipped completed {url}")
-                    continue
-                if last_navigation is not None and config.page_delay_seconds:
-                    remaining = config.page_delay_seconds - (perf_counter() - last_navigation)
-                    if remaining > 0:
-                        sleep(remaining)
-                if (
-                    config.total_budget_seconds is not None
-                    and perf_counter() - t_scan_start >= config.total_budget_seconds
-                ):
+                else:
+                    pending.append((index, url))
+            workers = min(config.max_concurrent_pages, len(pending))
+            if sqlite3.threadsafety != 3 or config.total_budget_seconds is not None:
+                workers = min(workers, 1)
+            elif preallocated_scan_id is not None and (
+                "max_concurrent_pages" not in config.model_fields_set
+            ):
+                workers = dashboard_workers(len(pending))
+            pool_config = config
+            load_gate = None
+            if workers > config.max_concurrent_pages:
+                # Schedule local work freely. The gate inside _inspect_page owns
+                # both the original navigation limit and the inter-page delay.
+                load_gate = PageLoadGate(config)
+                pool_config = config.model_copy(update={
+                    "max_concurrent_pages": workers, "page_delay_seconds": 0.0,
+                })
+            timings.page_workers = workers
+            template_ids = {
+                u: cluster.template_id
+                for cluster in clusters_map.values()
+                for u in cluster.all_urls
+            }
+            audit = _Audit(
+                config, scan_id, conn, authorized, output, selected_mode,
+                scope_profile, is_scope_only, len(sampled_urls), progress if workers == 1 else None,
+                load_gate,
+            )
+            audit_started = perf_counter()
+            if workers:
+                _emit(progress, f"audit: checking {len(pending)} page(s)")
+            with BrowserWorkerPool(
+                pool_config, context_factory=chromium_context, max_workers=max(0, workers - 1),
+            ) as pool:
+                for offset in range(0, len(pending), max(workers, 1)):
+                    if config.total_budget_seconds is not None:
+                        pool.wait_for_turn()
+                    if (
+                        config.total_budget_seconds is not None
+                        and perf_counter() - t_scan_start >= config.total_budget_seconds
+                    ):
+                        _emit(
+                            progress,
+                            f"budget: total budget of {config.total_budget_seconds:.1f}s reached; "
+                            "remaining pages skipped",
+                        )
+                        break
+                    tasks = []
+                    conn.defer_commits = True
+                    for index, url in pending[offset:offset + workers]:
+                        row = existing.get(url)
+                        page_id = row["id"] if row else repo.create_page(conn, scan_id, url)
+                        page_in_journey = bool(scope_profile.match_page(url))
+                        configured_page_mode = (
+                            'axe-only' if is_scope_only and not page_in_journey else selected_mode
+                        )
+                        execution = begin_page_execution(
+                            scan_id, page_id, url, mode=configured_page_mode,
+                            required_stages=[
+                                'deterministic_pipeline', 'image_inventory', 'finding_enrichment'],
+                            journey_membership='MATCHED' if page_in_journey else 'OUTSIDE',
+                        )
+                        record_page_execution(conn, scan_id, page_id, execution)
+                        tasks.append(_PageTask(index, page_id, url, template_ids[url], execution))
+                    conn.defer_commits = False
+                    conn.commit()
+                    if config.total_budget_seconds is None:
+                        pool.wait_for_turn()
+                    label = f"page {tasks[0].index}/{len(sampled_urls)}: evidence and checks"
+                    _emit(progress, label)
+                    _run_page_batch(context, pool, audit, tasks)
+                    for task in tasks:
+                        _collect_page_timings(timings, task.timings)
+                        for message in task.messages:
+                            _emit(progress, message)
+                        if task.shape is not None:
+                            page_shapes.append(task.shape)
+                        if not task.shape_complete:
+                            cross_page_shapes_complete = False
+                        provenance = scan_config["engine_provenance"]
+                        if (task.browser_fingerprint and
+                                provenance.get("browser_fingerprint") != task.browser_fingerprint):
+                            provenance["browser_fingerprint"] = task.browser_fingerprint
+                            conn.execute("UPDATE scans SET config_json=? WHERE id=?",
+                                         (json.dumps(scan_config), scan_id))
+                            conn.commit()
                     _emit(
                         progress,
-                        f"budget: total budget of {config.total_budget_seconds:.1f}s reached; "
-                        "remaining pages skipped",
+                        f"page {tasks[-1].index}/{len(sampled_urls)}: "
+                        f"processed {offset + len(tasks)}/{len(pending)} scheduled page(s)",
                     )
-                    break
-                page_id = row["id"] if row else repo.create_page(conn, scan_id, url)
-                page_in_journey = bool(scope_profile.match_page(url))
-                configured_page_mode = (
-                    'axe-only' if is_scope_only and not page_in_journey else selected_mode
-                )
-                execution = begin_page_execution(
-                    scan_id, page_id, url, mode=configured_page_mode,
-                    required_stages=[
-                        'deterministic_pipeline', 'image_inventory', 'finding_enrichment'],
-                    journey_membership='MATCHED' if page_in_journey else 'OUTSIDE',
-                )
-                record_page_execution(conn, scan_id, page_id, execution)
-                conn.commit()
-                _emit(progress, f"page {index}/{len(sampled_urls)}: evidence and checks")
-                page_started = perf_counter()
-                nav_started = perf_counter()
-                last_navigation = nav_started
-                try:
-                    page = load_page(
-                        context, url, config, authorized, timings=timings,
-                        profile_stage="scan_navigation",
-                    )
-                except Exception as exc:
-                    execution['status'] = 'error'
-                    mark_execution_stage(execution, 'navigation', error=type(exc).__name__)
-                    conn.execute("UPDATE pages SET status='error',render_quality='BLOCKED_ERROR' "
-                                 'WHERE id=?', (page_id,))
-                    record_page_execution(conn, scan_id, page_id, execution)
-                    conn.commit()
-                    _emit(progress, f'page {index}/{len(sampled_urls)}: navigation failed '
-                                    f'({type(exc).__name__})')
-                    continue
-                observed_viewport = getattr(page, 'viewport_size', None)
-                execution.update(
-                    loaded=True, final_url=str(page.url),
-                    accepted_final_url_hash=url_identity(str(page.url)),
-                    viewport=observed_viewport if isinstance(observed_viewport, dict) else None,
-                )
-                from .crawler.page_state import rendered_snapshot
-
-                navigation = getattr(page, 'audit_navigation', None)
-                if not isinstance(navigation, dict):
-                    navigation = rendered_snapshot(page)
-                    observed_status = getattr(page, 'last_response_status', None)
-                    navigation['http_status'] = (
-                        observed_status if type(observed_status) is int else None)
-                    navigation = classify_page_state(
-                        navigation, config.minimum_rendered_text_characters)
-                execution.update(navigation)
-                try:
-                    document_epoch = page.evaluate("() => performance.timeOrigin")
-                except Exception as exc:
-                    document_epoch = None
-                    mark_execution_stage(execution, 'document_identity', error=type(exc).__name__)
-                execution['accepted_document_epoch'] = (
-                    document_epoch if type(document_epoch) in {int, float} else None)
-                browser_version = getattr(getattr(context, 'browser', None), 'version', None)
-                if isinstance(browser_version, str):
-                    from .provenance import browser_provenance
-
-                    execution['browser_version'] = browser_version
-                    scan_config['engine_provenance']['browser_fingerprint'] = browser_provenance(
-                        browser_version, execution['viewport'], config.user_agent)
-                    conn.execute('UPDATE scans SET config_json=? WHERE id=?',
-                                 (json.dumps(scan_config), scan_id))
-                mark_execution_stage(execution, 'navigation')
-                nav_elapsed = perf_counter() - nav_started
-                timings.page_navigation_seconds += nav_elapsed
-                resp_status = execution.get('http_status')
-                if isinstance(resp_status, int) and resp_status >= 400:
-                    LOGGER.warning(
-                        "Page %s returned HTTP error %d, skipping audit", url, resp_status
-                    )
-                    conn.execute(
-                        "UPDATE pages SET status = 'error', render_quality = 'BLOCKED_ERROR' "
-                        "WHERE id = ?",
-                        (page_id,),
-                    )
-                    execution.update(status='error', render_quality='BLOCKED_ERROR')
-                    mark_execution_stage(execution, 'navigation', error=f'HTTP {resp_status}')
-                    record_page_execution(conn, scan_id, page_id, execution)
-                    conn.commit()
-                    page.close()
-                    continue
-                record_page_execution(conn, scan_id, page_id, execution)
-                conn.commit()
-                try:
-                    pat = normalize_path_pattern(url)
-                    skeleton = extract_dom_skeleton(page)
-                    template_id = next((cluster.template_id for cluster in clusters_map.values()
-                                        if url in cluster.all_urls),
-                                       compute_template_id(pat, skeleton))
-
-                    # Update cluster with verified DOM skeleton template_id
-                    proto_id = f"tmpl_{hashlib.sha256(pat.encode('utf-8')).hexdigest()[:12]}"
-                    cluster = clusters_map.get(proto_id)
-                    if cluster:
-                        conn.execute(
-                            """
-                            UPDATE template_clusters
-                            SET template_id = ?, cluster_size = ?, sampled_count = ?, urls = ?
-                            WHERE scan_id = ? AND (template_id = ? OR path_pattern = ?)
-                            """,
-                            (
-                                template_id,
-                                cluster.cluster_size,
-                                len(cluster.sampled_urls),
-                                json.dumps(cluster.all_urls),
-                                scan_id,
-                                cluster.template_id,
-                                pat,
-                            ),
-                        )
-                        cluster.template_id = template_id
-
-                    conn.execute(
-                        "UPDATE pages SET template_id = ? WHERE id = ?",
-                        (template_id, page_id),
-                    )
-
-                    # Page-level repository helpers commit after individual writes. Deferring
-                    # those commits keeps all check/evidence writes atomic at page completion.
-                    if hasattr(conn, "defer_commits"):
-                        conn.defer_commits = True
-
-                    preliminary_shape: dict[str, Any] = {}
-                    with contextlib.suppress(Exception):
-                        preliminary_shape = _extract_page_shape(page)
-                    is_page_in_scope = bool(scope_profile.match_page_signals(
-                        url, page.title(), preliminary_shape.get('content_signals', [])))
-                    page_mode = selected_mode
-                    if is_scope_only and not is_page_in_scope:
-                        page_mode = "axe-only"
-                        _emit(
-                            progress,
-                            f"page {index}/{len(sampled_urls)}: out-of-scope; running axe-only",
-                        )
-                    execution['audit_mode'] = page_mode
-
-                    _run_deterministic(
-                        page,
-                        conn,
-                        page_id,
-                        str(output),
-                        scan_id,
-                        page_mode,
-                        config.skip_link_max_focusables,
-                        config.axe_incomplete_cap_per_rule,
-                        timings=timings,
-                        redact_evidence=getattr(config, "redact_evidence", True),
-                        authorized=authorized,
-                        execution=execution,
-                        allowed_document_hosts=config.allowed_document_hosts,
-                        wcag_level=config.wcag_level,
-                    )
-                    from .evidence.capture import capture_missing_finding_targets
-
-                    capture_missing_finding_targets(
-                        page, output, scan_id, page_id, conn, stage_timings=timings,
-                        redact_evidence=getattr(config, "redact_evidence", True),
-                    )
-                    from .evidence.inventory import record_page_image_inventory
-
-                    record_page_image_inventory(page, conn, page_id, scan_id, output)
-                    mark_execution_stage(execution, 'image_inventory')
-                    from .evidence.packet import enrich_page_findings_evidence
-
-                    enrich_page_findings_evidence(page, conn, page_id, stage_timings=timings)
-                    mark_execution_stage(execution, 'finding_enrichment')
-                    conn.execute(
-                        "UPDATE pages SET status = 'completed', crawled_at = datetime('now'), "
-                        "title = ?, template_id = ? WHERE id = ?",
-                        (page.title(), template_id, page_id),
-                    )
-                    execution['status'] = 'completed'
-                    record_page_execution(conn, scan_id, page_id, execution)
-                    if hasattr(conn, "defer_commits"):
-                        conn.defer_commits = False
-                    conn.commit()
-                    try:
-                        quality_row = conn.execute(
-                            "SELECT render_quality FROM pages WHERE id = ?", (page_id,)
-                        ).fetchone()
-                        shape = _extract_page_shape(page, quality_row["render_quality"])
-                        _store_page_shape(conn, page_id, shape)
-                        page_shapes.append(shape)
-                    except Exception as exc:
-                        cross_page_shapes_complete = False
-                        LOGGER.warning(
-                            "Comparison inputs unavailable for page %s: %s",
-                            page_id,
-                            type(exc).__name__,
-                        )
-                        _emit(
-                            progress,
-                            f"cross-page: comparison inputs unavailable for page {page_id} "
-                            f"({type(exc).__name__}); page check results were retained",
-                        )
-                except Exception as exc:
-                    execution['status'] = 'error'
-                    mark_execution_stage(execution, 'page_pipeline', error=type(exc).__name__)
-                    conn.execute("UPDATE pages SET status='error' WHERE id=?", (page_id,))
-                    # Retain completed deterministic observations on a partial page.
-                    if hasattr(conn, 'defer_commits'):
-                        conn.defer_commits = False
-                    record_page_execution(conn, scan_id, page_id, execution)
-                    conn.commit()
-                    LOGGER.warning('Page %s inspection incomplete: %s', page_id, type(exc).__name__)
-                finally:
-                    if getattr(conn, "defer_commits", False):
-                        conn.defer_commits = False
-                        conn.rollback()
-                    page.close()
-                    page_elapsed = perf_counter() - page_started
-                    threshold = config.per_page_budget_seconds
-                    if threshold is not None and page_elapsed > threshold:
-                        _emit(
-                            progress,
-                            f"page {index}/{len(sampled_urls)}: timing notice "
-                            f"({page_elapsed:.1f}s, threshold {threshold:.1f}s). "
-                            "The threshold does not stop checks.",
-                        )
-                    timings.page_durations.append(
-                        {
-                            "page_url": url,
-                            "page_id": page_id,
-                            "navigation_seconds": round(nav_elapsed, 3),
-                            "total_seconds": round(page_elapsed, 3),
-                        }
-                    )
+            timings.page_audit_wall_seconds = perf_counter() - audit_started
 
             from .checks.pdf_checker import (
                 audit_discovered_pdf_documents,

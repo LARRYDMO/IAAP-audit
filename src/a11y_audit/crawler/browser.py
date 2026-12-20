@@ -2,9 +2,11 @@
 
 from collections.abc import Iterator
 from contextlib import contextmanager, suppress
+from functools import lru_cache
 from time import perf_counter
 from typing import Any
 
+from .. import safety
 from ..config import AppConfig
 from ..safety import validate_url
 from .page_state import classify_page_state, rendered_snapshot
@@ -24,6 +26,7 @@ def chromium_context(config: AppConfig) -> Iterator[Any]:
         browser = playwright.chromium.launch(headless=True)
         context = browser.new_context(
             user_agent=config.user_agent,
+            service_workers="block",
             # The audit harness injects axe into the inspected document. This
             # must not alter the site's behavior, but strict CSP would otherwise
             # prevent the deterministic check from running at all.
@@ -37,6 +40,45 @@ def chromium_context(config: AppConfig) -> Iterator[Any]:
         finally:
             context.close()
             browser.close()
+
+
+def _guard_scan_network(page: Any, authorized: set[str]) -> None:
+    """Check one-off scan requests in Chromium, including each HTTP redirect hop."""
+    # Playwright's page.route only intercepts the first URL of a redirect chain.
+    session = page.context.new_cdp_session(page)
+    # Reuse DNS checks across assets on this page only. Navigation always revalidates.
+    public_host = lru_cache(maxsize=256)(safety.resolve_and_check_host)
+
+    def allowed(url: str, *, document: bool) -> bool:
+        try:
+            if document:
+                validate_url(url, authorized)
+                return True
+            return public_host(safety.scan_target_host(url))
+        except (safety.SafetyError, ValueError, OSError):
+            return False
+
+    def check_request(event: dict[str, Any]) -> None:
+        request_id = event["requestId"]
+        if allowed(event["request"]["url"], document=event["resourceType"] == "Document"):
+            session.send("Fetch.continueRequest", {"requestId": request_id})
+        else:
+            session.send("Fetch.failRequest", {
+                "requestId": request_id, "errorReason": "BlockedByClient",
+            })
+
+    def check_socket(socket: Any) -> None:
+        if allowed(socket.url.replace("ws", "http", 1), document=False):
+            socket.connect_to_server()
+        else:
+            socket.close()
+
+    session.on("Fetch.requestPaused", check_request)
+    session.send("Fetch.enable", {"patterns": [
+        {"urlPattern": "http://*"}, {"urlPattern": "https://*"},
+    ]})
+    if hasattr(page, "route_web_socket"):
+        page.route_web_socket("**/*", check_socket)
 
 
 def _navigate(
@@ -102,6 +144,8 @@ def load_page(
     validate_url(url, authorized)
     page = context.new_page()
     try:
+        if safety.has_scan_authorization(authorized):
+            _guard_scan_network(page, authorized)
         started = perf_counter()
         try:
             resp, loaded = _navigate(page, url, config, authorized, timings, profile_stage)

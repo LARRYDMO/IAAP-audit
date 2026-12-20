@@ -6,11 +6,11 @@ import asyncio
 import contextlib
 import json
 import os
-import queue
 import re
 import sqlite3
 import threading
 import time
+from collections import deque
 from collections.abc import AsyncGenerator, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -21,8 +21,16 @@ from fastapi import Header, HTTPException
 from a11y_audit.db.models import init_db
 from a11y_audit.server.review_repo import list_review_queue, recalculate_scan_outcomes
 
+_REPLAY_LIMIT = 150
+_RECENT_JOB_LIMIT = 50
+_HEARTBEAT_SECONDS = 15.0
+_TERMINAL_STATUSES = {"completed", "error"}
+
 _STAGE_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"^crawl:", re.I), "crawl"),
+    (re.compile(r"^(?:audit|checks):", re.I), "heuristics"),
+    (re.compile(r"^evidence:", re.I), "evidence"),
+    (re.compile(r"^recommend(?:\s|:)", re.I), "remediation"),
     (re.compile(r"^documents:", re.I), "documents"),
     (re.compile(r"^\[AI TRIAGE\]|^ai:\s*triaging", re.I), "ai_triage"),
     (re.compile(r"^\[AI REVIEW\]|^ai:\s*classifying", re.I), "ai_vision"),
@@ -45,6 +53,8 @@ def infer_stage_and_pages(
         pages_done = int(m_page.group(1))
         pages_total = int(m_page.group(2))
         stage = "heuristics" if "evidence and checks" in msg.lower() else "axe"
+        if ": processed " in msg.lower():
+            stage = "evidence"
         return stage, pages_done, pages_total
 
     for pat, mapped in _STAGE_PATTERNS:
@@ -55,6 +65,12 @@ def infer_stage_and_pages(
         if msg.startswith("axe") or "axe" in msg.lower()[:12]:
             stage = "axe"
     return stage, pages_done, pages_total
+
+
+def _wake_subscriber(waiter: asyncio.Future[None]) -> None:
+    """Resolve a notification on the consumer's event loop unless it disconnected."""
+    if not waiter.done():
+        waiter.set_result(None)
 
 
 @dataclass
@@ -68,9 +84,10 @@ class ScanJobState:
     status: str = "running"
     pages_done: int = 0
     pages_total: int = 0
-    logs: list[dict[str, Any]] = field(default_factory=list)
-    subscribers: list[queue.Queue[dict[str, Any] | None]] = field(default_factory=list)
+    logs: deque[dict[str, Any]] = field(default_factory=lambda: deque(maxlen=_REPLAY_LIMIT))
+    subscribers: set[asyncio.Future[None]] = field(default_factory=set)
     lock: threading.Lock = field(default_factory=threading.Lock)
+    _event_id: int = 0
 
     def push_event(
         self,
@@ -79,7 +96,10 @@ class ScanJobState:
         status: str | None = None,
         stage: str | None = None,
     ) -> None:
+        """Append progress once and wake any readers waiting for new events."""
         with self.lock:
+            if self.status in _TERMINAL_STATUSES:
+                return
             new_stage, p_done, p_tot = infer_stage_and_pages(
                 message, self.stage, self.pages_done, self.pages_total
             )
@@ -88,7 +108,9 @@ class ScanJobState:
             self.pages_total = p_tot
             if status:
                 self.status = status
+            self._event_id += 1
             evt = {
+                "event_id": self._event_id,
                 "scan_id": self.scan_id,
                 "stage": self.stage,
                 "status": self.status,
@@ -98,30 +120,34 @@ class ScanJobState:
                 "elapsed_seconds": round(time.perf_counter() - self.started_at, 2),
             }
             self.logs.append(evt)
-            for q in list(self.subscribers):
-                q.put(evt)
+            # A slow reader catches up from the same bounded history. A burst of
+            # events schedules at most one notification per waiting reader.
+            for waiter in self.subscribers:
+                with contextlib.suppress(RuntimeError):  # The client loop already closed.
+                    waiter.get_loop().call_soon_threadsafe(_wake_subscriber, waiter)
+            self.subscribers.clear()
 
-    def finish(self, *, status: str = "completed", message: str = "Scan completed.") -> None:
-        final_stage = "completed" if status == "completed" else "error"
-        self.push_event(message, status=status, stage=final_stage)
-        with self.lock:
-            for q in list(self.subscribers):
-                q.put(None)
+    def finish(self, *, status: str = "completed", message: str | None = None) -> None:
+        """Publish one terminal event, including for readers that reconnect later."""
+        terminal = "completed" if status == "completed" else "error"
+        fallback = "Scan completed." if terminal == "completed" else "Scan failed."
+        self.push_event(message or fallback, status=terminal, stage=terminal)
 
-    def subscribe(self) -> tuple[list[dict[str, Any]], queue.Queue[dict[str, Any] | None]]:
-        q: queue.Queue[dict[str, Any] | None] = queue.Queue()
+    async def events_after(self, cursor: int) -> list[dict[str, Any]]:
+        """Replay retained progress or wait for a worker notification without polling."""
         with self.lock:
-            history = list(self.logs)
-            if self.status in {"completed", "error"}:
-                q.put(None)
-            else:
-                self.subscribers.append(q)
-        return history, q
-
-    def unsubscribe(self, q: queue.Queue[dict[str, Any] | None]) -> None:
+            if self._event_id > cursor:
+                return [event for event in self.logs if event["event_id"] > cursor]
+            waiter = asyncio.get_running_loop().create_future()
+            self.subscribers.add(waiter)
+        try:
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(waiter, timeout=_HEARTBEAT_SECONDS)
+        finally:
+            with self.lock:
+                self.subscribers.discard(waiter)
         with self.lock:
-            if q in self.subscribers:
-                self.subscribers.remove(q)
+            return [event for event in self.logs if event["event_id"] > cursor]
 
 
 class ScanJobRegistry:
@@ -132,17 +158,22 @@ class ScanJobRegistry:
         self._lock = threading.Lock()
 
     def register(self, scan_id: int, target_url: str) -> ScanJobState:
+        """Keep active jobs and recent terminal logs. Older statuses remain in SQLite."""
         with self._lock:
+            if len(self._jobs) >= _RECENT_JOB_LIMIT:
+                for key, previous in list(self._jobs.items()):
+                    if previous.status in _TERMINAL_STATUSES:
+                        del self._jobs[key]
+                    if len(self._jobs) < _RECENT_JOB_LIMIT:
+                        break
             job = ScanJobState(scan_id=scan_id, target_url=target_url)
             self._jobs[scan_id] = job
             return job
 
     def get(self, scan_id: int) -> ScanJobState | None:
+        """Return the job for the scan if its progress is still in memory."""
         with self._lock:
             return self._jobs.get(scan_id)
-
-
-JOB_REGISTRY = ScanJobRegistry()
 
 
 def get_db_path(explicit: str | Path | None = None) -> str:
@@ -287,34 +318,34 @@ async def iter_sse_events(
 ) -> AsyncGenerator[str, None]:
     """Yield SSE-formatted data frames for a running or completed scan."""
     if job is None:
-        status = str((scan_row or {}).get("status") or "completed").lower()
-        final_stage = (
-            "completed" if status == "completed" else ("error" if "fail" in status else status)
-        )
+        row = scan_row or {}
+        recorded = str(row.get("status") or "").lower()
+        status = "completed" if recorded == "completed" else "error"
+        if recorded == "completed":
+            message = "Scan completed."
+        elif recorded in {"failed", "error"}:
+            message = "Scan failed. Check the saved results before retrying."
+        else:
+            message = "Scan progress was interrupted. No live worker is available."
         payload = {
-            "scan_id": (scan_row or {}).get("id"),
-            "stage": final_stage,
+            "scan_id": row.get("id"),
+            "stage": status,
             "status": status,
-            "message": f"Scan {status}.",
+            "message": message,
             "pages_done": 0,
             "pages_total": 0,
-            "elapsed_seconds": round(float((scan_row or {}).get("runtime_seconds") or 0.0), 2),
+            "elapsed_seconds": round(float(row.get("runtime_seconds") or 0.0), 2),
         }
         yield f"data: {json.dumps(payload)}\n\n"
         return
 
-    history, q = job.subscribe()
-    try:
-        for past in history:
-            yield f"data: {json.dumps(past)}\n\n"
-        while True:
-            try:
-                evt = await asyncio.to_thread(q.get, True, 1.0)
-            except queue.Empty:
-                yield ": keep-alive\n\n"
-                continue
-            if evt is None:
-                break
+    cursor = 0
+    while True:
+        events = await job.events_after(cursor)
+        if not events:
+            yield ": keep-alive\n\n"
+        for evt in events:
+            cursor = evt["event_id"]
             yield f"data: {json.dumps(evt)}\n\n"
-    finally:
-        job.unsubscribe(q)
+            if evt["status"] in _TERMINAL_STATUSES:
+                return

@@ -6,14 +6,16 @@ import json
 import socket
 import threading
 import time
+from collections.abc import Callable
 from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
 import uvicorn
 from api.main import create_app
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Browser, expect, sync_playwright
 
+from a11y_audit.config import AppConfig
 from a11y_audit.db import repo
 from a11y_audit.db.models import init_db
 
@@ -68,10 +70,14 @@ def test_empty_workspace_can_launch_aaa_and_shows_real_authorization_error(brows
             page.get_by_label("WCAG 2.2 target").select_option("AAA")
             page.get_by_label("Authorized Target URL").fill("https://not-authorized.invalid/")
             expect(page.get_by_role("spinbutton")).to_have_count(0)
+            expect(page.get_by_label("Pages in parallel")).to_have_count(0)
+            expect(page.locator("form").get_by_role("combobox")).to_have_count(2)
             expect(page.get_by_text("every page it discovers", exact=False)).to_be_visible()
             with page.expect_request("**/api/scans/start") as requested:
                 page.get_by_role("button", name="Start Authorized Scan").click()
             assert "max_pages" not in requested.value.post_data_json
+            assert "max_concurrent_pages" not in requested.value.post_data_json
+            assert requested.value.post_data_json["authorize_target"] is False
             assert requested.value.post_data_json["wcag_level"] == "AAA"
             assert requested.value.post_data_json["enable_ai"] is False
             expect(page.get_by_role("alert")).to_contain_text("not listed")
@@ -81,6 +87,174 @@ def test_empty_workspace_can_launch_aaa_and_shows_real_authorization_error(brows
             page.set_viewport_size({"width": 320, "height": 812})
             _assert_no_horizontal_overflow(page)
         finally:
+            page.close()
+
+
+@pytest.mark.parametrize("status", ["running", "failed"])
+def test_unfinished_scan_does_not_offer_a_final_report(
+    browser: Browser, tmp_path: Path, status: str,
+) -> None:
+    """A saved run without a worker must allow a new launch and flag partial results."""
+    db_path = tmp_path / "unfinished.db"
+    scan_id = _seed_aaa_finding(db_path)
+    with init_db(db_path) as conn:
+        conn.execute("UPDATE scans SET status=? WHERE id=?", (status, scan_id))
+        conn.commit()
+    with _server(db_path) as url:
+        page = browser.new_page()
+        try:
+            page.goto(url)
+            expect(page.get_by_text("Saved findings may be partial.", exact=False)).to_be_visible()
+            expect(page.get_by_role("link", name="Report PDF")).to_have_count(0)
+            expect(page.get_by_role("link", name="Summary PDF")).to_have_count(0)
+            page.get_by_role("button", name="New scan", exact=True).click()
+            expect(page.get_by_role("button", name="Start Authorized Scan")).to_be_enabled()
+        finally:
+            page.close()
+
+
+def test_launch_progress_survives_navigation_and_reload(
+    browser: Browser, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A real dashboard and event stream must follow one worker for an unlisted site."""
+    finish = threading.Event()
+    calls: list[int] = []
+    monkeypatch.setattr("api.routes.scans.load_authorized_domains", lambda _: set())
+    monkeypatch.setattr("a11y_audit.safety.resolve_and_check_host", lambda host: True)
+    monkeypatch.setattr(
+        "api.routes.scans.load_config", lambda: AppConfig(output_dir=str(tmp_path / "reports")),
+    )
+
+    def worker(
+        urls: list[str], cfg: AppConfig, *, progress: Callable[[str], None],
+        preallocated_scan_id: int, **kwargs: object,
+    ) -> None:
+        assert urls == ["https://new.example/"] and cfg.wcag_level == "AAA"
+        assert kwargs["authorized"] == {"new.example", "www.new.example"}
+        calls.append(preallocated_scan_id)
+        progress("crawl: discovering pages")
+        progress("page 2/7: evidence and checks")
+        assert finish.wait(60)
+
+    monkeypatch.setattr("api.routes.scans.run_scan", worker)
+    with _server(tmp_path / "progress.db") as url:
+        page = browser.new_page(viewport={"width": 1440, "height": 920})
+        errors: list[str] = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        try:
+            page.goto(url)
+            page.get_by_role("button", name="Create your first scan").click()
+            target = page.get_by_label("Authorized Target URL")
+            target.fill("https://other.example/")
+            consent = page.get_by_label("I have permission to scan this website")
+            consent.check()
+            target.fill("https://new.example/")
+            expect(consent).not_to_be_checked()
+            consent.check()
+            page.get_by_label("WCAG 2.2 target").select_option("AAA")
+            page.get_by_label("Regional reference").select_option("eu_eaa")
+            page.get_by_label("Add optional local AI context checks").check()
+            with page.expect_request("**/api/scans/start") as launched:
+                page.get_by_role("button", name="Start Authorized Scan").click()
+            assert launched.value.post_data_json["authorize_target"] is True
+            assert "max_concurrent_pages" not in launched.value.post_data_json
+            message = page.get_by_text("page 2/7: evidence and checks", exact=True)
+            expect(message).to_be_visible(timeout=15_000)
+            expect(page.get_by_label("Scan", exact=True)).to_have_value("1")
+            expect(page.get_by_role("link", name="Report PDF")).to_have_count(0)
+            page.get_by_role("button", name="Overview", exact=True).click()
+            page.get_by_role("button", name="View progress").click()
+            expect(message).to_be_visible()
+            page.get_by_role("button", name="Refresh scan data").click()
+            page.reload()
+            expect(message).to_be_visible(timeout=15_000)
+            expect(target).to_have_value("https://new.example/")
+            expect(page.get_by_label("WCAG 2.2 target")).to_have_value("AAA")
+            expect(page.get_by_label("Regional reference")).to_have_value("eu_eaa")
+            expect(page.get_by_label("Add optional local AI context checks")).to_be_checked()
+            expect(page.get_by_label("Pages in parallel")).to_have_count(0)
+            expect(page.get_by_role("button", name="Scan in progress...")).to_be_disabled()
+            page.get_by_text("Technical progress log", exact=True).click()
+            log = page.get_by_label("Live scan progress log")
+            assert log.inner_text().count("page 2/7") == 1
+            page.set_viewport_size({"width": 320, "height": 812})
+            _assert_no_horizontal_overflow(page)
+            finish.set()
+            expect(page.get_by_role("button", name="Open Scan #1 Overview")).to_be_visible()
+            expect(page.get_by_role("link", name="Report PDF")).to_be_visible()
+            expect(consent).not_to_be_checked()
+            expect(page.get_by_role("button", name="Start Authorized Scan")).to_be_enabled()
+            assert calls == [1]
+            assert not errors
+        finally:
+            finish.set()
+            page.close()
+
+
+def test_progress_reconnects_while_reviewing_an_older_scan(
+    browser: Browser, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A dropped stream replays once and completion leaves the selected report alone."""
+    db_path = tmp_path / "reconnect.db"
+    assert _seed_aaa_finding(db_path) == 1
+    finish = threading.Event()
+    calls: list[int] = []
+    monkeypatch.setattr("api.routes.scans.load_authorized_domains", lambda _: {"second.example"})
+    monkeypatch.setattr(
+        "api.routes.scans.load_config", lambda: AppConfig(output_dir=str(tmp_path / "reports")),
+    )
+
+    def worker(
+        urls: list[str], cfg: AppConfig, *, progress: Callable[[str], None],
+        preallocated_scan_id: int, **kwargs: object,
+    ) -> None:
+        calls.append(preallocated_scan_id)
+        progress("page 1/3: evidence and checks")
+        assert finish.wait(60)
+
+    monkeypatch.setattr("api.routes.scans.run_scan", worker)
+    with _server(db_path) as url:
+        page = browser.new_page()
+        try:
+            first = json.dumps({
+                "event_id": 1, "scan_id": 2, "status": "running", "stage": "queued",
+                "message": "Starting audit for https://second.example/",
+                "pages_done": 0, "pages_total": 0, "elapsed_seconds": 0,
+            })
+            requests: list[str] = []
+            page.on("request", lambda req: requests.append(req.url))
+            page.route(
+                "**/api/scans/2/stream",
+                lambda route: route.fulfill(
+                    content_type="text/event-stream", body=f"retry: 200\ndata: {first}\n\n",
+                ),
+                times=1,
+            )
+            page.goto(url)
+            page.get_by_role("button", name="New scan", exact=True).click()
+            page.get_by_label("Authorized Target URL").fill("https://second.example/")
+            page.get_by_role("button", name="Start Authorized Scan").click()
+            expect(page.get_by_text("page 1/3: evidence and checks", exact=True)).to_be_visible(
+                timeout=15_000,
+            )
+            assert requests.count(f"{url}/api/scans/2/stream") >= 2
+            page.get_by_text("Technical progress log", exact=True).click()
+            log = page.get_by_label("Live scan progress log")
+            assert log.inner_text().count("Starting audit for") == 1
+            selector = page.get_by_label("Scan", exact=True)
+            selector.select_option("1")
+            page.get_by_role("button", name="Overview", exact=True).click()
+            with page.expect_response("**/api/scans"):
+                finish.set()
+            page.get_by_role("button", name="New scan", exact=True).click()
+            expect(page.get_by_role("button", name="Open Scan #2 Overview")).to_be_visible()
+            expect(selector).to_have_value("1")
+            expect(page.get_by_role("link", name="Report PDF")).to_have_attribute(
+                "href", "/api/scans/1/export/full-pdf",
+            )
+            assert calls == [2]
+        finally:
+            finish.set()
             page.close()
 
 

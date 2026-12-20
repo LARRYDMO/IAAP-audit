@@ -22,12 +22,20 @@ CONTEXT_SCRIPT = "(targetSelector = null) => {\n" + VISUAL_HELPERS_JS + r"""
   try { elements = document.querySelectorAll(targetSelector ||
     'h1,h2,h3,h4,h5,h6,p,a,button,li,span,div'); } catch (_) { return []; }
   if (targetSelector && elements.length !== 1) return [];
+  // Every ancestor walk ended at the body (or root), inspecting all media
+  // again for each text node. Take one geometry snapshot in document order.
+  const overlays = [];
+  for (const media of document.querySelectorAll('video,img,canvas,picture')) {
+    if (!['absolute','fixed'].includes(getComputedStyle(media).position) &&
+        !['absolute','fixed'].includes(getComputedStyle(media.parentElement).position)) continue;
+    if (!isVisuallyHidden(media)) overlays.push({media, box: media.getBoundingClientRect()});
+  }
+  overlays.reverse(); // The last overlapping media in document order wins.
   for (const el of elements) {
-    if (isVisuallyHidden(el) || el.matches(':disabled') ||
-        el.closest('button:disabled,fieldset:disabled')) continue;
     const text = [...el.childNodes].filter(n => n.nodeType === Node.TEXT_NODE)
       .map(n => n.textContent || '').join(' ').trim();
-    if (!text) continue;
+    if (!text || isVisuallyHidden(el) || el.matches(':disabled') ||
+        el.closest('button:disabled,fieldset:disabled')) continue;
     const style = getComputedStyle(el), rect = el.getBoundingClientRect();
     const large = parseFloat(style.fontSize) >= 24 ||
       (parseFloat(style.fontSize) >= 56/3 && parseInt(style.fontWeight) >= 700);
@@ -53,17 +61,12 @@ CONTEXT_SCRIPT = "(targetSelector = null) => {\n" + VISUAL_HELPERS_JS + r"""
       }
     }
     // Positioned media behind text cannot be represented by an ancestor CSS colour.
-    for (let ancestor = el.parentElement; ancestor; ancestor = ancestor.parentElement) {
-      for (const media of ancestor.querySelectorAll('video,img,canvas,picture')) {
-        if (media.contains(el) || el.contains(media) || isVisuallyHidden(media)) continue;
-        const m = media.getBoundingClientRect(), s = getComputedStyle(media);
-        if (m.right > rect.left && m.left < rect.right && m.bottom > rect.top &&
-            m.top < rect.bottom && (['absolute','fixed'].includes(s.position) ||
-            ['absolute','fixed'].includes(getComputedStyle(media.parentElement).position))) {
-          kind = 'IMAGE'; image = media.currentSrc || media.src || media.localName;
-        }
-      }
-      if (ancestor === document.body) break;
+    for (const {media, box: m} of overlays) {
+      if (m.right <= rect.left || m.left >= rect.right || m.bottom <= rect.top ||
+          m.top >= rect.bottom || media.contains(el) || el.contains(media)) continue;
+      if (document.body?.contains(el) && !document.body.contains(media)) continue;
+      kind = 'IMAGE'; image = media.currentSrc || media.src || media.localName;
+      break;
     }
     const hit = sampleTargetClientRects(el);
     const target = stableTargetSelector(el);
@@ -77,6 +80,37 @@ CONTEXT_SCRIPT = "(targetSelector = null) => {\n" + VISUAL_HELPERS_JS + r"""
   }
   return candidates;
 }"""
+
+
+def _background_measurement(rgb: Image.Image, fg: tuple[int, int, int]) -> dict[str, Any]:
+    """Measure all unmasked pixels using exact, bounded RGB histograms."""
+    count = 0
+    low, high = 1.0, 0.0
+    worst, best = 21.0, 1.0
+    foreground = relative_luminance(fg)
+    # At most 65,536 distinct colours per tile, even on a photographic background.
+    # Pillow counts repeated colours in native code without any quantization.
+    for top in range(0, rgb.height, 256):
+        for left in range(0, rgb.width, 256):
+            box = (left, top, min(left + 256, rgb.width), min(top + 256, rgb.height))
+            tile = rgb.crop(box)
+            colors = tile.getcolors(maxcolors=tile.width * tile.height)
+            if colors is None:
+                raise ValueError("Unable to count exact screenshot colours")
+            for frequency, pixel in colors:
+                if all(abs(pixel[i] - fg[i]) <= 64 for i in range(3)):
+                    continue
+                count += frequency
+                lum = relative_luminance(pixel)
+                ratio = (max(lum, foreground) + 0.05) / (min(lum, foreground) + 0.05)
+                low, high = min(low, lum), max(high, lum)
+                worst, best = min(worst, ratio), max(best, ratio)
+    if not count:
+        return {"status": "unavailable", "reason": "Glyph/background pixels cannot be separated"}
+    return {"status": "sampled", "min": low, "max": high, "sample_count": count,
+            "worst_case_ratio": worst, "best_case_ratio": best,
+            "glyph_mask": "CSS foreground distance >64",
+            "limitation": "Approximate glyph mask and one frame; review required"}
 
 
 def _pixel_range(page: Any, selector: str, foreground: str, *,
@@ -123,19 +157,7 @@ def _pixel_range(page: Any, selector: str, foreground: str, *,
         if error := association_error():
             raise ValueError(error)
         with Image.open(io.BytesIO(data)) as image:
-            rgb = image.convert("RGB")
-            pixels = list(zip(*(iter(rgb.tobytes()),) * 3, strict=True))
-        background = [p for p in pixels if max(abs(p[i] - fg[i]) for i in range(3)) > 64]
-        if background:
-            luminances = [relative_luminance(pixel) for pixel in background]
-            ratios = [contrast_ratio(fg, pixel) for pixel in background]
-            result = {"status": "sampled", "min": min(luminances), "max": max(luminances),
-                      "sample_count": len(background), "worst_case_ratio": min(ratios),
-                      "best_case_ratio": max(ratios), "glyph_mask": "CSS foreground distance >64",
-                      "limitation": "Approximate glyph mask and one frame; review required"}
-        else:
-            result = {"status": "unavailable",
-                      "reason": "Glyph/background pixels cannot be separated"}
+            result = _background_measurement(image.convert("RGB"), fg)
         if error := association_error():
             raise ValueError(error)
         capture_id = record("CAPTURED", "", data)

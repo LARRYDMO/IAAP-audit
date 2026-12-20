@@ -75,9 +75,22 @@ playwright install chromium
 python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000/`. Create a first scan or choose an existing scan;
-select AA or AAA before starting. Authorized-domain rules still apply. Compiled
-assets are included in this checkout. After UI edits, run `npm ci` and
+Open `http://127.0.0.1:8000/`. Create a first scan or choose an existing scan.
+Select AA or AAA before starting. For a new public site, check **I have permission
+to scan this website** to approve it for this run. You can leave the scan page,
+review past reports and return to **New scan & compare**. Reloading the browser
+reconnects to the running scan. Keep the dashboard server running until it finishes.
+
+The dashboard automatically sizes local checks for the available CPU, memory
+and number of pages awaiting inspection. It can check up to five loaded pages
+at once. By default, at most two pages load simultaneously and navigation
+starts are spaced by one second. The scanner still covers all eligible pages.
+
+For a single page, independent fix previews can run in parallel on local
+snapshots. Checks that change focus, scrolling or layout run in sequence on
+the live page. The CLI still accepts `--parallel-pages` for a fixed limit.
+
+Compiled assets are included in this checkout. After UI edits, run `npm ci` and
 `npm run build` inside `frontend` using Node.js 22 or newer.
 
 For an AAA command-line scan:
@@ -237,7 +250,11 @@ python -m tool scan https://example.com --ai
 python -m tool scan urls.txt --no-ai --output-dir output --report output/report.pdf
 ```
 
-> **Domain Authorization:** Target domains must be authorized in `config/authorized_domains.txt` before scanning.
+Only scan sites you have permission to audit. For one run, pass `--authorize-target`
+to approve the public hosts in the URL or file you supply, including their
+`www` aliases. For example, use `python -m tool scan https://example.com/ --authorize-target --no-ai`.
+This leaves `config/authorized_domains.txt` unchanged. Sites already listed there
+can run without the flag.
 
 Empty URL files and unauthorized targets return a nonzero
 exit code. Domain authorization and SSRF checks remain active in unattended mode.

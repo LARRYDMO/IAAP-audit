@@ -8,7 +8,8 @@ from urllib.parse import urlsplit
 import pytest
 
 from a11y_audit.config import AppConfig
-from a11y_audit.crawler.discovery import _sitemap_urls, discover
+from a11y_audit.crawler.discovery import _sitemap_urls, discover, normalize_url
+from a11y_audit.safety import authorize_scan_target
 
 
 class FixtureHandler(BaseHTTPRequestHandler):
@@ -80,6 +81,50 @@ def test_same_domain_handles_www_and_subdomains():
     assert _same_domain("https://www.example.com/page", "example.com")
     assert _same_domain("https://blog.example.com/page", "example.com")
     assert not _same_domain("https://other.com/page", "example.com")
+
+
+def test_normalization_preserves_ipv6_and_cross_scheme_ports() -> None:
+    """Only the scheme's default port may be discarded."""
+    assert normalize_url("https://[2001:db8::1]:443/#link") == "https://[2001:db8::1]/"
+    assert normalize_url("https://[2001:db8::1]:80/x") == "https://[2001:db8::1]:80/x"
+    assert normalize_url("http://example.test:443/") == "http://example.test:443/"
+
+
+@pytest.mark.parametrize("public_asset", [False, True])
+def test_one_off_scan_checks_direct_and_redirected_requests_before_sending(
+    fixture_server: str, monkeypatch: pytest.MonkeyPatch, public_asset: bool,
+) -> None:
+    """Two aliases of one local test server model approved and third-party hosts."""
+    other = fixture_server.replace("localhost", "127.0.0.1")
+    allowed = {"localhost", "127.0.0.1"} if public_asset else {"localhost"}
+    monkeypatch.setattr("a11y_audit.safety.resolve_and_check_host", allowed.__contains__)
+    requests: list[str] = []
+    original = FixtureHandler.do_GET
+
+    def serve(handler: FixtureHandler) -> None:
+        requests.append(handler.path)
+        if handler.path in {"/change-site", "/change-asset"}:
+            handler.send_response(302)
+            handler.send_header("Location", other + handler.path.removeprefix("/change-"))
+            handler.end_headers()
+        else:
+            original(handler)
+
+    monkeypatch.setattr(FixtureHandler, "do_GET", serve)
+    monkeypatch.setitem(
+        FixtureHandler.pages, "/guard",
+        f'<img src="{other}direct"><img src="/change-asset"><a href="/change-site">Next</a>',
+    )
+    seed = fixture_server + "guard"
+    found = discover(
+        [seed], AppConfig(page_delay_seconds=0, page_timeout_ms=5000),
+        authorize_scan_target(seed),
+    )
+    assert seed in found
+    assert "/change-site" in requests and "/change-asset" in requests
+    assert "/site" not in requests
+    assert ("/direct" in requests) is public_asset
+    assert ("/asset" in requests) is public_asset
 
 
 def test_discovery_does_not_activate_arbitrary_keyword_buttons(fixture_server, monkeypatch):
@@ -157,3 +202,33 @@ def test_sitemap_network_failure_does_not_abort_discovery(caplog, monkeypatch):
     with caplog.at_level("WARNING"):
         assert _sitemap_urls(page, "https://www.neo.group/") == []
     assert "continuing with page-link discovery" in caplog.text
+
+
+def test_disclosure_replacement_does_not_wait_on_missing_controls() -> None:
+    """When one click replaces an entire menu, avoid waiting on detached siblings."""
+    from a11y_audit.crawler.discovery import _disclosure_links
+
+    controls = [0, 1, 2, 3, 4, 5]
+    requested: list[int] = []
+    guards: list[str] = []
+
+    def nth(index: int) -> SimpleNamespace:
+        requested.append(index)
+        return SimpleNamespace(
+            evaluate=lambda _, timeout: timeout == 1000,
+            click=lambda timeout: controls.clear(),
+        )
+
+    tabs = SimpleNamespace(count=lambda: len(controls), nth=nth)
+    anchors = SimpleNamespace(evaluate_all=lambda _: ["https://example.test/revealed"])
+    page = SimpleNamespace(
+        url="https://example.test/",
+        locator=lambda selector: anchors if selector == "a[href]" else tabs,
+        wait_for_timeout=lambda _: None,
+        route=lambda pattern, _: guards.append(pattern),
+    )
+    links: set[str] = set()
+    assert _disclosure_links(page, links) == ""
+    assert links == {"https://example.test/revealed"}
+    assert requested == [0]
+    assert guards == ["**/*"]

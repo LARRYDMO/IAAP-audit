@@ -2,16 +2,24 @@
 
 import logging
 from collections import Counter, deque
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from concurrent.futures import Future
+from contextlib import contextmanager, suppress
+from dataclasses import dataclass, field
 from pathlib import Path
-from time import perf_counter, sleep
+from threading import Lock
+from time import perf_counter
+from typing import Any
 from urllib.parse import urldefrag, urljoin, urlparse, urlunparse
 from xml.etree import ElementTree
 
 from ..config import AppConfig
 from ..safety import SafetyError, validate_url
 from .browser import chromium_context, load_page
+from .clustering import extract_dom_skeleton, extract_interactive_profile
+from .page_state import page_content_signals
 from .safe_fetch import fetch_bytes
+from .worker_pool import BrowserWorkerPool
 
 _NON_HTML_EXTENSIONS = {
     ".pdf",
@@ -47,8 +55,10 @@ def normalize_url(url: str) -> str:
     parsed = urlparse(url)
     hostname = (parsed.hostname or "").lower().rstrip(".")
     port = parsed.port
-    if port in {80, 443} and parsed.scheme.lower() in {"http", "https"}:
+    if port == {"http": 80, "https": 443}.get(parsed.scheme.lower()):
         port = None
+    if ":" in hostname:
+        hostname = f"[{hostname}]"
     netloc = hostname if port is None else f"{hostname}:{port}"
     path = parsed.path or "/"
     return urlunparse((parsed.scheme.lower(), netloc, path, "", parsed.query, ""))
@@ -97,6 +107,99 @@ def _sitemap_urls(
         for location in root.iter()
         if location.tag.rsplit("}", 1)[-1] == "loc" and location.text
     ]
+
+
+@dataclass
+class _Visit:
+    """Return plain observations to the coordinator, never Playwright handles."""
+
+    final_url: str
+    status: int | None = None
+    metadata: dict[str, Any] = field(default_factory=dict)
+    failure: str = ""
+    safety_error: str = ""
+    over_budget: bool = False
+    skeleton: str = ""
+    profile: dict[str, Any] = field(default_factory=dict)
+    content: dict[str, Any] = field(default_factory=dict)
+    origin: str = ""
+    links: list[str] = field(default_factory=list)
+    disclosure_url: str = ""
+
+
+def _navigation_error(exc: Exception) -> str:
+    reason = str(exc)
+    if "401" in reason or "403" in reason:
+        return "Authentication required (401/403)"
+    if "404" in reason:
+        return "Page not found (404)"
+    if any(code in reason for code in ("500", "502", "503")):
+        return "Server error (5xx)"
+    return f"Navigation failed: {type(exc).__name__}"
+
+
+def _disclosure_links(page: Any, page_links: set[str]) -> str:
+    """Inspect safe disclosures and return any URL change that stopped inspection."""
+    def guard_action(route: Any) -> None:
+        request = route.request
+        if request.method not in {"GET", "HEAD"} or (
+            request.is_navigation_request() and request.frame == page.main_frame
+        ):
+            route.abort()
+        else:
+            route.continue_()
+
+    tabs = page.locator('[role="tab"][aria-controls], button[aria-controls]')
+    guarded = False
+    for i in range(min(tabs.count(), 10)):
+        try:
+            # A preceding interaction may have replaced the entire list. Waiting
+            # on a vanished nth locator costs Playwright's full timeout each time.
+            if i and i >= tabs.count():
+                break
+            disclosure = tabs.nth(i)
+            allowed = disclosure.evaluate(r"""el => {
+                const ids = (el.getAttribute('aria-controls') || '').trim().split(/\s+/);
+                return el.isConnected && !el.disabled &&
+                    !(el.tagName === 'BUTTON' && el.form && el.type === 'submit') &&
+                    ids.length > 0 && ids.every(id => id && document.getElementById(id));
+            }""", timeout=1000)
+            if not allowed:
+                continue
+            original_url = page.url
+            if not guarded:
+                # Delayed callbacks also need this guard until the page closes.
+                page.route("**/*", guard_action)
+                guarded = True
+            disclosure.click(timeout=1000)
+            page.wait_for_timeout(350)
+            if page.url != original_url:
+                return normalize_url(page.url)
+            page_links.update(page.locator("a[href]").evaluate_all(
+                "(links) => links.map(link => link.href).filter(href => typeof href === 'string')"
+            ))
+        except Exception:
+            continue
+    return ""
+
+
+def _extract_links(page: Any, visit: _Visit, timings: object | None) -> None:
+    started = perf_counter()
+    try:
+        page_links = set(page.locator("a[href]").evaluate_all(
+            "(links) => links.map(link => link.href).filter(href => typeof href === 'string')"
+        ))
+        with suppress(Exception):
+            frames = page.locator("iframe[src]").evaluate_all(
+                "(frames) => frames.map((f) => f.src || f.getAttribute('src'))"
+            )
+            page_links.update(src for src in frames if src)
+        with suppress(Exception):
+            visit.disclosure_url = _disclosure_links(page, page_links)
+        visit.links.extend(urljoin(visit.final_url, href) for href in page_links)
+        _record_operation(timings, "crawler", "extract_links", visit.final_url, started)
+    except Exception:
+        _record_operation(timings, "crawler", "extract_links_error", visit.final_url, started)
 
 
 def discover(
@@ -156,65 +259,110 @@ def discover(
             record(url, "QUEUED", "Seed URL queued for discovery")
 
     startup_started = perf_counter()
-    with chromium_context(config) as context:
-        _record_operation(timings, "crawler", "browser_context_startup", "", startup_started)
-        last_navigation: float | None = None
-        while queue:
-            url, depth = queue.popleft()
+    sitemap_cache: dict[str, list[str]] = {}
+    origin_locks: dict[str, Lock] = {}
+    cache_lock = Lock()
+
+    @contextmanager
+    def open_browser(cfg: AppConfig) -> Iterator[Any]:
+        started = perf_counter()
+        with chromium_context(cfg) as context:
+            _record_operation(timings, "crawler", "browser_context_startup", "", started)
+            yield context
+
+    def over_budget() -> bool:
+        return config.total_budget_seconds is not None and (
+            perf_counter() - startup_started >= config.total_budget_seconds
+        )
+
+    def visit_page(context: Any, target: str) -> _Visit:
+        # Check again after browser startup and the shared rate-limit wait.
+        if over_budget():
+            return _Visit(target, over_budget=True)
+        try:
+            page = load_page(
+                context, target, config, authorized, timings=timings,
+                profile_stage="crawler_navigation",
+            )
+        except Exception as exc:
+            return _Visit(target, failure=_navigation_error(exc))
+        try:
+            result = _Visit(
+                normalize_url(page.url), getattr(page, "last_response_status", 200),
+                getattr(page, "audit_navigation", {}),
+            )
+            try:
+                validate_url(result.final_url, authorized)
+            except SafetyError as exc:
+                result.safety_error = f"Safety error: {exc}"
+                return result
+            if isinstance(result.status, int) and result.status >= 400:
+                return result
+            result.skeleton = extract_dom_skeleton(page)
+            result.profile = extract_interactive_profile(page)
+            result.content = page_content_signals(page)
+
+            # Only one worker fetches each origin's sitemap. The coordinator
+            # attaches it to the first page in crawl order, regardless of speed.
+            parsed = urlparse(result.final_url)
+            result.origin = f"{parsed.scheme}://{parsed.netloc}"
+            with cache_lock:
+                lock = origin_locks.setdefault(result.origin, Lock())
+            with lock:
+                if result.origin not in sitemap_cache:
+                    started = perf_counter()
+                    sitemap_cache[result.origin] = _sitemap_urls(page, result.final_url, authorized)
+                    _record_operation(
+                        timings, "crawler", "sitemap_fetch_parse", result.final_url, started
+                    )
+            _extract_links(page, result, timings)
+            return result
+        finally:
+            page.close()
+
+    def record_delay(seconds: float, target: str) -> None:
+        _record_operation(timings, "crawler", "rate_limit_delay", target, perf_counter() - seconds)
+
+    # Reserve attempts before submitting. Only the coordinator changes the queue,
+    # ledger and sample inputs, always in breadth-first order.
+    pending: deque[tuple[str, int, Future[_Visit]]] = deque()
+    with BrowserWorkerPool(config, context_factory=open_browser) as pool:
+        while queue or pending:
+            while queue and len(pending) < config.max_concurrent_pages:
+                target, level = queue.popleft()
+                if target in found:
+                    continue
+                site = site_for(target)
+                if limit is not None and attempts[site] >= limit:
+                    record(target, "SKIPPED_LIMIT", "Configured per-site page limit reached")
+                    continue
+                if over_budget():
+                    record(target, "SKIPPED_BUDGET", "Crawl time budget exhausted")
+                    continue
+                attempts[site] += 1
+                future = pool.submit(
+                    visit_page, target, on_delay=lambda delay, url=target: record_delay(delay, url)
+                )
+                pending.append((target, level, future))
+            if not pending:
+                break
+            url, depth, future = pending.popleft()
+            visit = future.result()
             if url in found:
                 continue
-            site = site_for(url)
-            if limit is not None and attempts[site] >= limit:
-                record(url, "SKIPPED_LIMIT", "Configured per-site page limit reached")
-                continue
-            if last_navigation is not None and config.page_delay_seconds:
-                delay_started = perf_counter()
-                wait = config.page_delay_seconds - (delay_started - last_navigation)
-                if wait > 0:
-                    sleep(wait)
-                    _record_operation(timings, "crawler", "rate_limit_delay", url, delay_started)
-            if (config.total_budget_seconds is not None
-                    and perf_counter() - startup_started >= config.total_budget_seconds):
+            if visit.over_budget:
                 record(url, "SKIPPED_BUDGET", "Crawl time budget exhausted")
-                for pending_url, _pending_depth in queue:
-                    if pending_url not in found:
-                        record(pending_url, "SKIPPED_BUDGET", "Crawl time budget exhausted")
-                queue.clear()
-                break
-            # A failed request still consumes a slot in an explicit client limit.
-            attempts[site] += 1
-            last_navigation = perf_counter()
-            try:
-                page = load_page(
-                    context,
-                    url,
-                    config,
-                    authorized,
-                    timings=timings,
-                    profile_stage="crawler_navigation",
-                )
-            except Exception as exc:
-                err_str = str(exc)
-                if "401" in err_str or "403" in err_str:
-                    blocked_map[url] = "Authentication required (401/403)"
-                elif "404" in err_str:
-                    blocked_map[url] = "Page not found (404)"
-                elif "500" in err_str or "502" in err_str or "503" in err_str:
-                    blocked_map[url] = "Server error (5xx)"
-                else:
-                    blocked_map[url] = f"Navigation failed: {type(exc).__name__}"
-                record(url, "FAILED", blocked_map[url])
                 continue
-            final_url = normalize_url(page.url)
-            resp_status = getattr(page, "last_response_status", 200)
+            if visit.failure:
+                blocked_map[url] = visit.failure
+                record(url, "FAILED", visit.failure)
+                continue
+            final_url, resp_status = visit.final_url, visit.status
             discovered_all.add(final_url)
-            try:
-                validate_url(final_url, authorized)
-            except SafetyError as exc:
-                blocked_map[final_url] = f"Safety error: {exc}"
+            if visit.safety_error:
+                blocked_map[final_url] = visit.safety_error
                 record(url, "BLOCKED", "Redirect destination failed authorization or safety",
                        final_url=final_url)
-                page.close()
                 continue
 
             if isinstance(resp_status, int) and resp_status >= 400:
@@ -228,11 +376,10 @@ def discover(
                     blocked_map[final_url] = f"HTTP error {resp_status}"
                 record(final_url, "FAILED", blocked_map[final_url],
                        http_status=resp_status, loaded=True,
-                       navigation_metadata=getattr(page, 'audit_navigation', {}))
+                       navigation_metadata=visit.metadata)
                 if final_url != url:
                     record(url, "REDIRECTED", "Redirected to a failed URL", final_url=final_url,
                            http_status=resp_status)
-                page.close()
                 continue
             if final_url != url:
                 record(url, "REDIRECTED", "Redirected during discovery", final_url=final_url,
@@ -241,118 +388,33 @@ def discover(
                 if final_url != url:
                     record(url, "DUPLICATE", "Redirect target was already loaded",
                            final_url=final_url, http_status=resp_status)
-                page.close()
                 continue
             found.add(final_url)
             if isinstance(resp_status, int):
                 page_http_statuses[final_url] = resp_status
-            from .clustering import extract_dom_skeleton, extract_interactive_profile
-
-            observed_skeleton = extract_dom_skeleton(page)
+            observed_skeleton = visit.skeleton
             if observed_skeleton not in {"", "body()", "main()"}:
                 page_skeletons[final_url] = observed_skeleton
-            profile = extract_interactive_profile(page)
+            profile = visit.profile
             page_interactive_profiles[final_url] = profile
             for nav_href in profile.get("primary_nav_links") or []:
                 try:
                     primary_nav_urls.add(normalize_url(urldefrag(nav_href)[0]))
                 except ValueError:
                     continue
-            from .page_state import page_content_signals
-
-            page_content[final_url] = page_content_signals(page)
+            page_content[final_url] = visit.content
             record(final_url, "DISCOVERED", "Loaded for discovery; accessibility checks pending",
                    loaded=True, http_status=resp_status)
+            if visit.disclosure_url:
+                record(final_url, "DISCOVERED",
+                       "Disclosure changed the URL; dynamic extraction stopped",
+                       loaded=True, final_url=visit.disclosure_url)
 
             seed_host = urlparse(final_url).hostname or ""
-            sitemap_started = perf_counter()
-            parsed_final = urlparse(final_url)
-            origin = f"{parsed_final.scheme}://{parsed_final.netloc}"
-            # A sitemap is an origin-level source. Replaying it for every page
-            # multiplies the ledger and referrer list on large, unsampled scans.
-            candidates: list[str] = []
-            if origin not in sitemap_origins:
-                sitemap_origins.add(origin)
-                candidates.extend(_sitemap_urls(page, final_url, authorized))
-            _record_operation(timings, "crawler", "sitemap_fetch_parse", final_url, sitemap_started)
-            try:
-                links_started = perf_counter()
-                link_selector = (
-                    "a[href], nav a[href], footer a[href], "
-                    "[role='navigation'] a[href], [role='contentinfo'] a[href]"
-                )
-                page_links = set(
-                    page.locator(link_selector).evaluate_all(
-                        "(links) => links.map((link) => link.href)"
-                    )
-                )
-                try:
-                    iframe_links = set(
-                        page.locator("iframe[src]").evaluate_all(
-                            "(frames) => frames.map((f) => f.src || f.getAttribute('src'))"
-                        )
-                    )
-                    page_links.update(f for f in iframe_links if f)
-                except Exception:
-                    pass
-
-                # Reveal dynamic routes in SPAs with interactive tabs / disclosure buttons
-                try:
-                    tab_locators = page.locator(
-                        '[role="tab"][aria-controls], button[aria-controls]'
-                    )
-                    tab_count = min(tab_locators.count(), 10)
-                    for i in range(tab_count):
-                        try:
-                            disclosure = tab_locators.nth(i)
-                            allowed = disclosure.evaluate(r"""el => {
-                                const ids = (el.getAttribute('aria-controls') || '')
-                                    .trim().split(/\s+/);
-                                return el.isConnected && !el.disabled &&
-                                    !(el.tagName === 'BUTTON' && el.form && el.type === 'submit') &&
-                                    ids.length > 0 && ids.every(
-                                        id => id && document.getElementById(id));
-                            }""")
-                            if not allowed:
-                                continue
-                            original_url = page.url
-
-                            def guard_action(route, current_page=page):
-                                request = route.request
-                                if (request.method not in {'GET', 'HEAD'} or
-                                    (request.is_navigation_request() and
-                                     request.frame == current_page.main_frame)):
-                                    route.abort()
-                                else:
-                                    route.continue_()
-
-                            page.route('**/*', guard_action)
-                            # Delayed callbacks can run after click() returns.
-                            # Keep this guard until the discovery page closes.
-                            disclosure.click(timeout=1000)
-                            page.wait_for_timeout(350)
-                            if page.url != original_url:
-                                record(final_url, 'DISCOVERED',
-                                       'Disclosure changed the URL; dynamic extraction stopped',
-                                       loaded=True, final_url=normalize_url(page.url))
-                                break
-                            more = page.locator("a[href]").evaluate_all(
-                                "(links) => links.map((link) => link.href)"
-                            )
-                            page_links.update(more)
-                        except Exception:
-                            continue
-                except Exception:
-                    pass
-
-                candidates.extend(urljoin(final_url, href) for href in page_links)
-                _record_operation(timings, "crawler", "extract_links", final_url, links_started)
-            except Exception:
-                _record_operation(
-                    timings, "crawler", "extract_links_error", final_url, links_started
-                )
-            finally:
-                page.close()
+            candidates = visit.links
+            if visit.origin not in sitemap_origins:
+                sitemap_origins.add(visit.origin)
+                candidates.extend(sitemap_cache[visit.origin])
 
             at_depth_limit = config.max_depth is not None and depth >= config.max_depth
             for candidate in sorted(candidates):

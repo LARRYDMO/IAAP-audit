@@ -1,6 +1,18 @@
 """Tests for config loading."""
 
+import pytest
+from pydantic import ValidationError
+
 from a11y_audit.config import AppConfig, load_config
+
+
+def test_worker_count_is_independent_of_page_coverage() -> None:
+    config = AppConfig(max_concurrent_pages=10)
+    assert config.max_pages_per_site is None
+    assert config.page_delay_seconds == 1
+    for invalid in (0, 11):
+        with pytest.raises(ValidationError):
+            AppConfig(max_concurrent_pages=invalid)
 
 
 def test_load_config_defaults():
@@ -21,6 +33,7 @@ def test_load_config_defaults():
 def test_load_config_from_file():
     """Config loads values from a YAML file."""
     config = load_config("config/default.yaml")
+    assert "max_concurrent_pages" not in config.model_fields_set
     assert isinstance(config, AppConfig)
     assert config.max_concurrent_pages == 2
     assert config.page_delay_seconds == 1.0

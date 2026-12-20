@@ -140,3 +140,25 @@ def test_local_data_and_blob_pixel_capture_does_not_use_resource_transport(
             assert page.locator("#image").evaluate("el => el.outerHTML") == original
         finally:
             browser.close()
+
+
+def test_pending_image_decode_is_bounded_and_preserves_missing_evidence() -> None:
+    """A stalled image must not substitute a placeholder screenshot for real pixels."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.route("**/*", lambda route: route.abort())
+            page.set_content('<img id="pending" width="90" height="40" alt="Pending">')
+            page.locator("#pending").evaluate("""img => {
+              Object.defineProperty(img, 'complete', {value: false});
+              img.decode = () => new Promise(resolve => setTimeout(resolve, 8000));
+            }""")
+            result = capture_element_pixels(page, "#pending")
+            assert not result.pixels_captured and not result.crop_b64
+            assert "decode timed out" in result.failure_reason
+            assert "element screenshot" not in result.methods_tried
+        finally:
+            browser.close()

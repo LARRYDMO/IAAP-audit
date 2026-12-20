@@ -129,6 +129,7 @@ _URL_MAPPING_KEY = re.compile(r"^(?:https?://|mailto:|tel:|//)", re.I)
 # callers still receive independent mutable public containers at every location.
 _REPORT_CONTAINER_MEMO_LIMIT = 4096
 _REPORT_JSON_MEMO_LIMIT = 1024
+_CHECKED_NAME_LIMIT = 1024
 _MEMO_MISS = object()
 
 
@@ -212,6 +213,7 @@ def _public_mapping(
     text_transform: Callable[[str, str], str] | None,
     memo: _ReportTraversalMemo | None = None,
     png_memo: _CapturePngMemo | None = None,
+    checked_names: set[str] | None = None,
 ) -> dict[str, Any]:
     """Sanitize dynamic keys while retaining counts and private URL identities."""
     result: dict[str, Any] = {}
@@ -220,10 +222,22 @@ def _public_mapping(
             memo.mark_unsafe()
         name = str(original)
         is_url = bool(_URL_MAPPING_KEY.match(name))
-        public_name = _public_data(
-            name, trust_catalogue=trust_catalogue, sanitize_html=sanitize_html,
-            text_transform=None, memo=memo, png_memo=png_memo,
-        )
+        # Repeated schema names account for most text redactions in a large
+        # evidence packet. Retain only short, unchanged identifier keys for
+        # this traversal. Each associated value still crosses every field gate.
+        if checked_names is not None and type(original) is str and name in checked_names:
+            public_name = name
+        else:
+            public_name = _public_data(
+                name, trust_catalogue=trust_catalogue, sanitize_html=sanitize_html,
+                text_transform=None, memo=memo, png_memo=png_memo, checked_names=checked_names,
+            )
+            if (
+                checked_names is not None and len(checked_names) < _CHECKED_NAME_LIMIT
+                and type(original) is str and len(name) <= 96 and name.isidentifier()
+                and public_name == name
+            ):
+                checked_names.add(name)
         if public_name != name:
             # Redaction can make different source keys identical. Publish only
             # a stable digest, never the private query/userinfo it represents.
@@ -239,6 +253,7 @@ def _public_mapping(
             item, key="" if is_url else name,
             trust_catalogue=trust_catalogue, sanitize_html=sanitize_html,
             text_transform=text_transform, memo=memo, png_memo=png_memo,
+            checked_names=checked_names,
         )
         if public_name in result:
             if (
@@ -256,6 +271,8 @@ def _public_mapping(
 
 def _redact_form_values(text: str) -> str:
     """Preserve control semantics while removing stored user input from markup."""
+    if "<" not in text:
+        return text
 
     def input_tag(match: re.Match[str]) -> str:
         tag = match.group(0)
@@ -341,7 +358,7 @@ def public_report_data(value: Any, *, key: str = "") -> Any:
     """Apply the established public-report boundary with trusted catalogue fields."""
     return _public_data(
         value, key=key, trust_catalogue=True, sanitize_html=False,
-        memo=_ReportTraversalMemo(), png_memo=_CapturePngMemo(),
+        memo=_ReportTraversalMemo(), png_memo=_CapturePngMemo(), checked_names=set(),
     )
 
 
@@ -352,6 +369,7 @@ def public_check_data(
     """Redact untrusted structured check data, preserving validated PNG evidence."""
     return _public_data(
         value, key=key, trust_catalogue=False, sanitize_html=True, text_transform=text_transform,
+        checked_names=set(),
     )
 
 
@@ -360,6 +378,7 @@ def _public_data(
     text_transform: Callable[[str, str], str] | None = None,
     memo: _ReportTraversalMemo | None = None,
     png_memo: _CapturePngMemo | None = None,
+    checked_names: set[str] | None = None,
 ) -> Any:
     """Redact secrets and local paths after evidence files have been embedded.
 
@@ -397,6 +416,7 @@ def _public_data(
                 {k: v for k, v in config.items() if k in _PUBLIC_CONFIG},
                 trust_catalogue=trust_catalogue, sanitize_html=sanitize_html,
                 text_transform=text_transform, memo=memo, png_memo=png_memo,
+                checked_names=checked_names,
             )
         )
     context = (key, trust_catalogue, sanitize_html)
@@ -410,6 +430,7 @@ def _public_data(
         result = _public_mapping(
             value, key=key, trust_catalogue=trust_catalogue, sanitize_html=sanitize_html,
             text_transform=text_transform, memo=memo, png_memo=png_memo,
+            checked_names=checked_names,
         )
         if cache_container and memo.unsafe_generation == generation:
             memo.put(value, result, context)
@@ -419,6 +440,7 @@ def _public_data(
             item, key=key if key in _URL_KEYS else "",
             trust_catalogue=trust_catalogue, sanitize_html=sanitize_html,
             text_transform=text_transform, memo=memo, png_memo=png_memo,
+            checked_names=checked_names,
         ) for item in value]
         if cache_container and memo.unsafe_generation == generation:
             memo.put(value, result, context)
@@ -452,6 +474,7 @@ def _public_data(
                 result = json.dumps(_public_data(
                     parsed, key=key, trust_catalogue=trust_catalogue, sanitize_html=sanitize_html,
                     text_transform=text_transform, png_memo=png_memo,
+                    checked_names=checked_names,
                 ))
                 if cache_json:
                     memo.put(value, result, context, json_text=True)

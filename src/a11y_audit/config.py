@@ -34,7 +34,7 @@ class AppConfig(BaseModel):
     ai_max_output_tokens: int = Field(default=1024, ge=1, le=8192)
     ai_escalation_model: str | None = None
     ollama_seed: int = 42
-    max_concurrent_pages: int = Field(default=2, ge=1)
+    max_concurrent_pages: int = Field(default=2, ge=1, le=10)
     per_page_budget_seconds: float | None = Field(default=None, gt=0)
     total_budget_seconds: float | None = Field(default=None, gt=0)
     page_delay_seconds: float = Field(default=1.0, ge=0)

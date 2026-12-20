@@ -1,9 +1,16 @@
 """Rendered local fixtures for text contrast uncertainty and exact thresholds."""
 
 import pytest
-from playwright.sync_api import sync_playwright
+from PIL import Image
+from playwright.sync_api import Page, sync_playwright
 
-from a11y_audit.checks.contrast import check_contextual_contrast
+from a11y_audit.checks.contrast import (
+    CONTEXT_SCRIPT,
+    _background_measurement,
+    check_contextual_contrast,
+)
+from a11y_audit.checks.semantic import check_color_alone
+from a11y_audit.remediation.colors import contrast_ratio, relative_luminance
 
 
 @pytest.fixture(scope="module")
@@ -115,3 +122,62 @@ def test_opaque_inner_background_hides_outer_gradient_for_text_contrast(page):
     page.set_content('<div style="background:linear-gradient(black,white)">'
                      '<p id="target" style="color:black;background:white">Black on white</p></div>')
     assert all(r["result"] == "PASS" for r in check_contextual_contrast(page))
+
+
+def test_exact_rgb_counts_and_contrast_extremes_across_tile_boundaries() -> None:
+    """Include repeated pixels and preserve both sides of the glyph threshold."""
+    foreground = (100, 100, 100)
+    original = [(164, 36, 100), (35, 100, 100), (100, 165, 100), (0, 0, 0), (255, 255, 255)]
+    pixels = [original[i % len(original)] for i in range(257 * 259)]
+    rgb = Image.new("RGB", (257, 259))
+    rgb.putdata(pixels)
+    result = _background_measurement(rgb, foreground)
+    expected = [p for p in pixels if max(abs(p[i] - foreground[i]) for i in range(3)) > 64]
+    assert result["sample_count"] == len(expected)
+    colors = set(expected)
+    ratios = [contrast_ratio(foreground, c) for c in colors]
+    assert result["min"] == min(map(relative_luminance, colors))
+    assert result["max"] == max(map(relative_luminance, colors))
+    assert result["best_case_ratio"] == max(ratios)
+    assert result["worst_case_ratio"] == min(ratios)
+    masked = Image.new("RGB", (512, 4), color=(164, 36, 100))
+    assert _background_measurement(masked, foreground)["status"] == "unavailable"
+
+
+def test_media_snapshot_keeps_last_visible_overlay_and_excludes_own_child(page: Page) -> None:
+    """Keep the same positioned media attribution for nested and overlapping backgrounds."""
+    page.set_content(
+        "<style>body{margin:0}canvas,video,picture{position:absolute;inset:0;"
+        "width:300px;height:40px}</style>"
+        '<section><canvas></canvas><p id="target">Visible text</p></section>'
+        '<video></video><picture hidden></picture>'
+        '<p id="second" style="margin-top:100px;position:relative">Text<canvas></canvas></p>'
+    )
+    results = {c["selector"]: c for c in page.evaluate(CONTEXT_SCRIPT)}
+    assert results["#target"]["background_kind"] == "IMAGE"
+    assert results["#target"]["backgroundImage"] == "video"
+    assert results["#second"]["background_kind"] != "IMAGE"
+
+
+def test_interaction_probes_only_run_for_qualifying_links(
+    page: Page, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Transient cues only affect links which already have 3:1 text contrast."""
+    calls: list[str] = []
+
+    def probe(_page: Page, selector: str) -> dict[str, bool]:
+        calls.append(selector)
+        return {"hoverHasNonColorCue": True, "focusHasNonColorCue": False}
+
+    monkeypatch.setattr("a11y_audit.checks.semantic.inspect_link_interaction_cues", probe)
+    page.set_content(
+        '<style>p{color:#000}a{color:#000;text-decoration:none}</style>'
+        '<p>See <a id="same" href="#">same</a>, '
+        '<a id="low" href="#" style="color:#111">low</a> and '
+        '<a id="high" href="#" style="color:#999">high</a></p>'
+    )
+    rows = check_color_alone(page)
+    assert calls == ["#high"]
+    assert {row["selector"]: row["result"] for row in rows} == {
+        "#same": "FAIL", "#low": "FAIL", "#high": "NEEDS_REVIEW",
+    }

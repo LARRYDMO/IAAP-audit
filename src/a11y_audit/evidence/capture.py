@@ -322,15 +322,20 @@ def _capture_targets(
         else:
             targets.append(item)
 
+    # An aggregate finding can be supplied once per occurrence. Expand its
+    # page-local rows just once, while still considering each supplied target.
+    expanded: set[int] = set()
     for item in supplied:
         add(item)
-        if item.get("finding_id") is None:
+        finding_id = item.get("finding_id")
+        if finding_id is None or finding_id in expanded:
             continue
+        expanded.add(finding_id)
         try:
             occurrences = conn.execute(
                 "SELECT * FROM finding_occurrences WHERE finding_id=? AND page_id=? ORDER BY id",
-                (item["finding_id"], page_id),
-            ).fetchall()
+                (finding_id, page_id),
+            )
         except sqlite3.OperationalError:
             continue  # Minimal historical schemas still retain the supplied target.
         for row in occurrences:
@@ -601,13 +606,9 @@ def _capture_page(
                         _write_artifact(screenshot_element_path, base64.b64decode(crop))
 
                         if _is_valid_nonblank_png(screenshot_element_path):
-                            b64 = base64.b64encode(
-                                screenshot_element_path.read_bytes()
-                            ).decode("ascii")
-                            img_content = f"data:image/png;base64,{b64}"
                             captured_artifacts.append({
                                 "kind": "element_screenshot", "path": screenshot_element_path,
-                                "content": img_content,
+                                "content": f"data:image/png;base64,{crop}",
                             })
                         else:
                             _record_file(
@@ -647,12 +648,11 @@ def _capture_page(
                                         "during context capture"
                                     ),
                                 })
-                        raw_context = attempt(
+                        attempt(
                             'viewport_context', lambda: page.screenshot(
                                 full_page=False, caret='initial'),
                             screenshot_context_path, selector, finding_id,
                         )
-                        _write_artifact(screenshot_context_path, raw_context)
                         require_stable_viewport()
                         if _is_valid_nonblank_png(screenshot_context_path):
                             captured_artifacts.append({
@@ -698,18 +698,15 @@ def _capture_page(
 
                         hl_data = attempt('viewport_highlight', _capture_viewport_highlight,
                                           screenshot_highlight_path, selector, finding_id)
-                        _write_artifact(screenshot_highlight_path, hl_data)
                         if not _is_valid_nonblank_png(screenshot_highlight_path):
                             hl_data = attempt(
                                 'viewport_highlight_retry', _capture_viewport_highlight,
                                 screenshot_highlight_path, selector, finding_id,
                             )
-                            _write_artifact(screenshot_highlight_path, hl_data)
 
                         require_stable_viewport()
                         if _is_valid_nonblank_png(screenshot_highlight_path):
-                            hl_bytes = screenshot_highlight_path.read_bytes()
-                            b64_hl = base64.b64encode(hl_bytes).decode("ascii")
+                            b64_hl = base64.b64encode(hl_data).decode("ascii")
                             captured_artifacts.append({
                                 "kind": "viewport_highlight_screenshot",
                                 "path": screenshot_highlight_path,

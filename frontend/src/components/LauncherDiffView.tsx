@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { GitCompare, Play, RefreshCw } from 'lucide-react';
 import { api } from '../api';
-import type { ScanDiffResponse, ScanStreamEvent, ScanSummary } from '../types';
+import type { ScanDiffResponse, ScanSummary } from '../types';
+import type { useScanProgress } from '../useScanProgress';
 import { StatusBadge } from './StatusBadge';
 
 interface LauncherDiffViewProps {
   scans: ScanSummary[];
   currentScanId: number | null;
-  onScanStartedOrCompleted: (newScanId: number) => Promise<void>;
+  scansLoading: boolean;
+  progress: ReturnType<typeof useScanProgress>;
+  onScanStarted: (newScanId: number) => void;
   onSelectScan: (scanId: number) => void;
   onAnnounce: (msg: string) => void;
 }
@@ -17,9 +20,11 @@ const PIPELINE_STAGES = [
   'crawl',
   'axe',
   'heuristics',
+  'evidence',
   'documents',
   'ai_triage',
   'ai_vision',
+  'remediation',
   'report_export',
   'completed',
 ];
@@ -27,77 +32,69 @@ const PIPELINE_STAGES = [
 export function LauncherDiffView({
   scans,
   currentScanId,
-  onScanStartedOrCompleted,
+  scansLoading,
+  progress,
+  onScanStarted,
   onSelectScan,
   onAnnounce,
 }: LauncherDiffViewProps) {
   const [targetUrl, setTargetUrl] = useState('');
+  const [authorized, setAuthorized] = useState(false);
   const [complianceProfile, setComplianceProfile] = useState('global_full');
   const [enableAi, setEnableAi] = useState(false);
   const [wcagLevel, setWcagLevel] = useState<'AA' | 'AAA'>('AA');
   const [submitting, setSubmitting] = useState(false);
   const [launchError, setLaunchError] = useState('');
-  const [activeJobId, setActiveJobId] = useState<number | null>(null);
-  const [latestEvent, setLatestEvent] = useState<ScanStreamEvent | null>(null);
-  const [logs, setLogs] = useState<ScanStreamEvent[]>([]);
-  const eventSourceRef = useRef<EventSource | null>(null);
-
-  const [baseScanId, setBaseScanId] = useState<number | null>(
-    () => scans[1]?.scan_id ?? currentScanId,
-  );
-  const [compareScanId, setCompareScanId] = useState<number | null>(() => currentScanId);
+  const { scanId: activeJobId, latest: latestEvent, logs, running: scanRunning, reconnecting } = progress;
+  const tracked = scans.find((scan) => scan.scan_id === activeJobId);
+  const completed = useMemo(() => scans.filter((scan) => scan.status === 'completed'), [scans]);
+  const [baseScanId, setBaseScanId] = useState<number | null>(null);
+  const [compareScanId, setCompareScanId] = useState<number | null>(null);
   const [diffData, setDiffData] = useState<ScanDiffResponse | null>(null);
   const [diffLoading, setDiffLoading] = useState(false);
   const [diffError, setDiffError] = useState('');
 
   useEffect(() => {
-    setBaseScanId((id) => id ?? scans[1]?.scan_id ?? currentScanId);
-    setCompareScanId((id) => id ?? currentScanId);
-  }, [scans, currentScanId]);
+    if (!tracked || tracked.status !== 'running' || !scanRunning) return;
+    setTargetUrl(tracked.target_url);
+    setWcagLevel(tracked.wcag_level ?? 'AA');
+    setEnableAi(tracked.enable_ai ?? false);
+    setComplianceProfile(tracked.compliance_profile ?? 'global_full');
+    setAuthorized(false);
+  }, [tracked, scanRunning]);
 
   useEffect(() => {
-    return () => {
-      eventSourceRef.current?.close();
-    };
-  }, []);
+    const available = (id: number | null) => completed.some((scan) => scan.scan_id === id);
+    const target = available(compareScanId) ? compareScanId
+      : available(currentScanId) ? currentScanId : completed[0]?.scan_id ?? null;
+    setCompareScanId(target);
+    if (!available(baseScanId) || baseScanId === target) {
+      setBaseScanId(completed.find((scan) => scan.scan_id !== target)?.scan_id ?? null);
+    }
+  }, [completed, currentScanId, baseScanId, compareScanId]);
+
+  useEffect(() => {
+    setDiffData(null);
+    setDiffError('');
+  }, [baseScanId, compareScanId]);
 
   const handleLaunch = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting || scanRunning || scansLoading) return;
     setLaunchError('');
     setSubmitting(true);
-    setLogs([]);
-    setLatestEvent(null);
-    eventSourceRef.current?.close();
 
     try {
       const started = await api.startScan({
-        target_url: targetUrl,
+        target_url: targetUrl.trim(),
+        authorize_target: authorized,
         compliance_profile: complianceProfile,
         enable_ai: enableAi,
         wcag_level: wcagLevel,
       });
-      setActiveJobId(started.scan_id);
+      setAuthorized(false);
+      onScanStarted(started.scan_id);
       onAnnounce(`Started scan #${started.scan_id} for ${targetUrl}`);
-
-      const es = new EventSource(`/api/scans/${started.scan_id}/stream`);
-      eventSourceRef.current = es;
-      es.onmessage = (ev) => {
-        try {
-          const parsed = JSON.parse(ev.data) as ScanStreamEvent;
-          setLatestEvent(parsed);
-          setLogs((prev) => [...prev.slice(-149), parsed]);
-          if (parsed.status === 'completed' || parsed.status === 'error') {
-            es.close();
-            void onScanStartedOrCompleted(started.scan_id);
-          }
-        } catch {
-          // ignore unparseable SSE chunk
-        }
-      };
-      es.onerror = () => {
-        es.close();
-        setLaunchError('The live connection was interrupted. The scan may still be running. Refresh the scan list to check its status before starting another scan.');
-      };
     } catch (err) {
       setLaunchError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -123,7 +120,6 @@ export function LauncherDiffView({
   };
 
   const currentStageIdx = PIPELINE_STAGES.indexOf(latestEvent?.stage || 'queued');
-  const scanRunning = activeJobId !== null && !['completed', 'error'].includes(latestEvent?.status || '') && !launchError;
 
   return (
     <div className="space-y-6">
@@ -156,7 +152,12 @@ export function LauncherDiffView({
               placeholder="https://example.com"
               autoComplete="url"
               aria-describedby="launch-scope-note"
-              onChange={(e) => setTargetUrl(e.target.value)}
+              disabled={submitting || scanRunning}
+              onChange={(e) => {
+                setTargetUrl(e.target.value);
+                setAuthorized(false);
+                setLaunchError('');
+              }}
             />
           </div>
 
@@ -166,6 +167,7 @@ export function LauncherDiffView({
             </label>
             <select
               id="launch-profile"
+              disabled={submitting || scanRunning}
               className="input-control w-full"
               value={complianceProfile}
               onChange={(e) => setComplianceProfile(e.target.value)}
@@ -178,7 +180,7 @@ export function LauncherDiffView({
 
           <div>
             <label htmlFor="launch-wcag-level" className="block text-xs font-medium mb-1">WCAG 2.2 target</label>
-            <select id="launch-wcag-level" className="input-control w-full" value={wcagLevel} onChange={(e) => setWcagLevel(e.target.value as 'AA' | 'AAA')}>
+            <select id="launch-wcag-level" disabled={submitting || scanRunning} className="input-control w-full" value={wcagLevel} onChange={(e) => setWcagLevel(e.target.value as 'AA' | 'AAA')}>
               <option value="AA">Level AA (includes A)</option>
               <option value="AAA">Level AAA (includes A and AA)</option>
             </select>
@@ -187,9 +189,29 @@ export function LauncherDiffView({
             The scanner checks every page it discovers within the authorized scope by default.
             Some WCAG criteria require manual review.
           </p>
-          <div className="sm:col-span-2 flex items-center gap-2 py-2">
+          <div className="col-span-full flex items-start gap-2">
+            <input
+              id="launch-authorize"
+              type="checkbox"
+              className="w-6 h-6 accent-sky-500 cursor-pointer shrink-0"
+              checked={authorized}
+              disabled={submitting || scanRunning}
+              aria-describedby="launch-authorize-note"
+              onChange={(e) => { setAuthorized(e.target.checked); setLaunchError(''); }}
+            />
+            <div>
+              <label htmlFor="launch-authorize" className="text-sm font-medium">
+                I have permission to scan this website
+              </label>
+              <p id="launch-authorize-note" className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
+                For a new public website, confirm permission for this scan only. You can skip this for a saved domain.
+              </p>
+            </div>
+          </div>
+          <div className="sm:col-span-2 self-center flex items-center gap-2 py-2">
             <input
               id="launch-enable-ai"
+              disabled={submitting || scanRunning}
               type="checkbox"
               checked={enableAi}
               onChange={(e) => setEnableAi(e.target.checked)}
@@ -201,7 +223,7 @@ export function LauncherDiffView({
           </div>
 
           <div className="sm:col-span-2 flex justify-end">
-            <button type="submit" disabled={submitting || scanRunning} className="btn-primary">
+            <button type="submit" disabled={scansLoading || submitting || scanRunning} className="btn-primary">
               <Play className="w-4 h-4" aria-hidden="true" />
               <span>{submitting ? 'Launching...' : scanRunning ? 'Scan in progress...' : 'Start Authorized Scan'}</span>
             </button>
@@ -219,7 +241,7 @@ export function LauncherDiffView({
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span>
                 Scan <strong>#{activeJobId}</strong> &bull; Stage: <strong>{latestEvent?.stage || 'queued'}</strong>
-                {latestEvent?.pages_total ? ` • Pages ${latestEvent.pages_done}/${latestEvent.pages_total}` : ''}
+                {latestEvent?.pages_total ? ` • Page ${latestEvent.pages_done} of ${latestEvent.pages_total}` : ''}
               </span>
               {latestEvent?.status === 'completed' && (
                 <button
@@ -232,7 +254,12 @@ export function LauncherDiffView({
               )}
             </div>
 
-            <p role="status" className="text-sm" style={{ color: 'var(--text-secondary)' }}>{latestEvent?.message || 'Your scan is queued.'}</p>
+            {tracked && <p className="text-sm break-all">{tracked.target_url}</p>}
+            {reconnecting && <p role="status" className="text-sm">Reconnecting to scan progress. No new scan will be started.</p>}
+            <p role={scanRunning || latestEvent?.status === 'completed' ? 'status' : 'alert'}
+              className="text-sm break-words" style={{ color: 'var(--text-secondary)' }}>
+              {latestEvent?.message || 'Your scan is queued.'}
+            </p>
             <details className="technical-details"><summary>Technical progress log</summary><div className="flex flex-wrap gap-1.5 mt-3">
               {PIPELINE_STAGES.map((st, idx) => (
                 <span
@@ -260,7 +287,7 @@ export function LauncherDiffView({
                 color: 'var(--text-secondary)',
               }}
             >
-              {logs.map((l) => `[${l.stage}] ${l.message}`).join('\n') || 'Waiting for worker...'}
+              {logs.map((l) => `[${l.stage}] ${l.message}`).join('\n') || 'Waiting for scan progress...'}
             </pre></details>
           </div>
         )}
@@ -285,11 +312,12 @@ export function LauncherDiffView({
               </label>
               <select
                 id="diff-base-scan"
+                disabled={diffLoading || completed.length < 2}
                 className="input-control text-xs"
                 value={baseScanId ?? ''}
                 onChange={(e) => setBaseScanId(Number(e.target.value))}
               >
-                {scans.map((s) => (
+                {completed.map((s) => (
                   <option key={s.scan_id} value={s.scan_id}>
                     #{s.scan_id} - {s.target_url}
                   </option>
@@ -303,11 +331,12 @@ export function LauncherDiffView({
               </label>
               <select
                 id="diff-target-scan"
+                disabled={diffLoading || completed.length < 2}
                 className="input-control text-xs"
                 value={compareScanId ?? ''}
                 onChange={(e) => setCompareScanId(Number(e.target.value))}
               >
-                {scans.map((s) => (
+                {completed.map((s) => (
                   <option key={s.scan_id} value={s.scan_id}>
                     #{s.scan_id} - {s.target_url}
                   </option>
@@ -327,7 +356,7 @@ export function LauncherDiffView({
           </div>
         </div>
 
-        {scans.length < 2 && <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Complete two scans of the same website to compare findings.</p>}
+        {completed.length < 2 && <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Complete two scans of the same website to compare findings.</p>}
         {diffError && <p role="alert" className="notice notice-error">Could not compare scans: {diffError}</p>}
         {diffData && (
           <div className="space-y-4 pt-2">

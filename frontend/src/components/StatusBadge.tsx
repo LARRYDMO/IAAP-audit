@@ -12,7 +12,7 @@ export function StatusBadge({ status, label }: StatusBadgeProps) {
     NEEDS_REVIEW: 'Needs review', NEEDS_VERIFICATION: 'Needs review',
     NOT_TESTED: 'Not tested', NOT_APPLICABLE: 'N/A',
     COMPLETED: 'Complete', RUNNING: 'In progress', FAILED: 'Failed', ERROR: 'Error',
-    PARTIAL: 'Partial', PENDING: 'Pending',
+    PARTIAL: 'Partial', PENDING: 'Pending', INTERRUPTED: 'Interrupted',
   };
   let text = label || readable[norm] || status || 'N/A';
 
@@ -33,6 +33,7 @@ export function StatusBadge({ status, label }: StatusBadgeProps) {
     norm === 'P1' ||
     norm === 'HIGH' ||
     norm === 'ERROR' ||
+    norm === 'INTERRUPTED' ||
     norm === 'FAILED'
   ) {
     cls = 'badge-fail';

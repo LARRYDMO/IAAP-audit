@@ -72,16 +72,26 @@ const a11yRenderedText = el => {
   }
   return a11yFlat(parts.join(' '));
 };
+// Each synchronous collector owns its index. Subsequent calls inspect the
+// document again so navigation and edits cannot reuse an earlier mapping.
+let a11yIndexCounts, a11yNextIndex = 0;
 const a11ySelector = el => {
+  if (!a11yIndexCounts) {
+    a11yIndexCounts = new Map();
+    for (const node of document.querySelectorAll('[data-a11y-name-index]')) {
+      const key = node.getAttribute('data-a11y-name-index');
+      a11yIndexCounts.set(key, (a11yIndexCounts.get(key) || 0) + 1);
+    }
+  }
   const current = el.getAttribute('data-a11y-name-index');
-  const existing = [...document.querySelectorAll('[data-a11y-name-index]')];
-  if (!/^\d+$/.test(current || '') || existing.some(node =>
-      node !== el && node.getAttribute('data-a11y-name-index') === current)) {
-    const used = new Set([...document.querySelectorAll('[data-a11y-name-index]')]
-      .map(node => node.getAttribute('data-a11y-name-index')));
-    let index = 0;
-    while (used.has(String(index))) index++;
-    el.setAttribute('data-a11y-name-index', String(index));
+  if (!/^\d+$/.test(current || '') || a11yIndexCounts.get(current) !== 1) {
+    while (a11yIndexCounts.has(String(a11yNextIndex))) a11yNextIndex++;
+    const key = String(a11yNextIndex++);
+    el.setAttribute('data-a11y-name-index', key);
+    a11yIndexCounts.set(key, 1);
+    if (a11yIndexCounts.has(current)) {
+      a11yIndexCounts.set(current, a11yIndexCounts.get(current) - 1);
+    }
   }
   if (el.id && document.querySelectorAll('#' + CSS.escape(el.id)).length === 1)
     return '#' + CSS.escape(el.id);
@@ -257,6 +267,64 @@ const a11yName = el => {
 """
 
 
+def _target_ax_nodes(session: Any, keys: set[str]) -> dict[str, dict[str, Any]]:
+    """Read live AX nodes for a single target and its optional interactive parent."""
+    document_id = session.send("DOM.getDocument", {"depth": 0})["root"]["nodeId"]
+    matches = {}
+    for key in keys:
+        if not key.isascii() or not key.isdigit():
+            continue
+        node_ids = session.send("DOM.querySelectorAll", {
+            "nodeId": document_id, "selector": f'[data-a11y-name-index="{key}"]',
+        })["nodeIds"]
+        if len(node_ids) != 1:
+            # A duplicate or replaced marker no longer identifies this target.
+            continue
+        node_id = node_ids[0]
+        tree = session.send("Accessibility.getPartialAXTree", {
+            "nodeId": node_id, "fetchRelatives": False,
+        })
+        node = session.send("DOM.describeNode", {"nodeId": node_id, "depth": 0})["node"]
+        attrs = node.get("attributes", [])
+        if dict(zip(attrs[::2], attrs[1::2], strict=True)).get("data-a11y-name-index") != key:
+            continue
+        for candidate in tree["nodes"]:
+            if candidate.get("backendDOMNodeId") == node["backendNodeId"]:
+                matches[key] = candidate
+                break
+    return matches
+
+
+def _browser_ax_nodes(session: Any, keys: set[str]) -> dict[str, dict[str, Any]]:
+    """Avoid transferring both full trees for every individual evidence packet."""
+    if len(keys) <= 2:
+        # Engines lacking partial-tree support can still supply the complete tree.
+        with contextlib.suppress(Exception):
+            return _target_ax_nodes(session, keys)
+    document = session.send("DOM.getDocument", {"depth": -1, "pierce": True})
+    tree = session.send("Accessibility.getFullAXTree")
+    backend_keys: dict[int, str] = {}
+
+    def visit(node: Any) -> None:
+        if not isinstance(node, dict):
+            return
+        attributes = node.get("attributes", [])
+        attrs = dict(zip(attributes[::2], attributes[1::2], strict=False))
+        key = attrs.get("data-a11y-name-index")
+        backend_id = node.get("backendNodeId")
+        if key in keys and isinstance(backend_id, int):
+            backend_keys[backend_id] = key
+        for child in node.get("children", []) + node.get("shadowRoots", []):
+            visit(child)
+
+    visit(document.get("root"))
+    return {
+        backend_keys[node["backendDOMNodeId"]]: node
+        for node in tree.get("nodes", [])
+        if node.get("backendDOMNodeId") in backend_keys
+    }
+
+
 def evaluate_with_names(page: Any, expression: str) -> Any:
     """Evaluate a collector using shared helpers and attach browser AX names.
 
@@ -284,35 +352,14 @@ def evaluate_with_names(page: Any, expression: str) -> Any:
     session = None
     try:
         session = page.context.new_cdp_session(page)
-        document = session.send("DOM.getDocument", {"depth": -1, "pierce": True})
-        tree = session.send("Accessibility.getFullAXTree")
-        backend_keys: dict[int, str] = {}
-
-        def visit(node: Any) -> None:
-            if not isinstance(node, dict):
-                return
-            attributes = node.get("attributes", [])
-            attrs = dict(zip(attributes[::2], attributes[1::2], strict=False))
-            key = attrs.get("data-a11y-name-index")
-            backend_id = node.get("backendNodeId")
-            if key in infos and isinstance(backend_id, int):
-                backend_keys[backend_id] = key
-            for child in node.get("children", []) + node.get("shadowRoots", []):
-                visit(child)
-
-        if isinstance(document, dict) and isinstance(tree, dict):
-            visit(document.get("root"))
-            for node in tree.get("nodes", []):
-                key = backend_keys.get(node.get("backendDOMNodeId"))
-                if key is None:
-                    continue
-                ignored = bool(node.get("ignored"))
-                name = node.get("name", {}).get("value")
-                for info in infos[key]:
-                    info["browserIgnored"] = ignored
-                    if not ignored and isinstance(name, str):
-                        info.update(dom_name=info["name"], name=name, source="browser_ax")
-                        info.pop("fallbackLimitations", None)
+        for key, node in _browser_ax_nodes(session, set(infos)).items():
+            ignored = bool(node.get("ignored"))
+            name = node.get("name", {}).get("value")
+            for info in infos[key]:
+                info["browserIgnored"] = ignored
+                if not ignored and isinstance(name, str):
+                    info.update(dom_name=info["name"], name=name, source="browser_ax")
+                    info.pop("fallbackLimitations", None)
     except Exception:
         # Unsupported engines, detached pages, or failed CDP inspection retain
         # the DOM evidence and its explicit limitations instead of inventing a name.

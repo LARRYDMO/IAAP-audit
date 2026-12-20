@@ -1,9 +1,10 @@
 """Local browser regressions for shared names and evidence attribution."""
 
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import CDPSession, Page, sync_playwright
 
 from a11y_audit.checks.accessible_name import evaluate_with_names
 from a11y_audit.checks.extended import check_forms_and_input_assistance
@@ -124,6 +125,38 @@ def test_duplicate_preexisting_name_indices_do_not_create_ambiguous_selectors(pa
     assert len(failures) == 2
     assert failures[0]["selector"] != failures[1]["selector"]
     assert all(page.locator(r["selector"]).count() == 1 for r in failures)
+
+
+@pytest.mark.parametrize("supports_partial", [True, False])
+def test_single_evidence_lookup_reads_fresh_target_and_parent(
+    page: Page, monkeypatch: pytest.MonkeyPatch, supports_partial: bool,
+) -> None:
+    """Small lookups use browser AX names without stale names after label changes."""
+    calls: list[str] = []
+    original = CDPSession.send
+
+    def observe(session: CDPSession, method: str, params: Any = None) -> Any:
+        calls.append(method)
+        if method == "Accessibility.getPartialAXTree" and not supports_partial:
+            raise RuntimeError("Unsupported CDP method")
+        return original(session, method, params)
+
+    monkeypatch.setattr(CDPSession, "send", observe)
+    page.set_content('<button aria-label="Play"><img id="icon" alt="Start"></button>')
+    expression = """() => {
+        const el = document.querySelector('#icon');
+        return {nameInfo: a11yName(el), parentNameInfo: a11yName(el.parentElement)};
+    }"""
+    for name, parent in [("Start", "Play"), ("Stop", "Pause")]:
+        page.evaluate("""([name, parent]) => {
+            document.querySelector('#icon').alt = name;
+            document.querySelector('button').setAttribute('aria-label', parent);
+        }""", [name, parent])
+        item = evaluate_with_names(page, expression)
+        assert (item["accessibleName"], item["parentAccessibleName"]) == (name, parent)
+        assert item["nameInfo"]["source"] == item["parentNameInfo"]["source"] == "browser_ax"
+    assert "Accessibility.getPartialAXTree" in calls
+    assert calls.count("Accessibility.getFullAXTree") == (0 if supports_partial else 2)
 
 
 def test_dom_fallback_is_explicit_and_keeps_invalid_reference_diagnostics():

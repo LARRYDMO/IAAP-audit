@@ -1,5 +1,7 @@
 """Regression tests for calendar labels in WCAG 3.1.2 language reviews."""
 
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -8,8 +10,28 @@ import pytest
 from jinja2 import DictLoader, Environment
 
 from a11y_audit import language_dates
+from a11y_audit.checks import language_detector
 from a11y_audit.checks.semantic import check_page_language
 from a11y_audit.report.readable_projection import project_readable_presentation
+
+
+def test_concurrent_first_detection_waits_for_complete_profiles(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Parallel PDF and page checks can safely share a cold language detector."""
+    from langdetect import detector_factory
+
+    monkeypatch.setattr(detector_factory, "_factory", None)
+    ready = Barrier(5)
+    sample = "This paragraph is written in English and has several words in it."
+
+    def detect(worker: int) -> str:
+        ready.wait(timeout=10)
+        detector = language_detector()
+        return detector.detect(sample) if worker % 2 else detector.detect_langs(sample)[0].lang
+
+    with ThreadPoolExecutor(max_workers=5) as workers:
+        assert list(workers.map(detect, range(5))) == ["en"] * 5
 
 
 @pytest.mark.parametrize(

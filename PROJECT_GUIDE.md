@@ -232,10 +232,14 @@ The tool is designed for authorized, local pre-audits.
 
 ### 4.1 Domain authorization
 
-Every target domain must be listed in
-[`config/authorized_domains.txt`](config/authorized_domains.txt). This prevents
-accidental scans of unrelated sites. Add one hostname per line, without
-credentials.
+To approve a public site for one scan, enter its HTTP or HTTPS URL and check
+**I have permission to scan this website**. In the CLI, `--authorize-target`
+covers every supplied target, including all URLs in an input file. This approval
+includes the host and its `www` alias and expires with the scan.
+
+For recurring permissions, add one hostname per line to
+[`config/authorized_domains.txt`](config/authorized_domains.txt). These entries
+also cover subdomains. Keep credentials out of URLs.
 
 ### 4.2 SSRF protection
 
@@ -443,9 +447,34 @@ reviewable fixture.
 
 ### “Domain is not authorized”
 
-Add the target hostname to
-[`config/authorized_domains.txt`](config/authorized_domains.txt), then rerun.
-Use the hostname rather than a path or credential-bearing URL.
+If you have permission, use the checkbox in the launcher or pass
+`--authorize-target` for this run. See section 4.1 for recurring permissions.
+
+### Scan progress after leaving the page
+
+Open **New scan & compare** to return to the running job. The dashboard reconnects
+after a browser reload or brief connection loss and replays up to 150 recent events.
+Stopping the server interrupts its workers. A scan marked **Interrupted** needs a
+new run.
+
+### Slow scans
+
+The dashboard chooses up to five local workers after discovery based on CPU
+capacity, available memory and remaining pages. When free memory cannot be
+measured, it uses at most two. The default network limit remains two page loads
+at once with a one-second interval between starts. The audit phase uses one
+worker when a total time budget is set or SQLite cannot safely share a connection.
+
+For sites that require a fixed limit, set `max_concurrent_pages` in the scan
+configuration. This overrides automatic sizing. The CLI also accepts
+`--parallel-pages` for one run.
+
+For a single slow page, check the technical progress log and the
+`performance_profile.json` next to the generated report. Look at
+`page_audit_wall_seconds` for elapsed time, `page_workers` for the number of
+available workers and `operation_durations` for individual checks, screenshot
+capture, image inventory and evidence matching. Worker durations can overlap.
+Optional local AI runs sequentially after the live browsers close.
 
 ### “Browser executable not found”
 

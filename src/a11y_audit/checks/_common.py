@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Any
 
 from ..db import repo
+from ..db.models import serialized_write
 from ..decision.fingerprint import (
     cluster_key,
     component_fingerprint,
@@ -81,6 +82,7 @@ def _next_finding_number(conn: sqlite3.Connection, year: int) -> int:
     return int(row["count"]) + 1 if row else 1
 
 
+@serialized_write
 def register_finding(
     conn: sqlite3.Connection,
     *,
@@ -150,33 +152,16 @@ def register_finding(
     if scan_id is not None:
         existing = conn.execute(
             """
-            SELECT f.id, f.public_id, f.occurrence_count, f.affected_urls, f.severity
+            SELECT f.id
             FROM findings f
             LEFT JOIN check_results cr ON f.check_result_id = cr.id
             LEFT JOIN pages p ON cr.page_id = p.id
             LEFT JOIN scan_check_results scr ON f.scan_check_result_id = scr.id
             WHERE (p.scan_id = ? OR scr.scan_id = ?) AND (f.cluster_key = ? OR f.fingerprint = ?)
-            LIMIT 1
+            ORDER BY f.id LIMIT 1
             """,
             (scan_id, scan_id, c_key, fingerprint),
         ).fetchone()
-
-    cluster_row = None
-    if scan_id is not None and template_id:
-        with contextlib.suppress(Exception):
-            cluster_row = conn.execute(
-                "SELECT cluster_size, urls FROM template_clusters "
-                "WHERE scan_id = ? AND template_id = ?",
-                (scan_id, template_id),
-            ).fetchone()
-
-    cluster_size = int(cluster_row["cluster_size"]) if cluster_row else 1
-    cluster_urls: list[str] = []
-    if cluster_row and cluster_row["urls"]:
-        try:
-            cluster_urls = json.loads(cluster_row["urls"])
-        except Exception:
-            cluster_urls = []
 
     if existing:
         finding_id = existing["id"]
@@ -192,28 +177,9 @@ def register_finding(
             detail=detail,
             affected_urls=affected_urls,
         )
-        new_count, observed_urls = observed_occurrence_summary(conn, finding_id)
-
-        # Update affected URLs list
-        from ..url_utils import sanitize_url
-
-        clean_page_url = sanitize_url(page_url)
-        urls: list[str] = []
-        if existing["affected_urls"]:
-            try:
-                urls = [sanitize_url(u) for u in json.loads(existing["affected_urls"])]
-            except Exception:
-                urls = [sanitize_url(existing["affected_urls"])]
-        if clean_page_url and clean_page_url not in urls:
-            urls.append(clean_page_url)
-        for cu in cluster_urls:
-            scu = sanitize_url(cu)
-            if scu and scu not in urls:
-                urls.append(scu)
-        if affected_urls is not None:
-            urls = _unique_sanitized_urls([*urls, *affected_urls])
-        # Template siblings are coverage estimates, not observed defect locations.
-        urls = observed_urls
+        # Only actual observations contribute to the count. Template coverage
+        # is unnecessary here, especially for components on thousands of pages.
+        new_count, urls = observed_occurrence_summary(conn, finding_id)
 
         from ..decision.severity_rubric import evaluate_rule_rubric
 
@@ -255,6 +221,23 @@ def register_finding(
         return finding_id
 
     # New finding
+    cluster_row = None
+    if scan_id is not None and template_id:
+        with contextlib.suppress(Exception):
+            cluster_row = conn.execute(
+                "SELECT cluster_size, urls FROM template_clusters "
+                "WHERE scan_id = ? AND template_id = ?",
+                (scan_id, template_id),
+            ).fetchone()
+
+    cluster_size = int(cluster_row["cluster_size"]) if cluster_row else 1
+    cluster_urls: list[str] = []
+    if cluster_row and cluster_row["urls"]:
+        try:
+            cluster_urls = json.loads(cluster_row["urls"])
+        except Exception:
+            cluster_urls = []
+
     initial_count = max(cluster_size, int(detail.get("occurrence_count") or 1))
     from ..url_utils import sanitize_url
 

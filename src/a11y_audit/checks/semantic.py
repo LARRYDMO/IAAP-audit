@@ -17,6 +17,7 @@ import sqlite3
 from typing import Any
 
 from ..language_dates import is_date_label
+from . import language_detector
 from ._common import persist_result
 from .accessible_name import evaluate_with_names, inspect_link_interaction_cues, name_evidence
 from .rules import (
@@ -1989,10 +1990,7 @@ def check_page_language(
 
     if body_word_count >= 80:
         try:
-            import langdetect
-
-            langdetect.DetectorFactory.seed = 0
-            candidate_langs = langdetect.detect_langs(clean_body_text)
+            candidate_langs = language_detector().detect_langs(clean_body_text)
             if candidate_langs:
                 top = candidate_langs[0]
                 detected_page_lang = top.lang
@@ -2069,10 +2067,6 @@ def check_page_language(
 
     # 6. WCAG 3.1.2: Language of Parts (Requirement 4)
     try:
-        import langdetect
-
-        langdetect.DetectorFactory.seed = 0
-
         parts_script = """() => {
             const excludeSelector = (
                 'nav, header, footer, button, iframe, script, style, noscript, svg, ' +
@@ -2148,7 +2142,7 @@ def check_page_language(
                 continue
             seen_part_texts.add(text_key)
 
-            candidate_langs = langdetect.detect_langs(p_text)
+            candidate_langs = language_detector().detect_langs(p_text)
             if not candidate_langs:
                 continue
             top = candidate_langs[0]
@@ -2368,10 +2362,8 @@ def check_color_alone(
                 },
             ))
             continue
-        if "hasRenderedCue" in link:
-            if link["hasRenderedCue"]:
-                continue
-            link.update(inspect_link_interaction_cues(page, link["selector"]))
+        if link.get("hasRenderedCue"):
+            continue
         has_underline = link.get("hasUnderline", False)
         has_border = link.get("hasBorder", False)
         has_outline = link.get("hasOutline", False)
@@ -2452,6 +2444,10 @@ def check_color_alone(
                     )
                 )
             else:
+                # Only the >= 3:1 branch uses transient hover/focus evidence.
+                # A low-contrast link needs a persistent distinguishing cue.
+                if "hasRenderedCue" in link:
+                    link.update(inspect_link_interaction_cues(page, selector))
                 if link.get("hoverHasNonColorCue") and link.get("focusHasNonColorCue"):
                     continue
                 reviews += 1

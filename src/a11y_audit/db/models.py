@@ -2,8 +2,58 @@
 
 import json
 import sqlite3
+import threading
+from collections.abc import Callable
+from contextlib import nullcontext
+from functools import wraps
 from pathlib import Path
 from time import perf_counter
+from typing import Any, Concatenate, ParamSpec, TypeVar
+
+_Params = ParamSpec("_Params")
+_Result = TypeVar("_Result")
+
+
+def serialized_write(
+    operation: Callable[Concatenate[sqlite3.Connection, _Params], _Result],
+) -> Callable[Concatenate[sqlite3.Connection, _Params], _Result]:
+    """Keep a read/merge/write sequence indivisible across concurrent page checks."""
+    @wraps(operation)
+    def locked(conn: sqlite3.Connection, *args: _Params.args, **kwargs: _Params.kwargs) -> _Result:
+        with getattr(conn, "statement_lock", nullcontext()):
+            return operation(conn, *args, **kwargs)
+
+    return locked
+
+
+class _PageCursor(sqlite3.Cursor):
+    """Exhaust a page query under the connection lock before another worker runs.
+
+    SQLite's native mutex does not protect Python's prepared statement cache
+    between execute() and fetchone(). Page queries return only page-local rows.
+    """
+
+    def execute(self, sql: str, parameters: Any = ()) -> "_PageCursor":
+        super().execute(sql, parameters)
+        if self.description is not None:
+            self._rows = iter(super().fetchall())
+        else:
+            self._rows = iter(())
+        return self
+
+    def __next__(self) -> Any:
+        return next(self._rows)
+
+    def fetchone(self) -> Any:
+        return next(self._rows, None)
+
+    def fetchall(self) -> list[Any]:
+        return list(self._rows)
+
+    def fetchmany(self, size: int | None = None) -> list[Any]:
+        from itertools import islice
+
+        return list(islice(self._rows, self.arraysize if size is None else size))
 
 
 class InstrumentedConnection(sqlite3.Connection):
@@ -13,6 +63,20 @@ class InstrumentedConnection(sqlite3.Connection):
         super().__init__(*args, **kwargs)
         self.commit_seconds = 0.0
         self.defer_commits = False
+        self.parallel_pages = False
+        self.statement_lock = threading.RLock()
+        self.document_lock = threading.Lock()
+
+    def execute(self, sql: str, parameters: Any = ()) -> sqlite3.Cursor:
+        """Keep statement preparation, execution and retrieval of lastrowid together.
+
+        Parallel scans require SQLite's serialized mode. Each worker consumes its own
+        cursors and the coordinator alone commits after all workers have drained.
+        """
+        if not self.parallel_pages:
+            return super().execute(sql, parameters)
+        with self.statement_lock:
+            return self.cursor(factory=_PageCursor).execute(sql, parameters)
 
     def commit(self) -> None:
         """Commit the active transaction and accumulate its elapsed time."""
@@ -592,6 +656,9 @@ def _migrate_schema(conn: sqlite3.Connection, legacy: set[str]) -> None:
         "CREATE INDEX IF NOT EXISTS idx_pages_scan_id ON pages(scan_id)",
         "CREATE INDEX IF NOT EXISTS idx_check_results_page_id ON check_results(page_id)",
         "CREATE INDEX IF NOT EXISTS idx_findings_cr_id ON findings(check_result_id)",
+        "CREATE INDEX IF NOT EXISTS idx_findings_cluster ON findings(cluster_key)",
+        "CREATE INDEX IF NOT EXISTS idx_findings_fingerprint ON findings(fingerprint)",
+        "CREATE INDEX IF NOT EXISTS idx_findings_public_id ON findings(public_id COLLATE NOCASE)",
         "CREATE INDEX IF NOT EXISTS idx_findings_scr_id ON findings(scan_check_result_id)",
         "CREATE INDEX IF NOT EXISTS idx_evidence_finding_id ON evidence(finding_id)",
         "CREATE INDEX IF NOT EXISTS idx_evidence_page_id ON evidence(page_id)",

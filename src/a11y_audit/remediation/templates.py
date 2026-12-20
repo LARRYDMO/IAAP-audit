@@ -16,6 +16,7 @@ import json
 import logging
 import math
 import re
+import sqlite3
 from collections.abc import Mapping
 from html import escape, unescape
 from html.parser import HTMLParser
@@ -1799,7 +1800,9 @@ def _validate_rule_fix_preview(
     scoped_sel = selector
     det = detail or {}
 
-    if not fix.after_code or fix.recommended_change.startswith("Manual fix required"):
+    from .snapshot_pool import manual_only
+
+    if manual_only(fix):
         clean_rec = fix.recommended_change.strip()
         if clean_rec.startswith("Manual fix required:"):
             clean_rec = clean_rec[len("Manual fix required:") :].strip()
@@ -2256,14 +2259,50 @@ def _validate_rule_fix_preview(
     }
 
 
+_RemediationUpdate = tuple[dict[str, Any], tuple[Any, ...] | None]
+
+
+def _save_remediation_batch(conn: sqlite3.Connection, batch: list[_RemediationUpdate]) -> None:
+    """Commit in finding order, without holding a write lock during browser work."""
+    if not batch:
+        return
+    for result, values in batch:
+        if values is not None:
+            try:
+                conn.execute(
+                    """UPDATE findings
+                       SET selector=?, dom_snippet=?, priority=?, severity=?, description=?,
+                           recommendation=?, remediation_verification=?, before_code=?, after_code=?
+                       WHERE id=?""",
+                    values,
+                )
+                continue
+            except sqlite3.IntegrityError as exc:
+                LOGGER.warning("Remediation update rejected for row %s", result["id"])
+                result["remediation_verification"] = _unverified_preview(
+                    result["rule_id"], result["selector"],
+                    f"Remediation processing failed ({type(exc).__name__}).",
+                )
+        conn.execute(
+            "UPDATE findings SET remediation_verification = ? WHERE id = ?",
+            (json.dumps(result["remediation_verification"]), result["id"]),
+        )
+    conn.commit()
+    batch.clear()
+
+
 def regenerate_scan_remediations(
     conn: Any,
     scan_id: int,
     validate_with_playwright: bool = True,
     report_path: Any | None = None,
+    *,
+    max_workers: int | None = None,
 ) -> list[dict[str, Any]]:
     """Generate advice and optionally preview each fix in an isolated saved snapshot."""
     from pathlib import Path
+
+    from .snapshot_pool import ordered_previews
 
     rows = conn.execute(
         """
@@ -2286,21 +2325,10 @@ def regenerate_scan_remediations(
     scan_config = json.loads(config_row[0] or "{}") if config_row else {}
 
     results: list[dict[str, Any]] = []
-    playwright_ctx = None
-    browser = None
-
-    if validate_with_playwright:
-        try:
-            from playwright.sync_api import sync_playwright
-
-            playwright_ctx = sync_playwright().start()
-            browser = playwright_ctx.chromium.launch(headless=True)
-        except Exception as exc:
-            LOGGER.warning("Could not launch Playwright for fix preview: %s", type(exc).__name__)
-
-    try:
-        for row in rows:
-            r_dict = dict(row)
+    pending_updates: list[_RemediationUpdate] = []
+    jobs = ordered_previews(conn, rows, scan_config, validate_with_playwright, max_workers)
+    with contextlib.closing(jobs):
+        for r_dict, fix, detail, preview in jobs:
             rule_id = r_dict["rule_id"] or ""
             scoped_sel = r_dict["selector"] or ""
             dom_snippet = r_dict["dom_snippet"] or ""
@@ -2310,85 +2338,15 @@ def regenerate_scan_remediations(
             factors: dict[str, Any] = {}
             contrast_proposal = None
             clean_rec = r_dict.get("recommendation") or "Manual review required."
-            verification_info = _unverified_preview(
-                rule_id,
-                scoped_sel,
-                "Browser validation was disabled."
-                if not validate_with_playwright
-                else "The browser preview is unavailable.",
-            )
+            values = None
             try:
-                detail = (
-                    json.loads(r_dict["detail"])
-                    if isinstance(r_dict["detail"], str)
-                    else (r_dict["detail"] or {})
-                )
+                if isinstance(fix, Exception):
+                    raise fix
                 page_url = r_dict["url"] or ""
-                detail["contrast_safety_margin"] = scan_config.get("contrast_safety_margin", 0.5)
                 contrast_proposal = contrast_color_proposal(rule_id, scoped_sel, detail)
-                fix = generate_rule_fix(
-                    rule_id=rule_id,
-                    selector=scoped_sel,
-                    dom_snippet=dom_snippet,
-                    detail=detail,
-                    page_url=page_url,
-                )
                 clean_rec = clean_fix_text(fix.recommended_change,
                                            protected=(scoped_sel, page_url))
-
-                if detail.get('selector_supported') is False:
-                    verification_info = _unverified_preview(
-                        rule_id, scoped_sel, 'Frame/shadow target resolution is unsupported.')
-                elif browser is not None:
-                    try:
-                        evidence_row = conn.execute(
-                            "SELECT file_path, content FROM evidence WHERE page_id = ? "
-                            "AND evidence_type = 'rendered_html' ORDER BY id DESC LIMIT 1",
-                            (r_dict["page_id"],),
-                        ).fetchone()
-                        snapshot = ""
-                        if evidence_row:
-                            snapshot_path = evidence_row["file_path"]
-                            if snapshot_path and Path(snapshot_path).is_file():
-                                snapshot = Path(snapshot_path).read_text(encoding="utf-8")
-                            elif evidence_row["content"]:
-                                snapshot = evidence_row["content"]
-                        if not snapshot.strip():
-                            verification_info = _unverified_preview(
-                                rule_id, scoped_sel, "Saved rendered HTML evidence is unavailable."
-                            )
-                        else:
-                            # A fresh context prevents one finding's patch or page state from
-                            # influencing another. Saved scripts cannot execute or use the network.
-                            with browser.new_context(
-                                java_script_enabled=False,
-                                service_workers="block",
-                                offline=True,
-                            ) as preview_context:
-                                preview_context.route("**/*", lambda route: route.abort())
-                                page = preview_context.new_page()
-                                page.set_content(
-                                    snapshot, wait_until="domcontentloaded", timeout=20000
-                                )
-                                if scoped_sel and page.locator(scoped_sel).count() == 1:
-                                    dom_snippet = page.locator(scoped_sel).evaluate(
-                                        "element => element.outerHTML"
-                                    )
-                                verification_info = validate_rule_fix_in_playwright(
-                                    page=page,
-                                    rule_id=rule_id,
-                                    selector=scoped_sel,
-                                    dom_snippet=dom_snippet,
-                                    fix=fix,
-                                    detail=detail,
-                                    finding_id=r_dict["id"],
-                                )
-                    except Exception as preview_exc:
-                        verification_info = _unverified_preview(
-                            rule_id,
-                            scoped_sel,
-                            f"Snapshot preview failed ({type(preview_exc).__name__}).",
-                        )
+                dom_snippet, verification_info = preview.result()
 
                 # Re-rate per-element rubric factors
                 from ..decision.severity_rubric import evaluate_element_rubric
@@ -2418,34 +2376,10 @@ def regenerate_scan_remediations(
                     if aff_note not in clean_rationale:
                         clean_rationale = f"{clean_rationale} ({aff_note})"
 
-                conn.execute(
-                    """
-                    UPDATE findings
-                    SET selector = ?,
-                        dom_snippet = ?,
-                        priority = ?,
-                        severity = ?,
-                        description = ?,
-                        recommendation = ?,
-                        remediation_verification = ?,
-                        before_code = ?,
-                        after_code = ?
-                    WHERE id = ?
-                    """,
-                    (
-                        scoped_sel,
-                        original_dom_snippet,
-                        prio,
-                        sev,
-                        clean_rationale,
-                        clean_rec,
-                        verif_json,
-                        fix.before_code,
-                        fix.after_code,
-                        r_dict["id"],
-                    ),
+                values = (
+                    scoped_sel, original_dom_snippet, prio, sev, clean_rationale,
+                    clean_rec, verif_json, fix.before_code, fix.after_code, r_dict["id"],
                 )
-                conn.commit()
             except Exception as row_exc:
                 LOGGER.warning(
                     "Remediation generation failed for row %s: %s",
@@ -2457,12 +2391,6 @@ def regenerate_scan_remediations(
                     scoped_sel,
                     f"Remediation processing failed ({type(row_exc).__name__}).",
                 )
-                with contextlib.suppress(Exception):
-                    conn.execute(
-                        "UPDATE findings SET remediation_verification = ? WHERE id = ?",
-                        (json.dumps(verification_info), r_dict["id"]),
-                    )
-                    conn.commit()
 
             results.append(
                 {
@@ -2480,13 +2408,10 @@ def regenerate_scan_remediations(
                     "source_applied": False,
                 }
             )
-    finally:
-        if browser is not None:
-            with contextlib.suppress(Exception):
-                browser.close()
-        if playwright_ctx is not None:
-            with contextlib.suppress(Exception):
-                playwright_ctx.stop()
+            pending_updates.append((results[-1], values))
+            if len(pending_updates) == 32:
+                _save_remediation_batch(conn, pending_updates)
+        _save_remediation_batch(conn, pending_updates)
 
     if report_path is not None:
         from ..report.builder import build_report

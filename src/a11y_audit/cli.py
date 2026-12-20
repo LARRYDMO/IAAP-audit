@@ -11,7 +11,12 @@ from . import config as cfg
 from .advisory_cli import app as advisory_app
 from .lifecycle_cli import app as lifecycle_app
 from .manual_cli import app as register_app
-from .safety import is_domain_authorized, load_authorized_domains
+from .safety import (
+    SafetyError,
+    authorize_scan_targets,
+    is_domain_authorized,
+    load_authorized_domains,
+)
 from .scan import run_scan
 from .url_utils import sanitize_text, sanitize_url
 
@@ -40,6 +45,10 @@ def scan(
     ),
     report: str | None = typer.Option(
         None, "--report", help="Write the generated PDF report to this path."
+    ),
+    authorize_target: bool = typer.Option(
+        False, "--authorize-target",
+        help="Confirm permission to scan all supplied public websites for this run only.",
     ),
     ai: bool = typer.Option(
         False, "--ai", help="Enable optional contextual AI analysis (disabled by default)."
@@ -88,9 +97,15 @@ def scan(
     wcag_level: Annotated[str | None, typer.Option(
         "--wcag-level", help="WCAG 2.2 target: AA (55 criteria) or AAA (86 criteria).",
     )] = None,
+    parallel_pages: Annotated[int | None, typer.Option(
+        "--parallel-pages", min=1, max=10,
+        help="Concurrent pages for this run. Does not change the delay between navigations.",
+    )] = None,
 ) -> None:
     """Run an accessibility pre-audit on a URL or the URLs listed in URLS_FILE."""
     config = cfg.load_config(config_file) if config_file is not None else cfg.load_config()
+    if parallel_pages is not None:
+        config.max_concurrent_pages = parallel_pages
     if wcag_level is not None:
         if wcag_level.upper() not in {"AA", "AAA"}:
             raise typer.BadParameter("Choose AA or AAA.", param_hint="--wcag-level")
@@ -109,6 +124,7 @@ def scan(
     mode_label = "Deterministic Engine (AI disabled)" if skip_ai else f"Full (AI: {config.model})"
     typer.echo(f"Loaded config: mode={mode_label}")
     typer.echo(f"WCAG 2.2 target: {config.wcag_level}")
+    typer.echo(f"Pages in parallel: {config.max_concurrent_pages}")
     count = config.max_pages_per_site or "all eligible"
     sample = config.max_pages_per_cluster or "all"
     depth = config.max_depth if config.max_depth is not None else "unlimited"
@@ -140,13 +156,15 @@ def scan(
         typer.echo("Error: no URLs supplied.", err=True)
         raise typer.Exit(code=1)
 
-    authorized = load_authorized_domains()
-    if not all(is_domain_authorized(url, authorized) for url in urls):
-        typer.echo(
-            "Error: a target domain is not authorized in config/authorized_domains.txt.",
-            err=True,
+    try:
+        authorized = authorize_scan_targets(
+            urls, load_authorized_domains(), authorize_target=authorize_target
         )
-        raise typer.Exit(code=1)
+    except SafetyError as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        if not authorize_target:
+            typer.echo("If you have permission for every target, use --authorize-target.", err=True)
+        raise typer.Exit(code=1) from exc
     import sys
 
     from .scope import ScopeProfile, derive_draft_scope

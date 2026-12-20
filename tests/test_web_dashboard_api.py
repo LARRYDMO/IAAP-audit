@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from pathlib import Path
 
 import pytest
@@ -15,6 +16,7 @@ from a11y_audit.config import AppConfig
 from a11y_audit.db import repo
 from a11y_audit.db.models import init_db
 from a11y_audit.decision.occurrences import attach_occurrence_evidence
+from a11y_audit.safety import is_domain_authorized
 
 
 def test_missing_recorded_model_is_unknown(tmp_path: Path) -> None:
@@ -62,6 +64,119 @@ def test_launcher_rejects_removed_page_option(tmp_path: Path) -> None:
         assert response.status_code == 422
         assert response.json()["detail"][0]["loc"] == ["body", "max_pages"]
         assert client.get("/api/scans").json()["scans"] == []
+
+
+@pytest.mark.parametrize("requested", [None, 1, 5, 10])
+def test_parallel_page_setting_reaches_worker_and_live_scan_summary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, requested: int | None,
+) -> None:
+    """Concurrency controls only parallelism and must survive reconnecting to a live scan."""
+    cfg = AppConfig(
+        output_dir=str(tmp_path / "reports"), max_concurrent_pages=3, page_delay_seconds=1.25,
+    )
+    monkeypatch.setattr("api.routes.scans.load_config", lambda: cfg)
+    monkeypatch.setattr("api.routes.scans.load_authorized_domains", lambda _: {"public.example"})
+    finish = threading.Event()
+    observed: list[AppConfig] = []
+
+    def worker(_urls: list[str], settings: AppConfig, **_kwargs: object) -> None:
+        observed.append(settings)
+        assert finish.wait(15)
+
+    monkeypatch.setattr("api.routes.scans.run_scan", worker)
+    payload: dict[str, object] = {"target_url": "https://public.example/"}
+    if requested is not None:
+        payload["max_concurrent_pages"] = requested
+    expected = cfg.max_concurrent_pages if requested is None else requested
+    with TestClient(create_app(tmp_path / "audit.db")) as client:
+        try:
+            result = client.post("/api/scans/start", json=payload)
+            assert result.status_code == 200
+            scan_id = result.json()["scan_id"]
+            (summary,) = client.get("/api/scans").json()["scans"]
+            assert summary["status"] == "running"
+            assert summary["max_concurrent_pages"] == expected
+        finally:
+            finish.set()
+        assert '"completed"' in client.get(f"/api/scans/{scan_id}/stream").text
+    (used,) = observed
+    assert used.max_concurrent_pages == expected
+    assert cfg.max_concurrent_pages == 3
+    assert used.page_delay_seconds == 1.25
+    assert used.max_pages_per_site is None
+
+
+def test_invalid_parallel_page_counts_never_start_a_scan(tmp_path: Path) -> None:
+    """The API rejects out-of-range counts and coercions from strings, floats or booleans."""
+    with TestClient(create_app(tmp_path / "audit.db")) as client:
+        for count in (0, 11, -1, 5.0, 2.5, "5", True):
+            result = client.post("/api/scans/start", json={
+                "target_url": "https://public.example/", "max_concurrent_pages": count,
+            })
+            assert result.status_code == 422
+            assert result.json()["detail"][0]["loc"] == ["body", "max_concurrent_pages"]
+        assert client.get("/api/scans").json()["scans"] == []
+
+
+def test_confirmation_applies_to_one_start_and_never_changes_config(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Allow one new public website, without giving later launches the same permission."""
+    configured = {"other.example"}
+    permissions: list[set[str]] = []
+    reports = tmp_path / "reports"
+    monkeypatch.setattr("api.routes.scans.load_authorized_domains", lambda _: configured)
+    monkeypatch.setattr("api.routes.scans.load_config", lambda: AppConfig(output_dir=str(reports)))
+    monkeypatch.setattr("a11y_audit.safety.resolve_and_check_host", lambda h: h == "con.example")
+
+    def capture(
+        _urls: list[str], _cfg: AppConfig, *, authorized: set[str], **_kwargs: object,
+    ) -> None:
+        permissions.append(authorized)
+
+    monkeypatch.setattr("api.routes.scans.run_scan", capture)
+    target = {"target_url": "https://CON.example/contact"}
+    with TestClient(create_app(tmp_path / "audit.db")) as client:
+        started = client.post("/api/scans/start", json={**target, "authorize_target": True})
+        assert started.status_code == 200
+        scan = started.json()["scan_id"]
+        assert '"completed"' in client.get(f"/api/scans/{scan}/stream").text
+        assert client.post("/api/scans/start", json=target).status_code == 400
+        assert len(client.get("/api/scans").json()["scans"]) == 1
+    assert configured == {"other.example"}
+    assert (reports / "_con.example").is_dir()
+    assert len(permissions) == 1
+    assert is_domain_authorized(target["target_url"], permissions[0])
+    assert not is_domain_authorized("https://other.example/", permissions[0])
+    assert not is_domain_authorized("https://internal.con.example/", permissions[0])
+
+
+def test_rejected_confirmations_do_not_queue_or_create_directories(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Reject ambiguous approval, credentials, nonpublic and malformed hosts before queueing."""
+    reports = tmp_path / "reports"
+    monkeypatch.setattr("api.routes.scans.load_authorized_domains", lambda _: set())
+    monkeypatch.setattr("api.routes.scans.load_config", lambda: AppConfig(output_dir=str(reports)))
+    monkeypatch.setattr("a11y_audit.safety.resolve_and_check_host", lambda _: False)
+    with TestClient(create_app(tmp_path / "audit.db")) as client:
+        for url, approved, expected in (
+            ("https://site.example/", "true", 422),
+            ("https://site.example/", 1, 422),
+            ("https://site.example/", False, 400),
+            ("https://site.example/", True, 400),
+            ("http://127.0.0.1/", True, 400),
+            ("http://user:secret@site.example/", True, 400),
+            ("https://[bad", True, 400),
+            ("https://../", True, 400),
+        ):
+            response = client.post(
+                "/api/scans/start", json={"target_url": url, "authorize_target": approved},
+            )
+            assert response.status_code == expected
+            assert "secret" not in response.text
+        assert client.get("/api/scans").json()["scans"] == []
+    assert not reports.exists()
 
 
 def _seed_two_scans(db_path: Path, artifacts_dir: Path) -> tuple[int, int]:

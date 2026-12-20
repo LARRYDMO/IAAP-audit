@@ -32,6 +32,7 @@ import pypdf
 
 from ..safety import validate_url
 from ..url_utils import sanitize_text, sanitize_url
+from . import language_detector
 
 LOGGER = logging.getLogger(__name__)
 
@@ -420,10 +421,7 @@ def _audit_pdf_document(
     language_source = "catalog" if catalog_lang else ""
     if not is_image_only and word_count >= 15:
         try:
-            import langdetect
-
-            langdetect.DetectorFactory.seed = 0
-            detected_lang = langdetect.detect(full_text)
+            detected_lang = language_detector().detect(full_text)
             language_source = "detected from text"
         except Exception:
             pass
