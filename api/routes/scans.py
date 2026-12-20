@@ -20,11 +20,10 @@ from a11y_audit.scan import run_scan
 from api.state import JOB_REGISTRY, invalidate_scan_cache, iter_sse_events, require_api_key
 
 
-class StartScanIn(BaseModel):
+class StartScanIn(BaseModel, extra="forbid"):
     """Request payload for POST /api/scans/start."""
 
     target_url: str = Field(..., min_length=1)
-    max_pages: int = Field(default=25, ge=1, le=500)
     compliance_profile: str = Field(default="global_full")
     enable_ai: bool = Field(default=True)
     wcag_level: Literal["AA", "AAA"] = "AA"
@@ -166,7 +165,6 @@ def build_scans_router(conn_factory: Callable[[], sqlite3.Connection]) -> APIRou
             db_path = conn.execute("PRAGMA database_list").fetchone()[2]
             cfg = load_config()
             cfg.database_path = str(db_path)
-            cfg.max_pages_per_site = payload.max_pages
             cfg.ai_analysis_enabled = bool(payload.enable_ai)
             cfg.wcag_level = payload.wcag_level
             host = (parsed.hostname or "site").lower()

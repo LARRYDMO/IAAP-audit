@@ -81,9 +81,32 @@ def _derive_cluster_key(
     return " ".join(parts)
 
 
+def _select_members(
+    cluster: TemplateCluster,
+    counts: dict[str, int],
+    protected: set[str],
+    cap: int | None,
+    minimum: int,
+) -> None:
+    """Keep every URL by default. Only sample when requested by the scan profile."""
+    if cap is None or cap >= cluster.cluster_size:
+        cluster.sampled_urls = list(cluster.all_urls)
+        return
+    ranked = sorted(cluster.all_urls, key=lambda url: (-counts.get(url, 0), url))
+    selected = [url for url in ranked if url in protected]
+    remaining = max(0, max(cap, minimum) - len(selected))
+    candidates = [url for url in ranked if url not in protected]
+    selected.extend(candidates[:remaining])
+    cluster.sampled_urls = selected
+    picked = set(selected)
+    skipped = [url for url in cluster.all_urls if url not in picked]
+    if skipped and selected:
+        cluster.sampled_for[selected[0]] = skipped
+
+
 def cluster_by_skeleton(
     page_skeletons: dict[str, str],
-    max_per_cluster: int = 3,
+    max_per_cluster: int | None = None,
     interactive_counts: dict[str, int] | None = None,
     never_dedupe_urls: set[str] | None = None,
     min_per_cluster: int = 1,
@@ -122,25 +145,7 @@ def cluster_by_skeleton(
         cluster.all_urls.append(url)
 
     for cluster in clusters.values():
-        # Prefer members with the most interactive elements when sampling.
-        ranked = sorted(
-            cluster.all_urls,
-            key=lambda u: (-counts.get(u, 0), u),
-        )
-        cap = max_per_cluster
-        if cluster.cluster_size > 1:
-            cap = max(cap, min_per_cluster)
-        sampled: list[str] = []
-        for u in ranked:
-            if u in never_set:
-                sampled.append(u)
-        for u in ranked:
-            if u not in sampled and len(sampled) < cap:
-                sampled.append(u)
-        cluster.sampled_urls = sampled
-        skipped = [u for u in cluster.all_urls if u not in set(sampled)]
-        if skipped and sampled:
-            cluster.sampled_for[sampled[0]] = skipped
+        _select_members(cluster, counts, never_set, max_per_cluster, min_per_cluster)
 
     return [url for cluster in clusters.values() for url in cluster.sampled_urls], clusters
 
@@ -305,7 +310,7 @@ def compute_template_id(path_pattern: str, dom_skeleton: str) -> str:
 
 def cluster_discovered_urls(
     urls: list[str],
-    max_per_cluster: int = 3,
+    max_per_cluster: int | None = None,
     skeletons: dict[str, str] | None = None,
     interactive_counts: dict[str, int] | None = None,
     never_dedupe_urls: set[str] | None = None,
@@ -353,18 +358,7 @@ def cluster_discovered_urls(
 
     sampled: list[str] = []
     for c in clusters.values():
-        ranked = sorted(c.all_urls, key=lambda u: (-counts.get(u, 0), u))
-        cap = max_per_cluster
-        if c.cluster_size > 1:
-            cap = max(cap, min_per_cluster)
-        picked: list[str] = [u for u in ranked if u in never_set]
-        for u in ranked:
-            if u not in picked and len(picked) < cap:
-                picked.append(u)
-        c.sampled_urls = picked
-        skipped = [u for u in c.all_urls if u not in set(picked)]
-        if skipped and picked:
-            c.sampled_for[picked[0]] = skipped
-        sampled.extend(picked)
+        _select_members(c, counts, never_set, max_per_cluster, min_per_cluster)
+        sampled.extend(c.sampled_urls)
 
     return sorted(sampled), clusters

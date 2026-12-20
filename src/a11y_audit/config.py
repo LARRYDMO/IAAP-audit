@@ -35,13 +35,13 @@ class AppConfig(BaseModel):
     ai_escalation_model: str | None = None
     ollama_seed: int = 42
     max_concurrent_pages: int = Field(default=2, ge=1)
-    per_page_budget_seconds: float = Field(default=60.0, gt=0)
+    per_page_budget_seconds: float | None = Field(default=None, gt=0)
     total_budget_seconds: float | None = Field(default=None, gt=0)
     page_delay_seconds: float = Field(default=1.0, ge=0)
-    max_pages_per_site: int = Field(default=50, ge=1)
-    max_pages_per_cluster: int = Field(default=3, ge=1)
-    max_depth: int = Field(default=3, ge=0)
-    page_timeout_ms: int = Field(default=30_000, ge=1)
+    max_pages_per_site: int | None = Field(default=None, ge=1)
+    max_pages_per_cluster: int | None = Field(default=None, ge=1)
+    max_depth: int | None = Field(default=None, ge=0)
+    page_timeout_ms: int = Field(default=90_000, ge=1)
     minimum_rendered_text_characters: int = Field(default=200, ge=0)
     allowed_document_hosts: list[str] = Field(default_factory=list)
     user_agent: str = "a11y-audit/0.1.0"

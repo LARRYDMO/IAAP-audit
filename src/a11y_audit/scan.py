@@ -8,7 +8,7 @@ import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from time import perf_counter
+from time import perf_counter, sleep
 from typing import Any
 
 from .config import AppConfig
@@ -853,10 +853,9 @@ def run_scan(
         except Exception:
             pass
 
-        max_k = getattr(config, "max_pages_per_cluster", 3)
         sampled_urls, clusters_map = cluster_discovered_urls(
             page_urls,
-            max_per_cluster=max_k,
+            max_per_cluster=config.max_pages_per_cluster,
             skeletons=getattr(timings, 'page_skeletons', None),
             interactive_counts=interactive_counts,
             never_dedupe_urls=never_dedupe_urls,
@@ -1076,7 +1075,16 @@ def run_scan(
                             resumed_page.close()
                 if shape is not None:
                     page_shapes.append(shape)
+            last_navigation: float | None = None
             for index, url in enumerate(sampled_urls, 1):
+                row = existing.get(url)
+                if row and row["status"] == "completed":
+                    _emit(progress, f"page {index}/{len(sampled_urls)}: skipped completed {url}")
+                    continue
+                if last_navigation is not None and config.page_delay_seconds:
+                    remaining = config.page_delay_seconds - (perf_counter() - last_navigation)
+                    if remaining > 0:
+                        sleep(remaining)
                 if (
                     config.total_budget_seconds is not None
                     and perf_counter() - t_scan_start >= config.total_budget_seconds
@@ -1087,10 +1095,6 @@ def run_scan(
                         "remaining pages skipped",
                     )
                     break
-                row = existing.get(url)
-                if row and row["status"] == "completed":
-                    _emit(progress, f"page {index}/{len(sampled_urls)}: skipped completed {url}")
-                    continue
                 page_id = row["id"] if row else repo.create_page(conn, scan_id, url)
                 page_in_journey = bool(scope_profile.match_page(url))
                 configured_page_mode = (
@@ -1107,6 +1111,7 @@ def run_scan(
                 _emit(progress, f"page {index}/{len(sampled_urls)}: evidence and checks")
                 page_started = perf_counter()
                 nav_started = perf_counter()
+                last_navigation = nav_started
                 try:
                     page = load_page(
                         context, url, config, authorized, timings=timings,
@@ -1304,11 +1309,13 @@ def run_scan(
                         conn.rollback()
                     page.close()
                     page_elapsed = perf_counter() - page_started
-                    if page_elapsed > config.per_page_budget_seconds:
+                    threshold = config.per_page_budget_seconds
+                    if threshold is not None and page_elapsed > threshold:
                         _emit(
                             progress,
-                            f"page {index}/{len(sampled_urls)}: exceeded per-page budget "
-                            f"({page_elapsed:.1f}s > {config.per_page_budget_seconds:.1f}s)",
+                            f"page {index}/{len(sampled_urls)}: timing notice "
+                            f"({page_elapsed:.1f}s, threshold {threshold:.1f}s). "
+                            "The threshold does not stop checks.",
                         )
                     timings.page_durations.append(
                         {

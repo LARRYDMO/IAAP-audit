@@ -30,9 +30,15 @@ ollama_seed: 42
 # Crawler settings
 max_concurrent_pages: 2
 page_delay_seconds: 1.0
-max_pages_per_site: 50
-max_depth: 3
-page_timeout_ms: 30000
+# Follow links until discovery is exhausted. Set limits only for a narrower site scope.
+max_pages_per_site: null
+max_depth: null
+# Optional template sampling. Leave unset to check each individual page.
+max_pages_per_cluster: null
+# Bound stalled navigation only. Accessibility checks have no default time budget.
+page_timeout_ms: 90000
+per_page_budget_seconds: null
+total_budget_seconds: null
 minimum_rendered_text_characters: 200
 # Exact document hosts or explicit subdomain patterns; no public CDN is trusted implicitly.
 allowed_document_hosts:

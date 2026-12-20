@@ -113,7 +113,6 @@ export const api = {
 
   startScan: (payload: {
     target_url: string;
-    max_pages: number;
     compliance_profile: string;
     enable_ai: boolean;
     wcag_level: 'AA' | 'AAA';

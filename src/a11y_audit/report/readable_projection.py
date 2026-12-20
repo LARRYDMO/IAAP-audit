@@ -107,7 +107,7 @@ def _date_review(item: Any, environment: Environment) -> Any:
     occurrences = item.get("occurrences")
     if not isinstance(occurrences, list):
         return item
-    updated = list(occurrences)
+    updated = occurrences
     for index, occurrence in enumerate(occurrences):
         if not isinstance(occurrence, Mapping):
             continue
@@ -119,6 +119,8 @@ def _date_review(item: Any, environment: Environment) -> Any:
             continue
         if not is_date_label(environment.filters["striptags"](source)):
             continue
+        if updated is occurrences:
+            updated = list(occurrences)
         updated[index] = {
             **occurrence,
             "evidence": {
@@ -130,7 +132,7 @@ def _date_review(item: Any, environment: Environment) -> Any:
                 ),
             },
         }
-    return {**item, "occurrences": updated}
+    return item if updated is occurrences else {**item, "occurrences": updated}
 
 
 def project_readable_presentation(
@@ -156,10 +158,16 @@ def project_readable_presentation(
         result["criterion_results"] = [
             _fields(row, frozenset({"sc"})) for row in result["criterion_results"]
         ]
-    if type(result.get("manual_review_queue")) is list:
-        result["manual_review_queue"] = [
-            _date_review(item, environment) for item in result["manual_review_queue"]
-        ]
+    queue = result.get("manual_review_queue")
+    if type(queue) is list:
+        # Keep the canonical queue by reference unless a date needs display-only guidance.
+        for index, item in enumerate(queue):
+            reviewed = _date_review(item, environment)
+            if reviewed is item:
+                continue
+            if result["manual_review_queue"] is queue:
+                result["manual_review_queue"] = list(queue)
+            result["manual_review_queue"][index] = reviewed
     if "readable_report" in result:
         result["readable_report"] = _sections(result["readable_report"])
     return result

@@ -51,8 +51,9 @@ def scan(
     ai_deadline_seconds: float | None = typer.Option(
         None, "--ai-deadline-seconds", min=1.0, help="AI phase wall-time deadline in seconds."
     ),
-    max_pages: int | None = typer.Option(
-        None, "--max-pages", min=1, help="Maximum pages to crawl per site."
+    page_timeout_ms: int | None = typer.Option(
+        None, "--page-timeout-ms", min=1,
+        help="Navigation wait in milliseconds. Does not limit accessibility checks.",
     ),
     clean: bool = typer.Option(
         False, "--clean", help="Remove intermediate raw page folders after report generation."
@@ -95,8 +96,8 @@ def scan(
             raise typer.BadParameter("Choose AA or AAA.", param_hint="--wcag-level")
         config.wcag_level = wcag_level.upper()
     config.redact_evidence = redact_evidence
-    if max_pages is not None:
-        config.max_pages_per_site = max_pages
+    if page_timeout_ms is not None:
+        config.page_timeout_ms = page_timeout_ms
     if ai_max_calls is not None:
         config.ai_max_inference_calls = ai_max_calls
     if ai_deadline_seconds is not None:
@@ -108,6 +109,13 @@ def scan(
     mode_label = "Deterministic Engine (AI disabled)" if skip_ai else f"Full (AI: {config.model})"
     typer.echo(f"Loaded config: mode={mode_label}")
     typer.echo(f"WCAG 2.2 target: {config.wcag_level}")
+    count = config.max_pages_per_site or "all eligible"
+    sample = config.max_pages_per_cluster or "all"
+    depth = config.max_depth if config.max_depth is not None else "unlimited"
+    typer.echo(
+        f"Crawl scope: {count} pages per site, depth {depth}, "
+        f"{sample} pages per template. Navigation wait: {config.page_timeout_ms} ms."
+    )
     typer.echo(f"Output directory: {output_dir}")
 
     target_str = urls_file.strip()
@@ -255,9 +263,6 @@ def benchmark(
     output_dir: str = typer.Option(
         "output/benchmark", "--output-dir", "-o", help="Directory for benchmark scan output."
     ),
-    max_pages: int | None = typer.Option(
-        50, "--max-pages", help="Maximum pages to crawl per site."
-    ),
     ai: bool = typer.Option(False, "--ai", help="Enable optional contextual AI analysis."),
     no_ai: bool = typer.Option(False, "--no-ai", help="Disable contextual AI analysis."),
     update_baseline: bool = typer.Option(
@@ -278,8 +283,6 @@ def benchmark(
     )
 
     config = cfg.load_config()
-    if max_pages is not None:
-        config.max_pages_per_site = max_pages
 
     expected = load_expected_findings(expected_file)
     baseline_path = Path(baseline_file)

@@ -5,12 +5,12 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from copy import deepcopy
 from html.parser import HTMLParser
 from typing import Any
 
-from ..decision.fingerprint import normalize_selector
+from ..decision.fingerprint import extract_element_root_cause_key, normalize_selector
 from ..decision.severity_rubric import (
     PRIORITY_TO_SEVERITY,
     evaluate_element_rubric,
@@ -103,6 +103,42 @@ def _source_criteria(item: dict) -> list[str]:
 
     visit(item)
     return sorted(set(re.findall(r"\d\.\d\.\d+", str(values))))
+
+
+def _bind_card_ids(findings: list[dict[str, Any]]) -> None:
+    """Keep established IDs unless distinct cards share the same presentation key."""
+    counts = Counter(item["root_cause_id"] for item in findings)
+    reserved = set(counts)
+    variants: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for item in findings:
+        base = item["root_cause_id"]
+        if counts[base] > 1:
+            # The grouping stage distinguishes rules, lifecycle and measured states
+            # that can share a repair mechanism and normalized selector.
+            variants[base, extract_element_root_cause_key(item)].append(item)
+
+    for (base, group_key), cards in variants.items():
+        for item in cards:
+            key: list[Any] = [base, group_key]
+            if len(cards) > 1:
+                # Ungrouped or redacted records may still have identical group keys.
+                key.extend([
+                    sorted(map(str, item["source_finding_ids"])), _locations(item),
+                    item["outcome"], item.get("after_code") or item.get("recommendation"),
+                ])
+            digest = hashlib.sha256(json.dumps(key, sort_keys=True).encode()).hexdigest()
+            candidate = f"A11Y-{digest[:10]}"
+            suffix = 1
+            while candidate in reserved:
+                suffix += 1
+                candidate = f"A11Y-{digest[:10]}-{suffix}"
+            reserved.add(candidate)
+            item["root_cause_id"] = candidate
+
+    for item in findings:
+        item["public_id"] = item["id"] = item["root_cause_id"]
+        for occurrence in item.get("occurrences") or []:
+            occurrence["root_cause_id"] = item["root_cause_id"]
 
 
 def finalize_findings(findings: list[dict], pages: list[dict], scope: Any) -> list[dict]:
@@ -283,7 +319,6 @@ def finalize_findings(findings: list[dict], pages: list[dict], scope: Any) -> li
         item["root_cause_id"] = (
             "A11Y-" + hashlib.sha256(json.dumps(root_key, sort_keys=True).encode()).hexdigest()[:10]
         )
-        item["public_id"] = item["id"] = item["root_cause_id"]
         item["wcag_criterion"] = ", ".join(item["sc"])
         item["users_affected"] = user_groups(
             item.get("users_affected") or factors.get("affects_assistive_tech")
@@ -295,7 +330,6 @@ def finalize_findings(findings: list[dict], pages: list[dict], scope: Any) -> li
                     occurrence[key] = occurrence_detail[key]
             if occurrence.get("html"):
                 occurrence["html"] = strip_tool_attributes(str(occurrence["html"]))
-            occurrence["root_cause_id"] = item["root_cause_id"]
             occurrence["occurrence_id"] = (
                 occurrence.get("occurrence_id")
                 or occurrence.get("id")
@@ -314,6 +348,7 @@ def finalize_findings(findings: list[dict], pages: list[dict], scope: Any) -> li
                 )
             )
         item["ai_distribution"] = ai_distribution(occurrences)
+    _bind_card_ids(merged)
     return merged
 
 
@@ -549,9 +584,10 @@ def validate_metrics(context: dict) -> None:
                         )
     cards = [f for group in context["section_a_journeys"] for f in group["findings"]]
     cards += context["section_b_findings"]
-    if Counter(f["root_cause_id"] for f in cards) != Counter(
-        f["root_cause_id"] for f in context["findings"]
-    ):
+    expected = Counter(f["root_cause_id"] for f in context["findings"])
+    if len(expected) != len(context["findings"]):
+        raise ValueError("Distinct findings must have unique root-cause card IDs")
+    if Counter(f["root_cause_id"] for f in cards) != expected:
         raise ValueError("Each root-cause card must appear exactly once across report sections")
 
 

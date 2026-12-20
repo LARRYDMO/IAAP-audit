@@ -1,5 +1,16 @@
 # Audit tool issue and fix log
 
+## Report export across journeys · 20 December 2026
+
+Two different findings could share a report ID when their controls had the same
+selector and needed the same type of repair. The second journey then linked to
+the first finding and export stopped. The report now distinguishes those cards
+using the same grouping information as the scan. Unaffected IDs stay unchanged.
+An offline test reproduced the failure on two pages and verified both findings,
+their locations and separate repair guides in the exported report. The dashboard
+PDF endpoint also returned both findings. The original UI scan was unavailable
+in the local database.
+
 ## Windows capture, saved reports and dashboard performance · 20 December 2026
 
 - **Windows screenshot losses.** The first isolated run exposed seven failures on paths of 260–268 characters. The immutable attempt file now has one UUID in the same scan directory. The capture ledger retains its page, selector, purpose, finding and digest. Published files also share one short per-target UUID. A separate Windows run exercised 81 screenshots under real 203-character parent directories. The longest path was 249 characters. The regression covers a failed highlight and its retry.

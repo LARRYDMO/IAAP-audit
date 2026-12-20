@@ -4,7 +4,10 @@ import json
 from contextlib import nullcontext
 from types import SimpleNamespace
 
+import pytest
+
 from a11y_audit.config import AppConfig
+from a11y_audit.crawler.clustering import cluster_discovered_urls
 from a11y_audit.crawler.discovery import discover
 from a11y_audit.crawler.ledger import load_crawl_ledger, persist_crawl_ledger, transition_crawl_url
 from a11y_audit.db.models import init_db
@@ -68,6 +71,29 @@ def test_http_failure_redirect_duplicate_and_skip_reasons_are_accounted(monkeypa
     assert items[root + "blocked"]["state"] == "BLOCKED"
     assert all(item["reason"] for item in items.values())
     assert all(item["state"] != "INSPECTED" for item in items.values())
+
+
+def test_default_scan_selects_every_page_in_a_deep_cycle(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A shared template and a link back to the start must preserve every distinct page."""
+    urls = [f"https://example.test/items/{i:02d}" for i in range(60)]
+    next_url = dict(zip(urls, urls[1:] + urls[:1], strict=True))
+    visited: list[str] = []
+
+    def load(_context: object, url: str, *_args: object, **_kwargs: object) -> Page:
+        visited.append(url)
+        return Page(url, [next_url[url]])
+
+    monkeypatch.setattr("a11y_audit.crawler.discovery.validate_url", lambda url, allowed: None)
+    monkeypatch.setattr("a11y_audit.crawler.discovery.chromium_context", lambda cfg: nullcontext())
+    monkeypatch.setattr("a11y_audit.crawler.discovery.load_page", load)
+    monkeypatch.setattr("a11y_audit.crawler.discovery._sitemap_urls", lambda *args: [])
+
+    found = discover([urls[0]], AppConfig(page_delay_seconds=0), {"example.test"})
+    assert visited == urls
+    assert found == urls
+    selected, clusters = cluster_discovered_urls(found, skeletons=dict.fromkeys(found, "main(a)"))
+    assert len(clusters) == 1
+    assert selected == urls
 
 
 def test_limit_and_depth_skip_every_unvisited_discovered_url(monkeypatch):

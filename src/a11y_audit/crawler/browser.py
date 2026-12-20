@@ -39,6 +39,56 @@ def chromium_context(config: AppConfig) -> Iterator[Any]:
             browser.close()
 
 
+def _navigate(
+    page: Any,
+    url: str,
+    config: AppConfig,
+    authorized: set[str],
+    timings: Any,
+    stage: str,
+) -> tuple[Any, bool]:
+    """Allow one extra wait for a slow page without replaying a committed document."""
+    from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+
+    response = None
+    committed = False
+    for attempt in range(2):
+        started = perf_counter()
+        try:
+            if not committed:
+                response = page.goto(url, wait_until="commit", timeout=config.page_timeout_ms)
+                committed = True
+                if page.url != url:
+                    validate_url(page.url, authorized)
+            # A zero Playwright timeout disables the deadline. Keep each attempt finite.
+            elapsed_ms = int((perf_counter() - started) * 1000)
+            remaining_ms = max(1, config.page_timeout_ms - elapsed_ms)
+            page.wait_for_load_state("load", timeout=remaining_ms)
+            return response, True
+        except PlaywrightTimeoutError:
+            _record_timing(
+                timings, stage, "load_timeout" if committed else "commit_timeout",
+                url, perf_counter() - started, detail=f"attempt {attempt + 1}",
+            )
+            if committed:
+                validate_url(page.url, authorized)
+                if attempt:
+                    # Preserve inspectable content, but never report full coverage.
+                    if page.evaluate("() => document.readyState") in ("interactive", "complete"):
+                        return response, False
+                    raise
+            else:
+                # Never repeat a navigation if the tab left the initial blank document.
+                if attempt or page.url != "about:blank":
+                    raise
+                # Let the browser deliver late commit events during the rate-limit delay.
+                page.wait_for_timeout(config.page_delay_seconds * 1000)
+                if page.url != "about:blank":
+                    raise
+                validate_url(url, authorized)
+    raise AssertionError("Unreachable navigation state")
+
+
 def load_page(
     context: Any,
     url: str,
@@ -53,15 +103,18 @@ def load_page(
     page = context.new_page()
     try:
         started = perf_counter()
-        resp = None
-        initial_snapshot = {}
         try:
-            resp = page.goto(url, wait_until="load", timeout=config.page_timeout_ms)
+            resp, loaded = _navigate(page, url, config, authorized, timings, profile_stage)
+            validate_url(page.url, authorized)
             initial_snapshot = rendered_snapshot(page)
-            with suppress(Exception):
-                page.wait_for_load_state("networkidle", timeout=2500)
+            if loaded:
+                with suppress(Exception):
+                    page.wait_for_load_state(
+                        "networkidle", timeout=min(2500, config.page_timeout_ms)
+                    )
             _record_timing(
-                timings, profile_stage, "goto_load_settled", url, perf_counter() - started
+                timings, profile_stage, "goto_load_settled" if loaded else "goto_load_partial",
+                url, perf_counter() - started,
             )
         except Exception as first_error:
             _record_timing(
@@ -72,15 +125,7 @@ def load_page(
                 perf_counter() - started,
                 detail=type(first_error).__name__,
             )
-            fallback_started = perf_counter()
-            resp = page.goto(url, wait_until="domcontentloaded", timeout=config.page_timeout_ms)
-            _record_timing(
-                timings,
-                profile_stage,
-                "goto_domcontentloaded_fallback",
-                url,
-                perf_counter() - fallback_started,
-            )
+            raise
         validate_url(page.url, authorized)
         status = resp.status if resp else None
         status = status if type(status) is int else None
@@ -99,9 +144,15 @@ def load_page(
         metadata['shell_changed'] = any(initial_snapshot.get(key) != metadata.get(key)
                                         for key in ('title', 'main_text_length', 'text_start'))
         metadata.update(http_status=status, redirect_chain=list(reversed(chain)))
-        page.audit_navigation = classify_page_state(  # type: ignore[attr-defined]
-            metadata, config.minimum_rendered_text_characters
-        )
+        navigation = classify_page_state(metadata, config.minimum_rendered_text_characters)
+        if not loaded:
+            navigation["load_timed_out"] = True
+            if navigation["page_state"] == "OK":
+                navigation.update(
+                    page_state="PARTIAL",
+                    state_reason="Page load did not finish. Rendered evidence may be incomplete.",
+                )
+        page.audit_navigation = navigation  # type: ignore[attr-defined]
         return page
     except Exception:
         page.close()

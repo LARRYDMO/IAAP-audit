@@ -173,6 +173,31 @@ def test_complete_public_html_is_identical_with_rich_printed_branches(tmp_path, 
     assert "<script>unsafe()" not in actual
 
 
+def test_date_guidance_copies_only_changed_review_rows() -> None:
+    """Keep the original queue and evidence intact when dates need no reinterpretation."""
+    name = "report_readable.html"
+    env = Environment(loader=DictLoader({name: "{{ manual_review_queue }}"}))
+    passage = {"evidence": {"html": "<p>Das ist Deutsch.</p>"}}
+    ordinary = {"rule_id": "language-of-parts", "occurrences": [passage]}
+    queue = [ordinary]
+    context = {"manual_review_queue": queue}
+    project = readable_projection.project_readable_presentation
+    assert project(context, env, name)["manual_review_queue"] is queue
+
+    date = {"evidence": {"html": "<p>April 8, 2025</p>"}}
+    dated = {"rule_id": "language-of-parts", "occurrences": [passage, date]}
+    queue.extend([dated, ordinary, dated])
+    projected = project(context, env, name)["manual_review_queue"]
+    assert projected is not queue
+    assert projected[0] is projected[2] is ordinary
+    for row in (projected[1], projected[3]):
+        assert row is not dated
+        assert row["occurrences"][0] is passage
+        assert "date alone" in row["occurrences"][1]["evidence"]["observed_condition"]
+    assert queue[1] is queue[3] is dated
+    assert "observed_condition" not in date["evidence"]
+
+
 def test_projection_drops_only_unused_duplicate_inventories(tmp_path):
     context = _presentation(tmp_path, "multiple")
     projected = readable_projection.project_readable_presentation(

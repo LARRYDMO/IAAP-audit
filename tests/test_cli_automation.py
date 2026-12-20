@@ -46,6 +46,7 @@ def test_scan_defaults_to_unattended_even_with_a_terminal(cli_scan, monkeypatch)
     assert result.exit_code == 0, result.output
     assert calls[0][0] == ["https://example.test"]
     assert calls[0][1]["no_ai"] is True
+    assert "all eligible pages per site, depth unlimited, all pages per template" in result.output
 
 
 def test_interactive_mode_can_decline_without_scanning(cli_scan, monkeypatch):
@@ -80,9 +81,12 @@ def test_empty_url_file_fails_and_indented_comments_are_ignored(cli_scan, tmp_pa
     assert calls[0][0] == ["https://example.test"]
 
 
-def test_invalid_page_limit_never_runs_pipeline(cli_scan):
+@pytest.mark.parametrize("command", ["scan", "benchmark"])
+def test_removed_page_option_never_starts_an_unlimited_scan(cli_scan, command: str) -> None:
+    """Reject old launch commands instead of silently ignoring a requested cap."""
     runner, calls = cli_scan
-    result = runner.invoke(app, ["scan", "https://example.test", "--max-pages", "0"])
+    args = ["https://example.test"] if command == "scan" else []
+    result = runner.invoke(app, [command, *args, "--max-pages", "5"])
     assert result.exit_code == 2
     assert calls == []
 

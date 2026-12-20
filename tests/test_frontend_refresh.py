@@ -67,8 +67,11 @@ def test_empty_workspace_can_launch_aaa_and_shows_real_authorization_error(brows
             page.get_by_role("button", name="Create your first scan").click()
             page.get_by_label("WCAG 2.2 target").select_option("AAA")
             page.get_by_label("Authorized Target URL").fill("https://not-authorized.invalid/")
+            expect(page.get_by_role("spinbutton")).to_have_count(0)
+            expect(page.get_by_text("every page it discovers", exact=False)).to_be_visible()
             with page.expect_request("**/api/scans/start") as requested:
                 page.get_by_role("button", name="Start Authorized Scan").click()
+            assert "max_pages" not in requested.value.post_data_json
             assert requested.value.post_data_json["wcag_level"] == "AAA"
             assert requested.value.post_data_json["enable_ai"] is False
             expect(page.get_by_role("alert")).to_contain_text("not listed")

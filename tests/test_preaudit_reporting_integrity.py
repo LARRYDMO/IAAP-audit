@@ -1,6 +1,8 @@
 """Regression contracts for pre-audit reporting integrity."""
 
 import json
+from contextlib import closing
+from pathlib import Path
 
 import pytest
 
@@ -157,6 +159,76 @@ def test_root_id_survives_new_occurrences_and_navigation_rewrite_preserves_refer
     assert expanded["root_cause_id"] == original["root_cause_id"]
     assert "https://example.test/document.pdf" in expanded["reproduction_steps"]
     assert "https://www.w3.org/TR/WCAG22/" in expanded["reproduction_steps"]
+
+
+def test_separate_cards_with_a_shared_selector_keep_stable_ids_and_own_evidence() -> None:
+    """A lifecycle difference or a different measured target must survive ID assignment."""
+    first = _finding()
+    second = _finding(finding_status="CONFIRMED")
+    third = _finding(occurrences=[{"page_url": "https://example.test/b", "selector": "#service"}])
+    unrelated = _finding(selector="#other", occurrences=[])
+    items = [first, second, third, unrelated]
+    roots = finalize_findings(items, [], None)
+    ids = [row["root_cause_id"] for row in roots]
+    assert len(set(ids)) == len(items)
+    assert ids[-1] == finalize_findings([unrelated], [], None)[0]["root_cause_id"]
+    backwards = finalize_findings(items[::-1], [], None)
+    assert [row["root_cause_id"] for row in backwards] == ids[::-1]
+    for row, original in zip(roots, items, strict=True):
+        assert row["id"] == row["public_id"] == row["root_cause_id"]
+        assert row["source_finding_ids"] == [original["public_id"]]
+        assert all(o["root_cause_id"] == row["id"] for o in row["occurrences"])
+        assert "root_cause_id" not in original
+
+
+def test_shared_repair_across_journeys_exports_both_cards(tmp_path: Path) -> None:
+    """Exercise the scan worker's actual PDF and companion export with colliding root keys."""
+    from pypdf import PdfReader
+
+    from a11y_audit.checks._common import persist_result
+    from a11y_audit.db import repo
+    from a11y_audit.db.models import init_db
+    from a11y_audit.report.builder import build_report
+    from a11y_audit.report.integrity import validate_metrics
+
+    output = tmp_path / "journeys.pdf"
+    rules = {"Contact": "select-name", "Policies": "form-field-no-name"}
+    with closing(init_db(tmp_path / "journeys.db")) as conn:
+        scan = repo.create_scan(conn, ["https://example.test/contact"], {}, str(tmp_path))
+        for journey, rule in rules.items():
+            url = f"https://example.test/{journey.lower()}"
+            page = repo.create_page(conn, scan, url, journeys=[journey])
+            conn.execute("UPDATE pages SET status='completed' WHERE id=?", (page,))
+            persist_result(
+                conn, page, rule_id=rule, result="FAIL", selector="#service", criterion="4.1.2",
+                dom_snippet='<select id="service"></select>',
+                detail={"title": "Unlabelled select", "selector": "#service"},
+            )
+        rendered = build_report(conn, scan, output, finalizing_scan=True)
+    report = json.loads(output.with_suffix(".json").read_text(encoding="utf-8"))
+    validate_metrics(report)
+    ids = {row["root_cause_id"] for row in report["findings"]}
+    assert len(ids) == len(report["findings"]) == 2
+    assert ids == set(report["target_action_guides"])
+    assert {section["name"] for section in report["section_a_journeys"]} == set(rules)
+    pdf_text = "\n".join(page.extract_text() or "" for page in PdfReader(output).pages)
+    for section in report["section_a_journeys"]:
+        (card,) = section["findings"]
+        assert card["rule_id"] == rules[section["name"]]
+        root = card["root_cause_id"]
+        assert rendered.count(f'aria-labelledby="finding-{root}"') == 1
+        assert root in pdf_text
+        locations = report["target_action_guides"][root]["locations"]
+        assert [entry["url"] for entry in locations] == [card["url"]]
+
+    # The fix must not allow a genuine duplicate or missing section entry through.
+    first, second = report["section_a_journeys"]
+    second["findings"] = first["findings"]
+    with pytest.raises(ValueError, match="exactly once across report sections"):
+        validate_metrics(report)
+    report["findings"][1]["root_cause_id"] = report["findings"][0]["root_cause_id"]
+    with pytest.raises(ValueError, match="unique root-cause card IDs"):
+        validate_metrics(report)
 
 
 def test_reproduction_uses_same_target_source_selector_and_recorded_main_context(tmp_path):

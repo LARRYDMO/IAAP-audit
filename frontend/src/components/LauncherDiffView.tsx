@@ -32,7 +32,6 @@ export function LauncherDiffView({
   onAnnounce,
 }: LauncherDiffViewProps) {
   const [targetUrl, setTargetUrl] = useState('');
-  const [maxPages, setMaxPages] = useState(25);
   const [complianceProfile, setComplianceProfile] = useState('global_full');
   const [enableAi, setEnableAi] = useState(false);
   const [wcagLevel, setWcagLevel] = useState<'AA' | 'AAA'>('AA');
@@ -73,7 +72,6 @@ export function LauncherDiffView({
     try {
       const started = await api.startScan({
         target_url: targetUrl,
-        max_pages: maxPages,
         compliance_profile: complianceProfile,
         enable_ai: enableAi,
         wcag_level: wcagLevel,
@@ -163,21 +161,6 @@ export function LauncherDiffView({
           </div>
 
           <div>
-            <label htmlFor="launch-max-pages" className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
-              Max Pages
-            </label>
-            <input
-              id="launch-max-pages"
-              type="number"
-              min={1}
-              max={500}
-              className="input-control w-full"
-              value={maxPages}
-              onChange={(e) => setMaxPages(Number(e.target.value) || 25)}
-            />
-          </div>
-
-          <div>
             <label htmlFor="launch-profile" className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
               Regional reference
             </label>
@@ -200,7 +183,10 @@ export function LauncherDiffView({
               <option value="AAA">Level AAA (includes A and AA)</option>
             </select>
           </div>
-          <p id="launch-scope-note" className="text-sm sm:col-span-3" style={{ color: 'var(--text-secondary)' }}>The target controls the criteria assessed. Some criteria need manual evaluation; an automated scan cannot establish conformance. Domain authorization and download safety rules still apply.</p>
+          <p id="launch-scope-note" className="text-sm col-span-full" style={{ color: 'var(--text-secondary)' }}>
+            The scanner checks every page it discovers within the authorized scope by default.
+            Some WCAG criteria require manual review.
+          </p>
           <div className="sm:col-span-2 flex items-center gap-2 py-2">
             <input
               id="launch-enable-ai"

@@ -83,7 +83,7 @@ assets are included in this checkout. After UI edits, run `npm ci` and
 For an AAA command-line scan:
 
 ```powershell
-python -m tool scan https://example.com/ --wcag-level AAA --no-ai --max-pages 5
+python -m tool scan https://example.com/ --wcag-level AAA --no-ai
 ```
 
 The default report groups findings by Level A, AA and AAA. Affected criteria
@@ -206,7 +206,17 @@ Deterministic scans work without Ollama.
 
 Run directly via `python -m tool` or `a11y-audit`:
 
-### Scan a Single URL
+### Scan from a starting URL
+
+By default the scanner follows links and sitemap entries until it has checked
+every discoverable page in the authorized scope. There is no default page count,
+link depth or template sampling limit. A page with no discoverable link or
+sitemap entry can be supplied as another starting URL.
+
+For sites with a narrower authorization or endlessly generated URLs, set
+`max_pages_per_site` or `max_depth` in the scan configuration before starting.
+The dashboard and CLI honor these settings. A depth of zero checks only the
+supplied URLs.
 
 Scans run without confirmation prompts by default. The tool derives the journey
 scope automatically, or uses the file supplied with `--scope`. Use `--interactive`
@@ -214,10 +224,10 @@ only when you want to confirm the draft scope in a terminal.
 
 ```powershell
 # Deterministic scan (AI disabled, default)
-python -m tool scan https://example.com --no-ai --max-pages 5
+python -m tool scan https://example.com --no-ai
 
 # Scan with local AI contextual checks enabled
-python -m tool scan https://example.com --ai --max-pages 5
+python -m tool scan https://example.com --ai
 ```
 
 ### Scan Multiple URLs from a File
@@ -229,7 +239,7 @@ python -m tool scan urls.txt --no-ai --output-dir output --report output/report.
 
 > **Domain Authorization:** Target domains must be authorized in `config/authorized_domains.txt` before scanning.
 
-Empty URL files, unauthorized targets, and invalid page limits return a nonzero
+Empty URL files and unauthorized targets return a nonzero
 exit code. Domain authorization and SSRF checks remain active in unattended mode.
 Uncertain checks are recorded for follow-up without stopping for operator input.
 
@@ -237,7 +247,7 @@ For an unattended run with a PDF and companion reports:
 
 ```powershell
 python -m tool scan urls.txt --non-interactive --no-ai `
-  --max-pages 5 --output-dir output\audit --report output\audit\report.pdf
+  --output-dir output\audit --report output\audit\report.pdf
 ```
 
 The tool generates fix recommendations automatically. Browser verification tests

@@ -5,11 +5,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 from api.main import create_app
 from api.routes.scans import _extract_model_used
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from a11y_audit.config import AppConfig
 from a11y_audit.db import repo
 from a11y_audit.db.models import init_db
 from a11y_audit.decision.occurrences import attach_occurrence_evidence
@@ -20,6 +22,46 @@ def test_missing_recorded_model_is_unknown(tmp_path: Path) -> None:
     with init_db(tmp_path / "audit.db") as conn:
         assert _extract_model_used('{"ai_analysis_enabled":true}', conn, 1) == "unknown"
         assert _extract_model_used("[]", conn, 1) == "unknown"
+
+
+@pytest.mark.parametrize("configured", [None, 65])
+def test_launcher_preserves_configured_site_scope(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    configured: int | None,
+) -> None:
+    """Use the same effective limit for the worker and its stored configuration."""
+    db_path = tmp_path / "audit.db"
+    cfg = AppConfig(max_pages_per_site=configured, output_dir=str(tmp_path / "reports"))
+    monkeypatch.setattr("api.routes.scans.load_config", lambda: cfg)
+    monkeypatch.setattr("api.routes.scans.load_authorized_domains", lambda _: {"public.example"})
+    seen_limits: list[int | None] = []
+
+    def record_limit(_urls: list[str], settings: AppConfig, **_kwargs: object) -> None:
+        seen_limits.append(settings.max_pages_per_site)
+
+    monkeypatch.setattr("api.routes.scans.run_scan", record_limit)
+    with TestClient(create_app(db_path)) as client:
+        response = client.post("/api/scans/start", json={"target_url": "https://public.example/"})
+        assert response.status_code == 200
+        scan_id = response.json()["scan_id"]
+        assert '"completed"' in client.get(f"/api/scans/{scan_id}/stream").text
+    assert seen_limits == [configured]
+    with init_db(db_path) as conn:
+        row = conn.execute("SELECT config_json FROM scans WHERE id=?", (scan_id,)).fetchone()
+        assert json.loads(row["config_json"])["max_pages_per_site"] == configured
+
+
+def test_launcher_rejects_removed_page_option(tmp_path: Path) -> None:
+    """A legacy caller requesting a cap must not accidentally start a full crawl."""
+    with TestClient(create_app(tmp_path / "audit.db")) as client:
+        response = client.post(
+            "/api/scans/start",
+            json={"target_url": "https://public.example/", "max_pages": 5},
+        )
+        assert response.status_code == 422
+        assert response.json()["detail"][0]["loc"] == ["body", "max_pages"]
+        assert client.get("/api/scans").json()["scans"] == []
 
 
 def _seed_two_scans(db_path: Path, artifacts_dir: Path) -> tuple[int, int]:
@@ -244,7 +286,7 @@ def test_spa_root_and_scan_start_sse_auth_guard(tmp_path: Path, monkeypatch) -> 
     # Rejects unauthorized target domains cleanly
     bad = client.post(
         "/api/scans/start",
-        json={"target_url": "https://not-authorized-example.invalid/", "max_pages": 5},
+        json={"target_url": "https://not-authorized-example.invalid/"},
     )
     assert bad.status_code == 400
 
@@ -266,7 +308,6 @@ def test_spa_root_and_scan_start_sse_auth_guard(tmp_path: Path, monkeypatch) -> 
         "/api/scans/start",
         json={
             "target_url": "https://public.example/",
-            "max_pages": 3,
             "compliance_profile": "global_full",
             "enable_ai": False,
         },

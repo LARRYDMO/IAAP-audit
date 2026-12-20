@@ -25,4 +25,9 @@ def test_load_config_from_file():
     assert config.max_concurrent_pages == 2
     assert config.page_delay_seconds == 1.0
     assert config.ollama_url == "http://localhost:11434"
-    assert config.max_pages_per_site == 50
+    assert config.max_pages_per_site is None
+    assert config.max_pages_per_cluster is None
+    assert config.max_depth is None
+    assert config.page_timeout_ms == 90_000
+    assert config.per_page_budget_seconds is None
+    assert config.total_budget_seconds is None

@@ -297,17 +297,17 @@ application code.
 
 ## 6. Running a practical audit
 
-### 6.1 Scan one URL
+### 6.1 Scan from one starting URL
 
 ```powershell
 python -m tool scan https://example.com `
   --no-ai `
-  --max-pages 5 `
   --output-dir output\example `
   --report output\example\report.pdf
 ```
 
-Runs accept a derived journey scope automatically. Provide an explicit `--scope`
+The default scan checks all discoverable pages in the authorized scope, including
+pages that share a template. Provide an explicit `--scope`
 file to use a saved profile. Use `--interactive` to request scope confirmation in
 a terminal; unattended execution is the default.
 

@@ -1,7 +1,7 @@
-"""Bounded same-domain URL discovery."""
+"""Same-domain URL discovery within the authorized crawl scope."""
 
 import logging
-from collections import deque
+from collections import Counter, deque
 from collections.abc import Iterable
 from pathlib import Path
 from time import perf_counter, sleep
@@ -113,13 +113,24 @@ def discover(
     for url in seeds:
         validate_url(url, authorized)
 
-    found: list[str] = []
+    found: set[str] = set()
+    seed_sites = {_domain_base(urlparse(url).hostname or "") for url in seeds}
+    attempts: Counter[str] = Counter()
+    limit = config.max_pages_per_site
+
+    def site_for(target: str) -> str:
+        # Keep www and linked subdomains inside the originating site's allowance.
+        host = _domain_base(urlparse(target).hostname or "")
+        return min(
+            (site for site in seed_sites if host == site or host.endswith(f".{site}")),
+            key=len, default=host,
+        )
     queued: set[str] = set()
     queue: deque[tuple[str, int]] = deque()
     discovered_all: set[str] = set(seeds)
     blocked_map: dict[str, str] = {}
     ledger: dict[str, dict] = {}
-    sitemap_cache: dict[str, list[str]] = {}
+    sitemap_origins: set[str] = set()
     page_skeletons: dict[str, str] = {}
     page_content: dict[str, dict] = {}
     page_interactive_profiles: dict[str, dict] = {}
@@ -147,16 +158,32 @@ def discover(
     startup_started = perf_counter()
     with chromium_context(config) as context:
         _record_operation(timings, "crawler", "browser_context_startup", "", startup_started)
-        while queue and len(found) < config.max_pages_per_site:
-            if (config.total_budget_seconds is not None
-                    and perf_counter() - startup_started >= config.total_budget_seconds):
-                for pending_url, _pending_depth in queue:
-                    record(pending_url, "SKIPPED_BUDGET", "Crawl time budget exhausted")
-                queue.clear()
-                break
+        last_navigation: float | None = None
+        while queue:
             url, depth = queue.popleft()
             if url in found:
                 continue
+            site = site_for(url)
+            if limit is not None and attempts[site] >= limit:
+                record(url, "SKIPPED_LIMIT", "Configured per-site page limit reached")
+                continue
+            if last_navigation is not None and config.page_delay_seconds:
+                delay_started = perf_counter()
+                wait = config.page_delay_seconds - (delay_started - last_navigation)
+                if wait > 0:
+                    sleep(wait)
+                    _record_operation(timings, "crawler", "rate_limit_delay", url, delay_started)
+            if (config.total_budget_seconds is not None
+                    and perf_counter() - startup_started >= config.total_budget_seconds):
+                record(url, "SKIPPED_BUDGET", "Crawl time budget exhausted")
+                for pending_url, _pending_depth in queue:
+                    if pending_url not in found:
+                        record(pending_url, "SKIPPED_BUDGET", "Crawl time budget exhausted")
+                queue.clear()
+                break
+            # A failed request still consumes a slot in an explicit client limit.
+            attempts[site] += 1
+            last_navigation = perf_counter()
             try:
                 page = load_page(
                     context,
@@ -216,7 +243,7 @@ def discover(
                            final_url=final_url, http_status=resp_status)
                 page.close()
                 continue
-            found.append(final_url)
+            found.add(final_url)
             if isinstance(resp_status, int):
                 page_http_statuses[final_url] = resp_status
             from .clustering import extract_dom_skeleton, extract_interactive_profile
@@ -241,9 +268,12 @@ def discover(
             sitemap_started = perf_counter()
             parsed_final = urlparse(final_url)
             origin = f"{parsed_final.scheme}://{parsed_final.netloc}"
-            if origin not in sitemap_cache:
-                sitemap_cache[origin] = _sitemap_urls(page, final_url, authorized)
-            candidates = list(sitemap_cache[origin])
+            # A sitemap is an origin-level source. Replaying it for every page
+            # multiplies the ledger and referrer list on large, unsampled scans.
+            candidates: list[str] = []
+            if origin not in sitemap_origins:
+                sitemap_origins.add(origin)
+                candidates.extend(_sitemap_urls(page, final_url, authorized))
             _record_operation(timings, "crawler", "sitemap_fetch_parse", final_url, sitemap_started)
             try:
                 links_started = perf_counter()
@@ -324,6 +354,7 @@ def discover(
             finally:
                 page.close()
 
+            at_depth_limit = config.max_depth is not None and depth >= config.max_depth
             for candidate in sorted(candidates):
                 try:
                     normalized = normalize_url(urldefrag(candidate)[0])
@@ -335,8 +366,7 @@ def discover(
                     refs = ledger[normalized]["referrers"]
                     if final_url not in refs:
                         refs.append(final_url)
-                    if not (ledger[normalized]["category"] == "SKIPPED_DEPTH"
-                            and depth < config.max_depth):
+                    if ledger[normalized]["category"] != "SKIPPED_DEPTH" or at_depth_limit:
                         continue
                 if not is_http_url(normalized):
                     record(normalized, "SKIPPED_NON_HTTP", "URL is not HTTP or HTTPS",
@@ -358,24 +388,13 @@ def discover(
                         record(normalized, "BLOCKED", "Authorization or safety check failed",
                                referrer=final_url)
                         continue
-                    if depth >= config.max_depth:
+                    if at_depth_limit:
                         record(normalized, "SKIPPED_DEPTH", "Maximum crawl depth reached",
-                               referrer=final_url)
-                        continue
-                    if len(found) >= config.max_pages_per_site:
-                        record(normalized, "SKIPPED_LIMIT", "Maximum page count reached",
                                referrer=final_url)
                         continue
                     queued.add(normalized)
                     queue.append((normalized, depth + 1))
                     record(normalized, "QUEUED", "Discovered link queued", referrer=final_url)
-            delay = max(0.0, config.page_delay_seconds)
-            delay_started = perf_counter()
-            sleep(delay)
-            _record_operation(timings, "crawler", "rate_limit_delay", final_url, delay_started)
-
-    for url, _depth in queue:
-        record(url, "SKIPPED_LIMIT", "Maximum page count reached before loading")
     if timings is not None:
         timings.crawl_ledger = list(ledger.values())  # type: ignore[attr-defined]
         timings.page_skeletons = page_skeletons  # type: ignore[attr-defined]
